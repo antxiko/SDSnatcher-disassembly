@@ -522,6 +522,323 @@ L 0x11C4 texto_seguido  Todas las letras hasta la orden siguiente, sin esperar
 L 0x11DE orden_04  Orden 0x04: escribe el texto de 0xDD11 (el nombre del jugador) dentro del texto
 L 0x1210 letra_nombre  Una letra del nombre (o fin con 0xFF)
 L 0x1240 pon_letra_texto  Pone la letra 0xC0AE en el cursor
+C 0x1244 la letra siguiente
+C 0x1248 marca media (0xFA-0xFD)
+C 0x124D ancho de la letra
+C 0x1250 la x avanza
+C 0x125B 0xFF detras: una orden, no se mira la linea
+C 0x1264 24 puntos: lo que hace falta para otra linea
+C 0x1266 cabe?
+C 0x1274 ancho de la letra...
+C 0x1277 ...y si se pasa del borde
+L 0x127E pasa_del_borde  Acarreo si 0xC0A5 + C no pasa del borde de abajo de la ventana (0xC0A7 + 0xC0AD, o 0xC0A9)
+L 0x1296 es_marca  Z si A es 0xFA, 0xFB, 0xFC o 0xFD (marcas que ocupan media letra)
+L 0x12A2 ancho_letra  C = 4 puntos para 0xFC y 0xFD (las marcas de sonoridad), 8 para las demas
+L 0x12B0 dibuja_letra  Pinta la letra 0xC0AE aparte (en 0xF8, 0xE8) y la copia con LMMM al cursor
+C 0x12B6 desde la letra pintada aparte
+C 0x12B9 4 x 8 puntos (media letra)...
+C 0x12C4 ...u 8 x 8
+C 0x12C6 la pagina en los dos nibbles: fuente y destino
+L 0x12D1 cursor_en_puntos  DE = el cursor en puntos: x = 0xC0A6 + columna * (8 + 0xC0CE), y = 0xC0A5
+L 0x12F5 pinta_letra_aparte  Pinta la letra en (0xF8, 0xE8) con los colores 0xC0B5 (0xE4 se pinta como 0xFE)
+L 0x130E fuente_pagina  H = 0xC0C8 (de donde sale la fuente)
+L 0x1313 orden_sonido_letra  Orden 0x1F: 0xC0C5 = el sonido que acompana a las letras (0: ninguno)
+L 0x1318 sonido_letra  Con 0xC0C5 puesto, pide un sonido cada letra segun el patron de bits de 0x1352
+C 0x131D 0xC0C6: letras escritas
+C 0x1324 solo las letras (< 0xE2)
+C 0x132B el patron: un bit por letra
+C 0x1338 el bit de esta letra
+C 0x1347 el sonido de la tabla (2 por cada 0xC0C5)
+L 0x135C boca_habla  La boca del retrato que habla: segun 0xC94E (1-4) copia, una letra si y otra no, una de dos piezas de 16 x 16 de la pagina 2
+C 0x135F 0: nadie habla
+C 0x136A cambia cada letra
+C 0x1381 retrato 1: boca abierta...
+C 0x1384 ...desde (0, 0xD0)
+C 0x1387 ...a (0x50, 0x78)
+C 0x138A 16 x 16
+C 0x1393 boca cerrada: desde (0x10, 0xD0)
+L 0x13C3 sitio_boca_2  DE = 0xC973 + (0x10, 0x30): la boca del retrato 2
+L 0x13F1 sitio_boca_3  DE = 0xC975 + (0x18, 0x18)
+L 0x141F sitio_boca_4  DE = 0xC977 + (0x20, 0x18)
+L 0x142C ventana  Ventana: rectangulo lleno con el color E (en los dos nibbles) y su marco
+C 0x1433 el color en los dos nibbles del byte
+C 0x1438 el fondo
+C 0x143E y el marco
+L 0x1444 letra_con_fuente  0xC044 = H (de donde sale la fuente) y pinta la letra A
+L 0x1453 pinta_letra  Pinta la letra A en DE (B = bit 16 de la VRAM, C = colores)
+L 0x147D letra_en_fuente  HL = 0x7000 + A * 8: la letra A en la fuente de la RAM (8 bytes de 1 bit)
+L 0x1480 letra_en_fuente_bc  HL = BC + A * 8
+L 0x1488 letra_segunda_fuente  Las letras 0x5A-0x73 (y 0xFB, como 0x74) salen de la fuente de 0xC987; las demas de 0x7000
+C 0x1488 por debajo de 0x5A: la primera fuente
+C 0x148C 0xFB: se toma la 0x74
+C 0x1490 0x74 en adelante: la primera
+L 0x14AB cadena_1  Escribe la cadena HL con el juego de colores 1 (BC = 0x0100)
+L 0x14B0 cadena_2  Escribe la cadena HL con el juego de colores 2
+L 0x14B5 cadena_3  Escribe la cadena HL con el juego de colores 3
+L 0x14B8 cadena  Escribe la cadena HL: 0xC045 = A, 0xC046 = C, 0xC047 = B (colores y fuente)
+L 0x14C8 cadena_c  Como cadena, con A = 1
+L 0x14CF pon_estilo  0xC045 = A, 0xC046 = C, 0xC047 = B
+L 0x14EE escribe_cadena  Cadena desde HL: 0xFF fin; 0x00 = nueva posicion (D, E); las letras avanzan 8 puntos (4 las marcas 0xFC/0xFD)
+C 0x14EE C = 0xFF: la primera letra todavia no
+C 0x14F3 la posicion: D = x, E = y
+C 0x14F9 0xFF: fin
+C 0x14FC 0x00: otra posicion
+C 0x1504 la letra
+C 0x1507 0xFC y 0xFD (marcas de sonoridad)...
+C 0x150F ...ocupan 4 puntos
+C 0x1511 x + ancho
+L 0x1515 letra_de_cadena  Pinta la letra A con el estilo de 0xC045-0xC047, sin tocar registros
+L 0x152F pinta_letra_1bit  La letra de 1 bit HL pasada a SCREEN 5 (colores en el C alterno) y llevada a la VRAM en DE (D = y, E = x)
+C 0x1536 a 4 bits en 0xCC90
+C 0x153A D <-> E
+C 0x153D (y * 256 + x) / 2
+C 0x1544 a la VRAM, 8 filas de 4 bytes
+L 0x1552 letra_a_4bits_b  Como letra_a_4bits: bit puesto = C (fondo y tinta en el C de los dos juegos de registros)
+L 0x157C bloque_8x8_b  8 filas de 4 bytes de 0xCC90 a la VRAM DE (128 bytes entre filas)
+L 0x160B fuente_a_vram  La fuente de 0x165B (0x580 bytes: 176 letras de 8 x 8 a 1 bit) a la VRAM 0x1FA80
+C 0x160B 0xFAF6 = 3: con 0xFA80 da 0x1FA80
+L 0x161D fuente_a_ram  0x280 bytes de HL a 0x7000 y la fuente de 0x165B detras (0x7280): la fuente entera en la RAM
+L 0x1625 fuente_a_7280  La fuente de 0x165B a 0x7280
+L 0x1631 fuente_pintada  Pinta las 176 letras de la fuente en la VRAM tres veces, con los colores 0x2F, 0x21 y 0x01 (en y 0xD0, 0xA0 y 0x70 de la pagina de 0x18000)
+C 0x1636 176 letras, colores 0x2F
+C 0x1642 colores 0x21
+C 0x164E colores 0x01
+D 0x165B 0x1BDB fuente  La fuente: 176 letras de 8 x 8 a 1 bit (8 bytes cada una)
+F 0x165B 8
+B 0x1BDB =====  Ventana que se abre o se cierra (2 puntos por paso, con HMMM)  =====
+L 0x1BDB abre_ventana  Apunta un efecto de ventana: IX, HL, DE, BC, IY y A (modo) en 0xC966-0xC970; 0xC971 = 1 (en marcha)
+L 0x1BFD ventana_paso  Cada cuadro: cuando acaba la espera (0xC972), un paso del efecto segun el modo (0xC970: 1, 2 u otro)
+C 0x1C00 nada en marcha
+C 0x1C09 espera entre pasos
+L 0x1C1D ventana_seguida  El efecto entero sin esperar a la interrupcion (pausa de 0x300 vueltas entre pasos)
+L 0x1C30 ventana_crece  Modo 0: 2 puntos mas cada paso, copiando desde la pagina de la imagen
+C 0x1C34 2 puntos mas
+C 0x1C59 copia la parte nueva
+L 0x1C7B ventana_acabo  Acaba cuando el tamano llega al final (0xC96B)
+L 0x1C88 ventana_mengua  Modo 1: 2 puntos menos cada paso
+L 0x1CD1 ventana_baja  Modo 2: crece 2 lineas hacia abajo cada paso
+C 0x1CD5 2 lineas mas
+C 0x1CFA copia la parte nueva
+L 0x1D1C ventana_acabo_v  Acaba cuando el alto llega al final (0xC96A)
+D 0x09B1 0x09D2 texto_aviso  El aviso de meter el disco: cadena para escribe_cadena (posicion y letras; la letra del numero se escribe en 0x09B8)
+D 0x0BB9 0x0BC3 hojas_bloques  Donde empieza cada hoja de bloques de 8 x 8 en la VRAM (5 palabras: x, y; bloque_a_punto con 0xC802)
+F 0x0BB9 w5
+D 0x1352 0x135C patron_sonido_letra  Los sonidos de las letras (sonido_letra): 2 bytes de patron (un bit por letra) y los sonidos que se piden
+D 0x0EB7 0x0EDC paleta_eb7  Lista de colores (numero, RB, G) acabada en 0xFF
+L 0x0B36 cadena_pagina3  escribe_cadena_hmmc en la pagina 3. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x0B3A cadena_pagina2  escribe_cadena_hmmc en la pagina 2. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x0B3E cadena_pagina0  escribe_cadena_hmmc en la pagina 0. Ningun call ni jp la nombra (buscado en todos los modulos)
+C 0x0B3F 0xD700: la pagina donde se pinta
+C 0x0B42 la posicion: E = x, D = y
+C 0x0B48 0xFF: orden
+C 0x0B4C 0xFF 0x00: fin
+C 0x0B50 0xFF 0x01: otra posicion
+C 0x0B54 una letra con tinta 1
+L 0x0B5B letra_hmmc_a  Una letra en la pagina 0 (A en A'). Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x0B61 letra_hmmc  La letra A de la fuente de 0x7000 pasada a 4 bits y llevada con HMMC a (E, D) de la pagina 0xD700; avanza el cursor
+C 0x0B63 A * 8...
+C 0x0B69 ...en la fuente de la RAM
+C 0x0B6D a 4 bits en 0xCC90
+C 0x0B75 8 x 8 puntos
+C 0x0B7B HMMC
+C 0x0B7F x + 8
+L 0x0C2A relleno_vram_0  vram_relleno desde 0x0000... Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x0C4C cuenta_c807  Baja la palabra 0xC807; Z cuando llega a cero. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x149E cadena_c_guarda  cadena sin tocar HL ni BC y luego cadena_c. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x14A7 cadena_a1  Escribe la cadena con A = 1
+L 0x14BF cadena_c_1  cadena_c con BC = 0x0102. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x14C4 cadena_c_2  cadena_c con BC = 0x010F
+L 0x14DB estilo_0  Estilo con 0xC045 = 0, 0xC046 = 0 y escribe. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x14DF estilo_1  Estilo con 0xC046 = 1
+B 0x1591 =====  Disolvencia: la imagen aparece punto a punto en orden revuelto  =====
+L 0x1591 disolvencia_empieza  0xC95A = HL (esquina), 0xC95C = DE (tamano), 0xC95E = 0x80 pasadas. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x159E disolvencia_paso  Una pasada: B puntos de una fila, saltando 9 cada vez (y 0x17 entre pasadas), copiados de 1 x 1 con LMMM
+C 0x15AA el salto revuelto: + 9
+C 0x15B3 la y de la fuente (0x1F por debajo y dentro de 128)
+C 0x15BF un punto
+C 0x15C2 LMMM de la pagina 1 a la 0 (0x48)
+C 0x15C5 dentro del recuadro?
+C 0x15CC la misma x, 128 lineas mas abajo
+C 0x15DF la x siguiente
+C 0x15E2 la fila de la proxima pasada: + 0x17
+C 0x15EB una pasada menos
+L 0x15F0 en_recuadro  Acarreo si la y (H) cae dentro del alto 0xC95D desde 0xC95B (o si no hay alto)
+C 0x034F DE se guarda
+C 0x0350 DE = la tabla
+C 0x0351 HL = A...
+C 0x0354 ...* 2
+C 0x0355 + la tabla
+C 0x0356 la palabra en DE...
+C 0x0359 ...y a HL
+C 0x035A DE como estaba
+C 0x03B5 el registro del PSG
+C 0x03B7 A se guarda
+C 0x03B9 el valor
+C 0x03BB A como estaba
+C 0x03F5 el byte se guarda
+C 0x03F6 la direccion de escritura
+C 0x03F9 el puerto de datos del VDP
+C 0x03FE el byte a la VRAM
+C 0x0473 RG1SAV: la copia de R#1
+C 0x0476 bit 6: pantalla encendida
+C 0x0479 R#1
+C 0x047F la copia de R#1
+C 0x0482 sin el bit 6
+C 0x0485 R#1
+C 0x048A sin sprites
+C 0x04F3 rojo y azul
+C 0x04F5 verde
+C 0x04F7 el numero de color se guarda
+C 0x04F8 al VDP
+C 0x04FC el color siguiente
+C 0x04FD 16 colores
+C 0x0520 el numero de color
+C 0x0522 0xFF: fin
+C 0x0525 rojo y azul
+C 0x0527 verde
+C 0x0529 al VDP
+C 0x0557 el segundo punto del byte
+C 0x0559 el byte siguiente
+C 0x055A 4 bytes por fila
+C 0x055C DE = el destino que sigue
+C 0x055E la fila siguiente de la letra
+C 0x0560 8 filas
+C 0x0583 las filas que quedan
+C 0x0584 4 bytes: 8 puntos
+C 0x0587 una fila a la VRAM
+C 0x058B 128 bytes: la linea de abajo
+C 0x0591 8 filas
+C 0x0595 la x...
+C 0x0596 ...8 puntos mas
+C 0x0599 sin pasar de 255: ya esta
+C 0x059A si no, la y...
+C 0x059B ...8 lineas mas
+C 0x0609 que acabe la orden anterior
+C 0x0612 R#17 = 36 con autoincremento
+C 0x061D DX = H
+C 0x0622 DY = L...
+C 0x0624 ...y la pagina
+C 0x0629 H = largo, L = color
+C 0x062F NY (lado largo) = largo - 1
+C 0x065E se guardan HL, DE, BC
+C 0x0661 la linea
+C 0x0665 de vuelta
+C 0x0668 se guardan HL, DE, BC
+C 0x066B la linea
+C 0x066F de vuelta
+C 0x078F A (operacion y color) a A'
+C 0x0790 que acabe la orden anterior
+C 0x0799 R#17 = 36 con autoincremento
+C 0x07A4 DX = H
+C 0x07A9 DY = L
+C 0x07AB y su parte alta: la pagina D
+C 0x07AD H = ancho, L = alto
+C 0x07AE NX (0: 256)
+C 0x0C33 DE se guarda
+C 0x0C35 la direccion de escritura
+C 0x0C38 D = bytes de la ultima vuelta (C)
+C 0x0C3A C = 0: B vueltas enteras
+C 0x0C3D si no, una mas
+C 0x0C43 el byte a la VRAM
+C 0x0C45 una vuelta de D bytes (0 = 256)
+C 0x0C48 B vueltas
+C 0x0C4F un cuadro menos
+C 0x0C53 Z si llego a cero
+C 0x0C97 los subslots que quedan
+C 0x0C98 prueba el subslot A
+C 0x0C9C acarreo: este es
+C 0x0C9D el subslot siguiente (bits 2-3)
+C 0x0CE9 los dos bytes iguales...
+C 0x0CED ...y los dos el numero del banco
+C 0x0CF0 acarreo: la marca esta
+C 0x0CF7 el banco C en 0x8000, escribible
+C 0x0CFB HL = el numero del banco en los dos bytes
+C 0x0CFD la marca en 0x9000-0x9003
+C 0x0D04 el banco siguiente
+C 0x0D05 8 bancos
+C 0x0D0D modo 0x20: los registros de banco mandan
+C 0x0D13 el banco C en 0x8000
+C 0x0D16 y la RAM escribible otra vez
+C 0x0D95 el nibble alto...
+C 0x0D9A ...con el paso
+C 0x0D9D otra vez arriba
+C 0x0DA2 el nibble bajo...
+C 0x0DA3 ...con el paso
+C 0x0DA6 los dos juntos
+C 0x0E67 2 bytes por color
+C 0x0E6E rojo y azul
+C 0x0E70 verde
+C 0x0E7B rojo y azul
+C 0x0E7D verde
+C 0x0E80 a la copia de la paleta
+C 0x0E84 el color siguiente
+C 0x0E85 16 colores
+C 0x0E88 el numero de color
+C 0x0E8A 0xFF: fin
+C 0x0E8D rojo y azul
+C 0x0E8F verde
+C 0x0E91 a la copia
+C 0x0EDC DE = la posicion (bytes 0-1)
+C 0x0EE0 BC = los colores (bytes 2-3)
+C 0x0EE4 byte 4: L alterno (lineas de la ventana)
+C 0x0EE9 byte 5: H alterno (desplazamiento y)
+C 0x0EEE byte 6: C alterno
+C 0x0EF3 byte 7: B alterno
+C 0x0EF8 bytes 8-9: HL = el texto
+C 0x10F6 + la esquina x
+C 0x10F8 la y...
+C 0x10F9 ...+ la esquina y
+C 0x1296 0xFA
+C 0x1299 0xFB
+C 0x129C 0xFC
+C 0x129F 0xFD: Z si lo es
+C 0x1372 que retrato habla
+C 0x1376 1
+C 0x1379 2
+C 0x137C 3
+C 0x137F 4
+C 0x13A2 retrato 2: abierta o cerrada
+C 0x13A5 donde va la boca
+C 0x13A8 la pieza (0x20, 0xD0)...
+C 0x13AB ...de 16 x 16
+C 0x13AE ...de la pagina 2
+C 0x13B4 boca cerrada
+C 0x13B7 la pieza (0x30, 0xD0)
+C 0x13C3 la esquina del retrato 2
+C 0x13C8 + 16 en x
+C 0x13CC + 48 en y
+C 0x14CF 0xC045: tipo
+C 0x14D3 0xC046: colores
+C 0x14D7 0xC047: la fuente
+C 0x14E2 tipo 0
+C 0x14E6 colores = C
+C 0x1515 todo se guarda
+C 0x151A el estilo de 0xC045-0xC047 a B, C, H
+C 0x1527 pinta la letra
+C 0x1557 las filas que quedan
+C 0x155A la fila de 1 bit
+C 0x155C 4 bytes de 2 puntos
+C 0x155E la tinta (C)
+C 0x155F el punto de la izquierda
+C 0x1563 apagado: el fondo (el C alterno)
+C 0x1566 el nibble entra en (HL)
+C 0x1569 el segundo punto
+C 0x1570 el segundo nibble
+C 0x1572 el byte siguiente
+C 0x1576 la fila siguiente de la letra
+C 0x157F las filas que quedan
+C 0x1580 4 bytes: 8 puntos
+C 0x1583 la fila a la VRAM
+C 0x1587 128 bytes: la linea de abajo
+C 0x159E B = el ancho
+C 0x15A2 H = la fila de la pasada
+C 0x15A6 L = la x de la esquina
+C 0x15F2 sin alto: todo vale
+C 0x15F8 la y...
+C 0x15FC ...menos la de arriba del recuadro
+C 0x1600 dentro del alto?
+C 0x1603 fuera: sin acarreo
+C 0x1607 dentro: acarreo
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0218 0xC016 cuenta_hl = HL (cuenta de cuadros que baja (espera_hl))
 C 0x021F 0xC0D5 cuadros_contados = HL (cuadros desde pon_cuenta_a_cero)
@@ -537,7 +854,6 @@ C 0x02F4 0xC037 pidiendo_sonido = A (1 mientras pide_sonido habla con el control
 C 0x0316 0xC037 pidiendo_sonido = A (1 mientras pide_sonido habla con el controlador)
 C 0x05C9 0xC02B pagina_linea = A (la pagina (y alto de Y) de las LINE)
 C 0x0606 0xC02B pagina_linea = A (la pagina (y alto de Y) de las LINE)
-C 0x0624 A = 0xC02B pagina_linea (la pagina (y alto de Y) de las LINE)
 C 0x07F3 A = 0xDD03 slot_pagina2 (el slot puesto en la pagina 2)
 C 0x0805 A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 C 0x080B A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
@@ -566,9 +882,13 @@ C 0x095C 0xC034 destino_virtual = HL (la direccion virtual en el cartucho (lee_a
 C 0x0A88 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x0A92 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x0A9B A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x0B5D 0xD700 bufer_sector = A (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+C 0x0B78 A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 C 0x0BC6 0xC901 fundido_paso = HL (cuadros por paso (12) y paso del fundido de paleta_tope)
 C 0x0BCB HL apunta a 0xC901 fundido_paso (cuadros por paso (12) y paso del fundido de paleta_tope)
 C 0x0BDF HL apunta a 0xC901 fundido_paso (cuadros por paso (12) y paso del fundido de paleta_tope)
+C 0x0C4C HL = 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
+C 0x0C50 0xC807 cuenta_c807 = HL (cuenta de 16 bits que baja (cuenta_c807))
 C 0x0C58 0xC800 estado = A (estado del titulo)
 C 0x0C5B HL apunta a 0xC800 estado (estado del titulo)
 C 0x0C62 0xC804 paso_estado = A (contador del estado)
@@ -612,6 +932,7 @@ C 0x0E57 HL apunta a 0xC343 copia_paleta (copia de la paleta (16 colores x 2 byt
 C 0x0E68 HL apunta a 0xC343 copia_paleta (copia de la paleta (16 colores x 2 bytes) que usan los fundidos)
 C 0x0EFD 0xC0A2 texto_ptr = HL (por donde va el texto que se escribe)
 C 0x0F08 0xC0B5 texto_fondo = A (color (y operacion) del fondo de la ventana)
+C 0x0F0C 0xC0C8 fuente_texto = A (de donde sale la fuente del texto)
 C 0x0F1E A = 0xC0A7 ventana_xy+1 (la esquina de la ventana de texto (x, y))
 C 0x0F38 0xC0B7 texto_pagina = A (la pagina de la VRAM donde se escribe)
 C 0x0F3B 0xC91D repite_orden = A (1: la orden de texto se repite el cuadro siguiente)
@@ -632,6 +953,7 @@ C 0x1049 A = 0xC0A7 ventana_xy+1 (la esquina de la ventana de texto (x, y))
 C 0x104D A = 0xC0AB ventana_desp+1 (columna y linea de la ventana en uso)
 C 0x1051 0xC0A5 texto_cursor+1 = A (donde va la letra siguiente (x, y en puntos))
 C 0x1056 0xC0B2 texto_pausa = A (cuadros entre letras)
+C 0x105B 0xC0C8 fuente_texto = A (de donde sale la fuente del texto)
 C 0x106D A = 0xC0AB ventana_desp+1 (columna y linea de la ventana en uso)
 C 0x1071 A = 0xC0A7 ventana_xy+1 (la esquina de la ventana de texto (x, y))
 C 0x1076 A = 0xC0AA ventana_desp (columna y linea de la ventana en uso)
@@ -652,6 +974,7 @@ C 0x1112 A = 0xC0A7 ventana_xy+1 (la esquina de la ventana de texto (x, y))
 C 0x1118 A = 0xC0A9 ventana_abajo (la y de abajo de la ventana)
 C 0x1124 A = 0xC0CE texto_separa (puntos de mas entre letras)
 C 0x1131 A = 0xC0A6 ventana_xy (la esquina de la ventana de texto (x, y))
+C 0x1138 0xC94E retrato_habla = A (que retrato mueve la boca (0: ninguno, 1-4))
 C 0x1140 0xC0AA ventana_desp = DE (columna y linea de la ventana en uso)
 C 0x1144 0xC0AC linea_fija = DE (si no es 0, las lineas no avanzan de una en una)
 C 0x1153 0xC0B1 texto_modo = A (0 letra a letra; 1 y 2 todo seguido)
@@ -686,8 +1009,7 @@ C 0x1228 HL = 0xC0A2 texto_ptr (por donde va el texto que se escribe)
 C 0x1234 A = 0xC0B2 texto_pausa (cuadros entre letras)
 C 0x1237 0xC0B4 texto_espera = A (cuadros que quedan hasta la letra siguiente)
 C 0x123C 0xC91D repite_orden = A (1: la orden de texto se repite el cuadro siguiente)
-C 0x1244 HL = 0xC0A2 texto_ptr (por donde va el texto que se escribe)
-C 0x1250 A = 0xC0A5 texto_cursor+1 (donde va la letra siguiente (x, y en puntos))
+C 0x1241 0xC0B8 letra_flag = A (0 al poner cada letra)
 C 0x1254 0xC0A5 texto_cursor+1 = A (donde va la letra siguiente (x, y en puntos))
 C 0x127A 0xC0A5 texto_cursor+1 = A (donde va la letra siguiente (x, y en puntos))
 C 0x127E A = 0xC0AD ventana_alto (alto fijo de la ventana (0: el de 0xC0A9))
@@ -696,16 +1018,81 @@ C 0x128C A = 0xC0A9 ventana_abajo (la y de abajo de la ventana)
 C 0x1290 A = 0xC0A5 texto_cursor+1 (donde va la letra siguiente (x, y en puntos))
 C 0x12A4 A = 0xC0AE letra (la letra que se pone)
 C 0x12BC A = 0xC0AE letra (la letra que se pone)
-C 0x12C6 A = 0xC0B7 texto_pagina (la pagina de la VRAM donde se escribe)
 C 0x12D4 A = 0xC0A4 texto_cursor (donde va la letra siguiente (x, y en puntos))
 C 0x12DB A = 0xC0CE texto_separa (puntos de mas entre letras)
 C 0x12E4 DE = 0xC0A4 texto_cursor (donde va la letra siguiente (x, y en puntos))
 C 0x12ED A = 0xC0A6 ventana_xy (la esquina de la ventana de texto (x, y))
 C 0x12FA A = 0xC0B5 texto_fondo (color (y operacion) del fondo de la ventana)
 C 0x1301 A = 0xC0AE letra (la letra que se pone)
+C 0x130E A = 0xC0C8 fuente_texto (de donde sale la fuente del texto)
+C 0x1314 0xC0C5 sonido_letras = A (el sonido que acompana a las letras (0: ninguno))
+C 0x1318 A = 0xC0C5 sonido_letras (el sonido que acompana a las letras (0: ninguno))
 C 0x1321 A = 0xC0AE letra (la letra que se pone)
+C 0x135C A = 0xC94E retrato_habla (que retrato mueve la boca (0: ninguno, 1-4))
 C 0x1361 A = 0xC0AE letra (la letra que se pone)
+C 0x13F1 DE = 0xC975 retrato3_xy (la esquina del retrato 3)
+C 0x141F DE = 0xC977 retrato4_xy (la esquina del retrato 4)
+C 0x1446 0xC044 fuente_alta = A (de donde sale la fuente al pintar una letra (H de letra_con_fuente))
 C 0x145A 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x1461 A = 0xC044 fuente_alta (de donde sale la fuente al pintar una letra (H de letra_con_fuente))
+C 0x146E A = 0xC986 fuente_doble (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)
+C 0x1494 BC = 0xC987 segunda_fuente (donde esta la segunda fuente)
+C 0x151E A = 0xC046 estilo_colores (colores de la cadena)
+C 0x1522 A = 0xC047 estilo_fuente (fuente de la cadena)
+C 0x1591 0xC95A disolv_esquina = HL (la esquina del recuadro de la disolvencia (x, y))
+C 0x1594 0xC95C disolv_tamano = DE (ancho y alto de la disolvencia)
+C 0x159A 0xC95E disolv_pasadas = A (pasadas que quedan)
+C 0x15AF 0xC960 disolv_salto = A (el salto revuelto entre puntos)
 C 0x160D 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x1633 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x1BDB 0xC966 vent_fuente = IX (efecto de ventana: el punto de la fuente)
+C 0x1BDF 0xC968 vent_destino = HL (efecto de ventana: el punto del destino)
+C 0x1BE2 0xC96A vent_final = DE (efecto de ventana: el tamano al acabar)
+C 0x1BE6 0xC96C vent_tamano = BC (efecto de ventana: el tamano de ahora)
+C 0x1BEA 0xC96E vent_espera = IY (efecto de ventana: cuadros entre pasos)
+C 0x1BEE 0xC970 vent_modo = A (efecto de ventana: 0 crece, 1 mengua, 2 baja)
+C 0x1BF1 A = 0xC96E vent_espera (efecto de ventana: cuadros entre pasos)
+C 0x1BF4 0xC972 vent_cuenta = A (efecto de ventana: cuadros que quedan para el paso)
+C 0x1BF9 0xC971 vent_marcha = A (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
+C 0x1BFD A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
+C 0x1C02 HL apunta a 0xC972 vent_cuenta (efecto de ventana: cuadros que quedan para el paso)
+C 0x1C0B A = 0xC96E vent_espera (efecto de ventana: cuadros entre pasos)
+C 0x1C0F A = 0xC970 vent_modo (efecto de ventana: 0 crece, 1 mengua, 2 baja)
+C 0x1C20 A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
+C 0x1C37 A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
+C 0x1C43 HL = 0xC966 vent_fuente (efecto de ventana: el punto de la fuente)
+C 0x1C46 DE = 0xC968 vent_destino (efecto de ventana: el punto del destino)
+C 0x1C4A BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
+C 0x1C56 A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+C 0x1C61 0xC971 vent_marcha = A (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
+C 0x1C64 HL = 0xC966 vent_fuente (efecto de ventana: el punto de la fuente)
+C 0x1C69 DE = 0xC968 vent_destino (efecto de ventana: el punto del destino)
+C 0x1C6F BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
+C 0x1C75 A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+C 0x1C7B A = 0xC969 vent_destino+1 (efecto de ventana: el punto del destino)
+C 0x1C84 0xC971 vent_marcha = A (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
+C 0x1C8F A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
+C 0x1C96 A = 0xC96D vent_tamano+1 (efecto de ventana: el tamano de ahora)
+C 0x1C9E HL = 0xC966 vent_fuente (efecto de ventana: el punto de la fuente)
+C 0x1CA1 DE = 0xC968 vent_destino (efecto de ventana: el punto del destino)
+C 0x1CA5 BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
+C 0x1CAD A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+C 0x1CB8 0xC971 vent_marcha = A (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
+C 0x1CBB HL = 0xC966 vent_fuente (efecto de ventana: el punto de la fuente)
+C 0x1CBE DE = 0xC968 vent_destino (efecto de ventana: el punto del destino)
+C 0x1CC2 BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
+C 0x1CC8 A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+C 0x1CD1 HL apunta a 0xC968 vent_destino (efecto de ventana: el punto del destino)
+C 0x1CD8 A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
+C 0x1CE4 HL = 0xC966 vent_fuente (efecto de ventana: el punto de la fuente)
+C 0x1CE7 DE = 0xC968 vent_destino (efecto de ventana: el punto del destino)
+C 0x1CEB BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
+C 0x1CF7 A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+C 0x1D02 0xC971 vent_marcha = A (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
+C 0x1D05 HL = 0xC966 vent_fuente (efecto de ventana: el punto de la fuente)
+C 0x1D0A DE = 0xC968 vent_destino (efecto de ventana: el punto del destino)
+C 0x1D10 BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
+C 0x1D16 A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+C 0x1D1C A = 0xC968 vent_destino (efecto de ventana: el punto del destino)
+C 0x1D1F HL apunta a 0xC96A vent_final (efecto de ventana: el tamano al acabar)
 # --- fin de variables.py ---

@@ -27,10 +27,10 @@ L_2000:
 	call L_2055		;2017
 	call 009d2h		;201a   ; -> nucleo espera_256_ganchos
 	xor a			;201d
-	ld (0c986h),a		;201e
+	ld (0c986h),a		;201e   ; 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)
 	ld (0c028h),a		;2021
 	ld (0c219h),a		;2024   ; 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
-	ld (0c94eh),a		;2027
+	ld (0c94eh),a		;2027   ; 0xC94E retrato_habla = A (que retrato mueve la boca (0: ninguno, 1-4))
 	di			;202a
 	ld hl,0208ch		;202b
 	ld (00039h),hl		;202e
@@ -145,7 +145,7 @@ DATA_2115:
 
 
 L_2127:
-	ld a,(0c801h)		;2127
+	ld a,(0c801h)		;2127   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;212a   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -165,7 +165,7 @@ L_2131:
 L_2139:
 	jp 00c5bh		;2139   ; -> nucleo estado_siguiente
 L_213C:
-	ld a,(0c801h)		;213c
+	ld a,(0c801h)		;213c   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;213f   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -181,11 +181,11 @@ DATA_2142:
 L_2148:
 	call L_22C5		;2148
 	ld a,001h		;214b
-	ld (0c807h),a		;214d
+	ld (0c807h),a		;214d   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;2150   ; -> nucleo subestado_siguiente
 L_2153:
 	call L_2373		;2153
-	ld hl,0c807h		;2156
+	ld hl,0c807h		;2156   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2159
 	ret nz			;215a
 	ld hl,02175h		;215b
@@ -194,7 +194,7 @@ L_2153:
 	jp 00c66h		;2164   ; -> nucleo subestado_siguiente
 L_2167:
 	call L_2373		;2167
-	ld a,(0ca10h)		;216a
+	ld a,(0ca10h)		;216a   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;216d
 	ret nz			;216e
 	call L_22FE		;216f
@@ -211,7 +211,7 @@ DATA_2175:
 
 
 L_217F:
-	ld a,(0c801h)		;217f
+	ld a,(0c801h)		;217f   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2182   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -227,23 +227,23 @@ DATA_2185:
 L_218B:
 	call L_2405		;218b
 	ld a,001h		;218e
-	ld (0c807h),a		;2190
+	ld (0c807h),a		;2190   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;2193   ; -> nucleo subestado_siguiente
 L_2196:
-	ld hl,0c807h		;2196
+	ld hl,0c807h		;2196   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2199
 	ret nz			;219a
 	ld hl,02f47h		;219b
 	call 00efdh		;219e   ; -> nucleo texto_cambia
 	jp 00c66h		;21a1   ; -> nucleo subestado_siguiente
 L_21A4:
-	ld a,(0ca10h)		;21a4
+	ld a,(0ca10h)		;21a4   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;21a7
 	ret nz			;21a8
 	call L_242E		;21a9
 	jp 00c5bh		;21ac   ; -> nucleo estado_siguiente
 L_21AF:
-	ld a,(0c801h)		;21af
+	ld a,(0c801h)		;21af   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;21b2   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -259,23 +259,23 @@ DATA_21B5:
 L_21BB:
 	call L_2440		;21bb
 	ld a,001h		;21be
-	ld (0c807h),a		;21c0
+	ld (0c807h),a		;21c0   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;21c3   ; -> nucleo subestado_siguiente
 L_21C6:
-	ld hl,0c807h		;21c6
+	ld hl,0c807h		;21c6   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;21c9
 	ret nz			;21ca
 	ld hl,0318fh		;21cb
 	call 00efdh		;21ce   ; -> nucleo texto_cambia
 	jp 00c66h		;21d1   ; -> nucleo subestado_siguiente
 L_21D4:
-	ld a,(0ca10h)		;21d4
+	ld a,(0ca10h)		;21d4   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;21d7
 	ret nz			;21d8
 	call L_2469		;21d9
 	jp 00c5bh		;21dc   ; -> nucleo estado_siguiente
 L_21DF:
-	ld a,(0c801h)		;21df
+	ld a,(0c801h)		;21df   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;21e2   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -291,11 +291,11 @@ DATA_21E5:
 L_21EB:
 	call L_22E0		;21eb
 	ld a,001h		;21ee
-	ld (0c807h),a		;21f0
+	ld (0c807h),a		;21f0   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;21f3   ; -> nucleo subestado_siguiente
 L_21F6:
 	call L_2373		;21f6
-	ld hl,0c807h		;21f9
+	ld hl,0c807h		;21f9   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;21fc
 	ret nz			;21fd
 	ld hl,03223h		;21fe
@@ -303,7 +303,7 @@ L_21F6:
 	jp 00c66h		;2204   ; -> nucleo subestado_siguiente
 L_2207:
 	call L_2373		;2207
-	ld a,(0ca10h)		;220a
+	ld a,(0ca10h)		;220a   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;220d
 	ret nz			;220e
 	call L_22FE		;220f
@@ -358,7 +358,7 @@ DATA_2278:
 
 
 L_228C:
-	ld a,(0c801h)		;228c
+	ld a,(0c801h)		;228c   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;228f   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -376,15 +376,15 @@ L_2296:
 	call 002f0h		;2298   ; -> nucleo pide_sonido
 	call L_247B		;229b
 	ld a,0b4h		;229e
-	ld (0c807h),a		;22a0
+	ld (0c807h),a		;22a0   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;22a3   ; -> nucleo subestado_siguiente
 L_22A6:
-	ld hl,0c807h		;22a6
+	ld hl,0c807h		;22a6   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;22a9
 	ret nz			;22aa
 	jp 00c5bh		;22ab   ; -> nucleo estado_siguiente
 L_22AE:
-	ld a,(0c801h)		;22ae
+	ld a,(0c801h)		;22ae   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;22b1   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -515,7 +515,7 @@ L_23AF:
 	ld (0c809h),hl		;23b7
 	ret			;23ba
 L_23BB:
-	ld (0d700h),a		;23bb
+	ld (0d700h),a		;23bb   ; 0xD700 bufer_sector = A (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld d,000h		;23be
 	cp 002h		;23c0
 	jr nz,L_23C6		;23c2
@@ -548,7 +548,7 @@ L_23E5:
 	call L_23EB		;23e7
 	ret			;23ea
 L_23EB:
-	ld a,(0d700h)		;23eb
+	ld a,(0d700h)		;23eb   ; A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	dec a			;23ee
 	jr z,L_23F9		;23ef
 	dec a			;23f1
@@ -897,7 +897,7 @@ L_268C:
 	ld c,000h		;269e
 	ld h,001h		;26a0
 	ld a,(0c97eh)		;26a2
-	call 01444h		;26a5   ; -> nucleo L_1444
+	call 01444h		;26a5   ; -> nucleo letra_con_fuente
 	ld a,(0c97dh)		;26a8
 	add a,008h		;26ab
 	ld (0c97dh),a		;26ad
@@ -1136,7 +1136,7 @@ DATA_26C2:
 
 L_33CD:
 	ld hl,033d3h		;33cd
-	jp 0161dh		;33d0   ; -> nucleo L_161D
+	jp 0161dh		;33d0   ; -> nucleo fuente_a_ram
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x33d3..0x35bb  (488 bytes)
@@ -1180,13 +1180,13 @@ DATA_33D3:
 
 L_35BB:
 	ld a,001h		;35bb
-	ld (0c986h),a		;35bd
+	ld (0c986h),a		;35bd   ; 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)
 	ld hl,032fch		;35c0
-	ld (0c987h),hl		;35c3
+	ld (0c987h),hl		;35c3   ; 0xC987 segunda_fuente = HL (donde esta la segunda fuente)
 	ret			;35c6
 L_35C7:
 	xor a			;35c7
-	ld (0c986h),a		;35c8
+	ld (0c986h),a		;35c8   ; 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)
 	ret			;35cb
 
 ; ----------------------------------------------------------------------

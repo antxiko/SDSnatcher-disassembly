@@ -44,7 +44,7 @@ L_2000:
 	ld (0c93eh),a		;2043
 	ld (0c90ch),a		;2046
 	ld (0c900h),a		;2049
-	ld (0c94eh),a		;204c
+	ld (0c94eh),a		;204c   ; 0xC94E retrato_habla = A (que retrato mueve la boca (0: ninguno, 1-4))
 L_204F:
 	call L_314C		;204f
 	jr L_204F		;2052
@@ -53,15 +53,15 @@ L_2054:
 	call L_2126		;2057
 	call L_2170		;205a
 	call 009d2h		;205d   ; -> nucleo espera_256_ganchos
-	call 01625h		;2060   ; -> nucleo L_1625
+	call 01625h		;2060   ; -> nucleo fuente_a_7280
 	call 00eb0h		;2063   ; -> nucleo paleta_eb7
 	ld hl,04c44h		;2066
 	ld bc,0681ch		;2069
 	ld de,00302h		;206c
-	call 0142ch		;206f   ; -> nucleo L_142C
+	call 0142ch		;206f   ; -> nucleo ventana
 	ld hl,02080h		;2072
 	ld bc,00102h		;2075
-	call 014b8h		;2078   ; -> nucleo L_14B8
+	call 014b8h		;2078   ; -> nucleo cadena
 	call 00473h		;207b   ; -> nucleo pantalla_on
 L_207E:
 	jr L_207E		;207e
@@ -406,7 +406,7 @@ L_22A1:
 	ld (0c1b5h),a		;22dc
 	call L_23D7		;22df
 	call L_23E9		;22e2
-	call 0160bh		;22e5   ; -> nucleo L_160B
+	call 0160bh		;22e5   ; -> nucleo fuente_a_vram
 	ld de,0d700h		;22e8   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld c,01ah		;22eb
 	call 0f37dh		;22ed   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -544,7 +544,7 @@ L_23E9:
 	jp 003e1h		;241d   ; -> nucleo ram_a_vram
 L_2420:
 	ld hl,02426h		;2420
-	jp 0161dh		;2423   ; -> nucleo L_161D
+	jp 0161dh		;2423   ; -> nucleo fuente_a_ram
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x2426..0x26a6  (640 bytes)
@@ -597,7 +597,7 @@ DATA_2426:
 
 L_26A6:
 	ld hl,026ach		;26a6
-	jp 0161dh		;26a9   ; -> nucleo L_161D
+	jp 0161dh		;26a9   ; -> nucleo fuente_a_ram
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x26ac..0x28bc  (528 bytes)
@@ -643,7 +643,7 @@ DATA_26AC:
 
 L_28BC:
 	ld hl,028c2h		;28bc
-	jp 0161dh		;28bf   ; -> nucleo L_161D
+	jp 0161dh		;28bf   ; -> nucleo fuente_a_ram
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x28c2..0x28e2  (32 bytes)
@@ -1204,11 +1204,11 @@ L_2F3F:
 	ld bc,00008h		;2f63
 	ldir		;2f66
 	ld hl,02fe1h		;2f68
-	call 014abh		;2f6b   ; -> nucleo L_14AB
+	call 014abh		;2f6b   ; -> nucleo cadena_1
 	ld hl,02ff3h		;2f6e
-	call 014b0h		;2f71   ; -> nucleo L_14B0
+	call 014b0h		;2f71   ; -> nucleo cadena_2
 	ld hl,03015h		;2f74
-	call 014b5h		;2f77   ; -> nucleo L_14B5
+	call 014b5h		;2f77   ; -> nucleo cadena_3
 	call 00473h		;2f7a   ; -> nucleo pantalla_on
 	ld c,001h		;2f7d
 	ld de,07707h		;2f7f
@@ -1361,22 +1361,22 @@ L_30E6:
 	call 00644h		;30fd   ; -> nucleo marco
 	ld hl,03136h		;3100
 	ld bc,00102h		;3103
-	call 014b8h		;3106   ; -> nucleo L_14B8
+	call 014b8h		;3106   ; -> nucleo cadena
 	ld hl,03140h		;3109
 	ld bc,00f02h		;310c
-	call 014b8h		;310f   ; -> nucleo L_14B8
+	call 014b8h		;310f   ; -> nucleo cadena
 	ret			;3112
 L_3113:
 	ld a,(0c939h)		;3113
 	ld hl,03132h		;3116
 	call 0033dh		;3119   ; -> nucleo palabra_de_tabla
 	ld bc,00f02h		;311c
-	call 014b8h		;311f   ; -> nucleo L_14B8
+	call 014b8h		;311f   ; -> nucleo cadena
 	ld a,(0c938h)		;3122
 	ld hl,03132h		;3125
 	call 0033dh		;3128   ; -> nucleo palabra_de_tabla
 	ld bc,00102h		;312b
-	call 014b8h		;312e   ; -> nucleo L_14B8
+	call 014b8h		;312e   ; -> nucleo cadena
 	ret			;3131
 
 ; ----------------------------------------------------------------------
@@ -1466,10 +1466,10 @@ L_31E1:
 	or a			;31e4
 	ret nz			;31e5
 	ld a,001h		;31e6
-	ld (0c807h),a		;31e8
+	ld (0c807h),a		;31e8   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;31eb   ; -> nucleo subestado_siguiente
 L_31EE:
-	ld hl,0c807h		;31ee
+	ld hl,0c807h		;31ee   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;31f1
 	ret nz			;31f2
 	ld a,006h		;31f3
@@ -1492,7 +1492,7 @@ DATA_3204:
 
 L_3214:
 	ld a,01eh		;3214
-	ld (0c807h),a		;3216
+	ld (0c807h),a		;3216   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;3219   ; -> nucleo subestado_siguiente
 L_321C:
 	call L_3ABE		;321c
@@ -1509,20 +1509,20 @@ L_3236:
 	and a			;3239
 	jp nz,L_3AF3		;323a
 	ld a,001h		;323d
-	ld (0c807h),a		;323f
+	ld (0c807h),a		;323f   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;3242   ; -> nucleo subestado_siguiente
 L_3245:
 	call L_3AF3		;3245
-	ld hl,0c807h		;3248
+	ld hl,0c807h		;3248   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;324b
 	ret nz			;324c
 	call L_3B39		;324d
 	call 00450h		;3250   ; -> nucleo limpia_pantalla
 	ld a,001h		;3253
-	ld (0c807h),a		;3255
+	ld (0c807h),a		;3255   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;3258   ; -> nucleo subestado_siguiente
 L_325B:
-	ld hl,0c807h		;325b
+	ld hl,0c807h		;325b   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;325e
 	ret nz			;325f
 	call 00eb0h		;3260   ; -> nucleo paleta_eb7
@@ -1538,20 +1538,20 @@ L_3272:
 	ld a,0f5h		;3277
 	call 002f0h		;3279   ; -> nucleo pide_sonido
 	ld a,078h		;327c
-	ld (0c807h),a		;327e
+	ld (0c807h),a		;327e   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;3281   ; -> nucleo subestado_siguiente
 L_3284:
-	ld hl,0c807h		;3284
+	ld hl,0c807h		;3284   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3287
 	ret nz			;3288
 	ld a,006h		;3289
 	call 00d20h		;328b   ; -> nucleo fundido_salida
 	call 00450h		;328e   ; -> nucleo limpia_pantalla
 	ld a,078h		;3291
-	ld (0c807h),a		;3293
+	ld (0c807h),a		;3293   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;3296   ; -> nucleo subestado_siguiente
 L_3299:
-	ld hl,0c807h		;3299
+	ld hl,0c807h		;3299   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;329c
 	ret nz			;329d
 	call 002e1h		;329e   ; -> nucleo sonido_1
@@ -1592,10 +1592,10 @@ L_32D9:
 	or a			;32dc
 	ret nz			;32dd
 	ld a,001h		;32de
-	ld (0c807h),a		;32e0
+	ld (0c807h),a		;32e0   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;32e3   ; -> nucleo subestado_siguiente
 L_32E6:
-	ld hl,0c807h		;32e6
+	ld hl,0c807h		;32e6   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;32e9
 	ret nz			;32ea
 	jp 00c5bh		;32eb   ; -> nucleo estado_siguiente
@@ -1627,27 +1627,27 @@ L_330D:
 	or b			;3317
 	ret nz			;3318
 	ld a,001h		;3319
-	ld (0c807h),a		;331b
+	ld (0c807h),a		;331b   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;331e   ; -> nucleo subestado_siguiente
 L_3321:
 	call L_3BB3		;3321
-	ld hl,0c807h		;3324
+	ld hl,0c807h		;3324   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3327
 	ret nz			;3328
 	ld a,001h		;3329
-	ld (0c807h),a		;332b
+	ld (0c807h),a		;332b   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;332e   ; -> nucleo subestado_siguiente
 L_3331:
 	call L_3BB3		;3331
-	ld hl,0c807h		;3334
+	ld hl,0c807h		;3334   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3337
 	ret nz			;3338
 	call L_3CC6		;3339
 	ld a,014h		;333c
-	ld (0c807h),a		;333e
+	ld (0c807h),a		;333e   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;3341   ; -> nucleo subestado_siguiente
 L_3344:
-	ld hl,0c807h		;3344
+	ld hl,0c807h		;3344   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3347
 	ret nz			;3348
 	jp 00c5bh		;3349   ; -> nucleo estado_siguiente
@@ -1669,7 +1669,7 @@ L_3363:
 	and a			;3369
 	ret z			;336a
 	xor a			;336b
-	ld (0c807h),a		;336c
+	ld (0c807h),a		;336c   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;336f   ; -> nucleo subestado_siguiente
 L_3372:
 	call L_3D88		;3372
@@ -1677,10 +1677,10 @@ L_3372:
 	and a			;3378
 	ret z			;3379
 	ld a,01eh		;337a
-	ld (0c807h),a		;337c
+	ld (0c807h),a		;337c   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;337f   ; -> nucleo subestado_siguiente
 L_3382:
-	ld hl,0c807h		;3382
+	ld hl,0c807h		;3382   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3385
 	ret nz			;3386
 	jp 00c5bh		;3387   ; -> nucleo estado_siguiente
@@ -1740,10 +1740,10 @@ L_33E2:
 	ld hl,0c93ah		;33ea
 	inc (hl)			;33ed
 	ld a,00ah		;33ee
-	ld (0c807h),a		;33f0
+	ld (0c807h),a		;33f0   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;33f3   ; -> nucleo subestado_siguiente
 L_33F6:
-	ld hl,0c807h		;33f6
+	ld hl,0c807h		;33f6   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;33f9
 	ret nz			;33fa
 	jp 00c66h		;33fb   ; -> nucleo subestado_siguiente
@@ -1764,19 +1764,19 @@ L_33FE:
 	ret			;341a
 L_341B:
 	ld a,03ch		;341b
-	ld (0c807h),a		;341d
+	ld (0c807h),a		;341d   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;3420   ; -> nucleo subestado_siguiente
 L_3423:
-	ld hl,0c807h		;3423
+	ld hl,0c807h		;3423   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3426
 	ret nz			;3427
 	ld a,0f5h		;3428
 	call 002f0h		;342a   ; -> nucleo pide_sonido
 	ld a,06eh		;342d
-	ld (0c807h),a		;342f
+	ld (0c807h),a		;342f   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;3432   ; -> nucleo subestado_siguiente
 L_3435:
-	ld hl,0c807h		;3435
+	ld hl,0c807h		;3435   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3438
 	ret nz			;3439
 	ld a,008h		;343a
@@ -1786,10 +1786,10 @@ L_3435:
 	call 00233h		;3444   ; -> nucleo espera_n
 	call 002e1h		;3447   ; -> nucleo sonido_1
 	ld a,028h		;344a
-	ld (0c807h),a		;344c
+	ld (0c807h),a		;344c   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;344f   ; -> nucleo subestado_siguiente
 L_3452:
-	ld hl,0c807h		;3452
+	ld hl,0c807h		;3452   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3455
 	ret nz			;3456
 	ld a,001h		;3457
@@ -1932,7 +1932,7 @@ L_3548:
 	inc a			;357a
 	ld (0c941h),a		;357b
 	ld hl,00000h		;357e
-	ld (0c807h),hl		;3581
+	ld (0c807h),hl		;3581   ; 0xC807 cuenta_c807 = HL (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;3584   ; -> nucleo subestado_siguiente
 L_3587:
 	call L_35AF		;3587
@@ -1952,9 +1952,9 @@ L_3587:
 	ld (0c817h),a		;35ab
 	ret			;35ae
 L_35AF:
-	ld hl,(0c807h)		;35af
+	ld hl,(0c807h)		;35af   ; HL = 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	inc hl			;35b2
-	ld (0c807h),hl		;35b3
+	ld (0c807h),hl		;35b3   ; 0xC807 cuenta_c807 = HL (cuenta de 16 bits que baja (cuenta_c807))
 	ld de,00040h		;35b6
 	call 00b84h		;35b9   ; -> nucleo compara_hl_de
 	jr z,L_35EA		;35bc
@@ -2740,13 +2740,13 @@ L_3CDD:
 	call L_3D32		;3ced
 	call 00473h		;3cf0   ; -> nucleo pantalla_on
 	ld a,008h		;3cf3
-	ld (0c807h),a		;3cf5
+	ld (0c807h),a		;3cf5   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	xor a			;3cf8
 	ld (0c904h),a		;3cf9
 	ld (0c816h),a		;3cfc
 	ret			;3cff
 L_3D00:
-	ld hl,0c807h		;3d00
+	ld hl,0c807h		;3d00   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3d03
 	ret nz			;3d04
 	ld (hl),010h		;3d05
@@ -2812,7 +2812,7 @@ DATA_3D70:
 
 
 L_3D88:
-	ld hl,0c807h		;3d88
+	ld hl,0c807h		;3d88   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	inc (hl)			;3d8b
 	bit 0,(hl)		;3d8c
 	ret z			;3d8e
@@ -2943,12 +2943,12 @@ L_3EEA:
 	ret			;3f06
 L_3F07:
 	ld hl,0000ch		;3f07
-	ld (0c807h),hl		;3f0a
+	ld (0c807h),hl		;3f0a   ; 0xC807 cuenta_c807 = HL (cuenta de 16 bits que baja (cuenta_c807))
 	xor a			;3f0d
 	ld (0c804h),a		;3f0e   ; 0xC804 paso_estado = A (contador del estado)
 	ret			;3f11
 L_3F12:
-	ld hl,0c807h		;3f12
+	ld hl,0c807h		;3f12   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3f15
 	ret nz			;3f16
 	ld (hl),00ch		;3f17
@@ -4287,7 +4287,7 @@ L_484C:
 	call 0033dh		;487b   ; -> nucleo palabra_de_tabla
 	ld bc,00100h		;487e
 	ld a,001h		;4881
-	call 014c8h		;4883   ; -> nucleo L_14C8
+	call 014c8h		;4883   ; -> nucleo cadena_c
 	ld hl,02098h		;4886
 	ld de,02090h		;4889
 	ld bc,0c008h		;488c
@@ -4430,7 +4430,7 @@ L_4E25:
 	call 004a4h		;4e29   ; -> nucleo color_borde
 	call 00450h		;4e2c   ; -> nucleo limpia_pantalla
 	call 00eb0h		;4e2f   ; -> nucleo paleta_eb7
-	call 01631h		;4e32   ; -> nucleo L_1631
+	call 01631h		;4e32   ; -> nucleo fuente_pintada
 	call L_5096		;4e35
 	call L_505F		;4e38
 	ld hl,050bdh		;4e3b
@@ -4473,7 +4473,7 @@ L_4E8D:
 	call 00473h		;4e97   ; -> nucleo pantalla_on
 	jp 00c5bh		;4e9a   ; -> nucleo estado_siguiente
 L_4E9D:
-	ld hl,0c807h		;4e9d
+	ld hl,0c807h		;4e9d   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	inc (hl)			;4ea0
 	ld a,(0c819h)		;4ea1
 	push af			;4ea4
@@ -4495,7 +4495,7 @@ L_4EBC:
 	ld (0c81dh),a		;4ec3
 	ld (0c81eh),a		;4ec6
 	ld a,008h		;4ec9
-	ld (0c807h),a		;4ecb
+	ld (0c807h),a		;4ecb   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	call L_4ED4		;4ece
 	jp 00c5bh		;4ed1   ; -> nucleo estado_siguiente
 L_4ED4:
@@ -4563,7 +4563,7 @@ L_4F3D:
 	xor a			;4f49
 	call 01314h		;4f4a   ; -> nucleo L_1314
 	ld a,0b4h		;4f4d
-	ld (0c807h),a		;4f4f
+	ld (0c807h),a		;4f4f   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c5bh		;4f52   ; -> nucleo estado_siguiente
 L_4F55:
 	ld hl,0c820h		;4f55
@@ -4602,7 +4602,7 @@ DATA_4F78:
 
 
 L_4F8C:
-	ld hl,0c807h		;4f8c
+	ld hl,0c807h		;4f8c   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;4f8f
 	ret nz			;4f90
 	ld a,001h		;4f91
@@ -4623,7 +4623,7 @@ L_4FA5:
 	ret			;4fac
 L_4FAD:
 	ld hl,0d600h		;4fad
-	ld a,(0c807h)		;4fb0
+	ld a,(0c807h)		;4fb0   ; A = 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	and 020h		;4fb3
 	ld a,03ah		;4fb5
 	jr z,L_4FBB		;4fb7
@@ -5807,13 +5807,13 @@ DATA_57F0:
 
 L_633F:
 	ld a,001h		;633f
-	ld (0c986h),a		;6341
+	ld (0c986h),a		;6341   ; 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)
 	ld hl,06080h		;6344
-	ld (0c987h),hl		;6347
+	ld (0c987h),hl		;6347   ; 0xC987 segunda_fuente = HL (donde esta la segunda fuente)
 	ret			;634a
 L_634B:
 	xor a			;634b
-	ld (0c986h),a		;634c
+	ld (0c986h),a		;634c   ; 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)
 	ret			;634f
 
 ; ----------------------------------------------------------------------

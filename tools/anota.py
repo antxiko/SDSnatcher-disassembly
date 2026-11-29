@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Mete notas (lineas C/L/B/D de mkasm) en la parte a mano de src/<modulo>.notes, antes de
-la seccion de explica.py. Una C o L de la misma direccion que ya estuviera se sustituye.
+la seccion automatica de variables.py. Una C o L de la misma direccion que ya estuviera se sustituye.
 
 Uso: anota.py <modulo> < notas
 """
 import os
 import sys
 
-MARCA = "# --- explica.py:"
+MARCA = "# --- variables.py:"
 m = sys.argv[1]
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", m + ".notes")
 s = open(p, encoding="utf-8").read() if os.path.exists(p) else ""

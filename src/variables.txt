@@ -63,3 +63,33 @@
 0xC98A 2 nombre_ptr  por donde va el nombre (orden 0x04)
 0xCA10 1 texto_estado  0 sin texto, 1 escribiendo, 2 orden
 0xCC88 1 banco_leyendo  el banco del cartucho donde se lee (lee_al_cartucho)
+0xC044 1 fuente_alta  de donde sale la fuente al pintar una letra (H de letra_con_fuente)
+0xC045 1 estilo_tipo  tipo de letra de la cadena
+0xC046 1 estilo_colores  colores de la cadena
+0xC047 1 estilo_fuente  fuente de la cadena
+0xC0B8 1 letra_flag  0 al poner cada letra
+0xC0C4 1 boca_cuenta  letras desde que empezo a hablar (la boca cambia en cada una)
+0xC0C5 1 sonido_letras  el sonido que acompana a las letras (0: ninguno)
+0xC0C6 1 letras_sonido  letras escritas con sonido
+0xC0C8 1 fuente_texto  de donde sale la fuente del texto
+0xC807 2 cuenta_c807  cuenta de 16 bits que baja (cuenta_c807)
+0xC94E 1 retrato_habla  que retrato mueve la boca (0: ninguno, 1-4)
+0xC95A 2 disolv_esquina  la esquina del recuadro de la disolvencia (x, y)
+0xC95C 2 disolv_tamano  ancho y alto de la disolvencia
+0xC95E 1 disolv_pasadas  pasadas que quedan
+0xC95F 1 disolv_fila  la fila de la pasada (revuelta)
+0xC960 1 disolv_salto  el salto revuelto entre puntos
+0xC966 2 vent_fuente  efecto de ventana: el punto de la fuente
+0xC968 2 vent_destino  efecto de ventana: el punto del destino
+0xC96A 2 vent_final  efecto de ventana: el tamano al acabar
+0xC96C 2 vent_tamano  efecto de ventana: el tamano de ahora
+0xC96E 1 vent_espera  efecto de ventana: cuadros entre pasos
+0xC96F 1 vent_paginas  efecto de ventana: las paginas (fuente y destino)
+0xC970 1 vent_modo  efecto de ventana: 0 crece, 1 mengua, 2 baja
+0xC971 1 vent_marcha  efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso
+0xC972 1 vent_cuenta  efecto de ventana: cuadros que quedan para el paso
+0xC973 2 retrato2_xy  la esquina del retrato 2
+0xC975 2 retrato3_xy  la esquina del retrato 3
+0xC977 2 retrato4_xy  la esquina del retrato 4
+0xC986 1 fuente_doble  0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda
+0xC987 2 segunda_fuente  donde esta la segunda fuente

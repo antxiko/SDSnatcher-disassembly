@@ -29,8 +29,8 @@ L_2000:
 	call L_2070		;201d
 	call 009d2h		;2020   ; -> nucleo espera_256_ganchos
 	xor a			;2023
-	ld (0c986h),a		;2024
-	ld (0c94eh),a		;2027
+	ld (0c986h),a		;2024   ; 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)
+	ld (0c94eh),a		;2027   ; 0xC94E retrato_habla = A (que retrato mueve la boca (0: ninguno, 1-4))
 	ld (0c219h),a		;202a   ; 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
 	di			;202d
 	ld hl,022a0h		;202e
@@ -181,7 +181,7 @@ L_2121:
 	ld (0c1b5h),a		;215c
 	call L_2257		;215f
 	call L_2269		;2162
-	call 0160bh		;2165   ; -> nucleo L_160B
+	call 0160bh		;2165   ; -> nucleo fuente_a_vram
 	ld de,0d700h		;2168   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld c,01ah		;216b
 	call 0f37dh		;216d   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -389,7 +389,7 @@ L_2352:
 L_235A:
 	jp 00c5bh		;235a   ; -> nucleo estado_siguiente
 L_235D:
-	ld a,(0c801h)		;235d
+	ld a,(0c801h)		;235d   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2360   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -413,63 +413,63 @@ L_2382:
 	call 00f04h		;2388   ; -> nucleo texto_empieza
 	jp 00c66h		;238b   ; -> nucleo subestado_siguiente
 L_238E:
-	ld a,(0ca10h)		;238e
+	ld a,(0ca10h)		;238e   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2391
 	ret nz			;2392
 	ld hl,038b8h		;2393
 	call 00efdh		;2396   ; -> nucleo texto_cambia
 	jp 00c66h		;2399   ; -> nucleo subestado_siguiente
 L_239C:
-	ld a,(0ca10h)		;239c
+	ld a,(0ca10h)		;239c   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;239f
 	ret nz			;23a0
 	ld hl,038f2h		;23a1
 	call 00efdh		;23a4   ; -> nucleo texto_cambia
 	jp 00c66h		;23a7   ; -> nucleo subestado_siguiente
 L_23AA:
-	ld a,(0ca10h)		;23aa
+	ld a,(0ca10h)		;23aa   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;23ad
 	ret nz			;23ae
 	ld hl,03943h		;23af
 	call 00efdh		;23b2   ; -> nucleo texto_cambia
 	jp 00c66h		;23b5   ; -> nucleo subestado_siguiente
 L_23B8:
-	ld a,(0ca10h)		;23b8
+	ld a,(0ca10h)		;23b8   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;23bb
 	ret nz			;23bc
 	ld hl,0395dh		;23bd
 	call 00efdh		;23c0   ; -> nucleo texto_cambia
 	jp 00c66h		;23c3   ; -> nucleo subestado_siguiente
 L_23C6:
-	ld a,(0ca10h)		;23c6
+	ld a,(0ca10h)		;23c6   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;23c9
 	ret nz			;23ca
 	ld hl,03979h		;23cb
 	call 00efdh		;23ce   ; -> nucleo texto_cambia
 	jp 00c66h		;23d1   ; -> nucleo subestado_siguiente
 L_23D4:
-	ld a,(0ca10h)		;23d4
+	ld a,(0ca10h)		;23d4   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;23d7
 	ret nz			;23d8
 	ld hl,03999h		;23d9
 	call 00efdh		;23dc   ; -> nucleo texto_cambia
 	jp 00c66h		;23df   ; -> nucleo subestado_siguiente
 L_23E2:
-	ld a,(0ca10h)		;23e2
+	ld a,(0ca10h)		;23e2   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;23e5
 	ret nz			;23e6
 	ld hl,03a28h		;23e7
 	call 00efdh		;23ea   ; -> nucleo texto_cambia
 	jp 00c66h		;23ed   ; -> nucleo subestado_siguiente
 L_23F0:
-	ld a,(0ca10h)		;23f0
+	ld a,(0ca10h)		;23f0   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;23f3
 	ret nz			;23f4
 	ld hl,03a4fh		;23f5
 	call 00efdh		;23f8   ; -> nucleo texto_cambia
 	jp 00c66h		;23fb   ; -> nucleo subestado_siguiente
 L_23FE:
-	ld a,(0ca10h)		;23fe
+	ld a,(0ca10h)		;23fe   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2401
 	ret nz			;2402
 	call L_357D		;2403
@@ -486,7 +486,7 @@ DATA_2409:
 
 
 L_2413:
-	ld a,(0c801h)		;2413
+	ld a,(0c801h)		;2413   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2416   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -507,13 +507,13 @@ L_2425:
 	call 00efdh		;2428   ; -> nucleo texto_cambia
 	jp 00c66h		;242b   ; -> nucleo subestado_siguiente
 L_242E:
-	ld a,(0ca10h)		;242e
+	ld a,(0ca10h)		;242e   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2431
 	ret nz			;2432
 	call L_3051		;2433
 	jp 00c5bh		;2436   ; -> nucleo estado_siguiente
 L_2439:
-	ld a,(0c801h)		;2439
+	ld a,(0c801h)		;2439   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;243c   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -536,7 +536,7 @@ L_244D:
 	jp 00c66h		;2456   ; -> nucleo subestado_siguiente
 L_2459:
 	call L_33E7		;2459
-	ld a,(0ca10h)		;245c
+	ld a,(0ca10h)		;245c   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;245f
 	ret nz			;2460
 	ld hl,03c7bh		;2461
@@ -544,13 +544,13 @@ L_2459:
 	jp 00c66h		;2467   ; -> nucleo subestado_siguiente
 L_246A:
 	call L_33E7		;246a
-	ld a,(0ca10h)		;246d
+	ld a,(0ca10h)		;246d   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2470
 	ret nz			;2471
 	call L_358C		;2472
 	jp 00c5bh		;2475   ; -> nucleo estado_siguiente
 L_2478:
-	ld a,(0c801h)		;2478
+	ld a,(0c801h)		;2478   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;247b   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -571,20 +571,20 @@ L_248C:
 	call 00efdh		;248f   ; -> nucleo texto_cambia
 	jp 00c66h		;2492   ; -> nucleo subestado_siguiente
 L_2495:
-	ld a,(0ca10h)		;2495
+	ld a,(0ca10h)		;2495   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2498
 	ret nz			;2499
 	ld hl,03e62h		;249a
 	call 00efdh		;249d   ; -> nucleo texto_cambia
 	jp 00c66h		;24a0   ; -> nucleo subestado_siguiente
 L_24A3:
-	ld a,(0ca10h)		;24a3
+	ld a,(0ca10h)		;24a3   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;24a6
 	ret nz			;24a7
 	call L_3593		;24a8
 	jp 00c5bh		;24ab   ; -> nucleo estado_siguiente
 L_24AE:
-	ld a,(0c801h)		;24ae
+	ld a,(0c801h)		;24ae   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;24b1   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -604,56 +604,56 @@ L_24C0:
 	ld ix,01010h		;24c9
 	ld hl,0c820h		;24cd
 	ld de,04020h		;24d0
-	ld (0c973h),de		;24d3
+	ld (0c973h),de		;24d3   ; 0xC973 retrato2_xy = DE (la esquina del retrato 2)
 	ld bc,03850h		;24d7
 	ld iy,00100h		;24da
 	ld a,000h		;24de
-	call 01bdbh		;24e0   ; -> nucleo L_1BDB
+	call 01bdbh		;24e0   ; -> nucleo abre_ventana
 	jp 00c66h		;24e3   ; -> nucleo subestado_siguiente
 L_24E6:
-	call 01bfdh		;24e6   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;24e9
+	call 01bfdh		;24e6   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;24e9   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;24ec
 	ret nz			;24ed
 	ld hl,03e95h		;24ee
 	call 00efdh		;24f1   ; -> nucleo texto_cambia
 	jp 00c66h		;24f4   ; -> nucleo subestado_siguiente
 L_24F7:
-	ld a,(0ca10h)		;24f7
+	ld a,(0ca10h)		;24f7   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;24fa
 	ret nz			;24fb
 	ld ix,05810h		;24fc
 	ld hl,00048h		;2500
 	ld de,07848h		;2503
-	ld (0c975h),de		;2506
+	ld (0c975h),de		;2506   ; 0xC975 retrato3_xy = DE (la esquina del retrato 3)
 	ld bc,04828h		;250a
 	ld iy,00100h		;250d
 	ld a,001h		;2511
-	call 01bdbh		;2513   ; -> nucleo L_1BDB
+	call 01bdbh		;2513   ; -> nucleo abre_ventana
 	jp 00c66h		;2516   ; -> nucleo subestado_siguiente
 L_2519:
-	call 01bfdh		;2519   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;251c
+	call 01bfdh		;2519   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;251c   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;251f
 	ret nz			;2520
 	ld hl,03ed7h		;2521
 	call 00efdh		;2524   ; -> nucleo texto_cambia
 	jp 00c66h		;2527   ; -> nucleo subestado_siguiente
 L_252A:
-	ld a,(0ca10h)		;252a
+	ld a,(0ca10h)		;252a   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;252d
 	ret nz			;252e
 	ld hl,03ef8h		;252f
 	call 00efdh		;2532   ; -> nucleo texto_cambia
 	jp 00c66h		;2535   ; -> nucleo subestado_siguiente
 L_2538:
-	ld a,(0ca10h)		;2538
+	ld a,(0ca10h)		;2538   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;253b
 	ret nz			;253c
 	call L_35A2		;253d
 	jp 00c5bh		;2540   ; -> nucleo estado_siguiente
 L_2543:
-	ld a,(0c801h)		;2543
+	ld a,(0c801h)		;2543   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2546   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -674,27 +674,27 @@ L_2559:
 	call 00efdh		;255c   ; -> nucleo texto_cambia
 	jp 00c66h		;255f   ; -> nucleo subestado_siguiente
 L_2562:
-	ld a,(0ca10h)		;2562
+	ld a,(0ca10h)		;2562   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2565
 	ret nz			;2566
 	ld hl,0410ch		;2567
 	call 00efdh		;256a   ; -> nucleo texto_cambia
 	jp 00c66h		;256d   ; -> nucleo subestado_siguiente
 L_2570:
-	ld a,(0ca10h)		;2570
+	ld a,(0ca10h)		;2570   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2573
 	ret nz			;2574
 	ld hl,04136h		;2575
 	call 00efdh		;2578   ; -> nucleo texto_cambia
 	jp 00c66h		;257b   ; -> nucleo subestado_siguiente
 L_257E:
-	ld a,(0ca10h)		;257e
+	ld a,(0ca10h)		;257e   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2581
 	ret nz			;2582
 	call L_357D		;2583
 	jp 00c5bh		;2586   ; -> nucleo estado_siguiente
 L_2589:
-	ld a,(0c801h)		;2589
+	ld a,(0c801h)		;2589   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;258c   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -715,27 +715,27 @@ L_259F:
 	call 00efdh		;25a2   ; -> nucleo texto_cambia
 	jp 00c66h		;25a5   ; -> nucleo subestado_siguiente
 L_25A8:
-	ld a,(0ca10h)		;25a8
+	ld a,(0ca10h)		;25a8   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;25ab
 	ret nz			;25ac
 	ld hl,0423fh		;25ad
 	call 00efdh		;25b0   ; -> nucleo texto_cambia
 	jp 00c66h		;25b3   ; -> nucleo subestado_siguiente
 L_25B6:
-	ld a,(0ca10h)		;25b6
+	ld a,(0ca10h)		;25b6   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;25b9
 	ret nz			;25ba
 	ld hl,04266h		;25bb
 	call 00efdh		;25be   ; -> nucleo texto_cambia
 	jp 00c66h		;25c1   ; -> nucleo subestado_siguiente
 L_25C4:
-	ld a,(0ca10h)		;25c4
+	ld a,(0ca10h)		;25c4   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;25c7
 	ret nz			;25c8
 	call L_35B1		;25c9
 	jp 00c5bh		;25cc   ; -> nucleo estado_siguiente
 L_25CF:
-	ld a,(0c801h)		;25cf
+	ld a,(0c801h)		;25cf   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;25d2   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -756,20 +756,20 @@ L_25E3:
 	call 00efdh		;25e6   ; -> nucleo texto_cambia
 	jp 00c66h		;25e9   ; -> nucleo subestado_siguiente
 L_25EC:
-	ld a,(0ca10h)		;25ec
+	ld a,(0ca10h)		;25ec   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;25ef
 	ret nz			;25f0
 	ld hl,04499h		;25f1
 	call 00efdh		;25f4   ; -> nucleo texto_cambia
 	jp 00c66h		;25f7   ; -> nucleo subestado_siguiente
 L_25FA:
-	ld a,(0ca10h)		;25fa
+	ld a,(0ca10h)		;25fa   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;25fd
 	ret nz			;25fe
 	call L_35C0		;25ff
 	jp 00c5bh		;2602   ; -> nucleo estado_siguiente
 L_2605:
-	ld a,(0c801h)		;2605
+	ld a,(0c801h)		;2605   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2608   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -792,13 +792,13 @@ L_2617:
 	jp 00c66h		;2620   ; -> nucleo subestado_siguiente
 L_2623:
 	call L_33E7		;2623
-	ld a,(0ca10h)		;2626
+	ld a,(0ca10h)		;2626   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2629
 	ret nz			;262a
 	call L_358C		;262b
 	jp 00c5bh		;262e   ; -> nucleo estado_siguiente
 L_2631:
-	ld a,(0c801h)		;2631
+	ld a,(0c801h)		;2631   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2634   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -816,7 +816,7 @@ L_2645:
 	call L_3576		;2648
 	ld hl,01010h		;264b
 	ld de,08820h		;264e
-	ld (0c973h),de		;2651
+	ld (0c973h),de		;2651   ; 0xC973 retrato2_xy = DE (la esquina del retrato 2)
 	ld bc,03850h		;2655
 	ld a,001h		;2658
 	call 006ffh		;265a   ; -> nucleo copia_hmmm
@@ -826,12 +826,12 @@ L_2660:
 	call 00efdh		;2663   ; -> nucleo texto_cambia
 	jp 00c66h		;2666   ; -> nucleo subestado_siguiente
 L_2669:
-	ld a,(0ca10h)		;2669
+	ld a,(0ca10h)		;2669   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;266c
 	ret nz			;266d
 	ld hl,05810h		;266e
 	ld de,04020h		;2671
-	ld (0c975h),de		;2674
+	ld (0c975h),de		;2674   ; 0xC975 retrato3_xy = DE (la esquina del retrato 3)
 	ld bc,04828h		;2678
 	ld a,001h		;267b
 	call 006ffh		;267d   ; -> nucleo copia_hmmm
@@ -841,12 +841,12 @@ L_2683:
 	call 00efdh		;2686   ; -> nucleo texto_cambia
 	jp 00c66h		;2689   ; -> nucleo subestado_siguiente
 L_268C:
-	ld a,(0ca10h)		;268c
+	ld a,(0ca10h)		;268c   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;268f
 	ret nz			;2690
 	ld hl,05848h		;2691
 	ld de,04048h		;2694
-	ld (0c977h),de		;2697
+	ld (0c977h),de		;2697   ; 0xC977 retrato4_xy = DE (la esquina del retrato 4)
 	ld bc,04828h		;269b
 	ld a,001h		;269e
 	call 006ffh		;26a0   ; -> nucleo copia_hmmm
@@ -856,13 +856,13 @@ L_26A6:
 	call 00efdh		;26a9   ; -> nucleo texto_cambia
 	jp 00c66h		;26ac   ; -> nucleo subestado_siguiente
 L_26AF:
-	ld a,(0ca10h)		;26af
+	ld a,(0ca10h)		;26af   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;26b2
 	ret nz			;26b3
 	call L_35A2		;26b4
 	jp 00c5bh		;26b7   ; -> nucleo estado_siguiente
 L_26BA:
-	ld a,(0c801h)		;26ba
+	ld a,(0c801h)		;26ba   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;26bd   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -884,7 +884,7 @@ L_26D1:
 	call 00efdh		;26d4   ; -> nucleo texto_cambia
 	jp 00c66h		;26d7   ; -> nucleo subestado_siguiente
 L_26DA:
-	ld a,(0ca10h)		;26da
+	ld a,(0ca10h)		;26da   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;26dd
 	ret nz			;26de
 	call L_2FE3		;26df
@@ -893,13 +893,13 @@ L_26DA:
 	jp 00c66h		;26e8   ; -> nucleo subestado_siguiente
 L_26EB:
 	call L_2FED		;26eb
-	ld a,(0ca10h)		;26ee
+	ld a,(0ca10h)		;26ee   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;26f1
 	ret nz			;26f2
 	call L_3051		;26f3
 	jp 00c5bh		;26f6   ; -> nucleo estado_siguiente
 L_26F9:
-	ld a,(0c801h)		;26f9
+	ld a,(0c801h)		;26f9   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;26fc   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -920,20 +920,20 @@ L_270D:
 	call 00efdh		;2710   ; -> nucleo texto_cambia
 	jp 00c66h		;2713   ; -> nucleo subestado_siguiente
 L_2716:
-	ld a,(0ca10h)		;2716
+	ld a,(0ca10h)		;2716   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2719
 	ret nz			;271a
 	ld hl,0486ch		;271b
 	call 00efdh		;271e   ; -> nucleo texto_cambia
 	jp 00c66h		;2721   ; -> nucleo subestado_siguiente
 L_2724:
-	ld a,(0ca10h)		;2724
+	ld a,(0ca10h)		;2724   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2727
 	ret nz			;2728
 	call L_35CF		;2729
 	jp 00c5bh		;272c   ; -> nucleo estado_siguiente
 L_272F:
-	ld a,(0c801h)		;272f
+	ld a,(0c801h)		;272f   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2732   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -954,13 +954,13 @@ L_2741:
 	call 00efdh		;2744   ; -> nucleo texto_cambia
 	jp 00c66h		;2747   ; -> nucleo subestado_siguiente
 L_274A:
-	ld a,(0ca10h)		;274a
+	ld a,(0ca10h)		;274a   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;274d
 	ret nz			;274e
 	call L_357D		;274f
 	jp 00c5bh		;2752   ; -> nucleo estado_siguiente
 L_2755:
-	ld a,(0c801h)		;2755
+	ld a,(0c801h)		;2755   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2758   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -981,34 +981,34 @@ L_276D:
 	call 00efdh		;2770   ; -> nucleo texto_cambia
 	jp 00c66h		;2773   ; -> nucleo subestado_siguiente
 L_2776:
-	ld a,(0ca10h)		;2776
+	ld a,(0ca10h)		;2776   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2779
 	ret nz			;277a
 	ld hl,04bb2h		;277b
 	call 00efdh		;277e   ; -> nucleo texto_cambia
 	jp 00c66h		;2781   ; -> nucleo subestado_siguiente
 L_2784:
-	ld a,(0ca10h)		;2784
+	ld a,(0ca10h)		;2784   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2787
 	ret nz			;2788
 	ld hl,04bcdh		;2789
 	call 00efdh		;278c   ; -> nucleo texto_cambia
 	jp 00c66h		;278f   ; -> nucleo subestado_siguiente
 L_2792:
-	ld a,(0ca10h)		;2792
+	ld a,(0ca10h)		;2792   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2795
 	ret nz			;2796
 	ld hl,04cc0h		;2797
 	call 00efdh		;279a   ; -> nucleo texto_cambia
 	jp 00c66h		;279d   ; -> nucleo subestado_siguiente
 L_27A0:
-	ld a,(0ca10h)		;27a0
+	ld a,(0ca10h)		;27a0   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;27a3
 	ret nz			;27a4
 	call L_35DE		;27a5
 	jp 00c5bh		;27a8   ; -> nucleo estado_siguiente
 L_27AB:
-	ld a,(0c801h)		;27ab
+	ld a,(0c801h)		;27ab   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;27ae   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1033,13 +1033,13 @@ L_27C5:
 	jp 00c66h		;27cb   ; -> nucleo subestado_siguiente
 L_27CE:
 	call L_2DF4		;27ce
-	ld a,(0ca10h)		;27d1
+	ld a,(0ca10h)		;27d1   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;27d4
 	ret nz			;27d5
 	call L_2E1B		;27d6
 	jp 00c5bh		;27d9   ; -> nucleo estado_siguiente
 L_27DC:
-	ld a,(0c801h)		;27dc
+	ld a,(0c801h)		;27dc   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;27df   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1060,13 +1060,13 @@ L_27EE:
 	call 00efdh		;27f1   ; -> nucleo texto_cambia
 	jp 00c66h		;27f4   ; -> nucleo subestado_siguiente
 L_27F7:
-	ld a,(0ca10h)		;27f7
+	ld a,(0ca10h)		;27f7   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;27fa
 	ret nz			;27fb
 	call L_357D		;27fc
 	jp 00c5bh		;27ff   ; -> nucleo estado_siguiente
 L_2802:
-	ld a,(0c801h)		;2802
+	ld a,(0c801h)		;2802   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2805   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1086,63 +1086,63 @@ L_2816:
 	ld ix,05810h		;281f
 	ld hl,0b820h		;2823
 	ld de,04020h		;2826
-	ld (0c975h),de		;2829
+	ld (0c975h),de		;2829   ; 0xC975 retrato3_xy = DE (la esquina del retrato 3)
 	ld bc,04828h		;282d
 	ld iy,00100h		;2830
 	ld a,000h		;2834
-	call 01bdbh		;2836   ; -> nucleo L_1BDB
+	call 01bdbh		;2836   ; -> nucleo abre_ventana
 	jp 00c66h		;2839   ; -> nucleo subestado_siguiente
 L_283C:
-	call 01bfdh		;283c   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;283f
+	call 01bfdh		;283c   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;283f   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;2842
 	ret nz			;2843
 	ld hl,04ff1h		;2844
 	call 00efdh		;2847   ; -> nucleo texto_cambia
 	jp 00c66h		;284a   ; -> nucleo subestado_siguiente
 L_284D:
-	ld a,(0ca10h)		;284d
+	ld a,(0ca10h)		;284d   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2850
 	ret nz			;2851
 	ld ix,01010h		;2852
 	ld hl,00020h		;2856
 	ld de,08820h		;2859
-	ld (0c973h),de		;285c
+	ld (0c973h),de		;285c   ; 0xC973 retrato2_xy = DE (la esquina del retrato 2)
 	ld bc,03850h		;2860
 	ld iy,00100h		;2863
 	ld a,001h		;2867
-	call 01bdbh		;2869   ; -> nucleo L_1BDB
+	call 01bdbh		;2869   ; -> nucleo abre_ventana
 	jp 00c66h		;286c   ; -> nucleo subestado_siguiente
 L_286F:
-	call 01bfdh		;286f   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;2872
+	call 01bfdh		;286f   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;2872   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;2875
 	ret nz			;2876
 	ld hl,05035h		;2877
 	call 00efdh		;287a   ; -> nucleo texto_cambia
 	jp 00c66h		;287d   ; -> nucleo subestado_siguiente
 L_2880:
-	ld a,(0ca10h)		;2880
+	ld a,(0ca10h)		;2880   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2883
 	ret nz			;2884
 	ld hl,05144h		;2885
 	call 00efdh		;2888   ; -> nucleo texto_cambia
 	jp 00c66h		;288b   ; -> nucleo subestado_siguiente
 L_288E:
-	ld a,(0ca10h)		;288e
+	ld a,(0ca10h)		;288e   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2891
 	ret nz			;2892
 	ld hl,0517dh		;2893
 	call 00efdh		;2896   ; -> nucleo texto_cambia
 	jp 00c66h		;2899   ; -> nucleo subestado_siguiente
 L_289C:
-	ld a,(0ca10h)		;289c
+	ld a,(0ca10h)		;289c   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;289f
 	ret nz			;28a0
 	call L_35A2		;28a1
 	jp 00c5bh		;28a4   ; -> nucleo estado_siguiente
 L_28A7:
-	ld a,(0c801h)		;28a7
+	ld a,(0c801h)		;28a7   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;28aa   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1162,7 +1162,7 @@ L_28B5:
 	jp 00c66h		;28be   ; -> nucleo subestado_siguiente
 L_28C1:
 	call L_33E7		;28c1
-	ld a,(0ca10h)		;28c4
+	ld a,(0ca10h)		;28c4   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;28c7
 	ret nz			;28c8
 	ld hl,05278h		;28c9
@@ -1170,7 +1170,7 @@ L_28C1:
 	jp 00c66h		;28cf   ; -> nucleo subestado_siguiente
 L_28D2:
 	call L_33E7		;28d2
-	ld a,(0ca10h)		;28d5
+	ld a,(0ca10h)		;28d5   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;28d8
 	ret nz			;28d9
 	ld hl,052a6h		;28da
@@ -1178,13 +1178,13 @@ L_28D2:
 	jp 00c66h		;28e0   ; -> nucleo subestado_siguiente
 L_28E3:
 	call L_33E7		;28e3
-	ld a,(0ca10h)		;28e6
+	ld a,(0ca10h)		;28e6   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;28e9
 	ret nz			;28ea
 	call L_358C		;28eb
 	jp 00c5bh		;28ee   ; -> nucleo estado_siguiente
 L_28F1:
-	ld a,(0c801h)		;28f1
+	ld a,(0c801h)		;28f1   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;28f4   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1204,7 +1204,7 @@ L_291F:
 	call L_3576		;2922
 	ld hl,01010h		;2925
 	ld de,08820h		;2928
-	ld (0c973h),de		;292b
+	ld (0c973h),de		;292b   ; 0xC973 retrato2_xy = DE (la esquina del retrato 2)
 	ld bc,03850h		;292f
 	ld a,001h		;2932
 	call 006ffh		;2934   ; -> nucleo copia_hmmm
@@ -1214,146 +1214,146 @@ L_293A:
 	call 00efdh		;293d   ; -> nucleo texto_cambia
 	jp 00c66h		;2940   ; -> nucleo subestado_siguiente
 L_2943:
-	ld a,(0ca10h)		;2943
+	ld a,(0ca10h)		;2943   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2946
 	ret nz			;2947
 	ld ix,05848h		;2948
 	ld hl,0b848h		;294c
 	ld de,04048h		;294f
-	ld (0c977h),de		;2952
+	ld (0c977h),de		;2952   ; 0xC977 retrato4_xy = DE (la esquina del retrato 4)
 	ld bc,04828h		;2956
 	ld iy,00100h		;2959
 	ld a,000h		;295d
-	call 01bdbh		;295f   ; -> nucleo L_1BDB
+	call 01bdbh		;295f   ; -> nucleo abre_ventana
 	jp 00c66h		;2962   ; -> nucleo subestado_siguiente
 L_2965:
-	call 01bfdh		;2965   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;2968
+	call 01bfdh		;2965   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;2968   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;296b
 	ret nz			;296c
 	ld hl,0548fh		;296d
 	call 00efdh		;2970   ; -> nucleo texto_cambia
 	jp 00c66h		;2973   ; -> nucleo subestado_siguiente
 L_2976:
-	ld a,(0ca10h)		;2976
+	ld a,(0ca10h)		;2976   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2979
 	ret nz			;297a
 	ld ix,05810h		;297b
 	ld hl,0b820h		;297f
 	ld de,04020h		;2982
-	ld (0c975h),de		;2985
+	ld (0c975h),de		;2985   ; 0xC975 retrato3_xy = DE (la esquina del retrato 3)
 	ld bc,04828h		;2989
 	ld iy,00100h		;298c
 	ld a,000h		;2990
-	call 01bdbh		;2992   ; -> nucleo L_1BDB
+	call 01bdbh		;2992   ; -> nucleo abre_ventana
 	jp 00c66h		;2995   ; -> nucleo subestado_siguiente
 L_2998:
-	call 01bfdh		;2998   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;299b
+	call 01bfdh		;2998   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;299b   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;299e
 	ret nz			;299f
 	ld hl,054c9h		;29a0
 	call 00efdh		;29a3   ; -> nucleo texto_cambia
 	jp 00c66h		;29a6   ; -> nucleo subestado_siguiente
 L_29A9:
-	ld a,(0ca10h)		;29a9
+	ld a,(0ca10h)		;29a9   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;29ac
 	ret nz			;29ad
 	ld hl,054ebh		;29ae
 	call 00efdh		;29b1   ; -> nucleo texto_cambia
 	jp 00c66h		;29b4   ; -> nucleo subestado_siguiente
 L_29B7:
-	ld a,(0ca10h)		;29b7
+	ld a,(0ca10h)		;29b7   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;29ba
 	ret nz			;29bb
 	ld hl,05515h		;29bc
 	call 00efdh		;29bf   ; -> nucleo texto_cambia
 	jp 00c66h		;29c2   ; -> nucleo subestado_siguiente
 L_29C5:
-	ld a,(0ca10h)		;29c5
+	ld a,(0ca10h)		;29c5   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;29c8
 	ret nz			;29c9
 	ld hl,0553eh		;29ca
 	call 00efdh		;29cd   ; -> nucleo texto_cambia
 	jp 00c66h		;29d0   ; -> nucleo subestado_siguiente
 L_29D3:
-	ld a,(0ca10h)		;29d3
+	ld a,(0ca10h)		;29d3   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;29d6
 	ret nz			;29d7
 	ld hl,0557dh		;29d8
 	call 00efdh		;29db   ; -> nucleo texto_cambia
 	jp 00c66h		;29de   ; -> nucleo subestado_siguiente
 L_29E1:
-	ld a,(0ca10h)		;29e1
+	ld a,(0ca10h)		;29e1   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;29e4
 	ret nz			;29e5
 	ld hl,055cah		;29e6
 	call 00efdh		;29e9   ; -> nucleo texto_cambia
 	jp 00c66h		;29ec   ; -> nucleo subestado_siguiente
 L_29EF:
-	ld a,(0ca10h)		;29ef
+	ld a,(0ca10h)		;29ef   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;29f2
 	ret nz			;29f3
 	ld hl,055e7h		;29f4
 	call 00efdh		;29f7   ; -> nucleo texto_cambia
 	jp 00c66h		;29fa   ; -> nucleo subestado_siguiente
 L_29FD:
-	ld a,(0ca10h)		;29fd
+	ld a,(0ca10h)		;29fd   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2a00
 	ret nz			;2a01
 	ld hl,05601h		;2a02
 	call 00efdh		;2a05   ; -> nucleo texto_cambia
 	jp 00c66h		;2a08   ; -> nucleo subestado_siguiente
 L_2A0B:
-	ld a,(0ca10h)		;2a0b
+	ld a,(0ca10h)		;2a0b   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2a0e
 	ret nz			;2a0f
 	ld hl,0562fh		;2a10
 	call 00efdh		;2a13   ; -> nucleo texto_cambia
 	jp 00c66h		;2a16   ; -> nucleo subestado_siguiente
 L_2A19:
-	ld a,(0ca10h)		;2a19
+	ld a,(0ca10h)		;2a19   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2a1c
 	ret nz			;2a1d
 	ld hl,05653h		;2a1e
 	call 00efdh		;2a21   ; -> nucleo texto_cambia
 	jp 00c66h		;2a24   ; -> nucleo subestado_siguiente
 L_2A27:
-	ld a,(0ca10h)		;2a27
+	ld a,(0ca10h)		;2a27   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2a2a
 	ret nz			;2a2b
 	ld hl,05674h		;2a2c
 	call 00efdh		;2a2f   ; -> nucleo texto_cambia
 	jp 00c66h		;2a32   ; -> nucleo subestado_siguiente
 L_2A35:
-	ld a,(0ca10h)		;2a35
+	ld a,(0ca10h)		;2a35   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2a38
 	ret nz			;2a39
 	ld hl,056b2h		;2a3a
 	call 00efdh		;2a3d   ; -> nucleo texto_cambia
 	jp 00c66h		;2a40   ; -> nucleo subestado_siguiente
 L_2A43:
-	ld a,(0ca10h)		;2a43
+	ld a,(0ca10h)		;2a43   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2a46
 	ret nz			;2a47
 	ld hl,056d2h		;2a48
 	call 00efdh		;2a4b   ; -> nucleo texto_cambia
 	jp 00c66h		;2a4e   ; -> nucleo subestado_siguiente
 L_2A51:
-	ld a,(0ca10h)		;2a51
+	ld a,(0ca10h)		;2a51   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2a54
 	ret nz			;2a55
 	ld hl,056fbh		;2a56
 	call 00efdh		;2a59   ; -> nucleo texto_cambia
 	jp 00c66h		;2a5c   ; -> nucleo subestado_siguiente
 L_2A5F:
-	ld a,(0ca10h)		;2a5f
+	ld a,(0ca10h)		;2a5f   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2a62
 	ret nz			;2a63
 	call L_3472		;2a64
 	jp 00c5bh		;2a67   ; -> nucleo estado_siguiente
 L_2A6A:
-	ld a,(0c801h)		;2a6a
+	ld a,(0c801h)		;2a6a   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2a6d   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1370,11 +1370,11 @@ DATA_2A70:
 L_2A86:
 	call L_35FC		;2a86
 	ld a,078h		;2a89
-	ld (0c807h),a		;2a8b
+	ld (0c807h),a		;2a8b   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;2a8e   ; -> nucleo subestado_siguiente
 L_2A91:
 	call L_361D		;2a91
-	ld hl,0c807h		;2a94
+	ld hl,0c807h		;2a94   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2a97
 	ret nz			;2a98
 	ld hl,05724h		;2a99
@@ -1382,7 +1382,7 @@ L_2A91:
 	jp 00c66h		;2a9f   ; -> nucleo subestado_siguiente
 L_2AA2:
 	call L_361D		;2aa2
-	ld a,(0ca10h)		;2aa5
+	ld a,(0ca10h)		;2aa5   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2aa8
 	ret nz			;2aa9
 	ld hl,0574fh		;2aaa
@@ -1390,7 +1390,7 @@ L_2AA2:
 	jp 00c66h		;2ab0   ; -> nucleo subestado_siguiente
 L_2AB3:
 	call L_361D		;2ab3
-	ld a,(0ca10h)		;2ab6
+	ld a,(0ca10h)		;2ab6   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2ab9
 	ret nz			;2aba
 	jp 00c66h		;2abb   ; -> nucleo subestado_siguiente
@@ -1404,7 +1404,7 @@ L_2ABE:
 	jp 00c66h		;2acc   ; -> nucleo subestado_siguiente
 L_2ACF:
 	call L_361D		;2acf
-	ld a,(0ca10h)		;2ad2
+	ld a,(0ca10h)		;2ad2   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2ad5
 	ret nz			;2ad6
 	ld hl,05790h		;2ad7
@@ -1412,7 +1412,7 @@ L_2ACF:
 	jp 00c66h		;2add   ; -> nucleo subestado_siguiente
 L_2AE0:
 	call L_361D		;2ae0
-	ld a,(0ca10h)		;2ae3
+	ld a,(0ca10h)		;2ae3   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2ae6
 	ret nz			;2ae7
 	ld hl,057b8h		;2ae8
@@ -1420,7 +1420,7 @@ L_2AE0:
 	jp 00c66h		;2aee   ; -> nucleo subestado_siguiente
 L_2AF1:
 	call L_361D		;2af1
-	ld a,(0ca10h)		;2af4
+	ld a,(0ca10h)		;2af4   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2af7
 	ret nz			;2af8
 	ld hl,057deh		;2af9
@@ -1428,7 +1428,7 @@ L_2AF1:
 	jp 00c66h		;2aff   ; -> nucleo subestado_siguiente
 L_2B02:
 	call L_361D		;2b02
-	ld a,(0ca10h)		;2b05
+	ld a,(0ca10h)		;2b05   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2b08
 	ret nz			;2b09
 	ld hl,05824h		;2b0a
@@ -1436,7 +1436,7 @@ L_2B02:
 	jp 00c66h		;2b10   ; -> nucleo subestado_siguiente
 L_2B13:
 	call L_361D		;2b13
-	ld a,(0ca10h)		;2b16
+	ld a,(0ca10h)		;2b16   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2b19
 	ret nz			;2b1a
 	ld hl,0584ah		;2b1b
@@ -1444,13 +1444,13 @@ L_2B13:
 	jp 00c66h		;2b21   ; -> nucleo subestado_siguiente
 L_2B24:
 	call L_361D		;2b24
-	ld a,(0ca10h)		;2b27
+	ld a,(0ca10h)		;2b27   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2b2a
 	ret nz			;2b2b
 	call L_35ED		;2b2c
 	jp 00c5bh		;2b2f   ; -> nucleo estado_siguiente
 L_2B32:
-	ld a,(0c801h)		;2b32
+	ld a,(0c801h)		;2b32   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2b35   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1471,27 +1471,27 @@ L_2B48:
 	call 00efdh		;2b4b   ; -> nucleo texto_cambia
 	jp 00c66h		;2b4e   ; -> nucleo subestado_siguiente
 L_2B51:
-	ld a,(0ca10h)		;2b51
+	ld a,(0ca10h)		;2b51   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2b54
 	ret nz			;2b55
 	ld hl,05906h		;2b56
 	call 00efdh		;2b59   ; -> nucleo texto_cambia
 	jp 00c66h		;2b5c   ; -> nucleo subestado_siguiente
 L_2B5F:
-	ld a,(0ca10h)		;2b5f
+	ld a,(0ca10h)		;2b5f   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2b62
 	ret nz			;2b63
 	ld hl,0591eh		;2b64
 	call 00efdh		;2b67   ; -> nucleo texto_cambia
 	jp 00c66h		;2b6a   ; -> nucleo subestado_siguiente
 L_2B6D:
-	ld a,(0ca10h)		;2b6d
+	ld a,(0ca10h)		;2b6d   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2b70
 	ret nz			;2b71
 	call L_357D		;2b72
 	jp 00c5bh		;2b75   ; -> nucleo estado_siguiente
 L_2B78:
-	ld a,(0c801h)		;2b78
+	ld a,(0c801h)		;2b78   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2b7b   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1510,77 +1510,77 @@ L_2B8E:
 	ld ix,05848h		;2b94
 	ld hl,0b848h		;2b98
 	ld de,04048h		;2b9b
-	ld (0c977h),de		;2b9e
+	ld (0c977h),de		;2b9e   ; 0xC977 retrato4_xy = DE (la esquina del retrato 4)
 	ld bc,04828h		;2ba2
 	ld iy,00100h		;2ba5
 	ld a,000h		;2ba9
-	call 01bdbh		;2bab   ; -> nucleo L_1BDB
+	call 01bdbh		;2bab   ; -> nucleo abre_ventana
 	jp 00c66h		;2bae   ; -> nucleo subestado_siguiente
 L_2BB1:
-	call 01bfdh		;2bb1   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;2bb4
+	call 01bfdh		;2bb1   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;2bb4   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;2bb7
 	ret nz			;2bb8
 	ld hl,05ad0h		;2bb9
 	call 00efdh		;2bbc   ; -> nucleo texto_cambia
 	jp 00c66h		;2bbf   ; -> nucleo subestado_siguiente
 L_2BC2:
-	ld a,(0ca10h)		;2bc2
+	ld a,(0ca10h)		;2bc2   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2bc5
 	ret nz			;2bc6
 	ld ix,01010h		;2bc7
 	ld hl,00020h		;2bcb
 	ld de,08820h		;2bce
-	ld (0c973h),de		;2bd1
+	ld (0c973h),de		;2bd1   ; 0xC973 retrato2_xy = DE (la esquina del retrato 2)
 	ld bc,03850h		;2bd5
 	ld iy,00100h		;2bd8
 	ld a,001h		;2bdc
-	call 01bdbh		;2bde   ; -> nucleo L_1BDB
+	call 01bdbh		;2bde   ; -> nucleo abre_ventana
 	jp 00c66h		;2be1   ; -> nucleo subestado_siguiente
 L_2BE4:
-	call 01bfdh		;2be4   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;2be7
+	call 01bfdh		;2be4   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;2be7   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;2bea
 	ret nz			;2beb
 	ld hl,05b0bh		;2bec
 	call 00efdh		;2bef   ; -> nucleo texto_cambia
 	jp 00c66h		;2bf2   ; -> nucleo subestado_siguiente
 L_2BF5:
-	ld a,(0ca10h)		;2bf5
+	ld a,(0ca10h)		;2bf5   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2bf8
 	ret nz			;2bf9
 	ld ix,05810h		;2bfa
 	ld hl,0b820h		;2bfe
 	ld de,04020h		;2c01
-	ld (0c975h),de		;2c04
+	ld (0c975h),de		;2c04   ; 0xC975 retrato3_xy = DE (la esquina del retrato 3)
 	ld bc,04828h		;2c08
 	ld iy,00100h		;2c0b
 	ld a,000h		;2c0f
-	call 01bdbh		;2c11   ; -> nucleo L_1BDB
+	call 01bdbh		;2c11   ; -> nucleo abre_ventana
 	jp 00c66h		;2c14   ; -> nucleo subestado_siguiente
 L_2C17:
-	call 01bfdh		;2c17   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;2c1a
+	call 01bfdh		;2c17   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;2c1a   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;2c1d
 	ret nz			;2c1e
 	ld hl,05b54h		;2c1f
 	call 00efdh		;2c22   ; -> nucleo texto_cambia
 	jp 00c66h		;2c25   ; -> nucleo subestado_siguiente
 L_2C28:
-	ld a,(0ca10h)		;2c28
+	ld a,(0ca10h)		;2c28   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2c2b
 	ret nz			;2c2c
 	ld hl,05bf6h		;2c2d
 	call 00efdh		;2c30   ; -> nucleo texto_cambia
 	jp 00c66h		;2c33   ; -> nucleo subestado_siguiente
 L_2C36:
-	ld a,(0ca10h)		;2c36
+	ld a,(0ca10h)		;2c36   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2c39
 	ret nz			;2c3a
 	call L_35A2		;2c3b
 	jp 00c5bh		;2c3e   ; -> nucleo estado_siguiente
 L_2C41:
-	ld a,(0c801h)		;2c41
+	ld a,(0c801h)		;2c41   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2c44   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1602,21 +1602,21 @@ L_2C63:
 	call 00efdh		;2c66   ; -> nucleo texto_cambia
 	jp 00c66h		;2c69   ; -> nucleo subestado_siguiente
 L_2C6C:
-	ld a,(0ca10h)		;2c6c
+	ld a,(0ca10h)		;2c6c   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2c6f
 	ret nz			;2c70
 	ld hl,05d7eh		;2c71
 	call 00efdh		;2c74   ; -> nucleo texto_cambia
 	jp 00c66h		;2c77   ; -> nucleo subestado_siguiente
 L_2C7A:
-	ld a,(0ca10h)		;2c7a
+	ld a,(0ca10h)		;2c7a   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2c7d
 	ret nz			;2c7e
 	ld hl,05d99h		;2c7f
 	call 00efdh		;2c82   ; -> nucleo texto_cambia
 	jp 00c66h		;2c85   ; -> nucleo subestado_siguiente
 L_2C88:
-	ld a,(0ca10h)		;2c88
+	ld a,(0ca10h)		;2c88   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2c8b
 	ret nz			;2c8c
 	ld hl,0e0d0h		;2c8d
@@ -1630,10 +1630,10 @@ L_2C88:
 	ld a,002h		;2ca4
 	call 006ffh		;2ca6   ; -> nucleo copia_hmmm
 	ld a,03ch		;2ca9
-	ld (0c807h),a		;2cab
+	ld (0c807h),a		;2cab   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;2cae   ; -> nucleo subestado_siguiente
 L_2CB1:
-	ld hl,0c807h		;2cb1
+	ld hl,0c807h		;2cb1   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2cb4
 	ret nz			;2cb5
 	ld hl,0a0e0h		;2cb6
@@ -1642,10 +1642,10 @@ L_2CB1:
 	ld a,002h		;2cbf
 	call 006ffh		;2cc1   ; -> nucleo copia_hmmm
 	ld a,03ch		;2cc4
-	ld (0c807h),a		;2cc6
+	ld (0c807h),a		;2cc6   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;2cc9   ; -> nucleo subestado_siguiente
 L_2CCC:
-	ld hl,0c807h		;2ccc
+	ld hl,0c807h		;2ccc   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2ccf
 	ret nz			;2cd0
 	ld hl,000f0h		;2cd1
@@ -1654,37 +1654,37 @@ L_2CCC:
 	ld a,002h		;2cda
 	call 006ffh		;2cdc   ; -> nucleo copia_hmmm
 	ld a,03ch		;2cdf
-	ld (0c807h),a		;2ce1
+	ld (0c807h),a		;2ce1   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;2ce4   ; -> nucleo subestado_siguiente
 L_2CE7:
-	ld hl,0c807h		;2ce7
+	ld hl,0c807h		;2ce7   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2cea
 	ret nz			;2ceb
 	ld hl,05f18h		;2cec
 	call 00efdh		;2cef   ; -> nucleo texto_cambia
 	jp 00c66h		;2cf2   ; -> nucleo subestado_siguiente
 L_2CF5:
-	ld a,(0ca10h)		;2cf5
+	ld a,(0ca10h)		;2cf5   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2cf8
 	ret nz			;2cf9
 	ld hl,05f3ah		;2cfa
 	call 00efdh		;2cfd   ; -> nucleo texto_cambia
 	jp 00c66h		;2d00   ; -> nucleo subestado_siguiente
 L_2D03:
-	ld a,(0ca10h)		;2d03
+	ld a,(0ca10h)		;2d03   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2d06
 	ret nz			;2d07
 	ld hl,05f64h		;2d08
 	call 00efdh		;2d0b   ; -> nucleo texto_cambia
 	jp 00c66h		;2d0e   ; -> nucleo subestado_siguiente
 L_2D11:
-	ld a,(0ca10h)		;2d11
+	ld a,(0ca10h)		;2d11   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2d14
 	ret nz			;2d15
 	call L_357D		;2d16
 	jp 00c5bh		;2d19   ; -> nucleo estado_siguiente
 L_2D1C:
-	ld a,(0c801h)		;2d1c
+	ld a,(0c801h)		;2d1c   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;2d1f   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1704,71 +1704,71 @@ L_2D34:
 	ld ix,05848h		;2d3a
 	ld hl,0b818h		;2d3e
 	ld de,08818h		;2d41
-	ld (0c977h),de		;2d44
+	ld (0c977h),de		;2d44   ; 0xC977 retrato4_xy = DE (la esquina del retrato 4)
 	ld bc,04828h		;2d48
 	ld iy,00100h		;2d4b
 	ld a,000h		;2d4f
-	call 01bdbh		;2d51   ; -> nucleo L_1BDB
+	call 01bdbh		;2d51   ; -> nucleo abre_ventana
 	jp 00c66h		;2d54   ; -> nucleo subestado_siguiente
 L_2D57:
-	call 01bfdh		;2d57   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;2d5a
+	call 01bfdh		;2d57   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;2d5a   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;2d5d
 	ret nz			;2d5e
 	ld hl,05f80h		;2d5f
 	call 00efdh		;2d62   ; -> nucleo texto_cambia
 	jp 00c66h		;2d65   ; -> nucleo subestado_siguiente
 L_2D68:
-	ld a,(0ca10h)		;2d68
+	ld a,(0ca10h)		;2d68   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2d6b
 	ret nz			;2d6c
 	ld ix,05810h		;2d6d
 	ld hl,00048h		;2d71
 	ld de,03048h		;2d74
-	ld (0c975h),de		;2d77
+	ld (0c975h),de		;2d77   ; 0xC975 retrato3_xy = DE (la esquina del retrato 3)
 	ld bc,04828h		;2d7b
 	ld iy,00100h		;2d7e
 	ld a,001h		;2d82
-	call 01bdbh		;2d84   ; -> nucleo L_1BDB
+	call 01bdbh		;2d84   ; -> nucleo abre_ventana
 	jp 00c66h		;2d87   ; -> nucleo subestado_siguiente
 L_2D8A:
-	call 01bfdh		;2d8a   ; -> nucleo L_1BFD
-	ld a,(0c971h)		;2d8d
+	call 01bfdh		;2d8a   ; -> nucleo ventana_paso
+	ld a,(0c971h)		;2d8d   ; A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 	or a			;2d90
 	ret nz			;2d91
 	ld hl,05f9bh		;2d92
 	call 00efdh		;2d95   ; -> nucleo texto_cambia
 	jp 00c66h		;2d98   ; -> nucleo subestado_siguiente
 L_2D9B:
-	ld a,(0ca10h)		;2d9b
+	ld a,(0ca10h)		;2d9b   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2d9e
 	ret nz			;2d9f
 	ld hl,05fbah		;2da0
 	call 00efdh		;2da3   ; -> nucleo texto_cambia
 	jp 00c66h		;2da6   ; -> nucleo subestado_siguiente
 L_2DA9:
-	ld a,(0ca10h)		;2da9
+	ld a,(0ca10h)		;2da9   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2dac
 	ret nz			;2dad
 	ld hl,06006h		;2dae
 	call 00efdh		;2db1   ; -> nucleo texto_cambia
 	jp 00c66h		;2db4   ; -> nucleo subestado_siguiente
 L_2DB7:
-	ld a,(0ca10h)		;2db7
+	ld a,(0ca10h)		;2db7   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2dba
 	ret nz			;2dbb
 	ld hl,060d9h		;2dbc
 	call 00efdh		;2dbf   ; -> nucleo texto_cambia
 	jp 00c66h		;2dc2   ; -> nucleo subestado_siguiente
 L_2DC5:
-	ld a,(0ca10h)		;2dc5
+	ld a,(0ca10h)		;2dc5   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2dc8
 	ret nz			;2dc9
 	ld hl,060fdh		;2dca
 	call 00efdh		;2dcd   ; -> nucleo texto_cambia
 	jp 00c66h		;2dd0   ; -> nucleo subestado_siguiente
 L_2DD3:
-	ld a,(0ca10h)		;2dd3
+	ld a,(0ca10h)		;2dd3   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2dd6
 	ret nz			;2dd7
 	call L_35A2		;2dd8
@@ -1906,7 +1906,7 @@ L_2E8D:
 	call L_2ED7		;2ed3
 	ret			;2ed6
 L_2ED7:
-	ld (0d700h),a		;2ed7
+	ld (0d700h),a		;2ed7   ; 0xD700 bufer_sector = A (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld d,000h		;2eda
 	cp 002h		;2edc
 	jr nz,L_2EE2		;2ede
@@ -1939,7 +1939,7 @@ L_2F01:
 	call L_2F07		;2f03
 	ret			;2f06
 L_2F07:
-	ld a,(0d700h)		;2f07
+	ld a,(0d700h)		;2f07   ; A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	dec a			;2f0a
 	jr z,L_2F15		;2f0b
 	dec a			;2f0d
@@ -2026,9 +2026,9 @@ DATA_2FF3:
 
 L_2FFB:
 	xor a			;2ffb
-	ld (0c902h),a		;2ffc
+	ld (0c902h),a		;2ffc   ; 0xC902 fundido_paso+1 = A (cuadros por paso (12) y paso del fundido de paleta_tope)
 	ld a,00ch		;2fff
-	ld (0c901h),a		;3001
+	ld (0c901h),a		;3001   ; 0xC901 fundido_paso = A (cuadros por paso (12) y paso del fundido de paleta_tope)
 L_3004:
 	ld hl,0c93fh		;3004
 	inc (hl)			;3007
@@ -2041,9 +2041,9 @@ L_3009:
 	ld a,03ch		;3013
 	ld (0c946h),a		;3015
 	xor a			;3018
-	ld (0c902h),a		;3019
+	ld (0c902h),a		;3019   ; 0xC902 fundido_paso+1 = A (cuadros por paso (12) y paso del fundido de paleta_tope)
 	ld a,00ch		;301c
-	ld (0c901h),a		;301e
+	ld (0c901h),a		;301e   ; 0xC901 fundido_paso = A (cuadros por paso (12) y paso del fundido de paleta_tope)
 	jp L_3004		;3021
 L_3024:
 	ld hl,0c946h		;3024
@@ -2053,7 +2053,7 @@ L_3024:
 	dec (hl)			;302b
 	ret			;302c
 L_302D:
-	ld hl,0c901h		;302d
+	ld hl,0c901h		;302d   ; HL apunta a 0xC901 fundido_paso (cuadros por paso (12) y paso del fundido de paleta_tope)
 	dec (hl)			;3030
 	ret nz			;3031
 	ld (hl),00ch		;3032
@@ -2099,7 +2099,7 @@ L_3069:
 	call 00d4fh		;308b   ; -> nucleo fundido_entrada
 	ret			;308e
 L_308F:
-	ld hl,0c901h		;308f
+	ld hl,0c901h		;308f   ; HL apunta a 0xC901 fundido_paso (cuadros por paso (12) y paso del fundido de paleta_tope)
 	dec (hl)			;3092
 	ret nz			;3093
 	ld (hl),00ch		;3094
@@ -2362,7 +2362,7 @@ L_3349:
 	ret			;3355
 L_3356:
 	xor a			;3356
-	ld (0faf6h),a		;3357
+	ld (0faf6h),a		;3357   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld hl,03372h		;335a
 	ld de,07800h		;335d
 	ld bc,00040h		;3360
@@ -3478,7 +3478,7 @@ DATA_36FB:
 
 L_6127:
 	ld hl,0612dh		;6127
-	jp 0161dh		;612a   ; -> nucleo L_161D
+	jp 0161dh		;612a   ; -> nucleo fuente_a_ram
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x612d..0x63ad  (640 bytes)
@@ -3531,7 +3531,7 @@ DATA_612D:
 
 L_63AD:
 	ld hl,063b3h		;63ad
-	jp 0161dh		;63b0   ; -> nucleo L_161D
+	jp 0161dh		;63b0   ; -> nucleo fuente_a_ram
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x63b3..0x6633  (640 bytes)
@@ -3584,7 +3584,7 @@ DATA_63B3:
 
 L_6633:
 	ld hl,06639h		;6633
-	jp 0161dh		;6636   ; -> nucleo L_161D
+	jp 0161dh		;6636   ; -> nucleo fuente_a_ram
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x6639..0x68b9  (640 bytes)
@@ -3637,7 +3637,7 @@ DATA_6639:
 
 L_68B9:
 	ld hl,068bfh		;68b9
-	jp 0161dh		;68bc   ; -> nucleo L_161D
+	jp 0161dh		;68bc   ; -> nucleo fuente_a_ram
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x68bf..0x7000  (1857 bytes)
