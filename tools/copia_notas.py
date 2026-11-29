@@ -3,10 +3,10 @@
 el titulo y los programas del disco 3 comparten muchas rutinas, desplazadas y con sus saltos internos cambiados).
 
 Compara los dos listados instruccion a instruccion (difflib), con los numeros de 16 bits que caen dentro de cada
-modulo (direcciones propias, que cambian al desplazar) cambiados por "X"; los tramos iguales de 4 instrucciones o
-mas se emparejan. Cada nota C/L del origen en una instruccion emparejada pasa al destino, si alli no hay ya una nota
-de esa clase; las L con el sufijo del origen. Se escribe en una seccion automatica de src/<destino>.notes. Los
-comentarios que nombran una direccion propia del origen pueden no valer en el destino: van como estan.
+modulo (direcciones propias, que cambian al desplazar) cambiados por "X"; los tramos iguales de 6 instrucciones o
+mas (y 4 de ellas sin direcciones propias) se emparejan. Cada nota C/L del origen en una instruccion emparejada pasa al destino, si alli no hay ya una nota
+de esa clase; las L con el sufijo del origen. Se escribe en una seccion automatica de src/<destino>.notes. Las
+direcciones propias del origen que nombra una nota se cambian por su pareja; si alguna no la tiene, la nota no pasa.
 
   python tools/copia_notas.py <origen> <destino>
 """
@@ -49,7 +49,10 @@ def main():
     sm = difflib.SequenceMatcher(None, [x[1] for x in io], [x[1] for x in idd], autojunk=False)
     mapa = {}
     for b in sm.get_matching_blocks():
-        if b.size >= 4:
+        # al menos 6 instrucciones, y 4 de ellas sin direcciones propias (si no, cuatro "call X" seguidos de
+        # cualquier sitio parecen iguales)
+        fijas = sum(1 for k in range(b.size) if "X" not in io[b.a + k][1])
+        if b.size >= 6 and fijas >= 4:
             for k in range(b.size):
                 mapa[io[b.a + k][0]] = idd[b.b + k][0]
     notas_o = open(os.path.join(RAIZ, "src", o + ".notes"), encoding="utf-8").read().split("\n# --- ")[0].splitlines()
@@ -62,6 +65,24 @@ def main():
     ya = {(l.split()[0], int(l.split()[1], 0)) for l in txt.splitlines()
           if len(l.split()) > 2 and l.split()[0] in ("C", "L")}
     nombres = {l.split()[2] for l in txt.splitlines() if l.startswith("L ") and len(l.split()) > 2}
+    oo, fo = MODULOS[o][3], MODULOS[o][3] + largo(o)
+
+    def traduce(texto):
+        """Las direcciones propias del origen que nombra el texto, cambiadas por su pareja en el destino; None si
+        alguna no la tiene (la nota no vale alli)."""
+        malo = []
+
+        def cambia(x):
+            v = int(x.group(1), 16)
+            if not oo <= v < fo:
+                return x.group(0)
+            if v in mapa:
+                return "0x%04X" % mapa[v]
+            malo.append(v)
+            return x.group(0)
+        t = re.sub(r"0x([0-9A-Fa-f]{4})", cambia, texto)
+        return None if malo else t
+
     nuevas = []
     for l in notas_o:
         q = l.split(None, 2)
@@ -70,6 +91,10 @@ def main():
         a = int(q[1], 0)
         if a not in mapa or (q[0], mapa[a]) in ya:
             continue
+        t = traduce(q[2])
+        if t is None:
+            continue
+        q[2] = t
         nd = mapa[a]
         if q[0] == "L":
             nombre, *resto = q[2].split(None, 1)

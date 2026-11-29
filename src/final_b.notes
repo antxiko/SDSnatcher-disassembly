@@ -428,7 +428,6 @@ C 0x23D5 de vuelta
 # --- fin de modismos.py ---
 # --- copia_notas.py desde titulo: el mismo codigo que alli (no editar a mano) ---
 L 0x22A6 sub5_4_titulo  Espera y al estado siguiente
-L 0x22B8 sub6_0_titulo  Prepara (0x3B7E) y el texto de 0x5858
 C 0x23C6 la x
 C 0x23D8 x del destino + lo copiado
 L 0x23C6 copia_vuelta_titulo  Copia una franja que da la vuelta por el borde (dos copias)
@@ -439,8 +438,6 @@ C 0x20A0 IX
 C 0x20A7 DE
 C 0x20AB AF
 C 0x20AD fuera
-C 0x23AF la capa 1...
-C 0x23B2 ...+ su velocidad
 # --- fin de copia_notas.py desde titulo ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x200B 0xC93E escena = A (escena del titulo)

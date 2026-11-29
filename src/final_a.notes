@@ -752,9 +752,98 @@ C 0x2DD7 si: nada este cuadro
 C 0x2EEB HL, DE y BC se guardan
 C 0x2EF1 de vuelta
 # --- fin de modismos.py ---
+L 0x3628 zoom_cuadro  Un cuadro del efecto que se acerca (0xC94B pasos): anima (0x3695), avanza (0x3677) y, si toca, copia la imagen cada vez mas grande desde el centro
+C 0x3628 0
+C 0x3629 0xC94D = 0: no toca pintar
+C 0x362C el cuadro de la animacion
+C 0x362F el paso
+C 0x3632 toca pintar?
+C 0x3637 borra
+C 0x363A el paso...
+C 0x363D ...* 2 hacia fuera...
+C 0x3640 ...desde x = 0xA4
+C 0x3643 lo mismo para el destino
+C 0x3649 desde x = 0x64
+C 0x364C la y
+C 0x3652 desde y = 0xC4
+C 0x22A0 sin interrupciones
+C 0x22A1 AF...
+C 0x22A2 ...y su alterno
+C 0x22A4 BC, DE, HL
+C 0x22A7 los alternos
+C 0x22AB IX, IY
+C 0x22AF lo de cada cuadro
+C 0x22B2 todo como estaba
+C 0x22B9 los alternos
+C 0x22BA los normales
+C 0x22BE AF alterno
+C 0x22C0 interrupciones otra vez
+L 0x35FC zoom_empieza  Efecto a cero: paso 0, cuadro 0, esperas 2 y 3, en marcha (0xC948 = 1), paleta de 0x3838
+C 0x35FC 0
+C 0x35FD 0xC94F
+C 0x3600 el cuadro de animacion
+C 0x3603 cada 2 cuadros
+C 0x3608 0
+C 0x3609 el paso
+C 0x360C cada 3 cuadros
+C 0x3611 en marcha
+C 0x3619 al VDP
+L 0x3677 zoom_paso  Cada 3 cuadros un paso mas (hasta 18); en cada paso, pintar (0x36A7)
+C 0x3677 la cuenta
+C 0x367C otra vez 3
+C 0x367E el paso
+C 0x3681 uno mas
+C 0x3683 18: acabado
+C 0x3687 toca pintar
+L 0x36EA zoom_fuente  HL = (0x40 + cuadro * 32, 0xD0), BC = 32 x 32: el cuadro de la animacion en la pagina de las piezas
+C 0x36EA el cuadro
+C 0x36ED * 32
+C 0x36F2 desde (0x40, 0xD0)
+C 0x36F5 + el cuadro
+C 0x36F7 32 x 32
+L 0x3695 zoom_anima  Cada 2 cuadros el cuadro de animacion siguiente (0, 1, 2, 0...)
+C 0x3695 la cuenta
+C 0x369A otra vez 2
+C 0x369C el cuadro
+C 0x36A0 el siguiente
+C 0x36A1 3: vuelta al 0
+C 0x36A5 0
+L 0x36BB zoom_pieza  HL, DE, BC de la pieza: si 0xC94F = 0, (0xD4, 0x44) a (0x44, 0x64), 26 x 20; si no, (0xD0, 0x40) a (0x40, 0x60), 32 x 32
+C 0x36BB cual
+C 0x36BF desde
+C 0x36C2 a
+C 0x36C5 tamano
+C 0x36CA la otra
+C 0x36CD a
+C 0x36D0 32 x 32
+L 0x36D3 zoom_cuadro_x  H + cuadro * 32
+C 0x36D3 el cuadro
+C 0x36D6 * 32
+C 0x36DB + H
+L 0x33E7 anima_texto_a  Segun 0xC91E (1-2) una animacion mientras se escribe; si no, 0x3419
+C 0x33E7 el paso
+C 0x33EA 1
+C 0x33ED 2
+C 0x33F0 el resto
+L 0x3423 cuenta_92b_a  Baja la palabra 0xC92B; Z al llegar a cero
+C 0x3423 la cuenta
+C 0x3426 uno menos
+C 0x342A cero?
+D 0x2FB5 0x2FE3 paleta_2fb5  Lista de colores (numero, RB, G hasta 0xFF) que usan 0x2E1B, 0x2F68 y 0x2F8C
+D 0x30B2 0x31E7 paletas_destello_a  Paletas de los destellos: 0x30B2 (7 bytes por paso), 0x30D5 y 0x31BF
+D 0x3372 0x33B2 sprites_3372  Datos de sprites que lee 0x335A
+D 0x3446 0x3472 paletas_3446  Listas de colores de 0x3446 y 0x346B
+D 0x36FB 0x6127 textos_escena_d3  Paletas, ventanas (11 bytes para lee_ventana) y los textos de la conversacion de esta escena (0x38B8, 0x38F2, 0x3943, 0x395D, 0x3979, 0x3999, 0x3A28, 0x3A4F, 0x3A78, 0x3BFE, 0x3C7B, 0x3D17, 0x3E62, 0x3E95...), con sus ordenes 0xFF
+D 0x612D 0x63AD letras_612d  80 letras de 8 x 8 a 1 bit (0x280 bytes) que 0x6127 pone delante de la fuente
+F 0x612D 8
+D 0x63B3 0x6633 letras_63b3  80 letras de 8 x 8 a 1 bit que pone 0x63AD
+F 0x63B3 8
+D 0x6639 0x68B9 letras_6639  80 letras de 8 x 8 a 1 bit que pone 0x6633
+F 0x6639 8
+D 0x68BF 0x6B3F letras_68bf  80 letras de 8 x 8 a 1 bit que pone 0x68B9
+F 0x68BF 8
+D 0x6B3F 0x7000 relleno_final_a  Ceros hasta el final de los 40 sectores leidos
 # --- copia_notas.py desde titulo: el mismo codigo que alli (no editar a mano) ---
-C 0x2001 0x38 = ret mientras se prepara
-C 0x2006 la pila bajo 0xDD00
 L 0x2121 empieza_partida_titulo  Prepara la partida (nueva o cargada, segun 0xDD1E), lee graficos, el codigo de la partida, el directorio y salta al cargador del motor (0xDB00)
 C 0x2122 0x38 = ret mientras se carga
 C 0x2127 pantalla apagada
@@ -786,24 +875,14 @@ L 0x2224 borra_variables_p_titulo  La RAM en las paginas 1 y 2 y 0xC000-0xDAFF a
 L 0x2235 borra_bancos_p_titulo  La RAM de los bancos 8-15 a cero
 C 0x2238 desde el 8
 C 0x223A 8 bancos
-C 0x223E el banco en 0x4000
 C 0x2241 sus 8 KB a cero
 L 0x2257 lee_fichero1_titulo  El fichero 1 del disco 1 (0x20 x32) al cartucho por lee_al_cartucho, con banderas 0x2C (bancos 14-15)
-C 0x225A IX apunta a 0x23D6: el byte 0x2C (el inc l de 0x23D6) hace de banderas del directorio
-L 0x2269 graficos_juego_titulo  Lee 0x40 x23 en 0x8000 y lo pasa a la VRAM: 4 KB a 0x0F000 y 8 KB a 0x28000
 C 0x226C DTA = 0x8000
 C 0x2274 23 sectores
 C 0x2277 desde 0x40
-C 0x2298 ...(0xFAF6 = 2: 0x28000)
 C 0x2388 empieza a escribirlo
 L 0x2A91 sub_anima_titulo  Animacion hasta que acabe la espera; luego borra
-L 0x2B51 sub_fin_texto_titulo  Cuando acaba el texto: sonido 0xF5 y 120 cuadros de espera
-L 0x2B5F sub5_3_titulo  Espera a que acabe el texto
-L 0x2B78 estado_6_titulo  Salta por la tabla de 0x32F4 segun el subestado
-L 0x2B8E sub6_0_titulo  Prepara (0x3B7E) y el texto de 0x5858
 L 0x2CB1 sub10_4_titulo  Al acabar la espera, el sonido 0xF5 y 110 cuadros
-L 0x2CCC sub10_5_titulo  Fundido a negro (8 cuadros por paso), 50 cuadros, sonido 1 y 40 cuadros
-L 0x2CE7 sub10_6_titulo  Al acabar la espera, 0xC817 = 1: fin de la presentacion
 C 0x321D 1
 C 0x3220 C = 0 para los campos a cero
 C 0x3227 0x20
@@ -898,7 +977,7 @@ C 0x3309 por debajo: fuera
 C 0x330E la x
 C 0x3311 al sprite
 C 0x3315 el patron
-L 0x2E47 desplaza_capas_titulo  Una cuenta menos (0xC965), mueve si toca (0x401D) y suma las velocidades de las capas: 0xC809 += 0xC811, 0xC80B += 0xC813
+L 0x2E47 desplaza_capas_titulo  Una cuenta menos (0xC965), mueve si toca (0x2E69) y suma las velocidades de las capas: 0xC809 += 0xC811, 0xC80B += 0xC813
 C 0x2E47 la cuenta
 C 0x2E4B toca mover?
 C 0x2E52 la capa 1...
@@ -908,7 +987,6 @@ C 0x2E60 + su velocidad
 C 0x2385 la ventana
 C 0x238B al subestado 1
 C 0x2CA9 60 cuadros
-L 0x302D destello_b_titulo  Cada 9 llamadas un paso (hasta 6) con las paletas de 0x5553; al acabar, 0x5479
 C 0x3030 cuenta de 9
 C 0x3037 el paso
 C 0x303D el siguiente
@@ -930,14 +1008,11 @@ C 0x224A ...a cero
 C 0x224F el banco siguiente
 C 0x2251 8 bancos
 C 0x2253 la RAM otra vez
-C 0x2CF2 al subestado 1
-L 0x2E2B capas_empiezan_titulo  Capas del fondo: 0xC809 = 0, 0xC80B = 0x3300, velocidades 0xFD00 y 0xFF00 (hacia la izquierda, a distinta velocidad)
 C 0x2E2C 0xC965 = 0
 C 0x2E32 capa 1 en 0
 C 0x2E35 capa 2 en 0x33
 C 0x2E3A velocidad de la capa 1: -3
 C 0x2E40 velocidad de la capa 2: -1
-L 0x2F74 prepara_capas_titulo  Pantalla limpia, piezas (0x414C), paleta negra, capas (0x40D3, 0x40F0), y fundido desde negro (5 cuadros) con la paleta de 0x4169
 C 0x2F74 pantalla apagada
 C 0x2F77 limpia
 C 0x2F7A las piezas
@@ -987,7 +1062,7 @@ C 0x2E77 la velocidad de la capa 2
 C 0x2E7A la de la capa 1
 C 0x2E7D + 12
 C 0x2E81 paso de 0: parada
-L 0x31E7 piezas_borra_titulo  Las 32 piezas de 0xD800 (512 bytes) a cero y sus sprites (0x57D4)
+L 0x31E7 piezas_borra_titulo  Las 32 piezas de 0xD800 (512 bytes) a cero y sus sprites (0x3356)
 C 0x31E7 0xD800...
 C 0x31EF ...512 bytes a cero
 C 0x31F4 los sprites
@@ -1020,97 +1095,6 @@ C 0x321A B piezas
 # --- copia_notas.py desde final_b: el mismo codigo que alli (no editar a mano) ---
 
 # --- fin de copia_notas.py desde final_b ---
-L 0x3628 zoom_cuadro  Un cuadro del efecto que se acerca (0xC94B pasos): anima (0x3695), avanza (0x3677) y, si toca, copia la imagen cada vez mas grande desde el centro
-C 0x3628 0
-C 0x3629 0xC94D = 0: no toca pintar
-C 0x362C el cuadro de la animacion
-C 0x362F el paso
-C 0x3632 toca pintar?
-C 0x3637 borra
-C 0x363A el paso...
-C 0x363D ...* 2 hacia fuera...
-C 0x3640 ...desde x = 0xA4
-C 0x3643 lo mismo para el destino
-C 0x3649 desde x = 0x64
-C 0x364C la y
-C 0x3652 desde y = 0xC4
-C 0x22A0 sin interrupciones
-C 0x22A1 AF...
-C 0x22A2 ...y su alterno
-C 0x22A4 BC, DE, HL
-C 0x22A7 los alternos
-C 0x22AB IX, IY
-C 0x22AF lo de cada cuadro
-C 0x22B2 todo como estaba
-C 0x22B9 los alternos
-C 0x22BA los normales
-C 0x22BE AF alterno
-C 0x22C0 interrupciones otra vez
-L 0x35FC zoom_empieza  Efecto a cero: paso 0, cuadro 0, esperas 2 y 3, en marcha (0xC948 = 1), paleta de 0x3838
-C 0x35FC 0
-C 0x35FD 0xC94F
-C 0x3600 el cuadro de animacion
-C 0x3603 cada 2 cuadros
-C 0x3608 0
-C 0x3609 el paso
-C 0x360C cada 3 cuadros
-C 0x3611 en marcha
-C 0x3619 al VDP
-L 0x3677 zoom_paso  Cada 3 cuadros un paso mas (hasta 18); en cada paso, pintar (0x36A7)
-C 0x3677 la cuenta
-C 0x367C otra vez 3
-C 0x367E el paso
-C 0x3681 uno mas
-C 0x3683 18: acabado
-C 0x3687 toca pintar
-L 0x36EA zoom_fuente  HL = (0x40 + cuadro * 32, 0xD0), BC = 32 x 32: el cuadro de la animacion en la pagina de las piezas
-C 0x36EA el cuadro
-C 0x36ED * 32
-C 0x36F2 desde (0x40, 0xD0)
-C 0x36F5 + el cuadro
-C 0x36F7 32 x 32
-L 0x3695 zoom_anima  Cada 2 cuadros el cuadro de animacion siguiente (0, 1, 2, 0...)
-C 0x3695 la cuenta
-C 0x369A otra vez 2
-C 0x369C el cuadro
-C 0x36A0 el siguiente
-C 0x36A1 3: vuelta al 0
-C 0x36A5 0
-L 0x36BB zoom_pieza  HL, DE, BC de la pieza: si 0xC94F = 0, (0xD4, 0x44) a (0x44, 0x64), 26 x 20; si no, (0xD0, 0x40) a (0x40, 0x60), 32 x 32
-C 0x36BB cual
-C 0x36BF desde
-C 0x36C2 a
-C 0x36C5 tamano
-C 0x36CA la otra
-C 0x36CD a
-C 0x36D0 32 x 32
-L 0x36D3 zoom_cuadro_x  H + cuadro * 32
-C 0x36D3 el cuadro
-C 0x36D6 * 32
-C 0x36DB + H
-L 0x33E7 anima_texto_a  Segun 0xC91E (1-2) una animacion mientras se escribe; si no, 0x3419
-C 0x33E7 el paso
-C 0x33EA 1
-C 0x33ED 2
-C 0x33F0 el resto
-L 0x3423 cuenta_92b_a  Baja la palabra 0xC92B; Z al llegar a cero
-C 0x3423 la cuenta
-C 0x3426 uno menos
-C 0x342A cero?
-D 0x2FB5 0x2FE3 paleta_2fb5  Lista de colores (numero, RB, G hasta 0xFF) que usan 0x2E1B, 0x2F68 y 0x2F8C
-D 0x30B2 0x31E7 paletas_destello_a  Paletas de los destellos: 0x30B2 (7 bytes por paso), 0x30D5 y 0x31BF
-D 0x3372 0x33B2 sprites_3372  Datos de sprites que lee 0x335A
-D 0x3446 0x3472 paletas_3446  Listas de colores de 0x3446 y 0x346B
-D 0x36FB 0x6127 textos_escena_d3  Paletas, ventanas (11 bytes para lee_ventana) y los textos de la conversacion de esta escena (0x38B8, 0x38F2, 0x3943, 0x395D, 0x3979, 0x3999, 0x3A28, 0x3A4F, 0x3A78, 0x3BFE, 0x3C7B, 0x3D17, 0x3E62, 0x3E95...), con sus ordenes 0xFF
-D 0x612D 0x63AD letras_612d  80 letras de 8 x 8 a 1 bit (0x280 bytes) que 0x6127 pone delante de la fuente
-F 0x612D 8
-D 0x63B3 0x6633 letras_63b3  80 letras de 8 x 8 a 1 bit que pone 0x63AD
-F 0x63B3 8
-D 0x6639 0x68B9 letras_6639  80 letras de 8 x 8 a 1 bit que pone 0x6633
-F 0x6639 8
-D 0x68BF 0x6B3F letras_68bf  80 letras de 8 x 8 a 1 bit que pone 0x68B9
-F 0x68BF 8
-D 0x6B3F 0x7000 relleno_final_a  Ceros hasta el final de los 40 sectores leidos
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x200B 0xC93E escena = A (escena del titulo)
 C 0x2024 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)

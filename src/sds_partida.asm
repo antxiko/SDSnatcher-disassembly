@@ -1258,7 +1258,7 @@ L_8776:
 	ld b,a			;8797
 	ld a,05ch		;8798
 	ld c,00fh		;879a
-	call 03783h		;879c   ; -> motor L_3783
+	call 03783h		;879c   ; -> motor letra_fuente_1_nucleo
 	pop hl			;879f
 	ld a,h			;87a0
 	ld h,000h		;87a1
@@ -4814,7 +4814,7 @@ L_9E9D:
 	call 009f5h		;9ec3   ; -> motor L_09F5
 	jp 037d6h		;9ec6   ; -> motor L_37D6
 L_9EC9:
-	call 00907h		;9ec9   ; -> motor L_0907
+	call 00907h		;9ec9   ; -> motor cartucho_12_13_p1_nucleo
 	ei			;9ecc
 	call 020d7h		;9ecd   ; -> motor L_20D7
 	ld a,(0c028h)		;9ed0
@@ -4830,7 +4830,7 @@ L_9EC9:
 	call L_9FA1		;9eeb
 	call L_A0D4		;9eee
 	call 020ddh		;9ef1   ; -> motor L_20DD
-	call 00933h		;9ef4   ; -> motor L_0933
+	call 00933h		;9ef4   ; -> motor ram_en_1_y_2_nucleo
 	ei			;9ef7
 	ret			;9ef8
 L_9EF9:

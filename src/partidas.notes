@@ -2,6 +2,13 @@
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+# --- copia_notas.py desde nucleo: el mismo codigo que alli (no editar a mano) ---
+C 0xD41F DTA = DE
+C 0xD424 DE = el primer sector
+C 0xD425 H = cuantos
+C 0xD426 L = 0: la unidad por defecto
+C 0xD428 BDOS 2Fh: leer sectores
+# --- fin de copia_notas.py desde nucleo ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0xD0FD HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 C 0xD19D HL apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))

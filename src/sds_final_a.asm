@@ -20,9 +20,9 @@
 ; ----------------------------------------------------------------------
 escena_d3:		; Entrada (carga_d3 0xD000): registros del VDP, fuente, graficos, la escena por estados y vuelta a la partida (0xDD1E = 1: sin borrar la partida)
 	di			;2000
-	ld a,0c9h		;2001   ; 0x38 = ret mientras se prepara
+	ld a,0c9h		;2001
 	ld (00038h),a		;2003
-	ld sp,0dd00h		;2006   ; la pila bajo 0xDD00
+	ld sp,0dd00h		;2006
 	ld a,002h		;2009   ; 0xC93E = 2: parte 2
 	ld (0c93eh),a		;200b   ; 0xC93E escena = A (escena del titulo)
 	call 00450h		;200e   ; -> nucleo limpia_pantalla
@@ -187,7 +187,7 @@ empieza_partida_titulo:		; Prepara la partida (nueva o cargada, segun 0xDD1E), l
 	ld a,001h		;215a   ; 0xC1B5 = 1
 	ld (0c1b5h),a		;215c
 	call lee_fichero1_titulo		;215f   ; el fichero 1 del disco 1 al cartucho (bancos 14-15)
-	call graficos_juego_titulo		;2162   ; graficos 0x40 x23 a la VRAM
+	call L_2269		;2162   ; graficos 0x40 x23 a la VRAM
 	call 0160bh		;2165   ; -> nucleo fuente_a_vram | la fuente a la VRAM
 	ld de,0d700h		;2168   ; DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
 	ld c,01ah		;216b   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
@@ -276,7 +276,7 @@ borra_bancos_p_titulo:		; La RAM de los bancos 8-15 a cero
 L_223C:
 	push bc			;223c   ; los que quedan
 	push af			;223d
-	call 00878h		;223e   ; -> nucleo banco_4000 | el banco en 0x4000
+	call 00878h		;223e   ; -> nucleo banco_4000
 	ld hl,04000h		;2241   ; sus 8 KB a cero
 	ld de,04001h		;2244   ; 8 KB...
 	ld bc,01fffh		;2247
@@ -302,12 +302,12 @@ DATA_banderas_f1_a:
 
 lee_fichero1_titulo:		; El fichero 1 del disco 1 (0x20 x32) al cartucho por lee_al_cartucho, con banderas 0x2C (bancos 14-15)
 	call 00800h		;2257   ; -> nucleo cartucho_en_1_y_2
-	ld ix,02256h		;225a   ; IX apunta a 0x23D6: el byte 0x2C (el inc l de 0x23D6) hace de banderas del directorio
+	ld ix,02256h		;225a
 	ld a,020h		;225e   ; A = cuantos sectores (lee_al_cartucho)
 	ld bc,00020h		;2260   ; BC = el primero (lee_al_cartucho)
 	ld de,04000h		;2263   ; DE = direccion virtual en el cartucho (lee_al_cartucho)
 	jp 008dfh		;2266   ; -> nucleo lee_al_cartucho
-graficos_juego_titulo:		; Lee 0x40 x23 en 0x8000 y lo pasa a la VRAM: 4 KB a 0x0F000 y 8 KB a 0x28000
+L_2269:
 	call 00810h		;2269   ; -> nucleo ram_en_1_y_2
 	ld de,08000h		;226c   ; DTA = 0x8000
 	ld c,01ah		;226f   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
@@ -325,7 +325,7 @@ graficos_juego_titulo:		; Lee 0x40 x23 en 0x8000 y lo pasa a la VRAM: 4 KB a 0x0
 	ld hl,09000h		;228f   ; HL = desde (RAM) (ram_a_vram)
 	ld de,08000h		;2292   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,02000h		;2295   ; BC = cuantos bytes (ram_a_vram)
-	ld a,002h		;2298   ; ...(0xFAF6 = 2: 0x28000)
+	ld a,002h		;2298
 	ld (0faf6h),a		;229a   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	jp 003e1h		;229d   ; -> nucleo ram_a_vram
 interrupcion_a:		; La interrupcion de esta escena: guarda todo y llama a 0x22CD
@@ -1566,14 +1566,14 @@ L_2B48:
 	ld hl,0586bh		;2b48   ; HL = el texto siguiente (en la misma ventana) (texto_cambia)
 	call 00efdh		;2b4b   ; -> nucleo texto_cambia
 	jp 00c66h		;2b4e   ; -> nucleo subestado_siguiente
-sub_fin_texto_titulo:		; Cuando acaba el texto: sonido 0xF5 y 120 cuadros de espera
+L_2B51:
 	ld a,(0ca10h)		;2b51   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2b54   ; el texto aun se escribe?
 	ret nz			;2b55   ; si: nada este cuadro
 	ld hl,05906h		;2b56   ; HL = el texto siguiente (en la misma ventana) (texto_cambia)
 	call 00efdh		;2b59   ; -> nucleo texto_cambia
 	jp 00c66h		;2b5c   ; -> nucleo subestado_siguiente
-sub5_3_titulo:		; Espera a que acabe el texto
+L_2B5F:
 	ld a,(0ca10h)		;2b5f   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2b62   ; el texto aun se escribe?
 	ret nz			;2b63   ; si: nada este cuadro
@@ -1586,7 +1586,7 @@ L_2B6D:
 	ret nz			;2b71   ; si: nada este cuadro
 	call L_357D		;2b72
 	jp 00c5bh		;2b75   ; -> nucleo estado_siguiente
-estado_6_titulo:		; Salta por la tabla de 0x32F4 segun el subestado
+L_2B78:
 	ld a,(0c801h)		;2b78   ; A = la entrada de la tabla (salta_tabla)
 	call 00333h		;2b7b   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
@@ -1602,7 +1602,7 @@ DATA_saltos_2B7E:
 ; ======================================================================
 
 
-sub6_0_titulo:		; Prepara (0x3B7E) y el texto de 0x5858
+L_2B8E:
 	call L_353F		;2b8e
 	call L_3576		;2b91
 	ld ix,05848h		;2b94   ; IX = punto de la fuente (abre_ventana)
@@ -1744,7 +1744,7 @@ sub10_4_titulo:		; Al acabar la espera, el sonido 0xF5 y 110 cuadros
 	ld a,03ch		;2cc4
 	ld (0c807h),a		;2cc6   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;2cc9   ; -> nucleo subestado_siguiente
-sub10_5_titulo:		; Fundido a negro (8 cuadros por paso), 50 cuadros, sonido 1 y 40 cuadros
+L_2CCC:
 	ld hl,0c807h		;2ccc   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2ccf   ; un cuadro menos de espera
 	ret nz			;2cd0   ; aun no
@@ -1756,13 +1756,13 @@ sub10_5_titulo:		; Fundido a negro (8 cuadros por paso), 50 cuadros, sonido 1 y 
 	ld a,03ch		;2cdf
 	ld (0c807h),a		;2ce1   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;2ce4   ; -> nucleo subestado_siguiente
-sub10_6_titulo:		; Al acabar la espera, 0xC817 = 1: fin de la presentacion
+L_2CE7:
 	ld hl,0c807h		;2ce7   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2cea   ; un cuadro menos de espera
 	ret nz			;2ceb   ; aun no
 	ld hl,05f18h		;2cec   ; HL = el texto siguiente (en la misma ventana) (texto_cambia)
 	call 00efdh		;2cef   ; -> nucleo texto_cambia
-	jp 00c66h		;2cf2   ; -> nucleo subestado_siguiente | al subestado 1
+	jp 00c66h		;2cf2   ; -> nucleo subestado_siguiente
 L_2CF5:
 	ld a,(0ca10h)		;2cf5   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;2cf8   ; el texto aun se escribe?
@@ -1914,7 +1914,7 @@ L_2E0A:
 	ld hl,0c963h		;2e0a
 	dec (hl)			;2e0d
 	ret nz			;2e0e
-	call capas_empiezan_titulo		;2e0f
+	call L_2E2B		;2e0f
 	jr L_2E05		;2e12
 L_2E14:
 	call desplaza_capas_titulo		;2e14
@@ -1928,7 +1928,7 @@ L_2E1B:
 	xor a			;2e26   ; acabo:
 	ld (0c961h),a		;2e27   ; 0xC961 = 0
 	ret			;2e2a
-capas_empiezan_titulo:		; Capas del fondo: 0xC809 = 0, 0xC80B = 0x3300, velocidades 0xFD00 y 0xFF00 (hacia la izquierda, a distinta velocidad)
+L_2E2B:
 	xor a			;2e2b
 	ld (0c965h),a		;2e2c   ; 0xC965 = 0
 	ld hl,00000h		;2e2f
@@ -1940,7 +1940,7 @@ capas_empiezan_titulo:		; Capas del fondo: 0xC809 = 0, 0xC80B = 0x3300, velocida
 	ld hl,0ff00h		;2e40   ; velocidad de la capa 2: -1
 	ld (0c813h),hl		;2e43
 	ret			;2e46
-desplaza_capas_titulo:		; Una cuenta menos (0xC965), mueve si toca (0x401D) y suma las velocidades de las capas: 0xC809 += 0xC811, 0xC80B += 0xC813
+desplaza_capas_titulo:		; Una cuenta menos (0xC965), mueve si toca (0x2E69) y suma las velocidades de las capas: 0xC809 += 0xC811, 0xC80B += 0xC813
 	ld hl,0c965h		;2e47   ; la cuenta
 	dec (hl)			;2e4a
 	ld a,(0c964h)		;2e4b   ; toca mover?
@@ -2091,7 +2091,7 @@ L_2F59:
 	ld a,005h		;2f6e   ; A = cuadros por paso (fundido_entrada)
 	call 00d4fh		;2f70   ; -> nucleo fundido_entrada
 	ret			;2f73
-prepara_capas_titulo:		; Pantalla limpia, piezas (0x414C), paleta negra, capas (0x40D3, 0x40F0), y fundido desde negro (5 cuadros) con la paleta de 0x4169
+L_2F74:
 	call 0047fh		;2f74   ; -> nucleo pantalla_off | pantalla apagada
 	call 00450h		;2f77   ; -> nucleo limpia_pantalla | limpia
 	call L_2F98		;2f7a   ; las piezas
@@ -2179,10 +2179,10 @@ destello_espera_titulo:		; Baja 0xC946; al llegar a 0, destello_b
 	ld hl,0c946h		;3024   ; la espera
 	ld a,(hl)			;3027
 	and a			;3028
-	jr z,destello_b_titulo		;3029   ; 0: destello
+	jr z,L_302D		;3029   ; 0: destello
 	dec (hl)			;302b   ; uno menos
 	ret			;302c
-destello_b_titulo:		; Cada 9 llamadas un paso (hasta 6) con las paletas de 0x5553; al acabar, 0x5479
+L_302D:
 	ld hl,0c901h		;302d   ; HL apunta a 0xC901 fundido_paso (cuadros por paso (12) y paso del fundido de paleta_tope)
 	dec (hl)			;3030   ; cuenta de 9
 	ret nz			;3031
@@ -2284,7 +2284,7 @@ DATA_paletas_destello_a:
 ; ======================================================================
 
 
-piezas_borra_titulo:		; Las 32 piezas de 0xD800 (512 bytes) a cero y sus sprites (0x57D4)
+piezas_borra_titulo:		; Las 32 piezas de 0xD800 (512 bytes) a cero y sus sprites (0x3356)
 	ld hl,0d800h		;31e7   ; 0xD800...
 	ld de,0d801h		;31ea
 	ld (hl),000h		;31ed

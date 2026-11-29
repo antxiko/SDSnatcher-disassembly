@@ -47,7 +47,7 @@ MODULOS = {
     "carga_d3": (3, 0x010, 1, 0xD000, "juego",
                  "sector 0x10 del disco 3: el motor 0x3B7D pide el disco 3 y lo lee en 0xD000; carga uno de los dos finales"),
     "final_a": (3, 0x530, 40, 0x2000, "final_a",
-                "disco 3, 0x530 x40 en 0x2000 (carga_d3 0xD01E, entrada 0xD000), con el nucleo en 0x0200"),
+                "disco 3, 0x530 x40 en 0x2000 (carga_d3 0xD01E, entrada 0xD000), con el nucleo en 0x0200: una escena con conversacion que al acabar vuelve a la partida (no es un final)"),
     "final_b": (3, 0x558, 24, 0x2000, "final_b",
                 "disco 3, 0x558 x24 en 0x2000 (carga_d3 0xD032, entrada 0xD003), con el nucleo en 0x0200"),
 }

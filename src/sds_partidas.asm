@@ -540,12 +540,12 @@ L_D40B:
 L_D41D:
 	push af			;d41d
 	push bc			;d41e
-	ld c,01ah		;d41f
+	ld c,01ah		;d41f   ; DTA = DE
 	call 0f37dh		;d421   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	pop de			;d424
-	pop hl			;d425
-	ld l,000h		;d426
-	ld c,02fh		;d428
+	pop de			;d424   ; DE = el primer sector
+	pop hl			;d425   ; H = cuantos
+	ld l,000h		;d426   ; L = 0: la unidad por defecto
+	ld c,02fh		;d428   ; BDOS 2Fh: leer sectores
 	call 0f37dh		;d42a   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ret			;d42d
 L_D42E:

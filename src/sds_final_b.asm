@@ -466,14 +466,14 @@ fb_estado_7:		; Los creditos (0x24B6) y luego 0x24EC; al acabar, al estado sigui
 ;   0x22B1
 ;   0x22b4..0x22b8  (4 bytes)
 DATA_saltos_22B4:
-	defw 022b8h,022beh	; 22b4  -> sub6_0_titulo L_22BE
+	defw 022b8h,022beh	; 22b4  -> L_22B8 L_22BE
 
 ; ======================================================================
 ; CODIGO 0x22b8..0x24fd  (581 bytes)
 ; ======================================================================
 
 
-sub6_0_titulo:		; Prepara (0x3B7E) y el texto de 0x5858
+L_22B8:
 	call creditos_empiezan		;22b8
 	jp 00c66h		;22bb   ; -> nucleo subestado_siguiente
 L_22BE:
@@ -585,8 +585,8 @@ capas_b:		; Mueve la capa (0x23AF) y pinta las tres franjas: cada una desplazada
 	call 006ffh		;23ab   ; -> nucleo copia_hmmm
 	ret			;23ae
 capa_avanza_b:		; 0xC809 += 0xC811
-	ld hl,(0c809h)		;23af   ; la capa 1...
-	ld de,(0c811h)		;23b2   ; ...+ su velocidad
+	ld hl,(0c809h)		;23af
+	ld de,(0c811h)		;23b2
 	add hl,de			;23b6
 	ld (0c809h),hl		;23b7
 	ret			;23ba

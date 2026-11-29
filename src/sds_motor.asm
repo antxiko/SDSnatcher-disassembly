@@ -140,16 +140,16 @@ L_030C:
 	call z,L_335D		;032f
 	jp L_359E		;0332
 L_0335:
-	ld b,00ah		;0335
+	ld b,00ah		;0335   ; 10 registros
 	ld hl,00348h		;0337
 L_033A:
 	push bc			;033a
-	ld c,(hl)			;033b
+	ld c,(hl)			;033b   ; C = el registro...
 	inc hl			;033c
-	ld b,(hl)			;033d
+	ld b,(hl)			;033d   ; ...B = el valor
 	inc hl			;033e
 	push hl			;033f
-	call L_0C93		;0340
+	call L_0C93		;0340   ; al VDP (y a su copia de la BIOS)
 	pop hl			;0343
 	pop bc			;0344
 	djnz L_033A		;0345
@@ -167,16 +167,16 @@ DATA_0348:
 
 
 L_035C:
-	call L_0923		;035c
-	call L_08F8		;035f
-	call L_09E3		;0362
+	call cartucho_en_1_y_2_nucleo		;035c
+	call cartucho_12_15_nucleo		;035f
+	call modo_3f_nucleo		;0362
 	ld hl,04000h		;0365
 	ld de,04001h		;0368
 	ld bc,003ffh		;036b
 	ld (hl),000h		;036e
 	ldir		;0370
 	ld a,008h		;0372
-	call L_09B7		;0374
+	call banco_8000_nucleo		;0374
 	ld de,08400h		;0377
 	ld c,01ah		;037a
 	call 0f37dh		;037c   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -185,7 +185,7 @@ L_035C:
 	ld c,02fh		;0385
 	call 0f37dh		;0387   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld a,009h		;038a
-	call L_09B7		;038c
+	call banco_8000_nucleo		;038c
 	ld de,08000h		;038f
 	ld c,01ah		;0392
 	call 0f37dh		;0394   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -194,7 +194,7 @@ L_035C:
 	ld c,02fh		;039d
 	call 0f37dh		;039f   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld a,00ah		;03a2
-	call L_09B7		;03a4
+	call banco_8000_nucleo		;03a4
 	ld de,08000h		;03a7
 	ld c,01ah		;03aa
 	call 0f37dh		;03ac   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -202,9 +202,9 @@ L_035C:
 	ld de,0009eh		;03b2
 	ld c,02fh		;03b5
 	call 0f37dh		;03b7   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	call L_0954		;03ba
+	call bancos_8_11_nucleo		;03ba
 	call 04400h		;03bd   ; -> sonido L_4400
-	jp L_0933		;03c0
+	jp ram_en_1_y_2_nucleo		;03c0
 	di			;03c3
 	push af			;03c4
 	ex af,af'			;03c5
@@ -268,12 +268,12 @@ L_0403:
 	inc l			;0407
 	ld c,h			;0408
 	xor a			;0409
-	ld c,h			;040a
-	out (c),a		;040b
+	ld c,h			;040a   ; C = el de control
+	out (c),a		;040b   ; R#15 = A
 	ld a,08fh		;040d
 	out (c),a		;040f
-	ld c,l			;0411
-	in a,(c)		;0412
+	ld c,l			;0411   ; el de datos/estado
+	in a,(c)		;0412   ; se lee el estado
 	rla			;0414
 	jr c,L_0418		;0415
 	ret			;0417
@@ -293,18 +293,19 @@ L_0418:
 	call L_04F4		;042d
 	call L_0526		;0430
 	call L_0550		;0433
-	call L_046A		;0436
-	ld hl,0c03ch		;0439
+	call sonido_cuadro_nucleo		;0436
+cuenta_cuadro_nucleo:		; Un cuadro mas: sube 0xC03C y 0xC014, baja 0xC042 y la palabra 0xC016 si no son cero, sube 0xC0D5 y 0xC93D
+	ld hl,0c03ch		;0439   ; 0xC03C: el cuadro (lo mira espera_cuadro)
 	inc (hl)			;043c
-	ld hl,0c014h		;043d
+	ld hl,0c014h		;043d   ; 0xC014: otro contador de cuadros
 	inc (hl)			;0440
-	ld hl,0c042h		;0441
+	ld hl,0c042h		;0441   ; 0xC042: la cuenta de espera_n
 	ld a,(hl)			;0444
-	or a			;0445
+	or a			;0445   ; ya en cero: no baja
 	jr z,L_0449		;0446
 	dec (hl)			;0448
 L_0449:
-	ld hl,(0c016h)		;0449
+	ld hl,(0c016h)		;0449   ; 0xC016: la cuenta (de 16 bits) de espera_hl
 	ld a,h			;044c
 	or l			;044d
 	jr z,L_0454		;044e
@@ -326,62 +327,62 @@ L_045C:
 	dec (hl)			;0468
 L_0469:
 	ret			;0469
-L_046A:
-	ld a,(0c037h)		;046a
-	or a			;046d
+sonido_cuadro_nucleo:		; Cada cuadro (desde la interrupcion): pone el cartucho con los bancos 8-11 y llama al controlador (0x4406); deja todo como estaba
+	ld a,(0c037h)		;046a   ; 0xC037: hay una peticion de sonido a medias (pide_sonido): este cuadro no
+	or a			;046d   ; hay una peticion a medias: fuera
 	ret nz			;046e
-	ld a,(0c019h)		;046f
-	or a			;0472
+	ld a,(0c019h)		;046f   ; 0xC019: ya dentro (no se reentra)
+	or a			;0472   ; ya dentro: fuera
 	ret nz			;0473
-	ld a,001h		;0474
+	ld a,001h		;0474   ; dentro
 	ld (0c019h),a		;0476
 	ld hl,(0dd02h)		;0479   ; HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
-	push hl			;047c
+	push hl			;047c   ; se guardan los slots
 	ld a,(0dd01h)		;047d   ; A = 0xDD01 modo_cartucho (el ultimo valor puesto en el registro de modo 0xBFFE)
-	push af			;0480
+	push af			;0480   ; el modo
 	ld hl,(0dd04h)		;0481   ; HL = 0xDD04 banco_4000 (el banco del cartucho en 0x4000)
-	push hl			;0484
+	push hl			;0484   ; y los bancos
 	ld hl,(0dd06h)		;0485   ; HL = 0xDD06 banco_8000 (el banco del cartucho en 0x8000)
 	push hl			;0488
-	call L_04D7		;0489
-	call L_04EA		;048c
-	ld a,008h		;048f
-	ld (05000h),a		;0491
-	inc a			;0494
-	ld (07000h),a		;0495
+	call L_04D7		;0489   ; el cartucho en las paginas 1 y 2
+	call L_04EA		;048c   ; modo 0x20: SCC+ sin escribir la RAM (los registros de banco mandan)
+	ld a,008h		;048f   ; bancos 8, 9, 10 y 11 en 0x4000, 0x6000, 0x8000 y 0xA000
+	ld (05000h),a		;0491   ; 0x5000 = banco 8
+	inc a			;0494   ; el siguiente
+	ld (07000h),a		;0495   ; 0x7000 = banco 9
 	inc a			;0498
-	ld (09000h),a		;0499
+	ld (09000h),a		;0499   ; 0x9000 = banco 10
 	inc a			;049c
-	ld (0b000h),a		;049d
-	call L_04EE		;04a0
-	ei			;04a3
-	call 04406h		;04a4   ; -> sonido L_4406
-	di			;04a7
-	call L_04EA		;04a8
-	pop hl			;04ab
-	ld a,h			;04ac
+	ld (0b000h),a		;049d   ; 0xB000 = banco 11
+	call L_04EE		;04a0   ; modo 0x3F: toda la RAM del cartucho se escribe
+	ei			;04a3   ; con interrupciones: el controlador puede tardar
+	call 04406h		;04a4   ; -> sonido L_4406 | el controlador: un cuadro de musica y efectos
+	di			;04a7   ; sin interrupciones otra vez
+	call L_04EA		;04a8   ; otra vez modo 0x20 para cambiar de banco
+	pop hl			;04ab   ; los bancos de antes
+	ld a,h			;04ac   ; el banco de 0xA000 de antes
 	ld (0b000h),a		;04ad
 	ld a,l			;04b0
-	ld (09000h),a		;04b1
+	ld (09000h),a		;04b1   ; el de 0x8000
 	pop hl			;04b4
 	ld a,h			;04b5
-	ld (07000h),a		;04b6
+	ld (07000h),a		;04b6   ; el de 0x6000
 	ld a,l			;04b9
-	ld (05000h),a		;04ba
-	pop af			;04bd
+	ld (05000h),a		;04ba   ; el de 0x4000
+	pop af			;04bd   ; el modo de antes: bit 0 de 0xDD01 (0x3F o 0x20)
 	rra			;04be
 	push af			;04bf
 	call nc,L_04EA		;04c0
 	pop af			;04c3
 	call c,L_04EE		;04c4
-	pop hl			;04c7
+	pop hl			;04c7   ; los slots de antes en las paginas 1...
 	push hl			;04c8
 	ld a,l			;04c9
 	call L_04E5		;04ca
-	pop hl			;04cd
+	pop hl			;04cd   ; ...y 2
 	ld a,h			;04ce
 	call L_04E0		;04cf
-	xor a			;04d2
+	xor a			;04d2   ; fuera
 	ld (0c019h),a		;04d3
 	ret			;04d6
 L_04D7:
@@ -470,36 +471,37 @@ L_0550:
 	ret z			;0557
 	call L_0587		;0558
 	ld hl,0c343h		;055b
-	ld b,010h		;055e
-	ld a,000h		;0560
+paleta_16_nucleo:		; Pone los 16 colores de la paleta desde HL (2 bytes cada uno)
+	ld b,010h		;055e   ; 16 colores...
+	ld a,000h		;0560   ; ...desde el 0
 L_0562:
-	ld d,(hl)			;0562
+	ld d,(hl)			;0562   ; rojo y azul
 	inc hl			;0563
-	ld e,(hl)			;0564
+	ld e,(hl)			;0564   ; verde
 	inc hl			;0565
-	push af			;0566
-	call L_056F		;0567
+	push af			;0566   ; el numero de color se guarda
+	call color_t_titulo		;0567   ; al VDP
 	pop af			;056a
-	inc a			;056b
-	djnz L_0562		;056c
+	inc a			;056b   ; el color siguiente
+	djnz L_0562		;056c   ; 16 colores
 	ret			;056e
-L_056F:
-	push bc			;056f
+color_t_titulo:		; El color A = D, E
+	push bc			;056f   ; se guardan
 	push hl			;0570
-	ld b,a			;0571
-	ld a,(00007h)		;0572
+	ld b,a			;0571   ; B = el color
+	ld a,(00007h)		;0572   ; el puerto de control
 	inc a			;0575
 	ld c,a			;0576
-	out (c),b		;0577
-	ld a,090h		;0579
+	out (c),b		;0577   ; R#16 = el color
+	ld a,090h		;0579   ; R#16 con...
 	out (c),a		;057b
-	inc c			;057d
-	out (c),d		;057e
-	push af			;0580
-	pop af			;0581
-	out (c),e		;0582
+	inc c			;057d   ; el puerto de la paleta
+	out (c),d		;057e   ; rojo y azul
+	push af			;0580   ; pausa
+	pop af			;0581   ; pausa para el VDP
+	out (c),e		;0582   ; verde
 	pop hl			;0584
-	pop bc			;0585
+	pop bc			;0585   ; de vuelta
 	ret			;0586
 L_0587:
 	ld hl,(00006h)		;0587
@@ -575,8 +577,8 @@ L_05D8:
 	ld hl,(0dd06h)		;05ed   ; HL = 0xDD06 banco_8000 (el banco del cartucho en 0x8000)
 	push hl			;05f0
 	call L_0630		;05f1
-	call L_0923		;05f4
-	call L_09DE		;05f7
+	call cartucho_en_1_y_2_nucleo		;05f4
+	call modo_20_nucleo		;05f7
 	pop hl			;05fa
 	ld a,h			;05fb
 	ld (0b000h),a		;05fc
@@ -592,13 +594,13 @@ L_05D8:
 	ld (05000h),a		;0612
 	ld (0dd04h),a		;0615   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	pop af			;0618
-	call L_09D3		;0619
+	call modo_por_bit0_nucleo		;0619
 	pop hl			;061c
 	push hl			;061d
 	ld a,l			;061e
-	call L_0947		;061f
+	call slot_pagina1_nucleo		;061f
 	pop af			;0622
-	call L_093B		;0623
+	call slot_pagina2_nucleo		;0623
 	ld a,0c3h		;0626
 	ld (00038h),a		;0628
 	ei			;062b
@@ -718,26 +720,26 @@ L_06ED:
 	call nz,L_0830		;06f6
 	call L_0703		;06f9
 	call L_0756		;06fc
-	call L_0933		;06ff
+	call ram_en_1_y_2_nucleo		;06ff
 	ret			;0702
 L_0703:
 	push ix		;0703
 	bit 2,(ix+000h)		;0705
 	push af			;0709
-	call z,L_0933		;070a
+	call z,ram_en_1_y_2_nucleo		;070a
 	pop af			;070d
 	call nz,L_0714		;070e
 	pop ix		;0711
 	ret			;0713
 L_0714:
-	call L_0923		;0714
+	call cartucho_en_1_y_2_nucleo		;0714
 	bit 3,(ix+000h)		;0717
 	push af			;071b
-	call z,L_0954		;071c
+	call z,bancos_8_11_nucleo		;071c
 	pop af			;071f
-	call nz,L_094F		;0720
+	call nz,bancos_12_15_nucleo		;0720
 	bit 5,(ix+000h)		;0723
-	call nz,L_0981		;0727
+	call nz,bancos_14_15_nucleo		;0727
 	ret			;072a
 L_072B:
 	ld a,(0c02eh)		;072b
@@ -933,7 +935,7 @@ L_085A:
 	add a,002h		;0879
 L_087B:
 	ld (0cc88h),a		;087b
-	call L_09B7		;087e
+	call banco_8000_nucleo		;087e
 	ld a,(0d682h)		;0881   ; A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	ld de,(0d680h)		;0884   ; DE = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld bc,(0c031h)		;0888
@@ -955,13 +957,13 @@ L_087B:
 	ld (0c034h),hl		;08ad
 	jp L_083B		;08b0
 L_08B3:
-	call L_0943		;08b3
+	call ram_en_1_nucleo		;08b3
 	ld hl,08000h		;08b6
 	ld de,04000h		;08b9
 	jr L_08DA		;08bc
 L_08BE:
 	ld hl,08000h		;08be
-	jp L_25BC		;08c1
+	jp descomprime_vram_nucleo		;08c1
 L_08C4:
 	ret			;08c4
 L_08C5:
@@ -1003,10 +1005,10 @@ L_08F2:
 	inc de			;08f3
 	djnz L_08F2		;08f4
 	jr L_08DA		;08f6
-L_08F8:
+cartucho_12_15_nucleo:		; El cartucho en las paginas 1 y 2 con los bancos 12-15. Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;08f8
-	call L_0923		;08f9
-	jp L_0954		;08fc
+	call cartucho_en_1_y_2_nucleo		;08f9   ; el cartucho en las paginas 1 y 2
+	jp bancos_8_11_nucleo		;08fc   ; bancos 12-15
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x08ff..0x0906  (7 bytes)
@@ -1018,138 +1020,139 @@ DATA_08FF:
 ; ======================================================================
 
 
-L_0906:
+ret_suelto_nucleo:		; Un ret solo (entre dos rutinas). Ningun call ni jp lo nombra (buscado en todos los modulos)
 	ret			;0906
-L_0907:
+cartucho_12_13_p1_nucleo:		; Bancos 12-13 del cartucho en la pagina 1; la pagina 2 vuelve a su slot. Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;0907
 	ld a,(0dd03h)		;0908   ; A = 0xDD03 slot_pagina2 (el slot puesto en la pagina 2)
 	push af			;090b
-	call L_0923		;090c
-	call L_097C		;090f
+	call cartucho_en_1_y_2_nucleo		;090c
+	call bancos_12_13_nucleo		;090f   ; bancos 12 y 13 en 0x4000 y 0x6000
 	pop af			;0912
-	jr L_093B		;0913
-L_0915:
+	jr slot_pagina2_nucleo		;0913   ; la pagina 2 como estaba
+cartucho_14_15_p1_nucleo:		; Bancos 14-15 en la pagina 1; la pagina 2 vuelve a su slot. Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;0915
 	ld a,(0dd03h)		;0916   ; A = 0xDD03 slot_pagina2 (el slot puesto en la pagina 2)
 	push af			;0919
-	call L_0923		;091a
-	call L_0981		;091d
+	call cartucho_en_1_y_2_nucleo		;091a
+	call bancos_14_15_nucleo		;091d
 	pop af			;0920
-	jr L_093B		;0921
-L_0923:
+	jr slot_pagina2_nucleo		;0921
+cartucho_en_1_y_2_nucleo:		; El slot del cartucho (0xDD00) en las paginas 1 y 2
 	di			;0923
-	call L_092D		;0924
+	call cartucho_en_1_nucleo		;0924   ; pagina 1
+cartucho_en_2_nucleo:		; El cartucho en la pagina 2
 	di			;0927
 	ld a,(0dd00h)		;0928   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
-	jr L_093B		;092b
-L_092D:
+	jr slot_pagina2_nucleo		;092b
+cartucho_en_1_nucleo:		; El cartucho en la pagina 1
 	di			;092d
 	ld a,(0dd00h)		;092e   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
-	jr L_0947		;0931
-L_0933:
+	jr slot_pagina1_nucleo		;0931
+ram_en_1_y_2_nucleo:		; La RAM (RAMAD1, RAMAD2) en las paginas 1 y 2
 	di			;0933
-	call L_0943		;0934
+	call ram_en_1_nucleo		;0934   ; la RAM en la pagina 1
 L_0937:
 	di			;0937
-	ld a,(0f343h)		;0938
-L_093B:
+	ld a,(0f343h)		;0938   ; RAMAD2: el slot de la RAM de la pagina 2
+slot_pagina2_nucleo:		; ENASLT de A en la pagina 2 (apuntado en 0xDD03)
 	ld (0dd03h),a		;093b   ; 0xDD03 slot_pagina2 = A (el slot puesto en la pagina 2)
-	ld h,080h		;093e
+	ld h,080h		;093e   ; pagina 2
 	jp 00024h		;0940   ; BIOS ENASLT - Switches to specified slot and page definitively
-L_0943:
+ram_en_1_nucleo:		; La RAM (RAMAD1) en la pagina 1
 	di			;0943
-	ld a,(0f342h)		;0944
-L_0947:
+	ld a,(0f342h)		;0944   ; RAMAD1: la RAM de la pagina 1
+slot_pagina1_nucleo:		; ENASLT de A en la pagina 1 (apuntado en 0xDD02)
 	ld (0dd02h),a		;0947   ; 0xDD02 slot_pagina1 = A (el slot puesto en la pagina 1)
 	ld h,040h		;094a
 	jp 00024h		;094c   ; BIOS ENASLT - Switches to specified slot and page definitively
-L_094F:
+bancos_12_15_nucleo:		; Bancos 12-15 en las cuatro ventanas (bancos_8_11 desde 12). Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;094f
-	ld a,00ch		;0950
+	ld a,00ch		;0950   ; desde el banco 12
 	jr L_0957		;0952
-L_0954:
+bancos_8_11_nucleo:		; Bancos 8, 9, 10 y 11 en 0x4000, 0x6000, 0x8000 y 0xA000 (apuntados en 0xDD04-0xDD07) y la RAM escribible
 	di			;0954
-	ld a,008h		;0955
+	ld a,008h		;0955   ; el primero: 8...
 L_0957:
-	ld (0095eh),a		;0957
-	call L_09DE		;095a
+	ld (0095eh),a		;0957   ; ...escrito en el ld a,n de 0x095D
+	call modo_20_nucleo		;095a   ; modo 0x20 para cambiar los bancos
 	ld a,000h		;095d
-	ld (05000h),a		;095f
+	ld (05000h),a		;095f   ; 0x5000: el banco de 0x4000
 	ld (0dd04h),a		;0962   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	inc a			;0965
-	ld (07000h),a		;0966
+	ld (07000h),a		;0966   ; 0x7000: el de 0x6000
 	ld (0dd05h),a		;0969   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
 	inc a			;096c
-	ld (09000h),a		;096d
+	ld (09000h),a		;096d   ; 0x9000: el de 0x8000
 	ld (0dd06h),a		;0970   ; 0xDD06 banco_8000 = A (el banco del cartucho en 0x8000)
 	inc a			;0973
-	ld (0b000h),a		;0974
+	ld (0b000h),a		;0974   ; 0xB000: el de 0xA000
 	ld (0dd07h),a		;0977   ; 0xDD07 banco_a000 = A (el banco del cartucho en 0xA000)
-	jr L_09E3		;097a
-L_097C:
+	jr modo_3f_nucleo		;097a   ; y modo 0x3F
+bancos_12_13_nucleo:		; Bancos 12 y 13 en 0x4000 y 0x6000. Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;097c
-	ld a,00ch		;097d
+	ld a,00ch		;097d   ; bancos 12 y 13
 	jr L_0984		;097f
-L_0981:
+bancos_14_15_nucleo:		; Bancos 14 y 15 en 0x4000 y 0x6000 (el primero se escribe en el ld a,n de 0x098A)
 	di			;0981
-	ld a,00eh		;0982
+	ld a,00eh		;0982   ; bancos 14 y 15
 L_0984:
 	ld (0098bh),a		;0984
-	call L_09DE		;0987
+	call modo_20_nucleo		;0987
 	ld a,000h		;098a
 	ld (05000h),a		;098c
 	ld (0dd04h),a		;098f   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	inc a			;0992
 	ld (07000h),a		;0993
 	ld (0dd05h),a		;0996   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
-	jr L_09E3		;0999
-L_099B:
+	jr modo_3f_nucleo		;0999
+banco_4000_nucleo:		; A = el banco de 0x4000
 	di			;099b
 	ex af,af'			;099c
-	call L_09DE		;099d
+	call modo_20_nucleo		;099d
 	ex af,af'			;09a0
 	ld (05000h),a		;09a1
 	ld (0dd04h),a		;09a4   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
-	jr L_09E3		;09a7
-L_09A9:
+	jr modo_3f_nucleo		;09a7
+banco_6000_nucleo:		; A = el banco de 0x6000. Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;09a9
 	ex af,af'			;09aa
-	call L_09DE		;09ab
+	call modo_20_nucleo		;09ab
 	ex af,af'			;09ae
 	ld (07000h),a		;09af
 	ld (0dd05h),a		;09b2   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
-	jr L_09E3		;09b5
-L_09B7:
+	jr modo_3f_nucleo		;09b5
+banco_8000_nucleo:		; A = el banco de 0x8000
 	di			;09b7
 	ex af,af'			;09b8
-	call L_09DE		;09b9
+	call modo_20_nucleo		;09b9
 	ex af,af'			;09bc
 	ld (09000h),a		;09bd
 	ld (0dd06h),a		;09c0   ; 0xDD06 banco_8000 = A (el banco del cartucho en 0x8000)
-	jr L_09E3		;09c3
-L_09C5:
+	jr modo_3f_nucleo		;09c3
+banco_a000_nucleo:		; A = el banco de 0xA000
 	di			;09c5
 	ex af,af'			;09c6
-	call L_09DE		;09c7
+	call modo_20_nucleo		;09c7
 	ex af,af'			;09ca
 	ld (0b000h),a		;09cb
 	ld (0dd07h),a		;09ce   ; 0xDD07 banco_a000 = A (el banco del cartucho en 0xA000)
-	jr L_09E3		;09d1
-L_09D3:
+	jr modo_3f_nucleo		;09d1
+modo_por_bit0_nucleo:		; Bit 0 de A: 1 = modo 0x3F, 0 = modo 0x20. Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;09d3
-	rra			;09d4
+	rra			;09d4   ; bit 0 al acarreo
 	push af			;09d5
-	call nc,L_09DE		;09d6
+	call nc,modo_20_nucleo		;09d6   ; 0: modo 0x20
 	pop af			;09d9
-	call c,L_09E3		;09da
+	call c,modo_3f_nucleo		;09da   ; 1: modo 0x3F
 	ret			;09dd
-L_09DE:
+modo_20_nucleo:		; Modo del cartucho 0x20 (la RAM no se escribe; los registros de banco mandan); apuntado en 0xDD01
 	di			;09de
-	ld a,020h		;09df
+	ld a,020h		;09df   ; modo 0x20
 	jr L_09E6		;09e1
-L_09E3:
+modo_3f_nucleo:		; Modo del cartucho 0x3F (toda la RAM se escribe); apuntado en 0xDD01
 	di			;09e3
-	ld a,03fh		;09e4
+	ld a,03fh		;09e4   ; modo 0x3F
 L_09E6:
 	ld (0bffeh),a		;09e6
 	ld (0dd01h),a		;09e9   ; 0xDD01 modo_cartucho = A (el ultimo valor puesto en el registro de modo 0xBFFE)
@@ -2363,15 +2366,15 @@ L_1121:
 	ex af,af'			;112f
 	push af			;1130
 	ex af,af'			;1131
-	push bc			;1132
+	push bc			;1132   ; BC, DE, HL
 	push de			;1133
 	push hl			;1134
-	exx			;1135
-	push bc			;1136
+	exx			;1135   ; los alternos
+	push bc			;1136   ; BC'
 	push de			;1137
 	push hl			;1138
-	push ix		;1139
-	push iy		;113b
+	push ix		;1139   ; IX, IY
+	push iy		;113b   ; IY
 	push af			;113d
 	ld hl,(0dd02h)		;113e   ; HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
 	ld (0dd0ah),hl		;1141
@@ -2381,38 +2384,38 @@ L_1121:
 	ld (0dd0eh),hl		;114d
 	ld a,(0dd01h)		;1150   ; A = 0xDD01 modo_cartucho (el ultimo valor puesto en el registro de modo 0xBFFE)
 	ld (0dd09h),a		;1153
-	call L_08F8		;1156
+	call cartucho_12_15_nucleo		;1156
 	pop af			;1159
 	ei			;115a
 	call 04403h		;115b   ; -> sonido L_4403
 	di			;115e
-	call L_09DE		;115f
+	call modo_20_nucleo		;115f
 	ld a,(0dd0ch)		;1162
-	call L_099B		;1165
+	call banco_4000_nucleo		;1165
 	ld a,(0dd0dh)		;1168
-	call L_09A9		;116b
+	call banco_6000_nucleo		;116b
 	ld a,(0dd0eh)		;116e
-	call L_09B7		;1171
+	call banco_8000_nucleo		;1171
 	ld a,(0dd0fh)		;1174
-	call L_09C5		;1177
+	call banco_a000_nucleo		;1177
 	ld a,(0dd09h)		;117a
-	call L_09D3		;117d
+	call modo_por_bit0_nucleo		;117d
 	ld a,(0dd0ah)		;1180
-	call L_0947		;1183
+	call slot_pagina1_nucleo		;1183
 	ld a,(0dd0bh)		;1186
-	call L_093B		;1189
-	pop iy		;118c
-	pop ix		;118e
+	call slot_pagina2_nucleo		;1189   ; lo de cada cuadro
+	pop iy		;118c   ; todo como estaba
+	pop ix		;118e   ; IX
 	pop hl			;1190
 	pop de			;1191
 	pop bc			;1192
-	exx			;1193
-	pop hl			;1194
-	pop de			;1195
+	exx			;1193   ; los alternos
+	pop hl			;1194   ; los normales
+	pop de			;1195   ; DE
 	pop bc			;1196
 	pop af			;1197
-	ex af,af'			;1198
-	pop af			;1199
+	ex af,af'			;1198   ; AF alterno
+	pop af			;1199   ; AF
 	push af			;119a
 	xor a			;119b
 	ld (0c037h),a		;119c
@@ -2466,7 +2469,7 @@ L_11C3:
 	push hl			;11e8
 	ld hl,(0dd06h)		;11e9   ; HL = 0xDD06 banco_8000 (el banco del cartucho en 0x8000)
 	push hl			;11ec
-	call L_0907		;11ed
+	call cartucho_12_13_p1_nucleo		;11ed
 	ei			;11f0
 	ld a,(0c051h)		;11f1
 	ld l,a			;11f4
@@ -2488,8 +2491,8 @@ L_1204:
 	call L_125F		;1210
 	xor a			;1213
 	ld (0c050h),a		;1214
-	call L_0923		;1217
-	call L_09DE		;121a
+	call cartucho_en_1_y_2_nucleo		;1217
+	call modo_20_nucleo		;121a
 	pop hl			;121d
 	ld a,h			;121e
 	ld (0b000h),a		;121f
@@ -2505,13 +2508,13 @@ L_1204:
 	ld (05000h),a		;1235
 	ld (0dd04h),a		;1238   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	pop af			;123b
-	call L_09D3		;123c
+	call modo_por_bit0_nucleo		;123c
 	pop hl			;123f
 	push hl			;1240
 	ld a,l			;1241
-	call L_0947		;1242
+	call slot_pagina1_nucleo		;1242
 	pop af			;1245
-	call L_093B		;1246
+	call slot_pagina2_nucleo		;1246
 	ei			;1249
 	pop iy		;124a
 	pop ix		;124c
@@ -2724,12 +2727,12 @@ L_14C1:
 	ld a,(0c1a1h)		;14c5
 	or a			;14c8
 	push af			;14c9
-	call z,L_0933		;14ca
+	call z,ram_en_1_y_2_nucleo		;14ca
 	pop af			;14cd
-	call nz,L_0915		;14ce
+	call nz,cartucho_14_15_p1_nucleo		;14ce
 	ei			;14d1
 	call 00000h		;14d2   ; BIOS CHKRAM - Tests RAM and sets RAM slot for the system  [alias: STARTUP, RESET, BOOT]
-	call L_0907		;14d5
+	call cartucho_12_13_p1_nucleo		;14d5
 	ei			;14d8
 	pop de			;14d9
 	exx			;14da
@@ -2776,7 +2779,7 @@ DATA_14F1:
 	ld hl,0c108h		;1528
 	call L_05CA		;152b
 	call L_080E		;152e
-	call L_0907		;1531
+	call cartucho_12_13_p1_nucleo		;1531
 	pop de			;1534
 	exx			;1535
 	pop hl			;1536
@@ -3258,7 +3261,7 @@ L_19FD:
 	ld (ix+000h),00ch		;1a04
 	call L_06C2		;1a08
 L_1A0B:
-	call L_0933		;1a0b
+	call ram_en_1_y_2_nucleo		;1a0b
 	ld a,0c3h		;1a0e
 	ld (00038h),a		;1a10
 	ei			;1a13
@@ -4102,7 +4105,7 @@ L_205A:
 	ld c,a			;2067
 	call L_2071		;2068
 	ld a,(0c0aeh)		;206b
-	jp L_377B		;206e
+	jp letra_con_fuente_nucleo		;206e
 L_2071:
 	ld h,001h		;2071
 	ld a,(0c0c8h)		;2073
@@ -4295,7 +4298,7 @@ L_2269:
 	ld a,(0c0cfh)		;2272
 	ld h,a			;2275
 	ld a,(0c0aeh)		;2276
-	jp L_377B		;2279
+	jp letra_con_fuente_nucleo		;2279
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x227c..0x2281  (5 bytes)
@@ -4485,123 +4488,123 @@ DATA_2354:
 ; ======================================================================
 
 
-L_25BC:
-	ld a,(hl)			;25bc
+descomprime_vram_nucleo:		; Graficos desde HL a la VRAM: 0x80, tipo (0, 1 o 2), cabecera con el destino y los datos (RLE o en bruto)
+	ld a,(hl)			;25bc   ; tiene que empezar por 0x80
 	cp 080h		;25bd
 	ret nz			;25bf
 	inc hl			;25c0
-	ld a,(hl)			;25c1
+	ld a,(hl)			;25c1   ; el tipo
 	inc hl			;25c2
-	cp 001h		;25c3
-	jr z,L_2607		;25c5
-	cp 002h		;25c7
-	jr z,L_25E8		;25c9
-	call L_260F		;25cb
+	cp 001h		;25c3   ; 1: RLE con cabecera larga
+	jr z,rle_cabecera_8_nucleo		;25c5
+	cp 002h		;25c7   ; 2: en bruto
+	jr z,en_bruto_nucleo		;25c9
+	call lee_cabecera_nucleo		;25cb   ; tipo 0: la cabecera (destino y modo)
 	push af			;25ce
-	call L_2631		;25cf
+	call salta_32_nucleo		;25cf   ; HL + 32: los datos
 	pop af			;25d2
-	and a			;25d3
-	jr z,L_25E0		;25d4
-	call L_2622		;25d6
+	and a			;25d3   ; modo 0: RLE seguido
+	jr z,rle_desde_aqui_nucleo		;25d4
+	call punto_a_vram_nucleo		;25d6   ; modo distinto: RLE por filas (A / 2 bytes por fila)
 	srl a		;25d9
-	call L_2678		;25db
-	jr L_261D		;25de
-L_25E0:
-	call L_2622		;25e0
-	call L_2645		;25e3
-	jr L_261D		;25e6
-L_25E8:
+	call rle_filas_nucleo		;25db
+	jr vram_baja_nucleo		;25de
+rle_desde_aqui_nucleo:		; RLE a la VRAM desde el destino de la cabecera
+	call punto_a_vram_nucleo		;25e0   ; la direccion del punto
+	call rle_nucleo		;25e3
+	jr vram_baja_nucleo		;25e6   ; y la VRAM baja otra vez
+en_bruto_nucleo:		; Tipo 2: copia sin comprimir; el largo es (HL+3) * 128
 	push hl			;25e8
-	call L_260F		;25e9
-	call L_2638		;25ec
-	call L_2622		;25ef
+	call lee_cabecera_nucleo		;25e9
+	call salta_8_nucleo		;25ec
+	call punto_a_vram_nucleo		;25ef
 	ex de,hl			;25f2
 	exx			;25f3
 	pop hl			;25f4
 	inc hl			;25f5
 	inc hl			;25f6
 	inc hl			;25f7
-	ld b,(hl)			;25f8
+	ld b,(hl)			;25f8   ; las filas...
 	ld c,000h		;25f9
-	srl b		;25fb
+	srl b		;25fb   ; ...por 128 bytes
 	rr c		;25fd
 	push bc			;25ff
 	exx			;2600
 	pop bc			;2601
-	call L_0C17		;2602
-	jr L_261D		;2605
-L_2607:
-	call L_260F		;2607
-	call L_2638		;260a
-	jr L_25E0		;260d
-L_260F:
+	call L_0C17		;2602   ; a la VRAM tal cual
+	jr vram_baja_nucleo		;2605
+rle_cabecera_8_nucleo:		; Tipo 1: cabecera, 8 bytes mas y RLE
+	call lee_cabecera_nucleo		;2607   ; la cabecera
+	call salta_8_nucleo		;260a   ; 8 bytes mas
+	jr rle_desde_aqui_nucleo		;260d
+lee_cabecera_nucleo:		; DE = el destino (D = x, E = y), 0xFAF6 = la media VRAM (bit 16), A = el modo; HL a lo siguiente
 	ld e,(hl)			;260f
 	inc hl			;2610
 	ld d,(hl)			;2611
 	inc hl			;2612
-	ld a,(hl)			;2613
+	ld a,(hl)			;2613   ; el bit 16 de la VRAM
 	ld (0faf6h),a		;2614   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	inc hl			;2617
 	inc hl			;2618
-	ld a,(hl)			;2619
+	ld a,(hl)			;2619   ; el modo
 	inc hl			;261a
 	inc hl			;261b
 	ret			;261c
-L_261D:
+vram_baja_nucleo:		; 0xFAF6 = 0: los primeros 64 KB de la VRAM
 	xor a			;261d
 	ld (0faf6h),a		;261e   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ret			;2621
-L_2622:
+punto_a_vram_nucleo:		; HL = la direccion de SCREEN 5/7 del punto (x = D, y = E, 0xFAF6 = bit 8 de y): (y * 256 + x) / 2
 	push af			;2622
-	ex de,hl			;2623
-	ld b,l			;2624
+	ex de,hl			;2623   ; HL = (x, y)
+	ld b,l			;2624   ; H <-> L: y arriba, x abajo
 	ld l,h			;2625
 	ld h,b			;2626
 	ld a,(0faf6h)		;2627   ; A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
-	rra			;262a
-	rr h		;262b
+	rra			;262a   ; el bit 8 de y al acarreo...
+	rr h		;262b   ; ...y todo un bit a la derecha: (y * 256 + x) / 2
 	rr l		;262d
 	pop af			;262f
 	ret			;2630
-L_2631:
-	push de			;2631
-	ld de,00020h		;2632
+salta_32_nucleo:		; HL + 32
+	push de			;2631   ; DE se guarda
+	ld de,00020h		;2632   ; 32 bytes
 	add hl,de			;2635
 	pop de			;2636
 	ret			;2637
-L_2638:
-	push de			;2638
-	ld de,00008h		;2639
+salta_8_nucleo:		; HL + 8
+	push de			;2638   ; DE se guarda
+	ld de,00008h		;2639   ; 8 bytes
 	add hl,de			;263c
 	pop de			;263d
 	ret			;263e
-L_263F:
+rle_otro_sitio_nucleo:		; 0x80 en el RLE: la palabra siguiente es el nuevo destino
 	ex de,hl			;263f
-	ld e,(hl)			;2640
+	ld e,(hl)			;2640   ; el nuevo destino
 	inc hl			;2641
 	ld d,(hl)			;2642
 	inc hl			;2643
-	ex de,hl			;2644
-L_2645:
+	ex de,hl			;2644   ; HL = el destino, DE = los datos
+rle_nucleo:		; RLE a la VRAM HL desde DE: 0 fin; 0x01-0x7F n bytes tal cual; 0x81-0xFF (n & 0x7F) veces el siguiente; 0x80 + palabra = otro destino
 	call L_0C38		;2645
 	exx			;2648
-	ld a,(00007h)		;2649
+	ld a,(00007h)		;2649   ; el puerto de datos del VDP, en el C de los registros alternos
 	ld c,a			;264c
 	exx			;264d
 L_264E:
-	ld a,(de)			;264e
+	ld a,(de)			;264e   ; el byte de control
 	inc de			;264f
 	and a			;2650
-	ret z			;2651
+	ret z			;2651   ; 0: fin
 	ld b,a			;2652
-	and 07fh		;2653
+	and 07fh		;2653   ; sin el bit 7...
 	cp b			;2655
-	jr z,L_2666		;2656
-	and a			;2658
-	jr z,L_263F		;2659
+	jr z,L_2666		;2656   ; ...bit 7 puesto: repetir
+	and a			;2658   ; 0x80: otro destino
+	jr z,rle_otro_sitio_nucleo		;2659
 	ld b,a			;265b
 L_265C:
-	ld a,(de)			;265c
+	ld a,(de)			;265c   ; n bytes tal cual
 	inc de			;265d
 	exx			;265e
 	out (c),a		;265f
@@ -4609,24 +4612,24 @@ L_265C:
 	djnz L_265C		;2662
 	jr L_264E		;2664
 L_2666:
-	ld a,(de)			;2666
+	ld a,(de)			;2666   ; el byte que se repite...
 	inc de			;2667
 L_2668:
-	exx			;2668
+	exx			;2668   ; ...n veces
 	out (c),a		;2669
 	exx			;266b
 	djnz L_2668		;266c
 	jr L_264E		;266e
-L_2670:
+rle_filas_otro_nucleo:		; Como rle_otro_sitio para rle_filas: palabra y ancho
 	ex de,hl			;2670
-	ld e,(hl)			;2671
+	ld e,(hl)			;2671   ; el nuevo destino
 	inc hl			;2672
 	ld d,(hl)			;2673
 	inc hl			;2674
-	ld a,(hl)			;2675
+	ld a,(hl)			;2675   ; y el ancho
 	inc hl			;2676
-	ex de,hl			;2677
-L_2678:
+	ex de,hl			;2677   ; HL = el destino
+rle_filas_nucleo:		; RLE a la VRAM en un rectangulo de A bytes de ancho (al llenar una fila baja 128 bytes)
 	ex af,af'			;2678
 	call L_0C38		;2679
 	exx			;267c
@@ -4634,54 +4637,54 @@ L_2678:
 	ld c,a			;2680
 	exx			;2681
 	ex af,af'			;2682
-	ld c,a			;2683
+	ld c,a			;2683   ; C = el ancho: bytes que quedan en la fila
 	ex af,af'			;2684
 L_2685:
 	ld a,(de)			;2685
 	inc de			;2686
 	and a			;2687
-	ret z			;2688
+	ret z			;2688   ; 0: fin
 	ld b,a			;2689
 	and 07fh		;268a
 	cp b			;268c
 	jr z,L_26A0		;268d
 	and a			;268f
-	jr z,L_26AD		;2690
+	jr z,L_26AD		;2690   ; 0x80: otro destino y otro ancho
 	ld b,a			;2692
 L_2693:
-	ld a,(de)			;2693
+	ld a,(de)			;2693   ; n bytes tal cual
 	inc de			;2694
 	exx			;2695
 	out (c),a		;2696
 	exx			;2698
-	call L_26B0		;2699
+	call siguiente_byte_fila_nucleo		;2699
 	djnz L_2693		;269c
 	jr L_2685		;269e
 L_26A0:
-	ld a,(de)			;26a0
+	ld a,(de)			;26a0   ; n veces el siguiente
 	inc de			;26a1
 L_26A2:
-	exx			;26a2
+	exx			;26a2   ; el byte que se repite...
 	out (c),a		;26a3
 	exx			;26a5
-	call L_26B0		;26a6
-	djnz L_26A2		;26a9
+	call siguiente_byte_fila_nucleo		;26a6   ; ...contando la fila
+	djnz L_26A2		;26a9   ; n veces
 	jr L_2685		;26ab
 L_26AD:
-	ex af,af'			;26ad
-	jr L_2670		;26ae
-L_26B0:
+	ex af,af'			;26ad   ; el ancho a A'
+	jr rle_filas_otro_nucleo		;26ae
+siguiente_byte_fila_nucleo:		; Un byte menos en la fila; al acabarla, HL + 128 (la fila de abajo) y el ancho otra vez
 	dec c			;26b0
 	ret nz			;26b1
 	ld c,a			;26b2
-	ld a,080h		;26b3
+	ld a,080h		;26b3   ; 128 bytes: una linea de SCREEN 5
 	add a,l			;26b5
 	ld l,a			;26b6
 	jr nc,L_26BA		;26b7
 	inc h			;26b9
 L_26BA:
-	call L_0C38		;26ba
-	ld a,c			;26bd
+	call L_0C38		;26ba   ; la fila de abajo
+	ld a,c			;26bd   ; el ancho guardado otra vez en C
 	ex af,af'			;26be
 	ld c,a			;26bf
 	ex af,af'			;26c0
@@ -4706,7 +4709,7 @@ L_26C4:
 L_26DA:
 	ex de,hl			;26da
 	ld c,002h		;26db
-	jp L_3783		;26dd
+	jp letra_fuente_1_nucleo		;26dd
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x26e0..0x26e2  (2 bytes)
@@ -5968,7 +5971,7 @@ L_3028:
 	ld b,a			;302a
 	ld a,c			;302b
 	ld c,002h		;302c
-	call L_3783		;302e
+	call letra_fuente_1_nucleo		;302e
 	pop de			;3031
 	pop bc			;3032
 	ret			;3033
@@ -5986,11 +5989,11 @@ L_3039:
 L_3044:
 	push af			;3044
 	push hl			;3045
-	call L_3070		;3046
+	call aplica_fundido_nucleo		;3046
 	pop hl			;3049
 	pop af			;304a
 	inc a			;304b
-	cp 008h		;304c
+	cp 008h		;304c   ; 8 pasos
 	jr c,L_3044		;304e
 	ret			;3050
 L_3051:
@@ -6003,9 +6006,9 @@ L_3054:
 L_305A:
 	push af			;305a
 	push hl			;305b
-	sub 007h		;305c
+	sub 007h		;305c   ; paso 7 - n: cada vez menos
 	neg		;305e
-	call L_3070		;3060
+	call aplica_fundido_nucleo		;3060
 	pop hl			;3063
 	pop af			;3064
 	inc a			;3065
@@ -6014,50 +6017,50 @@ L_305A:
 	ld hl,0c219h		;306a
 	ld (hl),000h		;306d
 	ret			;306f
-L_3070:
+aplica_fundido_nucleo:		; Copia los 32 bytes de la paleta HL a 0xD680, aplica el paso A a cada componente y la pone
 	ld de,0d680h		;3070   ; DE apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld bc,00020h		;3073
 	ldir		;3076
-	ld d,a			;3078
+	ld d,a			;3078   ; D = el paso
 	ld hl,0d680h		;3079   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld b,020h		;307c
-L_307E:
-	ld a,(hl)			;307e
+fundido_byte_nucleo:		; Aplica el paso D a los dos nibbles del byte (HL)
+	ld a,(hl)			;307e   ; el nibble alto...
 	rra			;307f
 	rra			;3080
 	rra			;3081
 	rra			;3082
-	call L_309D		;3083
-	add a,a			;3086
+	call fundido_nibble_nucleo		;3083   ; ...con el paso
+	add a,a			;3086   ; otra vez arriba
 	add a,a			;3087
 	add a,a			;3088
 	add a,a			;3089
 	ld c,a			;308a
-	ld a,(hl)			;308b
-	call L_309D		;308c
-	or c			;308f
+	ld a,(hl)			;308b   ; el nibble bajo...
+	call fundido_nibble_nucleo		;308c   ; ...con el paso
+	or c			;308f   ; los dos juntos
 	ld (hl),a			;3090
 	inc hl			;3091
-	djnz L_307E		;3092
+	djnz fundido_byte_nucleo		;3092
 	ld hl,0d680h		;3094   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	call L_0D2F		;3097
 	jp L_05BD		;309a
-L_309D:
+fundido_nibble_nucleo:		; 0xC219 = 1: A - D (no baja de 0); 2: A + D (no pasa de 7)
 	ex af,af'			;309d
-	ld e,007h		;309e
+	ld e,007h		;309e   ; 7: el maximo de una componente
 	ld a,(0c219h)		;30a0
 	dec a			;30a3
 	jr nz,L_30AC		;30a4
 	ex af,af'			;30a6
 	and e			;30a7
-	sub d			;30a8
+	sub d			;30a8   ; restar
 	ret nc			;30a9
 	xor a			;30aa
 	ret			;30ab
 L_30AC:
 	ex af,af'			;30ac
 	and e			;30ad
-	add a,d			;30ae
+	add a,d			;30ae   ; sumar
 	cp e			;30af
 	ret c			;30b0
 	ld a,e			;30b1
@@ -6068,7 +6071,7 @@ L_30B3:
 	ret z			;30b7
 	ld hl,0da29h		;30b8
 	call L_05CA		;30bb
-	jp L_0906		;30be
+	jp ret_suelto_nucleo		;30be
 L_30C1:
 	ld a,(0c26eh)		;30c1
 	and a			;30c4
@@ -6971,7 +6974,7 @@ L_36E4:
 	call L_30B3		;36e8
 	ld a,001h		;36eb
 	ld (0c0d8h),a		;36ed
-	call L_0915		;36f0
+	call cartucho_14_15_p1_nucleo		;36f0
 	ei			;36f3
 	call L_370A		;36f4
 	call L_30C1		;36f7
@@ -6979,7 +6982,7 @@ L_36E4:
 L_36FB:
 	xor a			;36fb
 	ld (0c0d8h),a		;36fc
-	call L_0943		;36ff
+	call ram_en_1_nucleo		;36ff
 	ei			;3702
 	call L_370A		;3703
 	call L_30DC		;3706
@@ -7048,18 +7051,18 @@ L_375F:
 	ld (0c036h),a		;3774
 	call L_05BD		;3777
 	ret			;377a
-L_377B:
+letra_con_fuente_nucleo:		; 0xC044 = H (de donde sale la fuente) y pinta la letra A
 	push af			;377b
 	ld a,h			;377c
 	ld (0c044h),a		;377d
 	pop af			;3780
-	jr L_378A		;3781
-L_3783:
+	jr pinta_letra_nucleo		;3781
+letra_fuente_1_nucleo:		; pinta_letra con 0xC044 = 1. Ningun call ni jp la nombra (buscado en todos los modulos)
 	push af			;3783
 	ld a,001h		;3784
 	ld (0c044h),a		;3786
 	pop af			;3789
-L_378A:
+pinta_letra_nucleo:		; Pinta la letra A en DE (B = bit 16 de la VRAM, C = colores)
 	push bc			;378a
 	push hl			;378b
 	push de			;378c
@@ -7157,7 +7160,7 @@ DATA_37F8:
 L_3800:
 	xor a			;3800
 L_3801:
-	call L_3824		;3801
+	call pon_estilo_nucleo		;3801
 	xor a			;3804
 	jr $+69		;3805
 L_3807:
@@ -7184,15 +7187,15 @@ DATA_3819:
 L_381C:
 	xor a			;381c
 L_381D:
-	call L_3824		;381d
+	call pon_estilo_nucleo		;381d
 	ld a,001h		;3820
 	jr $+40		;3822
-L_3824:
-	ld (0c045h),a		;3824
+pon_estilo_nucleo:		; 0xC045 = A, 0xC046 = C, 0xC047 = B
+	ld (0c045h),a		;3824   ; 0xC045: tipo
 	ld a,c			;3827
-	ld (0c046h),a		;3828
+	ld (0c046h),a		;3828   ; 0xC046: colores
 	ld a,b			;382b
-	ld (0c047h),a		;382c
+	ld (0c047h),a		;382c   ; 0xC047: la fuente
 	ret			;382f
 
 ; ----------------------------------------------------------------------
@@ -7211,33 +7214,33 @@ L_384A:
 	push af			;384c
 	call L_3876		;384d
 	pop af			;3850
-	or a			;3851
+	or a			;3851   ; A = 0: la posicion va en la cadena
 	jr nz,L_3858		;3852
 L_3854:
-	ld d,(hl)			;3854
+	ld d,(hl)			;3854   ; la posicion: D = x, E = y
 	inc hl			;3855
 	ld e,(hl)			;3856
 	inc hl			;3857
 L_3858:
 	ld a,(hl)			;3858
 	inc hl			;3859
-	inc a			;385a
+	inc a			;385a   ; 0xFF: fin
 	ret z			;385b
 	dec a			;385c
-	jr z,L_3854		;385d
+	jr z,L_3854		;385d   ; 0x00: otra posicion
 	inc c			;385f
 	dec c			;3860
 	jr nz,L_3865		;3861
 	ld a,0feh		;3863
 L_3865:
-	call L_3889		;3865
-	sub 0fch		;3868
+	call letra_de_cadena_nucleo		;3865   ; la letra
+	sub 0fch		;3868   ; 0xFC y 0xFD (marcas de sonoridad)...
 	cp 002h		;386a
 	ld a,008h		;386c
 	jr nc,L_3872		;386e
-	ld a,004h		;3870
+	ld a,004h		;3870   ; ...ocupan 4 puntos
 L_3872:
-	add a,d			;3872
+	add a,d			;3872   ; x + ancho
 	ld d,a			;3873
 	jr L_3858		;3874
 L_3876:
@@ -7253,20 +7256,20 @@ L_3884:
 L_3885:
 	ld (0c0cdh),a		;3885
 	ret			;3888
-L_3889:
-	push af			;3889
+letra_de_cadena_nucleo:		; Pinta la letra A con el estilo de 0xC045-0xC047, sin tocar registros
+	push af			;3889   ; todo se guarda
 	push bc			;388a
 	push de			;388b
 	push hl			;388c
 	push af			;388d
-	ld a,(0c045h)		;388e
+	ld a,(0c045h)		;388e   ; el estilo de 0xC045-0xC047 a B, C, H
 	ld b,a			;3891
 	ld a,(0c046h)		;3892
 	ld c,a			;3895
 	ld a,(0c047h)		;3896
 	ld h,a			;3899
 	pop af			;389a
-	call L_377B		;389b
+	call letra_con_fuente_nucleo		;389b   ; pinta la letra
 	pop hl			;389e
 	pop de			;389f
 	pop bc			;38a0
@@ -7339,7 +7342,7 @@ L_38E4:
 L_38EF:
 	and 00fh		;38ef
 	add a,050h		;38f1
-	call L_3889		;38f3
+	call letra_de_cadena_nucleo		;38f3
 	ld a,d			;38f6
 	add a,008h		;38f7
 	ld d,a			;38f9
@@ -7356,7 +7359,7 @@ L_3908:
 	ex af,af'			;3908
 	ld (0c048h),a		;3909
 	ex af,af'			;390c
-	call L_3824		;390d
+	call pon_estilo_nucleo		;390d
 	ld (0c049h),hl		;3910
 	exx			;3913
 	ld (0c04bh),hl		;3914

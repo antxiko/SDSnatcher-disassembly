@@ -5,6 +5,235 @@ F 0x075E w6
 D 0x35DF 0x35F7 saltos_35DF  Tabla de saltos (12 destinos de codigo), tras el call de 0x35DC
 F 0x35DF w8
 # --- fin de tablas_notas.py ---
+# --- copia_notas.py desde nucleo: el mismo codigo que alli (no editar a mano) ---
+L 0x0439 cuenta_cuadro_nucleo  Un cuadro mas: sube 0xC03C y 0xC014, baja 0xC042 y la palabra 0xC016 si no son cero, sube 0xC0D5 y 0xC93D
+C 0x0439 0xC03C: el cuadro (lo mira espera_cuadro)
+C 0x043D 0xC014: otro contador de cuadros
+C 0x0441 0xC042: la cuenta de espera_n
+C 0x0445 ya en cero: no baja
+C 0x0449 0xC016: la cuenta (de 16 bits) de espera_hl
+L 0x046A sonido_cuadro_nucleo  Cada cuadro (desde la interrupcion): pone el cartucho con los bancos 8-11 y llama al controlador (0x4406); deja todo como estaba
+C 0x046A 0xC037: hay una peticion de sonido a medias (pide_sonido): este cuadro no
+C 0x046F 0xC019: ya dentro (no se reentra)
+C 0x0474 dentro
+C 0x0489 el cartucho en las paginas 1 y 2
+C 0x048C modo 0x20: SCC+ sin escribir la RAM (los registros de banco mandan)
+C 0x048F bancos 8, 9, 10 y 11 en 0x4000, 0x6000, 0x8000 y 0xA000
+C 0x04A0 modo 0x3F: toda la RAM del cartucho se escribe
+C 0x04A3 con interrupciones: el controlador puede tardar
+C 0x04A4 el controlador: un cuadro de musica y efectos
+C 0x04A8 otra vez modo 0x20 para cambiar de banco
+C 0x04AB los bancos de antes
+C 0x04BD el modo de antes: bit 0 de 0xDD01 (0x3F o 0x20)
+C 0x04C7 los slots de antes en las paginas 1...
+C 0x04CD ...y 2
+C 0x04D2 fuera
+L 0x055E paleta_16_nucleo  Pone los 16 colores de la paleta desde HL (2 bytes cada uno)
+L 0x0923 cartucho_en_1_y_2_nucleo  El slot del cartucho (0xDD00) en las paginas 1 y 2
+L 0x0927 cartucho_en_2_nucleo  El cartucho en la pagina 2
+L 0x092D cartucho_en_1_nucleo  El cartucho en la pagina 1
+L 0x0933 ram_en_1_y_2_nucleo  La RAM (RAMAD1, RAMAD2) en las paginas 1 y 2
+L 0x093B slot_pagina2_nucleo  ENASLT de A en la pagina 2 (apuntado en 0xDD03)
+L 0x0943 ram_en_1_nucleo  La RAM (RAMAD1) en la pagina 1
+L 0x0947 slot_pagina1_nucleo  ENASLT de A en la pagina 1 (apuntado en 0xDD02)
+L 0x0954 bancos_8_11_nucleo  Bancos 8, 9, 10 y 11 en 0x4000, 0x6000, 0x8000 y 0xA000 (apuntados en 0xDD04-0xDD07) y la RAM escribible
+C 0x0955 el primero: 8...
+C 0x0957 ...escrito en el ld a,n de 0x095D
+C 0x095A modo 0x20 para cambiar los bancos
+C 0x095F 0x5000: el banco de 0x4000
+C 0x0966 0x7000: el de 0x6000
+C 0x096D 0x9000: el de 0x8000
+C 0x0974 0xB000: el de 0xA000
+C 0x097A y modo 0x3F
+L 0x099B banco_4000_nucleo  A = el banco de 0x4000
+L 0x09B7 banco_8000_nucleo  A = el banco de 0x8000
+L 0x09C5 banco_a000_nucleo  A = el banco de 0xA000
+L 0x09DE modo_20_nucleo  Modo del cartucho 0x20 (la RAM no se escribe; los registros de banco mandan); apuntado en 0xDD01
+L 0x09E3 modo_3f_nucleo  Modo del cartucho 0x3F (toda la RAM se escribe); apuntado en 0xDD01
+L 0x08F8 cartucho_12_15_nucleo  El cartucho en las paginas 1 y 2 con los bancos 12-15. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x0907 cartucho_12_13_p1_nucleo  Bancos 12-13 del cartucho en la pagina 1; la pagina 2 vuelve a su slot. Ningun call ni jp la nombra (buscado en todos los modulos)
+C 0x090F bancos 12 y 13 en 0x4000 y 0x6000
+C 0x0913 la pagina 2 como estaba
+L 0x0915 cartucho_14_15_p1_nucleo  Bancos 14-15 en la pagina 1; la pagina 2 vuelve a su slot. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x094F bancos_12_15_nucleo  Bancos 12-15 en las cuatro ventanas (bancos_8_11 desde 12). Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x097C bancos_12_13_nucleo  Bancos 12 y 13 en 0x4000 y 0x6000. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x0981 bancos_14_15_nucleo  Bancos 14 y 15 en 0x4000 y 0x6000 (el primero se escribe en el ld a,n de 0x098A)
+L 0x09A9 banco_6000_nucleo  A = el banco de 0x6000. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x09D3 modo_por_bit0_nucleo  Bit 0 de A: 1 = modo 0x3F, 0 = modo 0x20. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x25BC descomprime_vram_nucleo  Graficos desde HL a la VRAM: 0x80, tipo (0, 1 o 2), cabecera con el destino y los datos (RLE o en bruto)
+C 0x25BC tiene que empezar por 0x80
+C 0x25C1 el tipo
+C 0x25C3 1: RLE con cabecera larga
+C 0x25C7 2: en bruto
+C 0x25CB tipo 0: la cabecera (destino y modo)
+C 0x25CF HL + 32: los datos
+C 0x25D3 modo 0: RLE seguido
+C 0x25D6 modo distinto: RLE por filas (A / 2 bytes por fila)
+L 0x25E0 rle_desde_aqui_nucleo  RLE a la VRAM desde el destino de la cabecera
+L 0x25E8 en_bruto_nucleo  Tipo 2: copia sin comprimir; el largo es (HL+3) * 128
+C 0x25F8 las filas...
+C 0x25FB ...por 128 bytes
+C 0x2602 a la VRAM tal cual
+L 0x2607 rle_cabecera_8_nucleo  Tipo 1: cabecera, 8 bytes mas y RLE
+L 0x260F lee_cabecera_nucleo  DE = el destino (D = x, E = y), 0xFAF6 = la media VRAM (bit 16), A = el modo; HL a lo siguiente
+C 0x2613 el bit 16 de la VRAM
+C 0x2619 el modo
+L 0x261D vram_baja_nucleo  0xFAF6 = 0: los primeros 64 KB de la VRAM
+L 0x2622 punto_a_vram_nucleo  HL = la direccion de SCREEN 5/7 del punto (x = D, y = E, 0xFAF6 = bit 8 de y): (y * 256 + x) / 2
+L 0x2631 salta_32_nucleo  HL + 32
+L 0x2638 salta_8_nucleo  HL + 8
+L 0x263F rle_otro_sitio_nucleo  0x80 en el RLE: la palabra siguiente es el nuevo destino
+L 0x2645 rle_nucleo  RLE a la VRAM HL desde DE: 0 fin; 0x01-0x7F n bytes tal cual; 0x81-0xFF (n & 0x7F) veces el siguiente; 0x80 + palabra = otro destino
+C 0x2649 el puerto de datos del VDP, en el C de los registros alternos
+C 0x264E el byte de control
+C 0x2651 0: fin
+C 0x2653 sin el bit 7...
+C 0x2656 ...bit 7 puesto: repetir
+C 0x2658 0x80: otro destino
+C 0x265C n bytes tal cual
+C 0x2666 el byte que se repite...
+C 0x2668 ...n veces
+L 0x2670 rle_filas_otro_nucleo  Como rle_otro_sitio para rle_filas: palabra y ancho
+L 0x2678 rle_filas_nucleo  RLE a la VRAM en un rectangulo de A bytes de ancho (al llenar una fila baja 128 bytes)
+C 0x2683 C = el ancho: bytes que quedan en la fila
+C 0x2688 0: fin
+C 0x2690 0x80: otro destino y otro ancho
+C 0x2693 n bytes tal cual
+C 0x26A0 n veces el siguiente
+L 0x26B0 siguiente_byte_fila_nucleo  Un byte menos en la fila; al acabarla, HL + 128 (la fila de abajo) y el ancho otra vez
+C 0x26B3 128 bytes: una linea de SCREEN 5
+C 0x304C 8 pasos
+C 0x305C paso 7 - n: cada vez menos
+L 0x3070 aplica_fundido_nucleo  Copia los 32 bytes de la paleta HL a 0xD680, aplica el paso A a cada componente y la pone
+C 0x3078 D = el paso
+L 0x307E fundido_byte_nucleo  Aplica el paso D a los dos nibbles del byte (HL)
+L 0x309D fundido_nibble_nucleo  0xC219 = 1: A - D (no baja de 0); 2: A + D (no pasa de 7)
+C 0x309E 7: el maximo de una componente
+C 0x30A8 restar
+C 0x30AE sumar
+L 0x377B letra_con_fuente_nucleo  0xC044 = H (de donde sale la fuente) y pinta la letra A
+L 0x378A pinta_letra_nucleo  Pinta la letra A en DE (B = bit 16 de la VRAM, C = colores)
+L 0x3824 pon_estilo_nucleo  0xC045 = A, 0xC046 = C, 0xC047 = B
+C 0x3854 la posicion: D = x, E = y
+C 0x385A 0xFF: fin
+C 0x385D 0x00: otra posicion
+C 0x3865 la letra
+C 0x3868 0xFC y 0xFD (marcas de sonoridad)...
+C 0x3870 ...ocupan 4 puntos
+C 0x3872 x + ancho
+L 0x3889 letra_de_cadena_nucleo  Pinta la letra A con el estilo de 0xC045-0xC047, sin tocar registros
+C 0x0562 rojo y azul
+C 0x0564 verde
+C 0x0566 el numero de color se guarda
+C 0x0567 al VDP
+C 0x056B el color siguiente
+C 0x056C 16 colores
+C 0x307E el nibble alto...
+C 0x3083 ...con el paso
+C 0x3086 otra vez arriba
+C 0x308B el nibble bajo...
+C 0x308C ...con el paso
+C 0x308F los dos juntos
+C 0x3824 0xC045: tipo
+C 0x3828 0xC046: colores
+C 0x382C 0xC047: la fuente
+C 0x3889 todo se guarda
+C 0x388E el estilo de 0xC045-0xC047 a B, C, H
+C 0x389B pinta la letra
+C 0x09D4 bit 0 al acarreo
+C 0x09D6 0: modo 0x20
+C 0x09DA 1: modo 0x3F
+C 0x2623 HL = (x, y)
+C 0x2624 H <-> L: y arriba, x abajo
+C 0x262A el bit 8 de y al acarreo...
+C 0x262B ...y todo un bit a la derecha: (y * 256 + x) / 2
+C 0x2640 el nuevo destino
+C 0x2644 HL = el destino, DE = los datos
+C 0x2671 el nuevo destino
+C 0x2675 y el ancho
+C 0x2677 HL = el destino
+C 0x26A2 el byte que se repite...
+C 0x26A6 ...contando la fila
+C 0x26A9 n veces
+C 0x26BA la fila de abajo
+C 0x26BD el ancho guardado otra vez en C
+C 0x2638 DE se guarda
+C 0x2639 8 bytes
+C 0x2631 DE se guarda
+C 0x2632 32 bytes
+C 0x0934 la RAM en la pagina 1
+C 0x0938 RAMAD2: el slot de la RAM de la pagina 2
+C 0x093E pagina 2
+C 0x25E0 la direccion del punto
+C 0x25E6 y la VRAM baja otra vez
+C 0x2607 la cabecera
+C 0x260A 8 bytes mas
+C 0x08F9 el cartucho en las paginas 1 y 2
+C 0x08FC bancos 12-15
+C 0x0950 desde el banco 12
+C 0x097D bancos 12 y 13
+C 0x09DF modo 0x20
+C 0x055E 16 colores...
+C 0x0560 ...desde el 0
+C 0x0924 pagina 1
+C 0x0944 RAMAD1: la RAM de la pagina 1
+C 0x0982 bancos 14 y 15
+C 0x09E4 modo 0x3F
+C 0x26AD el ancho a A'
+C 0x3851 A = 0: la posicion va en la cadena
+L 0x0906 ret_suelto_nucleo  Un ret solo (entre dos rutinas). Ningun call ni jp lo nombra (buscado en todos los modulos)
+L 0x3783 letra_fuente_1_nucleo  pinta_letra con 0xC044 = 1. Ningun call ni jp la nombra (buscado en todos los modulos)
+C 0x046D hay una peticion a medias: fuera
+C 0x0472 ya dentro: fuera
+C 0x0491 0x5000 = banco 8
+C 0x0495 0x7000 = banco 9
+C 0x0499 0x9000 = banco 10
+C 0x049D 0xB000 = banco 11
+C 0x04A7 sin interrupciones otra vez
+C 0x04AC el banco de 0xA000 de antes
+C 0x04B1 el de 0x8000
+C 0x04B6 el de 0x6000
+C 0x04BA el de 0x4000
+C 0x047C se guardan los slots
+C 0x0480 el modo
+C 0x0484 y los bancos
+C 0x0494 el siguiente
+# --- fin de copia_notas.py desde nucleo ---
+# --- copia_notas.py desde titulo: el mismo codigo que alli (no editar a mano) ---
+C 0x0335 10 registros
+C 0x033B C = el registro...
+C 0x033D ...B = el valor
+C 0x0340 al VDP (y a su copia de la BIOS)
+L 0x056F color_t_titulo  El color A = D, E
+C 0x1132 BC, DE, HL
+C 0x1135 los alternos
+C 0x1139 IX, IY
+C 0x1189 lo de cada cuadro
+C 0x118C todo como estaba
+C 0x040B R#15 = A
+C 0x0411 el de datos/estado
+C 0x0412 se lee el estado
+C 0x1193 los alternos
+C 0x1194 los normales
+C 0x1198 AF alterno
+C 0x0571 B = el color
+C 0x0572 el puerto de control
+C 0x0577 R#16 = el color
+C 0x057D el puerto de la paleta
+C 0x057E rojo y azul
+C 0x0580 pausa
+C 0x0582 verde
+C 0x040A C = el de control
+C 0x1136 BC'
+C 0x113B IY
+C 0x118E IX
+C 0x1195 DE
+C 0x1199 AF
+C 0x056F se guardan
+C 0x0579 R#16 con...
+C 0x0581 pausa para el VDP
+C 0x0585 de vuelta
+# --- fin de copia_notas.py desde titulo ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0479 HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
 C 0x047D A = 0xDD01 modo_cartucho (el ultimo valor puesto en el registro de modo 0xBFFE)

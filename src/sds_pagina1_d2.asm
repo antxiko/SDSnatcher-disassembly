@@ -1540,7 +1540,7 @@ L_6D64:
 	ld b,a			;6d6a
 	ld a,0e2h		;6d6b
 	ld c,002h		;6d6d
-	call 03783h		;6d6f   ; -> motor L_3783
+	call 03783h		;6d6f   ; -> motor letra_fuente_1_nucleo
 	ld a,d			;6d72
 	add a,008h		;6d73
 	ld d,a			;6d75
