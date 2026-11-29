@@ -70,4 +70,15 @@ test:
 clean:
 	rm -f $(WORK)/.trazado $(WORK)/*.trace.json $(WORK)/*.blocks $(WORK)/*.out.bin $(WORK)/verify_*.log
 
-.PHONY: all comprueba discos trace listado notas verify densidad test clean
+JEKYLL ?= C:/msys64/mingw64/bin/ruby C:/msys64/mingw64/bin/jekyll
+
+web:
+	$(PY) tools/musica_web.py
+	$(PY) tools/jekyll.py docs
+	$(PY) tools/make_web.py docs/imagenes docs/index.html en
+	$(PY) tools/make_web.py docs/imagenes docs/es/index.html es
+	rm -rf $(WORK)/_site
+	$(JEKYLL) build -s docs -d $(WORK)/_site
+	$(PY) tools/check_enlaces.py $(WORK)/_site
+
+.PHONY: web all comprueba discos trace listado notas verify densidad test clean
