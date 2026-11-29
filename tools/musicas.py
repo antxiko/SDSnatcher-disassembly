@@ -10,17 +10,22 @@ Lo que se usa del listado de sonido (src/sonido.notes):
   a tipo, prioridad y los punteros de los canales. Tipo 0x10 y 0x30: efectos (1 o 2 canales); 0xCF: musica de 6
   canales (PSG 1-2 y SCC 1-4... los de la mascara); 0xFF: de 8.
 - Los canales de muchas musicas estan en 0xA000-0xBFFF: el banco 11, donde cada parte del juego lee SU fichero
-  de musica (banderas 0x04, destino 0xA000; los guiones lo piden con la orden 0x35, tools/guiones.py). Cada
-  musica se casa con el fichero en el que la toca el controlador sin salirse: los punteros de sus canales (+2/+3)
-  se quedan cada uno en su tramo, uno detras de otro y dentro del fichero.
+  de musica (banderas 0x04, destino 0xA000; los guiones lo piden con la orden 0x35, tools/guiones.py) o uno de
+  los tres que lee el nucleo por constantes (sectores 0x480 lee_480 0x09DC, 0x470 0x09F7, 0x130 0x0A0D).
+  CASADO (casado()): en el fichero bueno TODOS los canales empiezan con una orden (byte >= 0xE0: FE, F9, E9...)
+  y los que se repiten acaban en FD + su propio comienzo; con eso cada musica tiene un solo candidato (las de
+  todos los canales en el mismo sitio, 0x16 y 0x1E, son silencios). El criterio viejo (casa(): cuanto avanzan
+  los punteros) se equivocaba en una de cada tres.
 - Escribe en el PSG por los puertos 0xA0/0xA1 (0x5716) y en el SCC+ en 0xB800-0xB8AF con el banco 0x80
   (0x571F): 5 ondas de 32 bytes, periodos (0xB8A0), volumenes (0xB8AA) y canales (0xB8AF).
 - Un canal acaba con 0xFF; la musica vuelve con 0xFD (salta) y repite con 0xFB/0xFC. La vuelta: el cuadro en el
   que el estado ENTERO de los canales (contadores incluidos) se repite.
 
 Uso: python tools/musicas.py lista              las musicas y su fichero
-     python tools/musicas.py mp3 DIR [N ...]    a DIR/m_NN.mp3
+     python tools/musicas.py mp3 DIR [NN@FICHERO ...]   a DIR/m_NN.mp3 (sin lista: todas, con su casado)
 """
+import functools
+import gc
 import hashlib
 import json
 import os
@@ -34,6 +39,7 @@ RAIZ = D.RAIZ
 FOTO = os.path.join(RAIZ, "work", "rec_partida.pkl")   # una partida con el controlador ya cargado
 TABLA, ENTRADAS = 0x6631, 0x6791
 CANALES, LARGO_CANAL = 0x4000, 0x40
+FIJAS = (0x480, 0x470, 0x130)                   # nucleo 0x09DC, 0x09F7, 0x0A0D
 VUELTA = 0xFFF0                                 # direccion de vuelta de las llamadas (se para alli)
 MUESTREO = 44100
 RELOJ_PSG = 1789772.5
@@ -46,6 +52,7 @@ def bancos_datos():
     return (b"".join(D.sector(d, 0x8E + i) for i in range(16)), b"".join(D.sector(d, 0x9E + i) for i in range(16)))
 
 
+@functools.lru_cache(None)
 def ficheros_musica():
     """{contenido: ['d1:6A', ...]}: los ficheros al banco 11 (banderas 0x04, destino 0xA000) de los tres discos."""
     out = {}
@@ -56,9 +63,14 @@ def ficheros_musica():
             if fl & 4 and dest == 0xA000:
                 b = b"".join(D.sector(D.disco(n), sec + i) for i in range(c))
                 out.setdefault(b, []).append("d%d:%02X" % (n, k))
+    for n in (1, 2, 3):                                # las lecturas fijas del nucleo al banco 11 (16 sectores)
+        for sec in FIJAS:
+            b = b"".join(D.sector(D.disco(n), sec + i) for i in range(16))
+            out.setdefault(b, []).append("d%d:s%03X" % (n, sec))
     return out
 
 
+@functools.lru_cache(None)
 def tabla():
     """{sonido: (tipo, prioridad, [canales])} de la tabla 0x6631."""
     b9, b10 = bancos_datos()
@@ -92,7 +104,8 @@ def maquina(banco11=None):
     import pickle
     global _FOTO
     if _FOTO is None:
-        _FOTO = open(FOTO, "rb").read()
+        with open(FOTO, "rb") as f:
+            _FOTO = f.read()
     s = pickle.loads(_FOTO)
     if banco11 is not None:
         s.scc[3 * 0x2000:3 * 0x2000 + len(banco11)] = banco11
@@ -129,13 +142,21 @@ def escrituras(s, desde):
     return out
 
 
-def toca(numero, banco11=None, maximo=60 * 300):
+def toca(numero, banco11=None, maximo=60 * 300, siembra=None):
     """(cuadros, vuelta, acaba, tramos): las escrituras de cada cuadro, el cuadro al que vuelve, si se calla, y por
-    canal el (minimo, maximo) de su puntero de datos (+2/+3)."""
+    canal el (minimo, maximo) de su puntero de datos (+2/+3). toca.pasos = cuantas posiciones distintas pisaron los
+    punteros (con el fichero equivocado apenas se mueven)."""
     s = maquina(banco11)
-    llama(s, 0x4400)
+    if siembra:                                   # (canales 0x4000-0x43FF, 0xDD00-0xDD2F) de openMSX al pedir
+        for i, v in enumerate(siembra[0]):
+            s._escribir(0x4000 + i, v)
+        for i, v in enumerate(siembra[1]):
+            s._escribir(0xDD00 + i, v)
+    else:
+        llama(s, 0x4400)
     llama(s, 0x4403, numero)
-    cuadros, vistos, tramos = [], {}, {}
+    cuadros, vistos, tramos, pisadas = [], {}, {}, set()
+    toca.pasos = 0
     for n in range(maximo):
         k = len(s.sonido)
         llama(s, 0x4406)
@@ -147,6 +168,8 @@ def toca(numero, banco11=None, maximo=60 * 300):
             p = estado[c * LARGO_CANAL + 2] | estado[c * LARGO_CANAL + 3] << 8
             lo, hi = tramos.get(c, (p, p))
             tramos[c] = (min(lo, p), max(hi, p))
+            pisadas.add(p)
+        toca.pasos = len(pisadas)
         if not en_marcha:
             return cuadros, None, True, tramos
         h = hashlib.sha1(estado).digest()
@@ -156,24 +179,10 @@ def toca(numero, banco11=None, maximo=60 * 300):
     return cuadros, None, False, tramos
 
 
-def en_su_sitio(canales, tramos, largo):
-    """Cada canal en marcha lee dentro de su tramo: desde su puntero hasta el siguiente puntero de la musica (o el
-    final del fichero), sin salirse del banco 11 si empezo en el."""
-    ini = sorted(set(canales))
-    cual = [0, 1, 4, 5, 6, 7] if len(canales) == 6 else list(range(8))    # tipo 0xCF: canales 1, 2 y 5-8 (0x44A5)
-    for c, (lo, hi) in tramos.items():
-        if c not in cual:
-            return False
-        p = canales[cual.index(c)]
-        sig = [x for x in ini if x > p]
-        fin = sig[0] if sig else (0xA000 + largo if p >= 0xA000 else 0xC000)
-        if not (p <= lo and hi < fin):
-            return False
-    return True
-
-
-def casa(numeros=None, cuadros=600):
-    """{sonido: [nombres de los ficheros con los que se toca en su sitio]} (los de los bancos 9-10: [])."""
+def casa(numeros=None, cuadros=200, parte=0, de=1):
+    """{sonido: [(posiciones pisadas, ficheros)] de mas a menos}: con su fichero los punteros de los canales
+    avanzan; con otro se quedan casi quietos (ej. 0x0A: d1:6A 1100 posiciones en 3000 cuadros, d1:6B unas 10).
+    Las musicas de los bancos 9-10: []."""
     fs = ficheros_musica()
     out = {}
     for s, (t, pr, canales) in sorted(musicas().items()):
@@ -182,24 +191,91 @@ def casa(numeros=None, cuadros=600):
         if not any(c >= 0xA000 for c in canales):
             out[s] = []
             continue
-        buenos = []
+        if s % de != parte:
+            continue
+        res = []
         for b, nombres in fs.items():
-            if any(c - 0xA000 >= len(b) for c in canales if c >= 0xA000):
-                continue
             try:
-                cs, v, acaba, tramos = toca(s, b, cuadros)
+                toca(s, b, cuadros)
             except RuntimeError:
                 continue
-            if tramos and en_su_sitio(canales, tramos, len(b)):
-                buenos.append("/".join(nombres))
-        out[s] = buenos
-        print("%02X %s" % (s, " | ".join(buenos) or "NINGUNO"), flush=True)
+            finally:
+                gc.collect()                       # la maquina tiene ciclos (Puertos.m): sin esto no se libera
+            res.append((toca.pasos, "/".join(nombres)))
+        res.sort(reverse=True)
+        out[s] = res
+        print("%02X %s" % (s, "  ".join("%s:%d" % (n, k) for k, n in res[:3])), flush=True)
     return out
 
 
+def graba(numero, banco11, ruta, fundido_s=8.0, maximo=60 * 300):
+    """El MP3 de la musica: hasta que se calla, o hasta la vuelta mas fundido_s segundos de lo que se repite, o
+    maximo cuadros con un fundido. Devuelve (cuadros, vuelta, acaba)."""
+    import sintesis
+    cuadros, vuelta, acaba, tramos = toca(numero, banco11, maximo)
+    k = 0
+    if vuelta is not None:
+        k = int(fundido_s * 60)
+        bucle = cuadros[vuelta:]
+        cuadros = cuadros + (bucle * (k // len(bucle) + 1))[:k]
+    elif not acaba:
+        k = int(fundido_s * 60)
+    sintesis.a_mp3(sintesis.sintetiza(cuadros), ruta, k)
+    return len(cuadros), vuelta, acaba
+
+
+def empieza_bien(s, b):
+    """Todos los canales de la musica s caen en el fichero b sobre una orden (>= 0xE0)."""
+    return all(0 <= p - 0xA000 < len(b) and b[p - 0xA000] >= 0xE0 for p in tabla()[s][2])
+
+
+def lazos(s, b):
+    """Cuantos canales de s tienen en b un FD (salta) a su propio comienzo."""
+    return sum(1 for p in tabla()[s][2] if b.find(bytes([0xFD, p & 0xFF, p >> 8])) >= 0)
+
+
+def casado():
+    """{sonido: nombre del fichero (el primero de su grupo), None (bancos 9-10) o "" (silencio: todos los canales
+    en el mismo puntero)}: el unico fichero en el que la musica empieza bien; si hubiera varios, el de mas lazos."""
+    fs = ficheros_musica()
+    out = {}
+    for s, (t, pr, canales) in sorted(musicas().items()):
+        if not any(c >= 0xA000 for c in canales):
+            out[s] = None
+        elif len(set(canales)) == 1:
+            out[s] = ""
+        else:
+            r = sorted(((lazos(s, b), ns[0]) for b, ns in fs.items() if empieza_bien(s, b)), reverse=True)
+            if len(r) > 1 and r[0][0] == r[1][0]:
+                raise ValueError("%02X: empate %s" % (s, r[:2]))
+            out[s] = r[0][1]
+    return out
+
+
+def banco11(nombre):
+    return {n: b for b, ns in ficheros_musica().items() for n in ns}.get(nombre)
+
 if __name__ == "__main__":
     q = sys.argv[1] if len(sys.argv) > 1 else "lista"
-    if q == "casa":
-        r = casa([int(x, 16) for x in sys.argv[2:]] or None)
-        json.dump({"%02X" % k: v for k, v in r.items()}, open(os.path.join(RAIZ, "work", "musicas_casa.json"), "w"),
-                  indent=1)
+    if q == "lista":
+        for s, f in casado().items():
+            t, pr, can = tabla()[s]
+            print("%02X %02X %d canales  %s" % (s, t, len(can), {None: "bancos 9-10", "": "silencio"}.get(f, f)))
+    if q == "bins":                                  # los ficheros del banco 11 a work/b11/
+        os.makedirs(os.path.join(RAIZ, "work", "b11"), exist_ok=True)
+        for b, ns in ficheros_musica().items():
+            open(os.path.join(RAIZ, "work", "b11", ns[0].replace(":", "_") + ".bin"), "wb").write(b)
+    if q == "mp3":
+        fs = {n: b for b, ns in ficheros_musica().items() for n in ns}
+        os.makedirs(sys.argv[2], exist_ok=True)
+        pedidas = sys.argv[3:] or ["%02X@%s" % (s, f or "") for s, f in casado().items() if f != ""]
+        for x in pedidas:                                # sin lista: todas las casadas (los silencios no)
+            num, _, f = x.partition("@")                  # 0A@d1:6A
+            r = os.path.join(sys.argv[2], "m_%s.mp3" % num.upper())
+            print(r, graba(int(num, 16), fs.get(f), r), flush=True)
+    if q == "casa":                                  # casa [PARTE DE] [N ...]
+        parte, de = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 and "@" not in sys.argv[2] else (0, 1)
+        nums = [int(x, 16) for x in sys.argv[4 if de > 1 else 2:]] or None
+        r = casa(nums, parte=parte, de=de)
+        json.dump({"%02X" % k: v for k, v in r.items()},
+                  open(os.path.join(RAIZ, "work", "musicas_casa_%d.json" % parte), "w"), indent=1)
