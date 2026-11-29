@@ -87,7 +87,8 @@ def comenta_ix(instr, tabla, con_iy=False):
 
 
 def grupo(m):
-    return GRUPO_DE.get(m, "juego" if MODULOS[m][4] in ("juego", None) else MODULOS[m][4])
+    # el combate (pagina1_d1 y combate) corre con el motor: sus variables y rutinas son las del juego
+    return GRUPO_DE.get(m, "juego" if MODULOS[m][4] in ("juego", "combate", None) else MODULOS[m][4])
 
 
 REG = r"(a|b|c|d|e|h|l|hl|de|bc|ix|iy|sp)"

@@ -1145,260 +1145,6 @@ C 0x97DB HL = la funcion
 C 0x97DE se prepara
 C 0x97E1 se hace
 C 0x97E4 vuelve
-# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
-D 0x878A 0x878B arg_878A  Registro del interprete: r0 = HL / 256
-F 0x878A 1
-D 0x878E 0x8790 arg_878E  Orden del interprete (0x9475): r1 = funcion 3 de r0
-F 0x878E 2
-D 0x8796 0x8797 arg_8796  Registro del interprete: r2 = HL / 256
-F 0x8796 1
-D 0x879A 0x879C arg_879A  Orden del interprete (0x9475): r3 = r1 x r2
-F 0x879A 2
-D 0x879F 0x87A0 arg_879F  Registro del interprete: A = r3 (entero, 255 como mucho)
-F 0x879F 1
-D 0x8868 0x8869 arg_8868  Registro del interprete: r0 = A (entero)
-F 0x8868 1
-D 0x8870 0x8871 arg_8870  Registro del interprete: r1 = A (entero)
-F 0x8870 1
-D 0x8874 0x8876 arg_8874  Orden del interprete (0x9475): r4 = funcion 11 de r1
-F 0x8874 2
-D 0x8879 0x887B arg_8879  Orden del interprete (0x9475): r5 = r0 x r4
-F 0x8879 2
-D 0x8881 0x8882 arg_8881  Registro del interprete: r2 = A (entero)
-F 0x8881 1
-D 0x8885 0x8887 arg_8885  Orden del interprete (0x9475): r3 = r5 + r2
-F 0x8885 2
-D 0x88B2 0x88B3 arg_88B2  Registro del interprete: r5 = HL / 256
-F 0x88B2 1
-D 0x88B6 0x88B8 arg_88B6  Orden del interprete (0x9475): r3 = r3 / r5
-F 0x88B6 2
-D 0x88BB 0x88BC arg_88BB  Registro del interprete: A = r3 (entero, 255 como mucho)
-F 0x88BB 1
-D 0x88C5 0x88C6 arg_88C5  Registro del interprete: r3 = A (entero)
-F 0x88C5 1
-D 0x88ED 0x88EE arg_88ED  Registro del interprete: r0 = A (entero)
-F 0x88ED 1
-D 0x88F1 0x88F3 arg_88F1  Orden del interprete (0x9475): r1 = r3 x r0
-F 0x88F1 2
-D 0x88F8 0x88F9 arg_88F8  Registro del interprete: r2 = A (entero)
-F 0x88F8 1
-D 0x88FC 0x88FE arg_88FC  Orden del interprete (0x9475): r4 = r1 / r2
-F 0x88FC 2
-D 0x8901 0x8902 arg_8901  Registro del interprete: A = r4 (entero, 255 como mucho)
-F 0x8901 1
-D 0x891C 0x891E arg_891C  Orden del interprete (0x9475): compara r7 con r8
-F 0x891C 2
-D 0x8924 0x8926 arg_8924  Orden del interprete (0x9475): r7 = r8
-F 0x8924 2
-D 0x8938 0x8939 arg_8938  Registro del interprete: r0 = A (entero)
-F 0x8938 1
-D 0x893D 0x893E arg_893D  Registro del interprete: r1 = A (entero)
-F 0x893D 1
-D 0x8941 0x8943 arg_8941  Orden del interprete (0x9475): r2 = r0 - r1
-F 0x8941 2
-D 0x8946 0x8948 arg_8946  Orden del interprete (0x9475): r3 = funcion 15 de r2
-F 0x8946 2
-D 0x894B 0x894D arg_894B  Orden del interprete (0x9475): r4 = r3 x r7
-F 0x894B 2
-D 0x8950 0x8951 arg_8950  Registro del interprete: A = r4 (entero, 255 como mucho)
-F 0x8950 1
-D 0x895B 0x895C arg_895B  Registro del interprete: r3 = A (entero)
-F 0x895B 1
-D 0x8963 0x8965 arg_8963  Orden del interprete (0x9475): r4 = r2 + r3
-F 0x8963 2
-D 0x8968 0x896A arg_8968  Orden del interprete (0x9475): r5 = funcion 14 de r4
-F 0x8968 2
-D 0x8970 0x8971 arg_8970  Registro del interprete: r6 = A (entero)
-F 0x8970 1
-D 0x8974 0x8976 arg_8974  Orden del interprete (0x9475): r7 = r5 x r6
-F 0x8974 2
-D 0x897C 0x897D arg_897C  Registro del interprete: r8 = A (entero)
-F 0x897C 1
-D 0x89B1 0x89B2 arg_89B1  Registro del interprete: r2 = A (entero)
-F 0x89B1 1
-D 0x89B8 0x89B9 arg_89B8  Registro del interprete: r0 = A (entero)
-F 0x89B8 1
-D 0x89BF 0x89C0 arg_89BF  Registro del interprete: r1 = A (entero)
-F 0x89BF 1
-D 0x89C3 0x89C5 arg_89C3  Orden del interprete (0x9475): r2 = r1 - r0
-F 0x89C3 2
-D 0x8BA5 0x8BA6 arg_8BA5  Registro del interprete: r0 = A (entero)
-F 0x8BA5 1
-D 0x8BAC 0x8BAD arg_8BAC  Registro del interprete: r1 = A (entero)
-F 0x8BAC 1
-D 0x8BB0 0x8BB2 arg_8BB0  Orden del interprete (0x9475): r2 = r1 / r0
-F 0x8BB0 2
-D 0x8BB5 0x8BB7 arg_8BB5  Orden del interprete (0x9475): r3 = funcion 2 de r2
-F 0x8BB5 2
-D 0x8BBA 0x8BBC arg_8BBA  Orden del interprete (0x9475): r4 = r3 x r0
-F 0x8BBA 2
-D 0x8BC2 0x8BC4 arg_8BC2  Orden del interprete (0x9475): r5 = r4 + r8
-F 0x8BC2 2
-D 0x8BC7 0x8BC8 arg_8BC7  Registro del interprete: A = r5 (entero, 255 como mucho)
-F 0x8BC7 1
-D 0x8DBB 0x8DBC arg_8DBB  Registro del interprete: r1 = A (entero)
-F 0x8DBB 1
-D 0x8DC2 0x8DC3 arg_8DC2  Registro del interprete: r0 = A (entero)
-F 0x8DC2 1
-D 0x8DC6 0x8DC8 arg_8DC6  Orden del interprete (0x9475): r2 = r0 / r1
-F 0x8DC6 2
-D 0x8DCB 0x8DCD arg_8DCB  Orden del interprete (0x9475): r3 = funcion 6 de r2
-F 0x8DCB 2
-D 0x8DFE 0x8DFF arg_8DFE  Registro del interprete: r0 = A (entero)
-F 0x8DFE 1
-D 0x8E02 0x8E04 arg_8E02  Orden del interprete (0x9475): r1 = r0 x r3
-F 0x8E02 2
-D 0x8E0A 0x8E0C arg_8E0A  Orden del interprete (0x9475): r1 = r1 + r8
-F 0x8E0A 2
-D 0x8E0F 0x8E10 arg_8E0F  Registro del interprete: A = r1 (entero, 255 como mucho)
-F 0x8E0F 1
-D 0x8E17 0x8E18 arg_8E17  Registro del interprete: r8 = HL / 256
-F 0x8E17 1
-D 0x8EE4 0x8EE5 arg_8EE4  Registro del interprete: r0 = A (entero)
-F 0x8EE4 1
-D 0x8EEB 0x8EEC arg_8EEB  Registro del interprete: r8 = A (entero)
-F 0x8EEB 1
-D 0x8EF2 0x8EF3 arg_8EF2  Registro del interprete: r7 = A (entero)
-F 0x8EF2 1
-D 0x8EF6 0x8EF8 arg_8EF6  Orden del interprete (0x9475): r6 = r7 / r8
-F 0x8EF6 2
-D 0x8EFE 0x8EFF arg_8EFE  Registro del interprete: r7 = HL / 256
-F 0x8EFE 1
-D 0x8F02 0x8F04 arg_8F02  Orden del interprete (0x9475): compara r6 con r7
-F 0x8F02 2
-D 0x8F0D 0x8F0E arg_8F0D  Registro del interprete: r7 = HL / 256
-F 0x8F0D 1
-D 0x8F11 0x8F13 arg_8F11  Orden del interprete (0x9475): r0 = r7 x r0
-F 0x8F11 2
-D 0x8F3A 0x8F3B arg_8F3A  Registro del interprete: r1 = A (entero)
-F 0x8F3A 1
-D 0x8F3E 0x8F40 arg_8F3E  Orden del interprete (0x9475): r2 = r0 / r1
-F 0x8F3E 2
-D 0x8F43 0x8F45 arg_8F43  Orden del interprete (0x9475): r3 = funcion 5 de r2
-F 0x8F43 2
-D 0x8F4E 0x8F4F arg_8F4E  Registro del interprete: r4 = HL / 256
-F 0x8F4E 1
-D 0x8F52 0x8F54 arg_8F52  Orden del interprete (0x9475): compara r3 con r4
-F 0x8F52 2
-D 0x8F73 0x8F74 arg_8F73  Registro del interprete: r0 = A (entero)
-F 0x8F73 1
-D 0x8FA0 0x8FA1 arg_8FA0  Registro del interprete: r1 = A (entero)
-F 0x8FA0 1
-D 0x8FA4 0x8FA6 arg_8FA4  Orden del interprete (0x9475): r2 = r1 - r0
-F 0x8FA4 2
-D 0x8FA9 0x8FAB arg_8FA9  Orden del interprete (0x9475): r3 = funcion 9 de r2
-F 0x8FA9 2
-D 0x8FB4 0x8FB5 arg_8FB4  Registro del interprete: r4 = HL / 256
-F 0x8FB4 1
-D 0x8FB8 0x8FBA arg_8FB8  Orden del interprete (0x9475): compara r3 con r4
-F 0x8FB8 2
-D 0x9093 0x9094 arg_9093  Registro del interprete: r3 = HL / 256
-F 0x9093 1
-D 0x90B8 0x90B9 arg_90B8  Registro del interprete: r1 = A (entero)
-F 0x90B8 1
-D 0x90C5 0x90C6 arg_90C5  Registro del interprete: r0 = A (entero)
-F 0x90C5 1
-D 0x90C9 0x90CB arg_90C9  Orden del interprete (0x9475): r2 = r0 - r1
-F 0x90C9 2
-D 0x90CE 0x90D0 arg_90CE  Orden del interprete (0x9475): r3 = funcion 7 de r2
-F 0x90CE 2
-D 0x90D5 0x90D6 arg_90D5  Registro del interprete: r3 = A (entero)
-F 0x90D5 1
-D 0x90F7 0x90F8 arg_90F7  Registro del interprete: r5 = A (entero)
-F 0x90F7 1
-D 0x90FE 0x9100 arg_90FE  Orden del interprete (0x9475): r6 = r5 x r3
-F 0x90FE 2
-D 0x9103 0x9105 arg_9103  Orden del interprete (0x9475): r7 = r6 + r8
-F 0x9103 2
-D 0x9108 0x9109 arg_9108  Registro del interprete: A = r7 (entero, 255 como mucho)
-F 0x9108 1
-D 0x92FC 0x92FD arg_92FC  Registro del interprete: r5 = A (entero)
-F 0x92FC 1
-D 0x9302 0x9303 arg_9302  Registro del interprete: r6 = A (entero)
-F 0x9302 1
-D 0x9319 0x931A arg_9319  Registro del interprete: r5 = A (entero)
-F 0x9319 1
-D 0x931F 0x9320 arg_931F  Registro del interprete: r6 = A (entero)
-F 0x931F 1
-D 0x9326 0x9327 arg_9326  Registro del interprete: r0 = A (entero)
-F 0x9326 1
-D 0x932A 0x932C arg_932A  Orden del interprete (0x9475): r0 = r0 x r5
-F 0x932A 2
-D 0x932F 0x9331 arg_932F  Orden del interprete (0x9475): r0 = r0 / r6
-F 0x932F 2
-D 0x9346 0x9347 arg_9346  Registro del interprete: r1 = A (entero)
-F 0x9346 1
-D 0x934A 0x934C arg_934A  Orden del interprete (0x9475): r2 = r0 / r1
-F 0x934A 2
-D 0x934F 0x9351 arg_934F  Orden del interprete (0x9475): r3 = funcion 8 de r2
-F 0x934F 2
-D 0x935A 0x935B arg_935A  Registro del interprete: r4 = HL / 256
-F 0x935A 1
-D 0x935E 0x9360 arg_935E  Orden del interprete (0x9475): compara r3 con r4
-F 0x935E 2
-D 0x93A9 0x93AA arg_93A9  Registro del interprete: r0 = A (entero)
-F 0x93A9 1
-D 0x93B2 0x93B3 arg_93B2  Registro del interprete: r1 = A (entero)
-F 0x93B2 1
-D 0x93B6 0x93B8 arg_93B6  Orden del interprete (0x9475): r2 = r1 / r0
-F 0x93B6 2
-D 0x93BB 0x93BD arg_93BB  Orden del interprete (0x9475): r3 = funcion 2 de r2
-F 0x93BB 2
-D 0x93C0 0x93C2 arg_93C0  Orden del interprete (0x9475): r4 = r3 x r0
-F 0x93C0 2
-D 0x93C8 0x93CA arg_93C8  Orden del interprete (0x9475): r5 = r4 + r8
-F 0x93C8 2
-D 0x93CD 0x93CE arg_93CD  Registro del interprete: A = r5 (entero, 255 como mucho)
-F 0x93CD 1
-D 0x9441 0x9442 arg_9441  Registro del interprete: r8 = HL / 256
-F 0x9441 1
-D 0x94BE 0x94D0 saltos_94BE  Tabla de saltos (9 destinos de codigo), tras el call de 0x94BB
-F 0x94BE w8
-D 0x97EE 0x97EF arg_97EE  Registro del interprete: r15 = HL / 256
-F 0x97EE 1
-D 0x97F5 0x97F7 arg_97F5  Orden del interprete (0x9475): compara r9 con r10
-F 0x97F5 2
-D 0x9803 0x9805 arg_9803  Orden del interprete (0x9475): compara r15 con r10
-F 0x9803 2
-D 0x980A 0x980C arg_980A  Orden del interprete (0x9475): compara r9 con r10
-F 0x980A 2
-D 0x9813 0x9815 arg_9813  Orden del interprete (0x9475): r10 = r12
-F 0x9813 2
-D 0x9818 0x981A arg_9818  Orden del interprete (0x9475): r11 = r13
-F 0x9818 2
-D 0x9820 0x9821 arg_9820  Registro del interprete: r10 = HL / 256
-F 0x9820 1
-D 0x982A 0x982B arg_982A  Registro del interprete: r12 = HL / 256
-F 0x982A 1
-D 0x982F 0x9831 arg_982F  Orden del interprete (0x9475): r12 = r10
-F 0x982F 2
-D 0x9834 0x9836 arg_9834  Orden del interprete (0x9475): r13 = r11
-F 0x9834 2
-D 0x9843 0x9844 arg_9843  Registro del interprete: r10 = HL / 256
-F 0x9843 1
-D 0x984E 0x984F arg_984E  Registro del interprete: r11 = HL / 256
-F 0x984E 1
-D 0x985C 0x985D arg_985C  Registro del interprete: HL = r15 x 256
-F 0x985C 1
-D 0x9861 0x9863 arg_9861  Orden del interprete (0x9475): compara r11 con r13
-F 0x9861 2
-D 0x9868 0x986A arg_9868  Orden del interprete (0x9475): r14 = r11 - r13
-F 0x9868 2
-D 0x986D 0x986F arg_986D  Orden del interprete (0x9475): r15 = r10 - r12
-F 0x986D 2
-D 0x9872 0x9874 arg_9872  Orden del interprete (0x9475): r14 = r14 / r15
-F 0x9872 2
-D 0x9877 0x9879 arg_9877  Orden del interprete (0x9475): r15 = r9 - r12
-F 0x9877 2
-D 0x987C 0x987E arg_987C  Orden del interprete (0x9475): r14 = r14 x r15
-F 0x987C 2
-D 0x9881 0x9883 arg_9881  Orden del interprete (0x9475): r15 = r14 + r13
-F 0x9881 2
-D 0x9887 0x9889 arg_9887  Orden del interprete (0x9475): r15 = r11
-F 0x9887 2
-D 0xA23C 0xA246 saltos_A23C  Tabla de saltos (5 destinos de codigo), tras el call de 0xA239
-F 0xA23C w5
-# --- fin de tablas_notas.py ---
 L 0x97E5 curva_busca  Recorre los puntos (x, y en 1/256) de la curva HL hasta el tramo donde cae r9: r10/r11 = el punto de despues, r12/r13 = el de antes; una x de 0x8000 acaba la curva (r15 = 128)
 C 0x97E5 0xD6E2 = la curva
 C 0x97E8 0x8000
@@ -1461,10 +1207,12 @@ C 0x9883 vuelve
 L 0x9884 curva_igual  r15 = r11
 C 0x9884 r15 = r11
 C 0x9889 vuelve
-D 0x988A 0x98A4 funciones  Las 13 funciones del interprete (orden 5): curvas de puntos (x, y en 1/256, la x 0x8000 acaba)
-F 0x988A w7
-D 0x98A4 0x9A5C curvas  Los puntos de las 13 curvas (palabras x, y): por ejemplo la 0 baja de 1 en x = 0 a 0 en x = 2; la 3 sube de 0,125 a 1
-F 0x98A4 w8
+D 0x988A 0x98AA funciones  Las 16 funciones del interprete (orden 5, el nibble del segundo operando): curvas de puntos (x, y en 1/256, la x 0x8000 acaba)
+F 0x988A w8
+D 0x98AA 0x98B0 funciones_mas  Tres palabras mas detras de la tabla (0x9A10 la primera)
+F 0x98AA w3
+D 0x98B0 0x9A5C curvas  Los puntos de las 16 curvas (palabras x, y): por ejemplo la 0 baja de 1 en x = 0 a 0 en x = 2; la 3 sube de 0,125 a 1
+F 0x98B0 w8
 D 0x9A5C 0x9B9C patron_9A5C  320 bytes que repiten 0x31 0x37 0x74 0x87 0x56 (un patron repetido; el trazado no ve quien los lea)
 L 0x9B9C danos_cero  Las variables 0x2090-0x2094 a 0 (lo que cada parte del cuerpo lleva de dano)
 C 0x9B9C 0
@@ -1666,11 +1414,742 @@ C 0x9D23 0: ese
 C 0x9D24 el primero
 C 0x9D28 C = 0
 C 0x9D29 vuelve
+D 0x8576 0x85AC tres_tabla  Los 3 bytes (A, B, C) de cada una de las 18 entradas de 0x855A
+F 0x8576 3
+L 0x85AC parte_viva_g  0x85BE guardando los registros
+C 0x85AC se guardan
+C 0x85B3 la parte
+C 0x85B6 se recuperan
+C 0x85BD vuelve
+L 0x85BE parte_viva  IY = la parte A + 1 del enemigo IX (IX + (A + 1) x 32); acarreo si su +6 es 0
+C 0x85BE C = A
+C 0x85BF + 1
+C 0x85C0 L
+C 0x85C1 H = 0
+C 0x85C3 x 32
+C 0x85C8 el enemigo...
+C 0x85CA ...a DE
+C 0x85CB + el enemigo
+C 0x85CC la parte...
+C 0x85CD ...a IY
+C 0x85CF +6
+C 0x85D2 0?
+C 0x85D3 acarreo
+C 0x85D4 si: vuelve
+C 0x85D5 sin acarreo
+C 0x85D6 vuelve
+L 0x85D7 sube_niveles  Al acabar el combate: 0x4E07; sin la bandera 0x1132, cada cualidad sube de nivel (hasta 64) mientras su experiencia llegue a la del nivel siguiente: la bandera 0x1093-0x1096 y el aviso 0x0E (0x59C3)
+C 0x85D7 0x4E07
+C 0x85DA la bandera 0x1132
+C 0x85E0 puesta?
+C 0x85E1 si: nada
+C 0x85E2 el RANK
+C 0x85E5 64?
+C 0x85E7 si: el ultimo
+C 0x85E9 la experiencia que pide el siguiente
+C 0x85EC la que tiene
+C 0x85F0 sin acarreo
+C 0x85F1 HL = la que tiene
+C 0x85F2 menos la que pide
+C 0x85F4 no llega
+C 0x85F6 el RANK...
+C 0x85F9 ...+ 1
+C 0x85FA la bandera 0x1093
+C 0x85FD 1
+C 0x8602 el aviso 0x0E
+C 0x8604 se ensena
+C 0x8607 otra vez
+C 0x8609 STR
+C 0x860C 64?
+C 0x860E si
+C 0x8610 la que pide
+C 0x8613 la que tiene
+C 0x8617 sin acarreo
+C 0x8618 HL
+C 0x8619 menos
+C 0x861B no llega
+C 0x861D STR...
+C 0x8620 ...+ 1
+C 0x8621 la bandera 0x1094
+C 0x8624 1
+C 0x8629 el aviso 0x0E
+C 0x862B se ensena
+C 0x862E otra vez
+C 0x8630 DEF
+C 0x8633 64?
+C 0x8635 si
+C 0x8637 la que pide
+C 0x863A la que tiene
+C 0x863E sin acarreo
+C 0x863F HL
+C 0x8640 menos
+C 0x8642 no llega
+C 0x8644 DEF...
+C 0x8647 ...+ 1
+C 0x8648 la bandera 0x1095
+C 0x864B 1
+C 0x8650 el aviso 0x0E
+C 0x8652 se ensena
+C 0x8655 otra vez
+C 0x8657 SPD
+C 0x865A 64?
+C 0x865C si
+C 0x865E la que pide
+C 0x8661 la que tiene
+C 0x8665 sin acarreo
+C 0x8666 HL
+C 0x8667 menos
+C 0x8669 no llega
+C 0x866B SPD...
+C 0x866E ...+ 1
+C 0x866F la bandera 0x1096
+C 0x8672 1
+C 0x8677 el aviso 0x0E
+C 0x8679 se ensena
+C 0x867C otra vez
+C 0x867E vuelve
+D 0x867F 0x8680 ret_867F  Un ret suelto (0xC9)
+L 0x8680 cualidades  STR, DEF y SPD de sus niveles a 0xC2C5, 0xC2C7 y 0xC2C6
+C 0x8680 nivel de STR
+C 0x8683 STR
+C 0x8686 0xC2C5
+C 0x8689 nivel de DEF
+C 0x868C DEF
+C 0x868F 0xC2C7
+C 0x8692 nivel de SPD
+C 0x8695 SPD
+C 0x8698 0xC2C6
+C 0x869B vuelve
+L 0x869C niveles_pedidos  Las variables 0x2052-0x2055 ponen el RANK, STR, DEF y SPD (si no son 0, y vuelven a 0); si cambio alguno, las cualidades (0x8680)
+C 0x869C C = 0: nada
+C 0x869E 0x2052
+C 0x86A4 0?
+C 0x86A5 si
+C 0x86A7 C = 1
+C 0x86A9 el RANK
+C 0x86AC 0
+C 0x86AD la variable a 0
+C 0x86B0 0x2053
+C 0x86B4 0?
+C 0x86B5 si
+C 0x86B7 C = 1
+C 0x86B9 STR
+C 0x86BC 0
+C 0x86BD la variable a 0
+C 0x86C0 0x2054
+C 0x86C4 0?
+C 0x86C5 si
+C 0x86C7 C = 1
+C 0x86C9 DEF
+C 0x86CC 0
+C 0x86CD la variable a 0
+C 0x86D0 0x2055
+C 0x86D4 0?
+C 0x86D5 si
+C 0x86D7 C = 1
+C 0x86D9 SPD
+C 0x86DC 0
+C 0x86DD la variable a 0
+C 0x86E0 siguiente
+C 0x86E1 cambio?
+C 0x86E2 0?
+C 0x86E3 no: vuelve
+C 0x86E4 las cualidades
+C 0x86E7 vuelve
+L 0x86E8 accion_hace  Lo que eligio el jugador (0xC2AA): 0 un arma (la variable 0x20AA = 0xC2A5, 0x87CF), 1 el arma (0x87D8), 2 una medicina (0x870F), 3 una opcion (0x87A5); antes, los danos a 0 y 0xC2C9 = 0; con 0xC2F0 no hace las que no son medicina
+C 0x86E8 los danos a 0
+C 0x86EB 0
+C 0x86EC 0xC2C9 = 0
+C 0x86EF el segundo igual
+C 0x86F2 lo elegido
+C 0x86F5 2: medicina?
+C 0x86F7 si
+C 0x86F9 0xC2F0
+C 0x86FC 0?
+C 0x86FD no: nada
+C 0x86FE lo elegido
+C 0x8701 0?
+C 0x8702 arma
+C 0x8705 1?
+C 0x8706 el arma
+C 0x8709 2...
+C 0x870A ...3?
+C 0x870B opcion
+C 0x870E vuelve
+L 0x870F medicina_usa  La medicina 0xC2A5: 0x16 la vida (una menos, la barra y 0x4F91), 0x17 0xC218 = 0, 0x18 0xC765 = 0
+C 0x870F el objeto
+C 0x8712 0x16?
+C 0x8714 si
+C 0x8716 0x17?
+C 0x8718 si
+C 0x871A 0x18?
+C 0x871C si
+C 0x871E vuelve
+C 0x871F una menos
+C 0x8722 0
+C 0x8723 0xC765 = 0
+C 0x8726 vuelve
+C 0x8727 una menos
+C 0x872A 0
+C 0x872B 0xC218 = 0
+C 0x872E vuelve
+C 0x872F una menos
+C 0x8732 1
+C 0x8734 la barra
+C 0x8737 0x4F91
+C 0x873A vuelve
+L 0x873B gasta_c  Una menos del objeto 0xC2A5 (su +1/+2, sin bajar de 0); Z si queda a 0
+C 0x873B HL = su +4
+C 0x873E +3...
+C 0x873F ...+2
+C 0x8740 la cuenta...
+C 0x8741 +1
+C 0x8742 ...en DE
+C 0x8743 E...
+C 0x8744 ...o D?
+C 0x8745 0: se queda
+C 0x8747 una menos
+C 0x8748 la cuenta...
+C 0x874A ...guardada
+C 0x874B 0?
+C 0x874D vuelve
+L 0x874E sin_ninguno  Si quedo a 0 (Z): +0 del objeto a 0 (ya no lo tiene)
+C 0x874E no: vuelve
+C 0x874F +1...
+C 0x8750 ...+0
+C 0x8751 ya no lo tiene
+C 0x8753 vuelve
+L 0x8754 opcion_quita  La opcion 0xC2A5 sale de sus casillas (0xC155-0xC157 a 0xFF) y la bandera 0x1400 + opcion a 0
+C 0x8754 la opcion
+C 0x8757 se guarda
+C 0x8758 las casillas de opcion
+C 0x875B 3
+C 0x875D esta?
+C 0x875E si: vacia
+C 0x8761 la siguiente
+C 0x8762 quedan
+C 0x8764 HL + 1
+C 0x8765 la opcion
+C 0x8766 se guarda
+C 0x8767 L
+C 0x8768 H = 0
+C 0x876A 0x1400...
+C 0x876D ...+ la opcion
+C 0x876E DE = la bandera
+C 0x876F 0
+C 0x8770 la bandera a 0
+C 0x8773 A
+C 0x8774 vuelve
+L 0x8775 casilla_vacia  (HL) = 0xFF
+C 0x8775 vacia
+C 0x8777 vuelve
+L 0x8778 arma_uso  El arma 0xC2A5 suma un uso (+3/+4, sin pasarse de 0xFFFF) y su +6 = curva 3 de (usos / 256) x 100
+C 0x8778 el arma
+C 0x877B DE = sus usos, HL = su +4
+C 0x877E uno mas
+C 0x877F D...
+C 0x8780 ...o E?
+C 0x8781 se paso: nada
+C 0x8782 los usos...
+C 0x8784 ...guardados
+C 0x8785 se guarda
+C 0x8786 HL = los usos
+C 0x87A0 HL = +4
+C 0x87A1 +5...
+C 0x87A2 ...+6
+C 0x87A3 = el resultado
+C 0x87A4 vuelve
+L 0x87A5 opcion_usa  La opcion 0xC2A5: gasta una (0x873B) y si no quedan sale (0x874E, 0x8754); las 0x0C-0x0E: 0xC2C9 = 1 y 0x87E9; las 0x12 y 0x13: 0xC2F2 = 0 o 1 (0x8815); la 0x14: 0x7E35
+C 0x87A5 la opcion
+C 0x87A8 se guarda
+C 0x87A9 una menos
+C 0x87AC ninguna?
+C 0x87AF sale
+C 0x87B2 la opcion
+C 0x87B3 menos de 0x0F?
+C 0x87B5 si
+C 0x87B7 menos de 0x12?
+C 0x87B9 si: nada
+C 0x87BA 0x12 o 0x13?
+C 0x87BC 0xC2F2
+C 0x87BF 0x14?
+C 0x87C1 si
+C 0x87C3 vuelve
+C 0x87C4 0x7E35
+C 0x87C7 vuelve
+C 0x87C8 1
+C 0x87CA 0xC2C9 = 1
+C 0x87CD y 0x87E9
+L 0x87CF arma_elige  La variable 0x20AA = el arma 0xC2A5 y dispara (0x87D8)
+C 0x87CF el arma
+C 0x87D2 la variable 0x20AA
+L 0x87D8 dispara  0xC2C9 = 0, una bala menos (0x873B), 0x87E9 y el uso del arma (0x8778)
+C 0x87D8 0
+C 0x87D9 0xC2C9 = 0
+C 0x87DC el arma
+C 0x87DF una bala menos
+C 0x87E2 el disparo
+C 0x87E5 un uso mas
+C 0x87E8 vuelve
+L 0x87E9 disparo_hace  0xD6E4 = 0x40 y 0x89D2 con IY = 0xC780; luego 0x87F5
+C 0x87E9 0x40
+C 0x87EB 0xD6E4
+C 0x87EE IY = 0xC780
+C 0x87F2 0x89D2
+L 0x87F5 disparo_otros  0xC2C9 = 0, 0xD6E4 = 0x20 y 0x89D2 con 0xC7A0 y con 0xC7C0 si existen
+C 0x87F5 0
+C 0x87F6 0xC2C9 = 0
+C 0x87F9 0x20
+C 0x87FB 0xD6E4
+C 0x87FE IY = 0xC7A0
+C 0x8802 existe?
+C 0x8805 0?
+C 0x8806 si: 0x89D2
+C 0x8809 IY = 0xC7C0
+C 0x880D existe?
+C 0x8810 0?
+C 0x8811 no: vuelve
+C 0x8812 0x89D2
+L 0x8815 opcion_12  0xC2F2 = A - 0x12
+C 0x8815 - 0x12
+C 0x8817 0xC2F2
+C 0x881A vuelve
+L 0x881B segundo_marca  Con dos iguales, 0xCA5C = 1
+C 0x881B dos iguales?
+C 0x881E 0?
+C 0x881F no
+C 0x8820 1
+C 0x8822 0xCA5C = 1
+C 0x8825 vuelve
+L 0x8826 menor_de_dos  0xD6E0 = el menor de lo que da 0x883E para el primero y el segundo enemigo
+C 0x8826 el primero
+C 0x882A su valor
+C 0x882D se guarda
+C 0x882E el segundo
+C 0x8832 su valor
+C 0x8835 B = el del primero
+C 0x8836 menor?
+C 0x8837 si
+C 0x8839 el del primero
+C 0x883A 0xD6E0
+C 0x883D vuelve
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+C 0x8787 r0 = HL / 256
+D 0x878A 0x878B arg_878A  Registro del interprete: r0 = HL / 256
+F 0x878A 1
+C 0x878B r1 = funcion 3 de r0
+D 0x878E 0x8790 arg_878E  Orden del interprete (0x9475): r1 = funcion 3 de r0
+F 0x878E 2
+C 0x8793 r2 = HL / 256
+D 0x8796 0x8797 arg_8796  Registro del interprete: r2 = HL / 256
+F 0x8796 1
+C 0x8797 r3 = r1 x r2
+D 0x879A 0x879C arg_879A  Orden del interprete (0x9475): r3 = r1 x r2
+F 0x879A 2
+C 0x879C A = r3 (entero, 255 como mucho)
+D 0x879F 0x87A0 arg_879F  Registro del interprete: A = r3 (entero, 255 como mucho)
+F 0x879F 1
+C 0x8865 r0 = A (entero)
+D 0x8868 0x8869 arg_8868  Registro del interprete: r0 = A (entero)
+F 0x8868 1
+C 0x886D r1 = A (entero)
+D 0x8870 0x8871 arg_8870  Registro del interprete: r1 = A (entero)
+F 0x8870 1
+C 0x8871 r4 = funcion 11 de r1
+D 0x8874 0x8876 arg_8874  Orden del interprete (0x9475): r4 = funcion 11 de r1
+F 0x8874 2
+C 0x8876 r5 = r0 x r4
+D 0x8879 0x887B arg_8879  Orden del interprete (0x9475): r5 = r0 x r4
+F 0x8879 2
+C 0x887E r2 = A (entero)
+D 0x8881 0x8882 arg_8881  Registro del interprete: r2 = A (entero)
+F 0x8881 1
+C 0x8882 r3 = r5 + r2
+D 0x8885 0x8887 arg_8885  Orden del interprete (0x9475): r3 = r5 + r2
+F 0x8885 2
+C 0x88AF r5 = HL / 256
+D 0x88B2 0x88B3 arg_88B2  Registro del interprete: r5 = HL / 256
+F 0x88B2 1
+C 0x88B3 r3 = r3 / r5
+D 0x88B6 0x88B8 arg_88B6  Orden del interprete (0x9475): r3 = r3 / r5
+F 0x88B6 2
+C 0x88B8 A = r3 (entero, 255 como mucho)
+D 0x88BB 0x88BC arg_88BB  Registro del interprete: A = r3 (entero, 255 como mucho)
+F 0x88BB 1
+C 0x88C2 r3 = A (entero)
+D 0x88C5 0x88C6 arg_88C5  Registro del interprete: r3 = A (entero)
+F 0x88C5 1
+C 0x88EA r0 = A (entero)
+D 0x88ED 0x88EE arg_88ED  Registro del interprete: r0 = A (entero)
+F 0x88ED 1
+C 0x88EE r1 = r3 x r0
+D 0x88F1 0x88F3 arg_88F1  Orden del interprete (0x9475): r1 = r3 x r0
+F 0x88F1 2
+C 0x88F5 r2 = A (entero)
+D 0x88F8 0x88F9 arg_88F8  Registro del interprete: r2 = A (entero)
+F 0x88F8 1
+C 0x88F9 r4 = r1 / r2
+D 0x88FC 0x88FE arg_88FC  Orden del interprete (0x9475): r4 = r1 / r2
+F 0x88FC 2
+C 0x88FE A = r4 (entero, 255 como mucho)
+D 0x8901 0x8902 arg_8901  Registro del interprete: A = r4 (entero, 255 como mucho)
+F 0x8901 1
+C 0x8919 compara r7 con r8
+D 0x891C 0x891E arg_891C  Orden del interprete (0x9475): compara r7 con r8
+F 0x891C 2
+C 0x8921 r7 = r8
+D 0x8924 0x8926 arg_8924  Orden del interprete (0x9475): r7 = r8
+F 0x8924 2
+C 0x8935 r0 = A (entero)
+D 0x8938 0x8939 arg_8938  Registro del interprete: r0 = A (entero)
+F 0x8938 1
+C 0x893A r1 = A (entero)
+D 0x893D 0x893E arg_893D  Registro del interprete: r1 = A (entero)
+F 0x893D 1
+C 0x893E r2 = r0 - r1
+D 0x8941 0x8943 arg_8941  Orden del interprete (0x9475): r2 = r0 - r1
+F 0x8941 2
+C 0x8943 r3 = funcion 15 de r2
+D 0x8946 0x8948 arg_8946  Orden del interprete (0x9475): r3 = funcion 15 de r2
+F 0x8946 2
+C 0x8948 r4 = r3 x r7
+D 0x894B 0x894D arg_894B  Orden del interprete (0x9475): r4 = r3 x r7
+F 0x894B 2
+C 0x894D A = r4 (entero, 255 como mucho)
+D 0x8950 0x8951 arg_8950  Registro del interprete: A = r4 (entero, 255 como mucho)
+F 0x8950 1
+C 0x8958 r3 = A (entero)
+D 0x895B 0x895C arg_895B  Registro del interprete: r3 = A (entero)
+F 0x895B 1
+C 0x8960 r4 = r2 + r3
+D 0x8963 0x8965 arg_8963  Orden del interprete (0x9475): r4 = r2 + r3
+F 0x8963 2
+C 0x8965 r5 = funcion 14 de r4
+D 0x8968 0x896A arg_8968  Orden del interprete (0x9475): r5 = funcion 14 de r4
+F 0x8968 2
+C 0x896D r6 = A (entero)
+D 0x8970 0x8971 arg_8970  Registro del interprete: r6 = A (entero)
+F 0x8970 1
+C 0x8971 r7 = r5 x r6
+D 0x8974 0x8976 arg_8974  Orden del interprete (0x9475): r7 = r5 x r6
+F 0x8974 2
+C 0x8979 r8 = A (entero)
+D 0x897C 0x897D arg_897C  Registro del interprete: r8 = A (entero)
+F 0x897C 1
+C 0x89AE r2 = A (entero)
+D 0x89B1 0x89B2 arg_89B1  Registro del interprete: r2 = A (entero)
+F 0x89B1 1
+C 0x89B5 r0 = A (entero)
+D 0x89B8 0x89B9 arg_89B8  Registro del interprete: r0 = A (entero)
+F 0x89B8 1
+C 0x89BC r1 = A (entero)
+D 0x89BF 0x89C0 arg_89BF  Registro del interprete: r1 = A (entero)
+F 0x89BF 1
+C 0x89C0 r2 = r1 - r0
+D 0x89C3 0x89C5 arg_89C3  Orden del interprete (0x9475): r2 = r1 - r0
+F 0x89C3 2
+C 0x8BA2 r0 = A (entero)
+D 0x8BA5 0x8BA6 arg_8BA5  Registro del interprete: r0 = A (entero)
+F 0x8BA5 1
+C 0x8BA9 r1 = A (entero)
+D 0x8BAC 0x8BAD arg_8BAC  Registro del interprete: r1 = A (entero)
+F 0x8BAC 1
+C 0x8BAD r2 = r1 / r0
+D 0x8BB0 0x8BB2 arg_8BB0  Orden del interprete (0x9475): r2 = r1 / r0
+F 0x8BB0 2
+C 0x8BB2 r3 = funcion 2 de r2
+D 0x8BB5 0x8BB7 arg_8BB5  Orden del interprete (0x9475): r3 = funcion 2 de r2
+F 0x8BB5 2
+C 0x8BB7 r4 = r3 x r0
+D 0x8BBA 0x8BBC arg_8BBA  Orden del interprete (0x9475): r4 = r3 x r0
+F 0x8BBA 2
+C 0x8BBF r5 = r4 + r8
+D 0x8BC2 0x8BC4 arg_8BC2  Orden del interprete (0x9475): r5 = r4 + r8
+F 0x8BC2 2
+C 0x8BC4 A = r5 (entero, 255 como mucho)
+D 0x8BC7 0x8BC8 arg_8BC7  Registro del interprete: A = r5 (entero, 255 como mucho)
+F 0x8BC7 1
+C 0x8DB8 r1 = A (entero)
+D 0x8DBB 0x8DBC arg_8DBB  Registro del interprete: r1 = A (entero)
+F 0x8DBB 1
+C 0x8DBF r0 = A (entero)
+D 0x8DC2 0x8DC3 arg_8DC2  Registro del interprete: r0 = A (entero)
+F 0x8DC2 1
+C 0x8DC3 r2 = r0 / r1
+D 0x8DC6 0x8DC8 arg_8DC6  Orden del interprete (0x9475): r2 = r0 / r1
+F 0x8DC6 2
+C 0x8DC8 r3 = funcion 6 de r2
+D 0x8DCB 0x8DCD arg_8DCB  Orden del interprete (0x9475): r3 = funcion 6 de r2
+F 0x8DCB 2
+C 0x8DFB r0 = A (entero)
+D 0x8DFE 0x8DFF arg_8DFE  Registro del interprete: r0 = A (entero)
+F 0x8DFE 1
+C 0x8DFF r1 = r0 x r3
+D 0x8E02 0x8E04 arg_8E02  Orden del interprete (0x9475): r1 = r0 x r3
+F 0x8E02 2
+C 0x8E07 r1 = r1 + r8
+D 0x8E0A 0x8E0C arg_8E0A  Orden del interprete (0x9475): r1 = r1 + r8
+F 0x8E0A 2
+C 0x8E0C A = r1 (entero, 255 como mucho)
+D 0x8E0F 0x8E10 arg_8E0F  Registro del interprete: A = r1 (entero, 255 como mucho)
+F 0x8E0F 1
+C 0x8E14 r8 = HL / 256
+D 0x8E17 0x8E18 arg_8E17  Registro del interprete: r8 = HL / 256
+F 0x8E17 1
+C 0x8EE1 r0 = A (entero)
+D 0x8EE4 0x8EE5 arg_8EE4  Registro del interprete: r0 = A (entero)
+F 0x8EE4 1
+C 0x8EE8 r8 = A (entero)
+D 0x8EEB 0x8EEC arg_8EEB  Registro del interprete: r8 = A (entero)
+F 0x8EEB 1
+C 0x8EEF r7 = A (entero)
+D 0x8EF2 0x8EF3 arg_8EF2  Registro del interprete: r7 = A (entero)
+F 0x8EF2 1
+C 0x8EF3 r6 = r7 / r8
+D 0x8EF6 0x8EF8 arg_8EF6  Orden del interprete (0x9475): r6 = r7 / r8
+F 0x8EF6 2
+C 0x8EFB r7 = HL / 256
+D 0x8EFE 0x8EFF arg_8EFE  Registro del interprete: r7 = HL / 256
+F 0x8EFE 1
+C 0x8EFF compara r6 con r7
+D 0x8F02 0x8F04 arg_8F02  Orden del interprete (0x9475): compara r6 con r7
+F 0x8F02 2
+C 0x8F0A r7 = HL / 256
+D 0x8F0D 0x8F0E arg_8F0D  Registro del interprete: r7 = HL / 256
+F 0x8F0D 1
+C 0x8F0E r0 = r7 x r0
+D 0x8F11 0x8F13 arg_8F11  Orden del interprete (0x9475): r0 = r7 x r0
+F 0x8F11 2
+C 0x8F37 r1 = A (entero)
+D 0x8F3A 0x8F3B arg_8F3A  Registro del interprete: r1 = A (entero)
+F 0x8F3A 1
+C 0x8F3B r2 = r0 / r1
+D 0x8F3E 0x8F40 arg_8F3E  Orden del interprete (0x9475): r2 = r0 / r1
+F 0x8F3E 2
+C 0x8F40 r3 = funcion 5 de r2
+D 0x8F43 0x8F45 arg_8F43  Orden del interprete (0x9475): r3 = funcion 5 de r2
+F 0x8F43 2
+C 0x8F4B r4 = HL / 256
+D 0x8F4E 0x8F4F arg_8F4E  Registro del interprete: r4 = HL / 256
+F 0x8F4E 1
+C 0x8F4F compara r3 con r4
+D 0x8F52 0x8F54 arg_8F52  Orden del interprete (0x9475): compara r3 con r4
+F 0x8F52 2
+C 0x8F70 r0 = A (entero)
+D 0x8F73 0x8F74 arg_8F73  Registro del interprete: r0 = A (entero)
+F 0x8F73 1
+C 0x8F9D r1 = A (entero)
+D 0x8FA0 0x8FA1 arg_8FA0  Registro del interprete: r1 = A (entero)
+F 0x8FA0 1
+C 0x8FA1 r2 = r1 - r0
+D 0x8FA4 0x8FA6 arg_8FA4  Orden del interprete (0x9475): r2 = r1 - r0
+F 0x8FA4 2
+C 0x8FA6 r3 = funcion 9 de r2
+D 0x8FA9 0x8FAB arg_8FA9  Orden del interprete (0x9475): r3 = funcion 9 de r2
+F 0x8FA9 2
+C 0x8FB1 r4 = HL / 256
+D 0x8FB4 0x8FB5 arg_8FB4  Registro del interprete: r4 = HL / 256
+F 0x8FB4 1
+C 0x8FB5 compara r3 con r4
+D 0x8FB8 0x8FBA arg_8FB8  Orden del interprete (0x9475): compara r3 con r4
+F 0x8FB8 2
+C 0x9090 r3 = HL / 256
+D 0x9093 0x9094 arg_9093  Registro del interprete: r3 = HL / 256
+F 0x9093 1
+C 0x90B5 r1 = A (entero)
+D 0x90B8 0x90B9 arg_90B8  Registro del interprete: r1 = A (entero)
+F 0x90B8 1
+C 0x90C2 r0 = A (entero)
+D 0x90C5 0x90C6 arg_90C5  Registro del interprete: r0 = A (entero)
+F 0x90C5 1
+C 0x90C6 r2 = r0 - r1
+D 0x90C9 0x90CB arg_90C9  Orden del interprete (0x9475): r2 = r0 - r1
+F 0x90C9 2
+C 0x90CB r3 = funcion 7 de r2
+D 0x90CE 0x90D0 arg_90CE  Orden del interprete (0x9475): r3 = funcion 7 de r2
+F 0x90CE 2
+C 0x90D2 r3 = A (entero)
+D 0x90D5 0x90D6 arg_90D5  Registro del interprete: r3 = A (entero)
+F 0x90D5 1
+C 0x90F4 r5 = A (entero)
+D 0x90F7 0x90F8 arg_90F7  Registro del interprete: r5 = A (entero)
+F 0x90F7 1
+C 0x90FB r6 = r5 x r3
+D 0x90FE 0x9100 arg_90FE  Orden del interprete (0x9475): r6 = r5 x r3
+F 0x90FE 2
+C 0x9100 r7 = r6 + r8
+D 0x9103 0x9105 arg_9103  Orden del interprete (0x9475): r7 = r6 + r8
+F 0x9103 2
+C 0x9105 A = r7 (entero, 255 como mucho)
+D 0x9108 0x9109 arg_9108  Registro del interprete: A = r7 (entero, 255 como mucho)
+F 0x9108 1
+C 0x92F9 r5 = A (entero)
+D 0x92FC 0x92FD arg_92FC  Registro del interprete: r5 = A (entero)
+F 0x92FC 1
+C 0x92FF r6 = A (entero)
+D 0x9302 0x9303 arg_9302  Registro del interprete: r6 = A (entero)
+F 0x9302 1
+C 0x9316 r5 = A (entero)
+D 0x9319 0x931A arg_9319  Registro del interprete: r5 = A (entero)
+F 0x9319 1
+C 0x931C r6 = A (entero)
+D 0x931F 0x9320 arg_931F  Registro del interprete: r6 = A (entero)
+F 0x931F 1
+C 0x9323 r0 = A (entero)
+D 0x9326 0x9327 arg_9326  Registro del interprete: r0 = A (entero)
+F 0x9326 1
+C 0x9327 r0 = r0 x r5
+D 0x932A 0x932C arg_932A  Orden del interprete (0x9475): r0 = r0 x r5
+F 0x932A 2
+C 0x932C r0 = r0 / r6
+D 0x932F 0x9331 arg_932F  Orden del interprete (0x9475): r0 = r0 / r6
+F 0x932F 2
+C 0x9343 r1 = A (entero)
+D 0x9346 0x9347 arg_9346  Registro del interprete: r1 = A (entero)
+F 0x9346 1
+C 0x9347 r2 = r0 / r1
+D 0x934A 0x934C arg_934A  Orden del interprete (0x9475): r2 = r0 / r1
+F 0x934A 2
+C 0x934C r3 = funcion 8 de r2
+D 0x934F 0x9351 arg_934F  Orden del interprete (0x9475): r3 = funcion 8 de r2
+F 0x934F 2
+C 0x9357 r4 = HL / 256
+D 0x935A 0x935B arg_935A  Registro del interprete: r4 = HL / 256
+F 0x935A 1
+C 0x935B compara r3 con r4
+D 0x935E 0x9360 arg_935E  Orden del interprete (0x9475): compara r3 con r4
+F 0x935E 2
+C 0x93A6 r0 = A (entero)
+D 0x93A9 0x93AA arg_93A9  Registro del interprete: r0 = A (entero)
+F 0x93A9 1
+C 0x93AF r1 = A (entero)
+D 0x93B2 0x93B3 arg_93B2  Registro del interprete: r1 = A (entero)
+F 0x93B2 1
+C 0x93B3 r2 = r1 / r0
+D 0x93B6 0x93B8 arg_93B6  Orden del interprete (0x9475): r2 = r1 / r0
+F 0x93B6 2
+C 0x93B8 r3 = funcion 2 de r2
+D 0x93BB 0x93BD arg_93BB  Orden del interprete (0x9475): r3 = funcion 2 de r2
+F 0x93BB 2
+C 0x93BD r4 = r3 x r0
+D 0x93C0 0x93C2 arg_93C0  Orden del interprete (0x9475): r4 = r3 x r0
+F 0x93C0 2
+C 0x93C5 r5 = r4 + r8
+D 0x93C8 0x93CA arg_93C8  Orden del interprete (0x9475): r5 = r4 + r8
+F 0x93C8 2
+C 0x93CA A = r5 (entero, 255 como mucho)
+D 0x93CD 0x93CE arg_93CD  Registro del interprete: A = r5 (entero, 255 como mucho)
+F 0x93CD 1
+C 0x943E r8 = HL / 256
+D 0x9441 0x9442 arg_9441  Registro del interprete: r8 = HL / 256
+F 0x9441 1
+D 0x94BE 0x94D0 saltos_94BE  Tabla de saltos (9 destinos de codigo), tras el call de 0x94BB
+F 0x94BE w8
+C 0x97EB r15 = HL / 256
+D 0x97EE 0x97EF arg_97EE  Registro del interprete: r15 = HL / 256
+F 0x97EE 1
+D 0x97F5 0x97F7 arg_97F5  Orden del interprete (0x9475): compara r9 con r10
+F 0x97F5 2
+D 0x9803 0x9805 arg_9803  Orden del interprete (0x9475): compara r15 con r10
+F 0x9803 2
+D 0x980A 0x980C arg_980A  Orden del interprete (0x9475): compara r9 con r10
+F 0x980A 2
+D 0x9813 0x9815 arg_9813  Orden del interprete (0x9475): r10 = r12
+F 0x9813 2
+D 0x9818 0x981A arg_9818  Orden del interprete (0x9475): r11 = r13
+F 0x9818 2
+C 0x981D r10 = HL / 256
+D 0x9820 0x9821 arg_9820  Registro del interprete: r10 = HL / 256
+F 0x9820 1
+C 0x9827 r12 = HL / 256
+D 0x982A 0x982B arg_982A  Registro del interprete: r12 = HL / 256
+F 0x982A 1
+D 0x982F 0x9831 arg_982F  Orden del interprete (0x9475): r12 = r10
+F 0x982F 2
+D 0x9834 0x9836 arg_9834  Orden del interprete (0x9475): r13 = r11
+F 0x9834 2
+D 0x9843 0x9844 arg_9843  Registro del interprete: r10 = HL / 256
+F 0x9843 1
+D 0x984E 0x984F arg_984E  Registro del interprete: r11 = HL / 256
+F 0x984E 1
+D 0x985C 0x985D arg_985C  Registro del interprete: HL = r15 x 256
+F 0x985C 1
+D 0x9861 0x9863 arg_9861  Orden del interprete (0x9475): compara r11 con r13
+F 0x9861 2
+D 0x9868 0x986A arg_9868  Orden del interprete (0x9475): r14 = r11 - r13
+F 0x9868 2
+D 0x986D 0x986F arg_986D  Orden del interprete (0x9475): r15 = r10 - r12
+F 0x986D 2
+D 0x9872 0x9874 arg_9872  Orden del interprete (0x9475): r14 = r14 / r15
+F 0x9872 2
+D 0x9877 0x9879 arg_9877  Orden del interprete (0x9475): r15 = r9 - r12
+F 0x9877 2
+D 0x987C 0x987E arg_987C  Orden del interprete (0x9475): r14 = r14 x r15
+F 0x987C 2
+D 0x9881 0x9883 arg_9881  Orden del interprete (0x9475): r15 = r14 + r13
+F 0x9881 2
+D 0x9887 0x9889 arg_9887  Orden del interprete (0x9475): r15 = r11
+F 0x9887 2
+D 0xA23C 0xA246 saltos_A23C  Tabla de saltos (5 destinos de codigo), tras el call de 0xA239
+F 0xA23C w5
+# --- fin de tablas_notas.py ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+C 0x9431 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x9B9D DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x9BA4 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x9BAB DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x9BB2 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x9BB9 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x9DD6 A = lo que se suma a HL (suma_a_hl)
+C 0x9E12 A = lo que se suma a HL (suma_a_hl)
+C 0x9E27 A = lo que se suma a HL (suma_a_hl)
+C 0x9E30 A = lo que se suma a HL (suma_a_hl)
+C 0x9E5A A = lo que se suma a HL (suma_a_hl)
+C 0x9EEC A = lo que se suma a HL (suma_a_hl)
+C 0xA1E0 A = la entrada (palabra_de_tabla)
+C 0xA1E3 HL = la tabla de palabras (palabra_de_tabla)
+C 0xA1E9 A = lo que se suma a HL (suma_a_hl)
+C 0xA26B A = la entrada (palabra_de_tabla)
+C 0xA26E HL = la tabla de palabras (palabra_de_tabla)
+C 0xA36F A = lo que se suma a HL (suma_a_hl)
+C 0xA423 A = lo que se suma a HL (suma_a_hl)
+C 0xA600 A = lo que se suma a HL (suma_a_hl)
+C 0xA6D1 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0xA6D9 A = el valor (pon_variable)
+C 0xA6DA DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0xA6FA DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
 # --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
+C 0x89B9 A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
+C 0x904A A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
+C 0x9059 A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
+C 0x9068 A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
+C 0x9077 A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
+C 0x915E DE = 0xCE82 exp_vida (la experiencia de la vida)
+C 0x9166 0xCE82 exp_vida = HL (la experiencia de la vida)
+C 0x9171 0xCE82 exp_vida = DE (la experiencia de la vida)
+C 0x9184 DE = 0xCE8B exp_spd (la experiencia de SPD)
+C 0x918C 0xCE8B exp_spd = HL (la experiencia de SPD)
+C 0x9197 0xCE8B exp_spd = DE (la experiencia de SPD)
+C 0x91AA DE = 0xCE88 exp_def (la experiencia de DEF)
+C 0x91B2 0xCE88 exp_def = HL (la experiencia de DEF)
+C 0x91BD 0xCE88 exp_def = DE (la experiencia de DEF)
+C 0x91D0 DE = 0xCE85 exp_str (la experiencia de STR)
+C 0x91D8 0xCE85 exp_str = HL (la experiencia de STR)
+C 0x91E3 0xCE85 exp_str = DE (la experiencia de STR)
+C 0x91F6 DE = 0xCE8D dinero (el dinero (16 bits y uno mas))
+C 0x91FE 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
+C 0x93D9 A = 0xCE81 vida (la vida que le queda (LIFE))
+C 0x93F1 0xC0E1 destello_cuenta = A (cuadros que quedan de destello)
+C 0x93F5 A = 0xC0E1 destello_cuenta (cuadros que quedan de destello)
+C 0x9401 0xC0E0 destello = A (destello del borde en marcha)
+C 0x9404 A = 0xC0E1 destello_cuenta (cuadros que quedan de destello)
+C 0x9417 A = 0xCE81 vida (la vida que le queda (LIFE))
+C 0x941B 0xCE81 vida = A (la vida que le queda (LIFE))
+C 0x9428 0xCE81 vida = A (la vida que le queda (LIFE))
+C 0x942D 0xCE81 vida = A (la vida que le queda (LIFE))
 C 0x9F3F 0xD680 op_primero = HL (la orden en curso: el primer operando (nibble))
 C 0x9F45 0xD682 op_destino = HL (la orden en curso: el registro destino (nibble))
 C 0x9F4B 0xD684 op_hl = HL (HL guardado mientras se hace la orden)

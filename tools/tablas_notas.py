@@ -117,6 +117,8 @@ def main():
                 continue
             if quien.startswith("arg "):
                 que = descifra(m, int(quien[4:], 16), ini, n)
+                if que and not any(l.startswith("C 0x%04X " % (ini - 3)) for l in txt.splitlines()):
+                    lineas.append("C 0x%04X %s" % (ini - 3, que.split(": ", 1)[1]))
                 lineas.append("D 0x%04X 0x%04X arg_%04X  %s" % (ini, ini + n, ini, que or
                               "Argumento en linea (%d bytes) de la llamada a %s" % (n, quien[4:])))
                 lineas.append("F 0x%04X %d" % (ini, n))
