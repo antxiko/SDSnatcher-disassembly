@@ -1,0 +1,1 @@
+0x6004 0x60A4   # tabla de 8 bytes por nivel (0x60C9 y 0x60E3 copian 4 a 0xC9B0): datos; el salto del motor a 0x6004 no entra en este fichero

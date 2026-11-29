@@ -1,4 +1,881 @@
 # notas de ev91
+B 0x6000 =====  Acontecimiento 0x91: el juego de los nueve agujeros: salen figuras, se golpean con el teclado; la cuenta (variable 0x209D) tiene que pasar la de la variable 0x209E en 20 segundos  =====
+L 0x6000 ev91_entra  Va a 0x60A4 (la entrada 0x6004 del motor no se usa con este fichero: alli hay datos)
+D 0x6004 0x60A4 ev91_niveles  Por nivel (0xC090, 0-3): 0x6004 + 8 x nivel, 4 bytes a 0xC9B0 (subida, arriba, cuantas a la vez, espera) y los 4 de 0x6008 para los ultimos 7 segundos; 0x6024 + 16 x nivel, los tipos que salen; 0x6064 + 16 x nivel, los agujeros (1-9)
+L 0x60A4 ev91_juego  Prepara (0x60AE), juega (0x6120) y borra los bloques
+C 0x60A4 prepara
+C 0x60A7 juega
+C 0x60AA los bloques
+C 0x60AD vuelve
+L 0x60AE ev91_prepara  0xC940-0xC9BF a 0, la variable 0x209D a 0, el nivel (0x60C9) y la pantalla (0x60F8)
+C 0x60AE 0xC940...
+C 0x60B1 DE = HL + 1
+C 0x60B4 ...128 bytes
+C 0x60B9 a 0
+C 0x60BF a 0
+C 0x60C2 el nivel
+C 0x60C5 la pantalla
+C 0x60C8 vuelve
+L 0x60C9 ev91_nivel  0xC090 = el nivel (0-3); los 4 bytes de 0x6004 + 8 x nivel a 0xC9B0
+C 0x60C9 el nivel
+C 0x60CC 0-3
+C 0x60CE guardado
+C 0x60D1 x 8
+C 0x60D4 la tabla
+C 0x60D7 + nivel x 8
+C 0x60DA a 0xC9B0
+C 0x60DD 4 bytes
+C 0x60E0 copiados
+C 0x60E2 vuelve
+L 0x60E3 ev91_nivel_rapido  Los 4 bytes de 0x6008 + 8 x nivel a 0xC9B0 (los ultimos 7 segundos)
+C 0x60E3 el nivel
+C 0x60E6 x 8
+C 0x60E9 la tabla
+C 0x60EC + nivel x 8
+C 0x60EF a 0xC9B0
+C 0x60F2 4 bytes
+C 0x60F5 copiados
+C 0x60F7 vuelve
+L 0x60F8 ev91_pantalla  0x2C6B; con trozos de 8 x 8 de la pagina 2: 6 x 18 de 0x6A8E en (0xA8, 0x08) (base 0xC0) y 16 x 18 de 0x696E en (0x28, 0x08) (base 0x80)
+C 0x60F8 0x2C6B
+C 0x60FB base 0xC0
+C 0x60FE 18 filas de 6
+C 0x6101 0xC99B
+C 0x6104 los trozos
+C 0x6107 (0xA8, 0x08)
+C 0x610A se pintan
+C 0x610D base 0x80
+C 0x6110 18 filas de 16
+C 0x6113 0xC99B
+C 0x6116 los trozos
+C 0x6119 (0x28, 0x08)
+C 0x611C se pintan
+C 0x611F vuelve
+L 0x6120 ev91_vuelta  La fase (0x615A) y el dibujo (0x66B7); el reloj (0x6136) mientras dura la espera 0xC042; hasta 0xC989
+C 0x6120 la fase
+C 0x6123 se pinta
+C 0x6126 el reloj
+C 0x6129 la espera
+C 0x612C 0?
+C 0x612D no: otra
+C 0x612F acabar?
+C 0x6132 0?
+C 0x6133 si: otra vuelta
+C 0x6135 vuelve
+L 0x6136 ev91_reloj  Con 0xC98A, cada 60 cuadros un segundo menos (0xC98C); en el 7 los tiempos rapidos (0x60E3); en el 0, 0xC98B = 1
+C 0x6136 en marcha?
+C 0x6139 0?
+C 0x613A si: vuelve
+C 0x613B el cuadro
+C 0x613F 60?
+C 0x6141 menos: vuelve
+C 0x6142 a 0
+C 0x6144 los segundos
+C 0x6147 - 1
+C 0x6148 se guarda
+C 0x6149 los segundos
+C 0x614A 7?
+C 0x614C si: mas rapido
+C 0x614F se pintan
+C 0x6152 Z?
+C 0x6153 no: vuelve
+C 0x6154 1
+C 0x6156 se acabo el tiempo
+C 0x6159 vuelve
+L 0x615A ev91_fase  Salta por la fase 0xC988 (11 de 0x6160)
+C 0x615D se salta
+D 0x6160 0x6176 ev91_fases  Las 11 fases: 0x6176 empieza, 0x61FF y 0x620E el letrero 1, 0x622C el letrero 2 y el reloj, 0x624A se juega, 0x6271 se acaba, 0x62A8 y 0x62D6 parpadean las cuentas, 0x6305 y 0x630D pasan, 0x6315 sale
+L 0x6176 ev91_empieza  Fase 0: el sonido 0x36, 60 cuadros, todo a 0; el martillo en el agujero 5 (dibujo 1); las semillas; los 9 agujeros (+5 = 1-9); las cuentas, el reloj a 0 y el letrero 0
+C 0x6176 el sonido 0x36
+C 0x6178 se pide
+C 0x617B 60 cuadros
+C 0x617D la espera
+C 0x6180 0
+C 0x6181 el reloj parado
+C 0x6184 ninguna fuera
+C 0x6187 0xC940...
+C 0x618D ...72 bytes
+C 0x6190 a 0
+C 0x6191 borrado
+C 0x6193 0xC990...
+C 0x6199 ...10 bytes
+C 0x619C a 0
+C 0x619D borrado
+C 0x619F agujero 5
+C 0x61A1 el martillo
+C 0x61A4 el de antes
+C 0x61A7 dibujo 1
+C 0x61A9 el martillo
+C 0x61AC 0
+C 0x61AD el de antes
+C 0x61B0 la espera
+C 0x61B3 a la cuenta de salir
+C 0x61B6 los cuadros
+C 0x61B9 0-15
+C 0x61BB el agujero que toca
+C 0x61BE R
+C 0x61C0 0-15
+C 0x61C2 el tipo que toca
+C 0x61C5 agujero 1
+C 0x61C7 al primero
+C 0x61CA 2
+C 0x61CE 3
+C 0x61D2 4
+C 0x61D6 5
+C 0x61DA 6
+C 0x61DE 7
+C 0x61E2 8
+C 0x61E6 9
+C 0x61EA el objetivo
+C 0x61ED la cuenta
+C 0x61F0 0
+C 0x61F1 los segundos
+C 0x61F4 el reloj
+C 0x61F7 el letrero 0
+L 0x61FA ev91_siguiente  La fase siguiente
+C 0x61FA la fase
+C 0x61FD + 1
+C 0x61FE vuelve
+L 0x61FF ev91_letrero_1  Fase 1: 4 cuadros, 0xC99E = 60 y el letrero 1
+C 0x61FF 4 cuadros
+C 0x6201 la espera
+C 0x6204 60
+C 0x6206 0xC99E
+C 0x6209 el letrero 1
+C 0x620C la siguiente
+L 0x620E ev91_parpadeo_1  Fase 2: cada 4 cuadros el letrero 0 o el 1 (bit 1 de 0xC99E), 60 veces
+C 0x620E 4 cuadros
+C 0x6210 la espera
+C 0x6213 la cuenta
+C 0x6216 bit 1?
+C 0x6218 se guarda
+C 0x6219 si: el 0
+C 0x621C se recupera
+C 0x621D no: el 1
+C 0x6220 la cuenta
+C 0x6223 - 1
+C 0x6224 quedan: vuelve
+C 0x6225 1 cuadro
+C 0x6227 la espera
+C 0x622A la siguiente
+L 0x622C ev91_arranca  Fase 3: el letrero 2, 20 segundos, el reloj en marcha y el cuadro a 0
+C 0x622C 1 cuadro
+C 0x622E la espera
+C 0x6231 el letrero 2
+C 0x6234 20 segundos
+C 0x6236 0xC98C
+C 0x6239 se pintan
+C 0x623C 1
+C 0x623E en marcha
+C 0x6241 0
+C 0x6242 con tiempo
+C 0x6245 el cuadro
+C 0x6248 la siguiente
+L 0x624A ev91_juega  Fase 4: con tiempo, el martillo y las figuras (0x6320); sin el, el reloj parado, el martillo al 5 (dibujo 1) y el letrero 3
+C 0x624A sin tiempo?
+C 0x624D 0?
+C 0x624E no
+C 0x6250 1 cuadro
+C 0x6252 la espera
+C 0x6255 se juega
+C 0x6258 vuelve
+C 0x6259 0
+C 0x625A el reloj parado
+C 0x625D 1 cuadro
+C 0x625F la espera
+C 0x6262 dibujo 1
+C 0x6264 el martillo
+C 0x6267 agujero 5
+C 0x6269 el martillo
+C 0x626C el letrero 3
+C 0x626F la siguiente
+L 0x6271 ev91_acaba  Fase 5: las figuras hasta que no quede ninguna (0x6557); si la cuenta (0x209D) pasa el objetivo (0x209E), el sonido 0x37 y a parpadear; si no, el sonido 0x38 y la fase 10
+C 0x6271 2 cuadros
+C 0x6273 la espera
+C 0x6276 las figuras
+C 0x6279 queda alguna?
+C 0x627C si: vuelve
+C 0x6280 se lee
+C 0x6283 se guarda
+C 0x6287 se lee
+C 0x628A B = el objetivo
+C 0x628B menos?
+C 0x628C si: no llega
+C 0x628E igual: no llega
+C 0x6290 20
+C 0x6292 0xC99E
+C 0x6295 el sonido 0x37
+C 0x6297 se pide
+C 0x629A la siguiente
+C 0x629D el sonido 0x38
+C 0x629F se pide
+C 0x62A2 la fase 10
+C 0x62A4 0xC988
+C 0x62A7 vuelve
+L 0x62A8 ev91_parpadeo_2  Fase 6: cada 4 cuadros, con el bit 1 de 0xC99E, el objetivo arriba y la fila de abajo borrada; si no, la cuenta abajo y la de arriba borrada; 20 veces
+C 0x62A8 4 cuadros
+C 0x62AA la espera
+C 0x62AD la cuenta
+C 0x62B0 bit 1?
+C 0x62B3 si: borra abajo
+C 0x62B8 si: el objetivo
+C 0x62BD no: la cuenta abajo
+C 0x62C2 no: borra arriba
+C 0x62C6 la cuenta
+C 0x62C9 - 1
+C 0x62CA quedan: vuelve
+C 0x62CB la cuenta abajo
+C 0x62CE 20
+C 0x62D0 0xC99E
+C 0x62D3 la siguiente
+L 0x62D6 ev91_parpadeo_3  Fase 7: igual, con la cuenta arriba y abajo; al final las dos
+C 0x62D6 1 cuadro
+C 0x62DB 4 cuadros (este vale)
+C 0x62DD la espera
+C 0x62E0 la cuenta
+C 0x62E3 bit 1?
+C 0x62E6 si: borra arriba
+C 0x62EB si: la cuenta abajo
+C 0x62F0 no: la cuenta arriba
+C 0x62F4 no: borra abajo
+C 0x62F7 la cuenta
+C 0x62FA - 1
+C 0x62FB quedan: vuelve
+C 0x62FC abajo
+C 0x62FF arriba
+C 0x6302 la siguiente
+L 0x6305 ev91_pasa_8  Fase 8: 1 cuadro y la siguiente
+C 0x6305 1 cuadro
+C 0x6307 la espera
+C 0x630A la siguiente
+L 0x630D ev91_pasa_9  Fase 9: 1 cuadro y la siguiente
+C 0x630D 1 cuadro
+C 0x630F la espera
+C 0x6312 la siguiente
+L 0x6315 ev91_sale  Fase 10: 60 cuadros y 0xC989 = 1
+C 0x6315 60 cuadros
+C 0x6317 la espera
+C 0x631A 1
+C 0x631C acabar
+C 0x631F vuelve
+L 0x6320 ev91_martillo_y_figuras  El martillo (0x6327) y las figuras (0x64A8)
+C 0x6320 el martillo
+C 0x6323 las figuras
+C 0x6326 vuelve
+L 0x6327 ev91_martillo  Con una tecla nueva (0x63FC), el golpe (0x6340); si no, sigue el golpe que haya (0xC9A0) o el dibujo 1
+C 0x6327 el teclado
+C 0x632A tecla nueva: golpe
+C 0x632C golpeando?
+C 0x632F 0?
+C 0x6330 no: sigue
+C 0x6332 dibujo 1
+L 0x6334 ev91_martillo_dibujo  0xC9A5 = el dibujo de antes, 0xC9A3 = A
+C 0x6334 se guarda
+C 0x6335 el dibujo
+C 0x6338 el de antes
+C 0x633B A
+C 0x633C el nuevo
+C 0x633F vuelve
+L 0x6340 ev91_golpe  0xC9A0 = 1; el agujero de la primera tecla (bits 0-7 de 0xC9A8, 1-8; bit 0 de 0xC9AA, 9) a 0xC9A2 y el sonido 0x95
+C 0x6340 golpeando
+C 0x6343 1
+C 0x6345 las teclas 1-8
+C 0x6348 el 1
+C 0x634A el bit
+C 0x634B puesto: este
+C 0x634D el 2
+C 0x6351 el 3
+C 0x6355 el 4
+C 0x6359 el 5
+C 0x635D el 6
+C 0x6361 el 7
+C 0x6365 el 8
+C 0x6369 el 9
+C 0x636A la tecla 9
+C 0x636E puesto: este
+C 0x6370 ninguna: vuelve
+C 0x6371 el agujero
+C 0x6372 el martillo
+C 0x6375 el sonido 0x95
+C 0x6377 se pide
+L 0x637A ev91_golpe_sigue  0xC9A0: 1 mira el agujero (0x6398); 2, 3 o 4 cuentan 0xC9A1 y vuelven a 0
+C 0x637A el paso
+C 0x637D 1?
+C 0x637E si: mira
+C 0x6380 2?
+C 0x6383 3?
+C 0x6386 4?
+C 0x6389 vuelve
+C 0x638A mira
+C 0x638D vuelve
+C 0x638E la cuenta
+C 0x6391 - 1
+C 0x6392 quedan: vuelve
+C 0x6393 0
+C 0x6394 acabado
+C 0x6397 vuelve
+L 0x6398 ev91_mira  El +3 de la figura del agujero 0xC9A2: 1 acierto (0x63BA), 2 fallo (0x63DB); si no, al aire: dibujo 2, 12 cuadros, paso 3
+C 0x6398 el agujero
+C 0x639B x 8
+C 0x63A1 el golpe
+C 0x63A4 1?
+C 0x63A5 si: acierto
+C 0x63A7 2?
+C 0x63A8 si: fallo
+C 0x63AA dibujo 2
+C 0x63AC el martillo
+C 0x63AF 12 cuadros
+C 0x63B1 0xC9A1
+C 0x63B4 paso 3
+C 0x63B6 0xC9A0
+C 0x63B9 vuelve
+L 0x63BA ev91_acierto  La figura pasa al tipo 3 (+3 y +1 a 0), la cuenta + 1 (0x6494); dibujo 3, 12 cuadros, paso 2 y el sonido 0x9A
+C 0x63BA sin golpe
+C 0x63BC +2...
+C 0x63BD ...+1
+C 0x63BE el paso 0
+C 0x63C0 +0
+C 0x63C1 el tipo 3
+C 0x63C3 la cuenta + 1
+C 0x63C6 dibujo 3
+C 0x63C8 el martillo
+C 0x63CB 12 cuadros
+C 0x63CD 0xC9A1
+C 0x63D0 paso 2
+C 0x63D2 0xC9A0
+C 0x63D5 el sonido 0x9A
+C 0x63D7 se pide
+C 0x63DA vuelve
+L 0x63DB ev91_fallo  La figura pasa al tipo 5, la cuenta - 1 (0x6481); dibujo 4, 12 cuadros, paso 4 y el sonido 0xA3
+C 0x63DB sin golpe
+C 0x63DD +2...
+C 0x63DE ...+1
+C 0x63DF el paso 0
+C 0x63E1 +0
+C 0x63E2 el tipo 5
+C 0x63E4 la cuenta - 1
+C 0x63E7 dibujo 4
+C 0x63E9 el martillo
+C 0x63EC 12 cuadros
+C 0x63EE 0xC9A1
+C 0x63F1 paso 4
+C 0x63F3 0xC9A0
+C 0x63F6 el sonido 0xA3
+C 0x63F8 se pide
+C 0x63FB vuelve
+L 0x63FC ev91_teclado  Las filas 3, 4, 5, 0, 1, 9 y 10 del teclado (0 = pulsada, se invierten) se juntan en 9 bits por agujero: dos juegos de teclas (0xC9AC/0xC9AD y el resto) y lo recien pulsado (0x0B87) a 0xC9A9/0xC9AB; NZ si hay tecla nueva
+C 0x63FE se lee
+C 0x6401 1 = pulsada
+C 0x6402 se guarda
+C 0x6405 se lee
+C 0x6408 1 = pulsada
+C 0x6409 B = la 3
+C 0x640A bit a bit...
+C 0x640B ...a B
+C 0x6414 se lee
+C 0x6417 1 = pulsada
+C 0x642E se lee
+C 0x6431 1 = pulsada
+C 0x6439 se lee
+C 0x643C 1 = pulsada
+C 0x6441 el noveno bit
+C 0x6443 0xC9AD
+C 0x6446 los otros ocho
+C 0x6447 0xC9AC
+C 0x644C se lee
+C 0x644F 1 = pulsada
+C 0x6450 se guarda
+C 0x6453 se lee
+C 0x6456 1 = pulsada
+C 0x6457 B = la 9
+C 0x6464 se guardan
+C 0x6465 el noveno bit
+C 0x6467 con el otro juego
+C 0x646A juntos
+C 0x646B lo de antes
+C 0x646E lo recien pulsado
+C 0x6471 los ocho
+C 0x6472 con el otro juego
+C 0x6475 juntos
+C 0x6476 lo de antes
+C 0x6479 lo recien pulsado
+C 0x647C el noveno
+C 0x647F NZ: hay tecla
+C 0x6480 vuelve
+L 0x6481 ev91_cuenta_menos  La cuenta (0x209D) - 1 si no es 0, y se pinta
+C 0x6484 se lee
+C 0x6487 0?
+C 0x6488 si: vuelve
+C 0x648D se pone
+C 0x6490 se pinta
+C 0x6493 vuelve
+L 0x6494 ev91_cuenta_mas  La cuenta (0x209D) + 1 hasta 99, y se pinta
+C 0x6497 se lee
+C 0x649A 99?
+C 0x649C si: vuelve
+C 0x64A1 se pone
+C 0x64A4 se pinta
+C 0x64A7 vuelve
+L 0x64A8 ev91_figuras  Salen (0x64AF) y se mueven (0x6567)
+C 0x64A8 salen
+C 0x64AB se mueven
+C 0x64AE vuelve
+L 0x64AF ev91_salen  Al acabar la espera 0xC9B9, sale una (0x64D1); cada 8 salidas (0xC9BC) otra, y cada 16 otra mas
+C 0x64AF la espera
+C 0x64B2 - 1
+C 0x64B3 quedan: vuelve
+C 0x64B4 sale una
+C 0x64B7 no: vuelve
+C 0x64B8 las salidas
+C 0x64BB cada 8
+C 0x64BD no: vuelve
+C 0x64BE otra
+C 0x64C1 0
+C 0x64C3 no salio
+C 0x64C5 1
+C 0x64C6 las salidas...
+C 0x64C9 ...- B
+C 0x64CA cada 16
+C 0x64CC no: vuelve
+C 0x64CD otra
+C 0x64D0 vuelve
+L 0x64D1 ev91_sale_una  Con menos fuera (0xC9B8) que las que caben (0xC9B2): espera nueva (0xC9B3 + R 0-7); desde 0x64E6 el agujero (0x6064) y el tipo (0x6024) que tocan; si el agujero esta ocupado o no caben, espera 1 y NZ
+C 0x64D1 las de fuera
+C 0x64D4 las que caben
+C 0x64D7 contra
+C 0x64D8 no caben
+C 0x64DA la espera
+C 0x64DD B
+C 0x64DE R
+C 0x64E0 0-7
+C 0x64E2 + la espera
+C 0x64E3 la nueva
+C 0x64E6 el nivel
+C 0x64E9 x 16
+C 0x64ED los agujeros
+C 0x64F0 los del nivel
+C 0x64F3 el que toca
+C 0x64F8 el agujero
+C 0x64FB C
+C 0x64FC el que toca
+C 0x6500 + 1
+C 0x6501 0-15
+C 0x6503 guardado
+C 0x6504 el nivel
+C 0x6507 x 16
+C 0x650B los tipos
+C 0x650E los del nivel
+C 0x6511 el que toca
+C 0x6516 el tipo
+C 0x6519 B
+C 0x651A el que toca
+C 0x651E + 1
+C 0x651F 16?
+C 0x6521 no
+C 0x6523 si: R
+C 0x6525 0-15
+C 0x6527 guardado
+C 0x6528 al agujero
+C 0x652B cabe: vuelve
+C 0x652C 1
+C 0x652E la espera
+C 0x6531 NZ
+C 0x6533 vuelve
+L 0x6534 ev91_pon  Si la figura del agujero C (0xC938 + 8 x C) esta libre: el tipo B, +1 a +4 a 0, una mas fuera y una salida mas (Z)
+C 0x6534 el agujero
+C 0x6535 x 8
+C 0x653B su tipo
+C 0x653E 0?
+C 0x653F no: ocupado
+C 0x6540 el tipo
+C 0x6542 +1
+C 0x6545 +2
+C 0x6548 +3
+C 0x654B +4
+C 0x654D las de fuera
+C 0x6550 + 1
+C 0x6551 las salidas
+C 0x6554 + 1
+C 0x6555 Z
+C 0x6556 vuelve
+L 0x6557 ev91_queda  NZ si queda alguna figura (tipo de las 9 no 0)
+C 0x6557 la primera
+C 0x655A 9
+C 0x655C de 8 en 8
+C 0x655F 0
+C 0x6560 el tipo
+C 0x6561 no 0: vuelve
+C 0x6562 la siguiente
+C 0x6563 quedan
+C 0x6564 otra
+C 0x6566 vuelve
+L 0x6567 ev91_mueve  Las 9 figuras (8 bytes desde 0xC940: +0 tipo, +1 paso, +2 cuenta, +3 golpe, +4 dibujo, +5 agujero, +6 el dibujo pintado), un paso (0x657F)
+C 0x6567 la primera
+C 0x656B 9
+C 0x656D 0xC99D
+C 0x6570 un paso
+C 0x6573 8...
+C 0x6576 ...la siguiente
+C 0x6578 la cuenta
+C 0x657B - 1
+C 0x657C otra
+C 0x657E vuelve
+L 0x657F ev91_paso  Salta por el tipo (0x6585) y luego por el paso (+1)
+C 0x6582 se salta
+D 0x6585 0x6591 ev91_tipos  Los 6 tipos: 0 nada, 1 (0x6591), 2 (0x65A5), 3 (0x65B5, golpeada), 4 (0x65C5), 5 (0x65D9, golpeada mala)
+L 0x6591 ev91_tipo_1  Por el paso (0x6597): sale, sube, arriba se puede golpear (+3 = 1), baja y se va
+C 0x6594 se salta
+D 0x6597 0x65A5 ev91_pasos_1  0x65FE, 0x661A, 0x6628, 0x665C, 0x666E, 0x667C, 0x65E9
+L 0x65A5 ev91_tipo_2  Por el paso (0x65AB): sale, sube, baja y se va (sin golpe)
+C 0x65A8 se salta
+D 0x65AB 0x65B5 ev91_pasos_2  0x65FE, 0x661A, 0x666E, 0x667C, 0x65E9
+L 0x65B5 ev91_tipo_3  Por el paso (0x65BB): el dibujo 6 y baja
+C 0x65B8 se salta
+D 0x65BB 0x65C5 ev91_pasos_3  0x6612, 0x666E, 0x666E, 0x667C, 0x65E9
+L 0x65C5 ev91_tipo_4  Por el paso (0x65CB): como el 1 desde el dibujo 7, con +3 = 2 (golpe que resta)
+C 0x65C8 se salta
+D 0x65CB 0x65D9 ev91_pasos_4  0x660E, 0x661A, 0x6646, 0x665C, 0x666E, 0x667C, 0x65E9
+L 0x65D9 ev91_tipo_5  Por el paso (0x65DF): el dibujo 12 y baja
+C 0x65DC se salta
+D 0x65DF 0x65E9 ev91_pasos_5  0x6616, 0x666E, 0x666E, 0x667C, 0x65E9
+L 0x65E9 ev91_se_va  La figura libre (+0, +1, +3, +4 a 0) y una menos fuera
+C 0x65E9 el tipo
+C 0x65ED el paso
+C 0x65F1 el golpe
+C 0x65F5 el dibujo
+C 0x65F9 las de fuera
+C 0x65FC - 1
+C 0x65FD vuelve
+L 0x65FE ev91_sale_1  El dibujo A (1 aqui; 7, 6 y 12 desde 0x660E, 0x6612 y 0x6616), la cuenta de subida, sin golpe y el paso siguiente
+C 0x65FE el dibujo 1
+C 0x6600 el dibujo
+C 0x6603 la cuenta
+C 0x6606 sin golpe
+C 0x660A el paso
+C 0x660D vuelve
+L 0x660E ev91_sale_7  Con el dibujo 7
+L 0x6612 ev91_sale_6  Con el dibujo 6
+L 0x6616 ev91_sale_12  Con el dibujo 12
+L 0x661A ev91_sube  Acabada la cuenta: otra de subida, el dibujo + 1 y el paso siguiente
+C 0x661A la cuenta
+C 0x661D quedan: vuelve
+C 0x661E otra
+C 0x6621 el dibujo + 1
+C 0x6624 el paso
+C 0x6627 vuelve
+L 0x6628 ev91_arriba  Con la cuenta por debajo de 7, se puede golpear (+3 = 1); acabada: la cuenta de arriba (0xC9B1), el dibujo + 1 y el paso siguiente
+C 0x6628 la cuenta
+C 0x662B acabada
+C 0x662D la cuenta
+C 0x6630 7?
+C 0x6632 mas: vuelve
+C 0x6633 golpe que suma
+C 0x6637 vuelve
+C 0x6638 golpe que suma
+C 0x663C la de arriba
+C 0x663F el dibujo + 1
+C 0x6642 el paso
+C 0x6645 vuelve
+L 0x6646 ev91_arriba_mala  Igual que 0x6628 con +3 = 2 (golpe que resta)
+C 0x6646 la cuenta
+C 0x6649 acabada
+C 0x664B la cuenta
+C 0x664E 7?
+C 0x6650 mas: vuelve
+C 0x6651 golpe que resta
+C 0x6655 vuelve
+C 0x6656 golpe que resta
+C 0x665A y sigue
+L 0x665C ev91_baja_1  Acabada la cuenta: otra, el dibujo - 1, sin golpe y el paso siguiente
+C 0x665C la cuenta
+C 0x665F quedan: vuelve
+C 0x6660 otra
+C 0x6663 el dibujo - 1
+C 0x6666 sin golpe
+C 0x666A el paso
+C 0x666D vuelve
+L 0x666E ev91_baja  Acabada la cuenta: otra, el dibujo - 1 y el paso siguiente
+C 0x666E la cuenta
+C 0x6671 quedan: vuelve
+C 0x6672 otra
+C 0x6675 el dibujo - 1
+C 0x6678 el paso
+C 0x667B vuelve
+L 0x667C ev91_dentro  Acabada la cuenta: otra, el dibujo 0 (el agujero vacio) y el paso siguiente
+C 0x667C la cuenta
+C 0x667F quedan: vuelve
+C 0x6680 otra
+C 0x6683 0
+C 0x6684 el dibujo
+C 0x6687 el paso
+C 0x668A vuelve
+L 0x668B ev91_dibujo  +4 = A y +6 = A - 1 (para que se pinte)
+C 0x668B el dibujo
+C 0x668E - 1
+C 0x668F el pintado
+C 0x6692 vuelve
+L 0x6693 ev91_dibujo_mas  +6 = el dibujo, +4 = el dibujo + 1
+C 0x6693 el dibujo
+C 0x6696 el pintado
+C 0x6699 + 1
+C 0x669A el nuevo
+C 0x669D vuelve
+L 0x669E ev91_dibujo_menos  +6 = el dibujo, +4 = el dibujo - 1
+C 0x669E el dibujo
+C 0x66A1 el pintado
+C 0x66A4 - 1
+C 0x66A5 el nuevo
+C 0x66A8 vuelve
+L 0x66A9 ev91_cuenta_subida  +2 = 0xC9B0
+C 0x66A9 la de subida
+C 0x66AC la cuenta
+C 0x66AF vuelve
+L 0x66B0 ev91_cuenta_alto  +2 = 0xC9B1
+C 0x66B0 la de arriba
+C 0x66B3 la cuenta
+C 0x66B6 vuelve
+L 0x66B7 ev91_pinta  Las figuras (0x66BE) y el martillo (0x66E4)
+C 0x66B7 las figuras
+C 0x66BA el martillo
+C 0x66BD vuelve
+L 0x66BE ev91_pinta_figuras  Las 9 figuras (0x66D1)
+C 0x66BE la primera
+C 0x66C2 9
+C 0x66C4 se guarda
+C 0x66C5 se pinta
+C 0x66C8 8...
+C 0x66CB ...la siguiente
+C 0x66CD BC
+C 0x66CE otra
+C 0x66D0 vuelve
+L 0x66D1 ev91_pinta_figura  Si la figura existe y su dibujo (+4) no es el pintado (+6): +6 = +4 y se pinta (0x672D)
+C 0x66D1 el tipo
+C 0x66D4 0?
+C 0x66D5 si: vuelve
+C 0x66D6 el dibujo
+C 0x66D9 el pintado?
+C 0x66DC ahora si
+C 0x66DF igual: vuelve
+C 0x66E0 se pinta
+C 0x66E3 vuelve
+L 0x66E4 ev91_pinta_martillo  Si cambia de agujero (0xC9A2 contra 0xC9A4): el de antes con el dibujo 0 y el nuevo; si no, solo si cambia el dibujo (0xC9A3 contra 0xC9A5)
+C 0x66E4 el agujero
+C 0x66E7 el de antes
+C 0x66EA el mismo?
+C 0x66EB si
+C 0x66ED C = el de antes
+C 0x66EE el nuevo
+C 0x66EF el dibujo 0
+C 0x66F1 se pinta
+C 0x66F4 agujero y dibujo
+C 0x66F8 se pinta
+C 0x66FB vuelve
+C 0x66FC el dibujo
+C 0x66FF el de antes
+C 0x6702 el mismo?
+C 0x6703 guardado
+C 0x6704 agujero y dibujo
+C 0x6708 distinto: se pinta
+C 0x670B vuelve
+L 0x670C ev91_letrero_0  El letrero 0 con la base 0xC0 de los trozos
+C 0x670C base 0xC0
+C 0x670F el 0
+C 0x6711 se pinta
+C 0x6714 base 0x80
+C 0x6717 vuelve
+L 0x6718 ev91_letrero_1p  El letrero 1
+C 0x6718 el 1
+C 0x671A se pinta
+L 0x671C ev91_letrero_2  El letrero 2
+C 0x671C el 2
+C 0x671E se pinta
+L 0x6720 ev91_letrero_3  El letrero 3
+C 0x6720 el 3
+C 0x6722 se pinta
+L 0x6724 ev91_pinta_m  El martillo: dibujo B en el agujero C, 3 x 2 trozos (clase 1)
+C 0x6724 3 x 2
+C 0x6727 clase 1
+C 0x6729 se pinta
+C 0x672C vuelve
+L 0x672D ev91_pinta_f  La figura IX: dibujo +4 en el agujero +5, 4 x 3 trozos (clase 0)
+C 0x672D el dibujo
+C 0x6730 el agujero
+C 0x6733 4 x 3
+C 0x6736 clase 0
+C 0x6737 se pinta
+C 0x673A vuelve
+L 0x673B ev91_pinta_l  El letrero B, 4 x 1 trozos (clase 2)
+C 0x673B 4 x 1
+C 0x673E clase 2
+C 0x6740 se pinta
+C 0x6743 vuelve
+L 0x6744 ev91_pinta_trozos  0xC99A = la clase, 0xC99B = las filas (E), 0xC99C = las columnas (D); el sitio (0x6785) y los trozos (0x67C1); desde 0x6751, fila a fila con HL = los trozos y DE = el sitio
+C 0x6744 la clase
+C 0x6747 filas y columnas
+C 0x674B el sitio
+C 0x674E los trozos
+C 0x6751 una fila
+C 0x6754 a la siguiente
+C 0x6757 se guarda
+C 0x6758 las filas
+C 0x675B - 1
+C 0x675C HL
+C 0x675D quedan: otra
+C 0x675F vuelve
+L 0x6760 ev91_fila  Una fila de 0xC99C trozos (0x67ED), 8 a la derecha cada uno
+C 0x6760 las columnas
+C 0x6763 B
+C 0x6764 se guardan
+C 0x6767 el trozo
+C 0x6768 se pinta
+C 0x676B HL
+C 0x676C siguiente
+C 0x676D DE
+C 0x676E x...
+C 0x676F ...+ 8
+C 0x6771 D
+C 0x6772 BC
+C 0x6773 otro
+C 0x6775 vuelve
+L 0x6776 ev91_baja_fila  x - columnas x 8, y + 8
+C 0x6776 las columnas
+C 0x6779 x 8
+C 0x677C a restar
+C 0x677E + x
+C 0x677F D
+C 0x6780 y...
+C 0x6781 ...+ 8
+C 0x6783 E
+C 0x6784 vuelve
+L 0x6785 ev91_sitio  DE = el sitio: clase 0 de 0x679B por el agujero C, clase 1 de 0x67AD, clase 2 (0xB0, 0x78)
+C 0x6785 la clase
+C 0x6788 los agujeros
+C 0x678B 0?
+C 0x678C si
+C 0x678E los del martillo
+C 0x6791 1?
+C 0x6792 si
+C 0x6794 (0xB0, 0x78)
+C 0x6797 vuelve
+C 0x6798 el agujero
+C 0x6799 DE = su sitio
+C 0x679C vuelve
+D 0x679D 0x67C1 ev91_sitios  Los sitios (y, x) de los 9 agujeros (0x679D, desde 0x679B + 2) y del martillo en cada uno (0x67AF, desde 0x67AD + 2)
+L 0x67C1 ev91_trozos  HL = los trozos del dibujo B: clase 0 en 0x68A4 + 12 x B, clase 1 en 0x6940 + 6 x B, clase 2 en 0x695E + 4 x B
+C 0x67C1 la clase
+C 0x67C4 0?
+C 0x67C5 si
+C 0x67C7 1?
+C 0x67C8 si
+C 0x67CA el letrero
+C 0x67CB x 4
+C 0x67CD los letreros
+C 0x67D0 el suyo
+C 0x67D3 vuelve
+C 0x67D4 el dibujo
+C 0x67D5 x 2
+C 0x67D7 x 4...
+C 0x67D9 los del martillo
+C 0x67DC el suyo
+C 0x67DF vuelve
+C 0x67E0 el dibujo
+C 0x67E1 x 4
+C 0x67E3 B
+C 0x67E4 x 8...
+C 0x67E6 los de las figuras
+C 0x67E9 el suyo
+C 0x67EC vuelve
+L 0x67ED ev91_trozo  El trozo A: HMMM de 8 x 8 de la pagina 2 (0x67FE) a DE en la que se ve
+C 0x67ED de donde
+C 0x67F3 la que se ve
+C 0x67F6 x 4...
+C 0x67F7 ...destino
+C 0x67FA HMMM
+C 0x67FD vuelve
+L 0x67FE ev91_trozo_sitio  HL = (x, y) del trozo A: x = (A & 0x1F) x 8, y = la base + (A >> 5) x 8; la base esta escrita en 0x680B (0x80 o 0xC0)
+C 0x67FE se guarda
+C 0x67FF la columna
+C 0x6801 x 8
+C 0x6804 x
+C 0x6805 A
+C 0x6806 la fila
+C 0x6808 x 8
+C 0x680A + la base (escrita)
+C 0x680C y
+C 0x680D vuelve
+L 0x680E ev91_base_80  La base de los trozos a 0x80 (se escribe en 0x680B)
+C 0x680E 0x80
+C 0x6810 en 0x680B
+C 0x6813 vuelve
+L 0x6814 ev91_base_c0  La base de los trozos a 0xC0
+C 0x6814 0xC0
+C 0x6816 en 0x680B
+C 0x6819 vuelve
+L 0x681A ev91_borra_arriba  Cuatro espacios (0x6834) en (0xB4, 0x3B)
+C 0x681A los espacios
+C 0x681D (0xB4, 0x3B)
+C 0x6820 colores
+C 0x6823 se escribe
+C 0x6826 vuelve
+L 0x6827 ev91_borra_abajo  Cuatro espacios en (0xB4, 0x4F)
+C 0x6827 los espacios
+C 0x682A (0xB4, 0x4F)
+C 0x682D colores
+C 0x6830 se escribe
+C 0x6833 vuelve
+D 0x6834 0x6839 ev91_espacios  Cuatro espacios y el final
+L 0x6839 ev91_cuenta_arriba  La cuenta (0x209D) arriba y el 0 detras (0x684E)
+C 0x6839 la cuenta
+C 0x683C el 0
+C 0x683F vuelve
+L 0x6840 ev91_objetivo_arriba  El objetivo (0x209E) arriba y el 0 detras
+C 0x6840 el objetivo
+C 0x6843 el 0
+C 0x6846 vuelve
+L 0x6847 ev91_cuenta_abajo  La cuenta abajo y el 0 detras (0x685A)
+C 0x6847 la cuenta
+C 0x684A el 0
+C 0x684D vuelve
+L 0x684E ev91_cero_arriba  Las cifras de 0 en (0xC4, 0x3B)
+C 0x684E 0
+C 0x6850 (0xC4, 0x3B)
+C 0x6853 colores
+C 0x6856 se escriben
+C 0x6859 vuelve
+L 0x685A ev91_cero_abajo  Las cifras de 0 en (0xC4, 0x4F)
+C 0x685A 0
+C 0x685C (0xC4, 0x4F)
+C 0x685F colores
+C 0x6862 se escriben
+C 0x6865 vuelve
+L 0x6866 ev91_var_arriba  La variable 0x209D (o 0x209E desde 0x686B) en decimal en (0xB4, 0x3B)
+C 0x6866 la cuenta
+C 0x6869 y sigue
+C 0x686B el objetivo
+C 0x686E se lee
+C 0x6871 en decimal
+C 0x6874 L
+C 0x6875 (0xB4, 0x3B)
+C 0x6878 colores
+C 0x687B se escriben
+C 0x687E vuelve
+L 0x687F ev91_cuenta_pinta  La cuenta (0x209D) en decimal en (0xB4, 0x4F)
+C 0x6882 se lee
+C 0x6885 en decimal
+C 0x6888 L
+C 0x6889 (0xB4, 0x4F)
+C 0x688C colores
+C 0x688F se escriben
+C 0x6892 vuelve
+L 0x6893 ev91_reloj_pinta  Los segundos (0xC98C) en decimal en (0xB6, 0x64)
+C 0x6893 los segundos
+C 0x6896 en decimal
+C 0x6899 L
+C 0x689A (0xB6, 0x64)
+C 0x689D colores
+C 0x68A0 se escriben
+C 0x68A3 vuelve
+D 0x68A4 0x7000 ev91_dibujos  Los trozos de 8 x 8 (columna + 32 x fila) de cada dibujo: 0x68A4 las figuras (13 de 4 x 3), 0x6940 el martillo (5 de 3 x 2), 0x695E los letreros (4 de 4 x 1), 0x696E la pantalla (16 x 18), 0x6A8E su lado derecho (6 x 18); detras, ceros
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x60BB A = el valor (pon_variable)
 C 0x60BC DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -44,23 +921,5 @@ C 0x687F DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F by
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
 # --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
-C 0x6129 A = 0xC042 cuenta_n_m (cuenta de cuadros que baja)
-C 0x613B HL apunta a 0xC03C cuadro_m (sube en cada interrupcion)
-C 0x617D 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x61B6 A = 0xC014 cuadros_m (cuadros desde la vuelta anterior)
-C 0x6201 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x6210 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x6227 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x622E 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x6245 0xC03C cuadro_m = A (sube en cada interrupcion)
-C 0x6252 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x625F 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x6273 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x62AA 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 C 0x62D8 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x62DD 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x6307 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x630F 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x6317 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
-C 0x67F3 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 # --- fin de variables.py ---
