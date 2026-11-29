@@ -8,7 +8,7 @@ mas (y 4 de ellas sin direcciones propias) se emparejan. Cada nota C/L del orige
 de esa clase; las L con el sufijo del origen. Se escribe en una seccion automatica de src/<destino>.notes. Las
 direcciones propias del origen que nombra una nota se cambian por su pareja; si alguna no la tiene, la nota no pasa.
 
-  python tools/copia_notas.py <origen> <destino>
+  python tools/copia_notas.py <origen> <destino> [fijas minimas, 4]
 """
 import difflib
 import os
@@ -43,6 +43,7 @@ def instrucciones(m):
 
 def main():
     o, d = sys.argv[1], sys.argv[2]
+    minimo = int(sys.argv[3]) if len(sys.argv) > 3 else 4   # instrucciones sin direcciones propias en el tramo
     MI = "# --- copia_notas.py desde %s: el mismo codigo que alli (no editar a mano) ---" % o
     MF = "# --- fin de copia_notas.py desde %s ---" % o
     io, idd = instrucciones(o), instrucciones(d)
@@ -64,13 +65,20 @@ def main():
             if n > mejor:
                 mejor, desde = n, j
         fijas = sum(1 for k in range(mejor) if "X" not in sd[i + k]) if desde is not None else 0
-        if desde is not None and fijas >= 4:
+        if desde is not None and fijas >= minimo:
             for k in range(mejor):
                 mapa[io[desde + k][0]] = idd[i + k][0]
             i += mejor
         else:
             i += 1
-    notas_o = open(os.path.join(RAIZ, "src", o + ".notes"), encoding="utf-8").read().split("\n# --- ")[0].splitlines()
+    # las notas escritas a mano del origen: todo menos las secciones automaticas (# --- x ... # --- fin de x ---)
+    notas_o, dentro = [], False
+    for l in open(os.path.join(RAIZ, "src", o + ".notes"), encoding="utf-8").read().splitlines():
+        if l.startswith("# --- "):
+            dentro = not l.startswith("# --- fin de ")
+            continue
+        if not dentro:
+            notas_o.append(l)
     p = os.path.join(RAIZ, "src", d + ".notes")
     txt = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
     if MI in txt:
@@ -113,7 +121,8 @@ def main():
         nd = mapa[a]
         if q[0] == "L":
             nombre, *resto = q[2].split(None, 1)
-            nuevo = "%s_%s" % (nombre, o)
+            # con el prefijo del origen (ev92_algo) se cambia el prefijo; si no, el sufijo del origen
+            nuevo = d + nombre[len(o):] if nombre.startswith(o + "_") else "%s_%s" % (nombre, o)
             if nuevo in nombres:
                 continue
             nombres.add(nuevo)
