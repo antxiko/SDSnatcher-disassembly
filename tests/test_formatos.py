@@ -81,5 +81,47 @@ class SalasYEnemigos(unittest.TestCase):
         self.assertIn("D 0xB1C9 0xB1CF cambio_1_lista", txt)
 
 
+class LasCurvas(unittest.TestCase):
+    """Las 16 (+1) curvas del combate (tabla 0x988A): llenan 0x98B0-0x9A5B sin huecos y la x siempre sube."""
+    @classmethod
+    def setUpClass(cls):
+        if not os.path.exists(os.path.join(RAIZ, "work", "combate.bin")):
+            raise unittest.SkipTest("sin work/combate.bin (make trace)")
+        cls.cs = F.curvas()
+
+    def test_llenan_el_bloque(self):
+        tramos = sorted((a, a + 4 * len(p) + 4) for a, p in self.cs)
+        self.assertEqual(tramos[0][0], 0x98B0)
+        for (a0, f0), (a1, f1) in zip(tramos, tramos[1:]):
+            self.assertEqual(f0, a1)
+        self.assertEqual(tramos[-1][1], F.CURVAS_FIN)
+
+    def test_x_sube(self):
+        for a, p in self.cs:
+            xs = [x for x, y in p]
+            self.assertEqual(xs, sorted(set(xs)), "0x%04X" % a)
+
+    def test_valores(self):
+        c3 = self.cs[3][1]                               # sube de 0,125 a 1
+        self.assertEqual(F.curva_valor(c3, -256), 0x20)  # antes del primero: su y
+        self.assertEqual(F.curva_valor(c3, 0x60), 0x80)  # en un punto
+        self.assertEqual(F.curva_valor(c3, 0x30), 0x50)  # a mitad de (0, 0x20)-(0x60, 0x80)
+        self.assertEqual(F.curva_valor(c3, 0x7000), 0x100)  # pasado el ultimo
+
+
+class LaTragaperras(unittest.TestCase):
+    """ev74: la tabla de premios (0x6605, 512 bytes) es la regla trio/pareja byte a byte."""
+    def test_regla(self):
+        if not os.path.exists(os.path.join(RAIZ, "work", "ev74.bin")):
+            self.skipTest("sin work/ev74.bin (make trace)")
+        t, trio, pareja = F.premios()
+        self.assertEqual(trio, [40, 40, 25, 20, 10, 15, 30, 35])
+        self.assertEqual(pareja, [5, 5, 3, 2, 2, 2, 3, 3])
+        for i in range(512):
+            self.assertEqual(t[i], F.premio_regla(trio, pareja, i >> 6, (i >> 3) & 7, i & 7), "0x%03X" % i)
+        self.assertEqual(len(F.paradas()), 16)
+        self.assertTrue(all(max(p) < 8 for p in F.paradas()))
+
+
 if __name__ == "__main__":
     unittest.main()

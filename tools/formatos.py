@@ -657,6 +657,70 @@ def resumen():
                   % (n, k, h["tipo"], h["y"], h["x"], h["pagina"], h["alto"], h["modo"], fin, s))
 
 
+CURVAS, CURVAS_FIN = 0x988A, 0x9A5C        # combate: la tabla de 16 (+1) palabras y los puntos detras
+
+
+def curvas():
+    """Las curvas del combate (combate 0x97D1 funcion, orden 5 del interprete 0x9525): [(direccion, [(x, y)])] con
+    x e y en 1/256 con signo; la x 0x8000 acaba. 16 por la tabla 0x988A (la orden 5 da el numero en un nibble,
+    0x94A2) y una 17 (0x9A10) que solo nombra la palabra de detras de la tabla."""
+    b = open(os.path.join(D.RAIZ, "work", "combate.bin"), "rb").read()
+    org = 0x8000
+
+    def pal(a):
+        v = b[a - org] | b[a - org + 1] << 8
+        return v - 0x10000 if v & 0x8000 else v
+    out = []
+    for i in range(17):
+        a = pal(CURVAS + 2 * i) & 0xFFFF
+        p, pts = a, []
+        while pal(p) != -0x8000:
+            pts.append((pal(p), pal(p + 2)))
+            p += 4
+        out.append((a, pts))
+    return out
+
+
+def curva_valor(pts, x):
+    """El valor como combate 0x97E5 curva_busca + 0x985E interpola (en 1/256): antes del primer punto, su y; pasado
+    el ultimo, la y del ultimo; entre dos, la recta."""
+    if x < pts[0][0]:
+        return pts[0][1]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x0 <= x < x1:
+            return y0 if y0 == y1 else y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return pts[-1][1]
+
+
+PREMIOS, PARADAS = 0x6605, 0x6805           # ev74 (la tragaperras, en 0x6000)
+
+
+def premios():
+    """ev74 0x65E1: el premio por moneda de las tres figuras de en medio = el byte 0x6605 + f1 x 64 + f2 x 8 + f3.
+    Devuelve (tabla de 512, tres iguales [8], dos iguales [8]) con la regla sacada de la propia tabla: tres figuras
+    iguales pagan trio[f], dos iguales pareja[f] y ninguna igual, 0."""
+    b = open(os.path.join(D.RAIZ, "work", "ev74.bin"), "rb").read()
+    t = b[PREMIOS - 0x6000:PREMIOS - 0x6000 + 512]
+    trio = [t[f * 73] for f in range(8)]
+    pareja = [t[f * 64 + f * 8 + (f + 1) % 8] for f in range(8)]
+    return t, trio, pareja
+
+
+def premio_regla(trio, pareja, f1, f2, f3):
+    if f1 == f2 == f3:
+        return trio[f1]
+    for a, b_ in ((f1, f2), (f1, f3), (f2, f3)):
+        if a == b_:
+            return pareja[a]
+    return 0
+
+
+def paradas():
+    """ev74 0x6805: las 16 jugadas amanadas (ev74 0x64D1): las tres figuras de parada de cada una."""
+    b = open(os.path.join(D.RAIZ, "work", "ev74.bin"), "rb").read()
+    return [tuple(b[PARADAS - 0x6000 + 3 * i:PARADAS - 0x6000 + 3 * i + 3]) for i in range(16)]
+
+
 def png(dirsal):
     from PIL import Image
     gris = [(i * 17,) * 3 for i in range(16)]
@@ -690,6 +754,13 @@ if __name__ == "__main__":
                 m = nombre_enemigos(n, k)
                 print('    "%s": (%d, 0x%03X, %d, 0xAE00, "%s", "fichero 0x%02X del disco %d: tabla de enemigos con codigo '
                       '(descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),' % (m, n, sec, c, m, k, n))
+    elif len(sys.argv) > 1 and sys.argv[1] == "curvas":
+        for i, (a, pts) in enumerate(curvas()):
+            print("  %2d 0x%04X %s" % (i, a, " ".join("(%g, %g)" % (x / 256, y / 256) for x, y in pts)))
+    elif len(sys.argv) > 1 and sys.argv[1] == "premios":
+        t, trio, pareja = premios()
+        print("tres iguales:", trio, " dos iguales:", pareja)
+        print("amanadas:", " ".join("%d%d%d" % p for p in paradas()))
     elif len(sys.argv) > 1 and sys.argv[1] == "mapas":
         for n, k, filas, fin, s in mapas():
             print("  d%d f%02X  fin %5d  bloques distintos %3d  detras: %s"
