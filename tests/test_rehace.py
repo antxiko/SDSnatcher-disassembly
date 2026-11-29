@@ -10,8 +10,14 @@ import rehace   # noqa: E402
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 
 
-@unittest.skipUnless(os.path.exists(os.path.join(RAIZ, "work", "motor.out.bin")), "hace falta make verify")
 class Rehace(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """Los .out.bin salen de make verify: si faltan (clon limpio), se hace."""
+        if not os.path.exists(os.path.join(RAIZ, "work", "final_b.out.bin")):
+            import subprocess
+            subprocess.run(["C:/msys64/usr/bin/make.exe", "-C", RAIZ, "verify"], check=True)
+
     def test_sha1_de_los_tres(self):
         buenos = rehace.sha1s()
         for n in (1, 2, 3):
