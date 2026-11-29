@@ -22,6 +22,11 @@
 0x8048
 0x8054
 0x805A
+# los jp de la tabla de entradas que ningun modulo trazado llama (estructura de la tabla: un jp cada 3 bytes)
+0x8051
+0x8057
+0x8060
+0x8063
 !tabla 0x09FF   # despachador del motor
 # las rutinas de guion del juego: tabla 0xA28E (0x9AC6 con el bit 7: palabra_de_tabla y jp (hl)), 13 entradas (la 8 es 0)
 0xA2C6

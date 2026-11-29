@@ -48,12 +48,14 @@ L_8027:
 	jp actor_con_1		;8027
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x802a..0x802d  (3 bytes)
-DATA_802A:
+; DATOS entrada_vacia: Un hueco de la tabla de entradas: 3 bytes a cero
+;   (0x802A)
+;   0x802a..0x802d  (3 bytes)
+DATA_entrada_vacia:
 	defb 000h,000h,000h	; 802a
 
 ; ======================================================================
-; CODIGO 0x802d..0x8051  (36 bytes)
+; CODIGO 0x802d..0x82a8  (635 bytes)
 ; ======================================================================
 
 
@@ -72,56 +74,31 @@ L_803C:
 L_803F:
 	jp sala_vuelve		;803f
 L_8042:
-	jp L_A4D1		;8042
+	jp objeto_recibe		;8042
 L_8045:
-	jp L_A6DC		;8045
+	jp prueba_quita		;8045
 L_8048:
-	jp L_A6EF		;8048
+	jp objeto_ensena_p		;8048
 L_804B:
 	jp ventana_rotulos		;804b
 L_804E:
 	jp flechas_lee		;804e
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8051..0x8054  (3 bytes)
-DATA_8051:
-	defb 0c3h,093h,094h	; 8051
-
-; ======================================================================
-; CODIGO 0x8054..0x8057  (3 bytes)
-; ======================================================================
-
-
+entrada_8051:		; jp 0x9493 (tipo 8 a 7)
+	jp tipo_8_a_7		;8051
 L_8054:
-	jp L_A758		;8054
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8057..0x805a  (3 bytes)
-DATA_8057:
-	defb 0c3h,016h,0a3h	; 8057
-
-; ======================================================================
-; CODIGO 0x805a..0x8060  (6 bytes)
-; ======================================================================
-
-
+	jp armas_fuera		;8054
+entrada_8057:		; jp 0xA316 (actor suelto junto al jugador)
+	jp suelto_junto		;8057
 L_805A:
-	jp L_A77C		;805a
+	jp objeto_caja		;805a
 L_805D:
 	jp lista_fuerza		;805d
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8060..0x8066  (6 bytes)
-DATA_8060:
-	defb 0c3h,07eh,099h,0c3h,09ah,0a8h	; 8060
-
-; ======================================================================
-; CODIGO 0x8066..0x82a8  (578 bytes)
-; ======================================================================
-
-
+entrada_8060:		; jp 0x997E
+	jp salida_cicla		;8060
+entrada_8063:		; jp 0xA89A
+	jp valor_de_12		;8063
 L_8066:
-	jp L_A8B1		;8066
+	jp fin_partida		;8066
 sala_prepara:		; Empieza una sala: borra el estado de la sala (0xC237-0xC266), los actores (0x9118), la musica (0x80C2), el jugador quieto y al estado 1 (0xC1B8 = 1)
 	xor a			;8069   ; 0
 	ld (0c326h),a		;806a   ; 0xC326 = 0
@@ -171,7 +148,7 @@ partida_cuadro:		; Un cuadro de la partida: 0x96AC, 0x9778; si no se esta empeza
 	ld a,(0c1b8h)		;80d6   ; A = 0xC1B8 c1b8 (2: al estado 1)
 	cp 002h		;80d9   ; 2: se esta empezando
 	jr z,L_80F7		;80db   ; no se mueve nada
-	call L_A46E		;80dd
+	call cambios_fijos		;80dd
 	ld a,(0c21bh)		;80e0   ; 0xC21B
 	and a			;80e3   ; 0?
 	jr nz,L_8104		;80e4   ; puesto: siempre
@@ -195,7 +172,7 @@ L_8104:
 	call actores_mueve		;810b
 	jr L_80F7		;810e   ; y sigue
 partida_quieta:		; 0xA46E, 0x96AC y 0x94EE (sin mover a nadie)
-	call L_A46E		;8110
+	call cambios_fijos		;8110
 	call cambios_mapa		;8113
 	call tramo_de_sala		;8116
 	ret			;8119   ; vuelve
@@ -451,8 +428,11 @@ bloques_a_cero:		; La tabla de bloques de este cuadro (0xC318) a 0 (32 x 18)
 	ret			;82a7   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x82a8..0x82d2  (42 bytes)
-DATA_82A8:
+; DATOS sin_trazar_82A8: 42 bytes de codigo que el trazado no alcanza: otra
+;   copia de 0x8252/0x8272 (xor a; cp b; ret p; cp c; ret p; call 0x8272 ...)
+;   con un ldir propio
+;   0x82a8..0x82d2  (42 bytes)
+DATA_sin_trazar_82A8:
 	defb 0afh,0b8h,0f0h,0b9h,0f0h,0cdh,072h,082h,0c5h,0d5h,048h,006h,000h,0cdh,0c3h,082h	; 82a8  ......r...H.....
 	defb 0e1h,001h,020h,000h,009h,0ebh,0c1h,00dh,020h,0eeh,0c9h,078h,0b1h,0c8h,0d5h,0e1h	; 82b8  .. ..... ..x....
 	defb 013h,00bh,078h,0b1h,036h,000h,0c8h,0edh,0b0h,0c9h	; 82c8  ..x.6.....
@@ -734,7 +714,7 @@ L_84A2:
 	push bc			;84a7   ; la cuenta
 	push de			;84a8   ; el actor...
 	pop ix		;84a9   ; ...a IX
-	call L_A4B5		;84ab   ; toca?
+	call sala_rutina_0		;84ab   ; toca?
 	ld a,001h		;84ae   ; A = 1
 	call c,actor_a_bloques		;84b0   ; si: se pinta
 	pop bc			;84b3   ; la cuenta
@@ -769,12 +749,12 @@ actor_un_bloque:		; Un bloque del actor: 0xD6E1 segun 0xA4BA (con 0xD6E0); si ca
 	and a			;84e5   ; 0?
 	jr z,L_84F1		;84e6   ; si
 	ld hl,(0d681h)		;84e8   ; HL = 0xD681 tr_fila (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-	call L_A4BA		;84eb   ; 0xA4BA
+	call sala_rutina_1		;84eb   ; 0xA4BA
 	ret nc			;84ee   ; sin acarreo: vuelve
 	jr L_8500		;84ef   ; y sigue con 0
 L_84F1:
 	ld hl,(0d681h)		;84f1   ; HL = 0xD681 tr_fila (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-	call L_A4BA		;84f4   ; 0xA4BA
+	call sala_rutina_1		;84f4   ; 0xA4BA
 	jr nc,L_8500		;84f7   ; sin acarreo: 0
 	ld hl,0d6e1h		;84f9   ; 0xD6E1...
 	ld (hl),001h		;84fc   ; ...= 1
@@ -1836,7 +1816,7 @@ pon_de:		; (HL) = DE y HL + 2
 	inc hl			;8b9b   ; siguiente
 	ret			;8b9c   ; vuelve
 actores_mueve:		; Cada dos cuadros: 0xA4C7, 0x8E25, los actores 1-15 segun su tipo (0x8BAA) y 0x9067
-	call L_A4C7		;8b9d
+	call sala_rutina_area15		;8b9d
 	call aparecen		;8ba0
 	call actores_tipo		;8ba3   ; los actores
 	call actores_despues		;8ba6
@@ -3695,7 +3675,7 @@ cambio_paso:		; El cambio A de la lista de la sala (0x96F1) da un paso (0xA49A, 
 	push ix		;96e3   ; se guarda
 	dec a			;96e5   ; desde 0
 	call cambio_entrada		;96e6   ; HL = su entrada
-	call L_A49A		;96e9   ; los datos
+	call cambio_datos		;96e9   ; los datos
 	pop ix		;96ec   ; el estado
 	jp cambio_mapa_uno		;96ee   ; un paso
 cambio_entrada:		; HL = la entrada A de la lista de cambios del mapa de la sala ((0xAE08), 6 bytes)
@@ -4110,21 +4090,53 @@ L_9969:
 DATA_teclas_mira:
 	defb 00fh,002h,001h,008h,004h	; 9979
 
-; ----------------------------------------------------------------------
-; DATOS sin_trazar_997E: 54 bytes de codigo que el trazado no alcanza (push
-;   af; call 0x99A4; pop af; ... jp 0x387E; ... ld hl,0xC315 ...)
-;   0x997e..0x99b4  (54 bytes)
-DATA_sin_trazar_997E:
-	defb 0f5h,0cdh,0a4h,099h,0f1h,004h,005h,0c8h,01fh,021h,010h,0c3h,07eh,038h,008h,03dh	; 997e  .........!..~8.=
-	defb 0b8h,038h,002h,078h,03dh,018h,005h,03ch,0b8h,038h,001h,0afh,077h,03ch,021h,015h	; 998e  .8.x=..<.8..w<!.
-	defb 0c3h,077h,023h,036h,0ffh,0c9h,02ah,006h,0aeh,006h,000h,07eh,0feh,0ffh,0c8h,004h	; 999e  .w#6..*....~....
-	defb 011h,00ah,000h,019h,018h,0f5h	; 99ae
-
 ; ======================================================================
-; CODIGO 0x99b4..0x9a85  (209 bytes)
+; CODIGO 0x997e..0x9a85  (263 bytes)
 ; ======================================================================
 
 
+salida_cicla:		; 0x8060: pide pasar a la salida siguiente (A impar) o a la anterior (A par) de la de ahora (0xC310), dando la vuelta entre las B salidas de la sala (0x99A4): 0xC315 = la nueva + 1 y 0xC316 = 0xFF
+	push af			;997e   ; se guarda
+	call salidas_cuenta		;997f   ; B = cuantas salidas
+	pop af			;9982   ; A
+	inc b			;9983   ; B...
+	dec b			;9984   ; ...0?
+	ret z			;9985   ; ninguna
+	rra			;9986   ; impar?
+	ld hl,0c310h		;9987   ; la de ahora
+	ld a,(hl)			;998a   ; A
+	jr c,L_9995		;998b   ; si: la siguiente
+	dec a			;998d   ; la anterior
+	cp b			;998e   ; dentro?
+	jr c,L_9993		;998f   ; si
+	ld a,b			;9991   ; la ultima...
+	dec a			;9992   ; ...B - 1
+L_9993:
+	jr L_999A		;9993   ; y se pone
+L_9995:
+	inc a			;9995   ; la siguiente
+	cp b			;9996   ; dentro?
+	jr c,L_999A		;9997   ; si
+	xor a			;9999   ; la primera
+L_999A:
+	ld (hl),a			;999a   ; 0xC310 = la nueva
+	inc a			;999b   ; + 1
+	ld hl,0c315h		;999c   ; la salida pedida
+	ld (hl),a			;999f   ; = la nueva + 1
+	inc hl			;99a0   ; +1
+	ld (hl),0ffh		;99a1   ; 0xFF
+	ret			;99a3   ; vuelve
+salidas_cuenta:		; B = cuantas salidas tiene la sala (lista de (0xAE06) hasta 0xFF, 10 bytes cada una)
+	ld hl,(0ae06h)		;99a4   ; la lista
+	ld b,000h		;99a7   ; B = 0
+L_99A9:
+	ld a,(hl)			;99a9   ; el primer byte
+	cp 0ffh		;99aa   ; 0xFF?
+	ret z			;99ac   ; el final
+	inc b			;99ad   ; una mas
+	ld de,0000ah		;99ae   ; 10 bytes
+	add hl,de			;99b1   ; la siguiente
+	jr L_99A9		;99b2   ; otra
 parte_prepara:		; Prepara la parte 0xC1A3 de la sala (lista de (0xAE00), 5 bytes: el modo y los limites): su modo (0x99E0, tabla 0xAE18 de 5 bytes), los limites a 0xC332 (0x9A31), quita los enemigos de la parte de antes (0x90E4 con 0xC1C7), 0xC1C7/0xC1C6 = la parte y el area de ahora, 0x9A9D y las tablas de bloques a 0xFF
 	ld hl,(0ae00h)		;99b4   ; la lista
 	ld a,(0c1a3h)		;99b7   ; la parte
@@ -5599,202 +5611,205 @@ DATA_c1cb_tabla:
 ; ======================================================================
 
 
-L_A46E:
-	ld a,(0c1cfh)		;a46e
-	and a			;a471
-	ret nz			;a472
-	ld hl,(0ae04h)		;a473
-	ld a,(hl)			;a476
-	and a			;a477
-	ret z			;a478
-	ld b,018h		;a479
-	cp b			;a47b
-	jr c,L_A47F		;a47c
-	ld a,b			;a47e
+cambios_fijos:		; Sin 0xC1CF: los cambios del mapa que siempre corren de la sala (lista de (0xAE04): cuantos, hasta 24, y 6 bytes cada uno), cada uno con su estado de 2 bytes desde 0xC237 (0xA49A y 0x95F2)
+	ld a,(0c1cfh)		;a46e   ; 0xC1CF
+	and a			;a471   ; 0?
+	ret nz			;a472   ; no: nada
+	ld hl,(0ae04h)		;a473   ; la lista
+	ld a,(hl)			;a476   ; cuantos
+	and a			;a477   ; 0?
+	ret z			;a478   ; ninguno
+	ld b,018h		;a479   ; 24 como mucho
+	cp b			;a47b   ; mas?
+	jr c,L_A47F		;a47c   ; no
+	ld a,b			;a47e   ; 24
 L_A47F:
-	ld b,a			;a47f
-	ld ix,0c237h		;a480
-	inc hl			;a484
+	ld b,a			;a47f   ; B = cuantos
+	ld ix,0c237h		;a480   ; los estados
+	inc hl			;a484   ; el primero
 L_A485:
-	push bc			;a485
+	push bc			;a485   ; se guardan
 	push hl			;a486
-	call L_A49A		;a487
-	call cambio_mapa_paso		;a48a
-	inc ix		;a48d
-	inc ix		;a48f
-	pop hl			;a491
-	ld bc,00006h		;a492
-	add hl,bc			;a495
-	pop bc			;a496
-	djnz L_A485		;a497
-	ret			;a499
-L_A49A:
-	push af			;a49a
-	ld a,(hl)			;a49b
-	inc hl			;a49c
-	ld d,(hl)			;a49d
-	inc hl			;a49e
-	ld e,000h		;a49f
+	call cambio_datos		;a487   ; sus datos
+	call cambio_mapa_paso		;a48a   ; un paso
+	inc ix		;a48d   ; el estado...
+	inc ix		;a48f   ; ...siguiente
+	pop hl			;a491   ; la entrada
+	ld bc,00006h		;a492   ; +6
+	add hl,bc			;a495   ; sumado
+	pop bc			;a496   ; la cuenta
+	djnz L_A485		;a497   ; quedan
+	ret			;a499   ; vuelve
+cambio_datos:		; Los 6 bytes de un cambio del mapa (HL): DE = el sitio en el mapa (columna + fila x 128), HL = su guion, BC = el tamano o el sitio de origen
+	push af			;a49a   ; se guarda
+	ld a,(hl)			;a49b   ; la columna
+	inc hl			;a49c   ; siguiente
+	ld d,(hl)			;a49d   ; la fila...
+	inc hl			;a49e   ; siguiente
+	ld e,000h		;a49f   ; ...x 128...
 	srl d		;a4a1
 	rr e		;a4a3
-	call 009fah		;a4a5   ; -> motor suma_a_de_m
-	push de			;a4a8
-	ld e,(hl)			;a4a9
-	inc hl			;a4aa
+	call 009fah		;a4a5   ; -> motor suma_a_de_m | ...+ la columna
+	push de			;a4a8   ; se guarda
+	ld e,(hl)			;a4a9   ; el guion
+	inc hl			;a4aa   ; siguiente
 	ld d,(hl)			;a4ab
-	inc hl			;a4ac
-	ld c,(hl)			;a4ad
-	inc hl			;a4ae
-	ld b,(hl)			;a4af
-	inc hl			;a4b0
-	pop hl			;a4b1
-	ex de,hl			;a4b2
-	pop af			;a4b3
-	ret			;a4b4
-L_A4B5:
-	ld hl,(0ae14h)		;a4b5
-	xor a			;a4b8
-	jp (hl)			;a4b9
-L_A4BA:
-	ld b,a			;a4ba
-	ld a,(0c1cah)		;a4bb
-	and a			;a4be
-	ret z			;a4bf
-	ex de,hl			;a4c0
-	ld hl,(0ae14h)		;a4c1
-	ld a,001h		;a4c4
-	jp (hl)			;a4c6
-L_A4C7:
-	ld a,(0c1a2h)		;a4c7
-	cp 00fh		;a4ca
-	ret nz			;a4cc
-	ld hl,(0ae14h)		;a4cd
-	jp (hl)			;a4d0
-L_A4D1:
-	ei			;a4d1
-	ld a,(0c090h)		;a4d2
-	cp 007h		;a4d5
-	ret nc			;a4d7
+	inc hl			;a4ac   ; siguiente
+	ld c,(hl)			;a4ad   ; C
+	inc hl			;a4ae   ; siguiente
+	ld b,(hl)			;a4af   ; B
+	inc hl			;a4b0   ; siguiente
+	pop hl			;a4b1   ; el sitio
+	ex de,hl			;a4b2   ; HL = el guion, DE = el sitio
+	pop af			;a4b3   ; A
+	ret			;a4b4   ; vuelve
+sala_rutina_0:		; La rutina de la sala (0xAE14) con A = 0
+	ld hl,(0ae14h)		;a4b5   ; la rutina
+	xor a			;a4b8   ; A = 0
+	jp (hl)			;a4b9   ; salta
+sala_rutina_1:		; Con 0xC1CA: la rutina de la sala (0xAE14) con A = 1, B = A y DE = HL
+	ld b,a			;a4ba   ; B = A
+	ld a,(0c1cah)		;a4bb   ; 0xC1CA
+	and a			;a4be   ; 0?
+	ret z			;a4bf   ; no: vuelve
+	ex de,hl			;a4c0   ; DE = HL
+	ld hl,(0ae14h)		;a4c1   ; la rutina
+	ld a,001h		;a4c4   ; A = 1
+	jp (hl)			;a4c6   ; salta
+sala_rutina_area15:		; En el area 15 (0xC1A2), la rutina de la sala (0xAE14)
+	ld a,(0c1a2h)		;a4c7   ; el area
+	cp 00fh		;a4ca   ; 15?
+	ret nz			;a4cc   ; no
+	ld hl,(0ae14h)		;a4cd   ; la rutina
+	jp (hl)			;a4d0   ; salta
+objeto_recibe:		; 0x8042: lo que pide 0xC090 (0-6, tabla 0xA4DB): 0 vacia el arma (0xA60B), 1 coge un objeto (0xA4E9), 2 y 3 dinero (0xA640, 0xA661), 4 recarga las armas (0xA69B), 5 0xC218 = 0, 6 la bandera 0x1323 si tiene el objeto 0x15
+	ei			;a4d1   ; interrupciones
+	ld a,(0c090h)		;a4d2   ; que se pide
+	cp 007h		;a4d5   ; 7 o mas?
+	ret nc			;a4d7   ; nada
 	call 009ffh		;a4d8   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xa4db..0xa4e9  (14 bytes)
-DATA_A4DB:
-	defb 00bh,0a6h,0e9h,0a4h,040h,0a6h,061h,0a6h,09bh,0a6h,0c7h,0a6h,0cch,0a6h	; a4db  ....@.a.......
+; DATOS objeto_rutinas: Las rutinas de 0xA4D1: 7 palabras
+;   0xa4db..0xa4e9  (14 bytes)
+DATA_objeto_rutinas:
+	defw 0a60bh,0a4e9h,0a640h,0a661h,0a69bh,0a6c7h,0a6cch	; a4db
 
 ; ======================================================================
 ; CODIGO 0xa4e9..0xa5af  (198 bytes)
 ; ======================================================================
 
 
-L_A4E9:
+objeto_coge:		; Coge el objeto 0xC092 (0xD680): armas (menos de 0x0C) con su municion (la de la variable 0x20AA o la primera libre, 0xA5C2; por la tabla 0xA5AF), opciones (0x0C-0x15) con 0xC094 de mas, medicinas (0x16-0x18) y pruebas (0x19-0x22); la variable 0x20A5 dice como fue y se ensena (0xA6F9)
 	ld a,(0c092h)		;a4e9
-	ld (0d680h),a		;a4ec   ; 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	push af			;a4ef
-	call 03531h		;a4f0   ; -> motor entrada_c3a0
-	pop af			;a4f3
-	cp 00ch		;a4f4
-	jr c,L_A506		;a4f6
-	cp 016h		;a4f8
-	jr c,L_A53F		;a4fa
-	cp 019h		;a4fc
-	jr c,L_A55F		;a4fe
-	cp 023h		;a500
-	jp c,L_A5A6		;a502
-	ret			;a505
+	ld (0d680h),a		;a4ec   ; 0xD680 = el objeto
+	push af			;a4ef   ; se guarda
+	call 03531h		;a4f0   ; -> motor entrada_c3a0 | su entrada
+	pop af			;a4f3   ; el objeto
+	cp 00ch		;a4f4   ; un arma?
+	jr c,L_A506		;a4f6   ; si
+	cp 016h		;a4f8   ; una opcion?
+	jr c,L_A53F		;a4fa   ; si
+	cp 019h		;a4fc   ; una medicina?
+	jr c,L_A55F		;a4fe   ; si
+	cp 023h		;a500   ; una prueba?
+	jp c,L_A5A6		;a502   ; si
+	ret			;a505   ; otra cosa: nada
 L_A506:
 	ld de,020aah		;a506   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
-	call 018c4h		;a509   ; -> motor lee_variable
-	cp 0ffh		;a50c
-	jr z,L_A51B		;a50e
-	ld (0d680h),a		;a510   ; 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	call 03531h		;a513   ; -> motor entrada_c3a0
-	ld a,(hl)			;a516
-	cp 001h		;a517
-	jr z,L_A521		;a519
+	call 018c4h		;a509   ; -> motor lee_variable | el arma de la variable 0x20AA
+	cp 0ffh		;a50c   ; 0xFF?
+	jr z,L_A51B		;a50e   ; si: la primera libre
+	ld (0d680h),a		;a510   ; 0xD680 = el arma
+	call 03531h		;a513   ; -> motor entrada_c3a0 | su entrada
+	ld a,(hl)			;a516   ; +0
+	cp 001h		;a517   ; 1: la tiene?
+	jr z,L_A521		;a519   ; si
 L_A51B:
-	call L_A5C2		;a51b
-	ld (0d680h),a		;a51e   ; 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
+	call arma_libre		;a51b   ; la primera casilla de arma libre
+	ld (0d680h),a		;a51e   ; 0xD680 = esa
 L_A521:
-	ld a,(0d680h)		;a521   ; A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	push af			;a524
-	call 03531h		;a525   ; -> motor entrada_c3a0
-	inc hl			;a528
-	ld e,(hl)			;a529
+	ld a,(0d680h)		;a521   ; el arma
+	push af			;a524   ; se guarda
+	call 03531h		;a525   ; -> motor entrada_c3a0 | su entrada
+	inc hl			;a528   ; +1
+	ld e,(hl)			;a529   ; la municion...
 	inc hl			;a52a
-	ld d,(hl)			;a52b
-	pop af			;a52c
-	push hl			;a52d
+	ld d,(hl)			;a52b   ; ...en DE
+	pop af			;a52c   ; el arma
+	push hl			;a52d   ; se guarda
 	ld hl,0a5afh		;a52e   ; HL = la tabla de bytes (byte_de_tabla)
-	call 00a09h		;a531   ; -> motor byte_de_tabla_m
-	ld (0d681h),a		;a534   ; 0xD681 tr_fila = A (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-	call 009fah		;a537   ; -> motor suma_a_de_m
-	pop hl			;a53a
-	ld a,001h		;a53b
-	jr L_A570		;a53d
+	call 00a09h		;a531   ; -> motor byte_de_tabla_m | la de esta
+	ld (0d681h),a		;a534   ; 0xD681 = lo que se suma
+	call 009fah		;a537   ; -> motor suma_a_de_m | DE + A
+	pop hl			;a53a   ; la entrada
+	ld a,001h		;a53b   ; 1: arma
+	jr L_A570		;a53d   ; y sigue
 L_A53F:
-	ld a,(0d680h)		;a53f   ; A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	call L_A5F9		;a542
-	call c,L_A5BB		;a545
-	ld a,(0d680h)		;a548   ; A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	call 03531h		;a54b   ; -> motor entrada_c3a0
-	inc hl			;a54e
-	ld e,(hl)			;a54f
+	ld a,(0d680h)		;a53f   ; la opcion
+	call tiene		;a542   ; ya la tiene?
+	call c,opcion_libre		;a545   ; no: la primera casilla libre
+	ld a,(0d680h)		;a548   ; la opcion
+	call 03531h		;a54b   ; -> motor entrada_c3a0 | su entrada
+	inc hl			;a54e   ; +1
+	ld e,(hl)			;a54f   ; la cuenta...
 	inc hl			;a550
-	ld d,(hl)			;a551
-	ld a,(0c094h)		;a552
-	ld (0d681h),a		;a555   ; 0xD681 tr_fila = A (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-	call 009fah		;a558   ; -> motor suma_a_de_m
-	ld a,001h		;a55b
-	jr L_A570		;a55d
+	ld d,(hl)			;a551   ; ...en DE
+	ld a,(0c094h)		;a552   ; cuantas
+	ld (0d681h),a		;a555   ; 0xD681 = cuantas
+	call 009fah		;a558   ; -> motor suma_a_de_m | DE + A
+	ld a,001h		;a55b   ; 1
+	jr L_A570		;a55d   ; y sigue
 L_A55F:
-	ld (hl),001h		;a55f
-	inc hl			;a561
-	ld e,(hl)			;a562
+	ld (hl),001h		;a55f   ; la tiene
+	inc hl			;a561   ; +1
+	ld e,(hl)			;a562   ; la cuenta...
 	inc hl			;a563
-	ld d,(hl)			;a564
-	ld a,(0c094h)		;a565
-	ld (0d681h),a		;a568   ; 0xD681 tr_fila = A (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-	call 009fah		;a56b   ; -> motor suma_a_de_m
-	ld a,002h		;a56e
+	ld d,(hl)			;a564   ; ...en DE
+	ld a,(0c094h)		;a565   ; cuantas
+	ld (0d681h),a		;a568   ; 0xD681 = cuantas
+	call 009fah		;a56b   ; -> motor suma_a_de_m | DE + A
+	ld a,002h		;a56e   ; 2: medicina
 L_A570:
-	push de			;a570
+	push de			;a570   ; se guardan
 	push hl			;a571
 	ld de,020a5h		;a572   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;a575   ; -> motor pon_variable
-	pop hl			;a578
+	call 018e1h		;a575   ; -> motor pon_variable | la variable 0x20A5 = como fue
+	pop hl			;a578   ; se recuperan
 	pop de			;a579
-	ld a,(0d680h)		;a57a   ; A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	call 03549h		;a57d   ; -> motor L_3549
-	call L_A605		;a580
-	jr nc,L_A590		;a583
-	ld e,l			;a585
+	ld a,(0d680h)		;a57a   ; el objeto
+	call 03549h		;a57d   ; -> motor L_3549 | HL = lo maximo
+	call hl_igual_de		;a580   ; se pasa?
+	jr nc,L_A590		;a583   ; no
+	ld e,l			;a585   ; DE = lo maximo
 	ld d,h			;a586
-	push de			;a587
+	push de			;a587   ; se guarda
 	xor a			;a588   ; A = el valor (pon_variable)
 	ld de,020a5h		;a589   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;a58c   ; -> motor pon_variable
-	pop de			;a58f
+	call 018e1h		;a58c   ; -> motor pon_variable | la variable 0x20A5 = 0: lleno
+	pop de			;a58f   ; DE
 L_A590:
-	ld a,(0d680h)		;a590   ; A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	call 03531h		;a593   ; -> motor entrada_c3a0
-	inc hl			;a596
-	ld (hl),e			;a597
-	inc hl			;a598
-	ld (hl),d			;a599
-	ld a,(0d681h)		;a59a   ; A = el valor (pon_variable)
+	ld a,(0d680h)		;a590   ; el objeto
+	call 03531h		;a593   ; -> motor entrada_c3a0 | su entrada
+	inc hl			;a596   ; +1
+	ld (hl),e			;a597   ; la cuenta
+	inc hl			;a598   ; +2
+	ld (hl),d			;a599   ; nueva
+	ld a,(0d681h)		;a59a   ; lo que se suma
 	ld de,020a6h		;a59d   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;a5a0   ; -> motor pon_variable
-	jp L_A6F9		;a5a3
+	call 018e1h		;a5a0   ; -> motor pon_variable | la variable 0x20A6
+	jp objeto_ensena		;a5a3   ; se ensena
 L_A5A6:
-	ld (hl),001h		;a5a6
-	ld de,00001h		;a5a8
-	ld a,004h		;a5ab
-	jr L_A570		;a5ad
+	ld (hl),001h		;a5a6   ; la tiene
+	ld de,00001h		;a5a8   ; 1
+	ld a,004h		;a5ab   ; 4: prueba
+	jr L_A570		;a5ad   ; y sigue
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xa5af..0xa5bb  (12 bytes)
-DATA_A5AF:
+; DATOS municion_arma: La municion que trae cada arma al cogerla (12 armas):
+;   50, 45, 45, 40, 40, 35, 35, 30, 30, 25, 25, 20
+;   0xa5af..0xa5bb  (12 bytes)
+DATA_municion_arma:
 	defb 032h,02dh,02dh,028h,028h,023h,023h,01eh,01eh,019h,019h,014h	; a5af  2--((##.....
 
 ; ======================================================================
@@ -5802,31 +5817,33 @@ DATA_A5AF:
 ; ======================================================================
 
 
-L_A5BB:
-	ld b,003h		;a5bb
-	ld hl,0c154h		;a5bd
-	jr L_A5C7		;a5c0
-L_A5C2:
-	ld b,003h		;a5c2
-	ld hl,0c14fh		;a5c4
+opcion_libre:		; La primera casilla de opcion libre (0xC155-0xC157) en 0xD680 (0xA5C7)
+	ld b,003h		;a5bb   ; 3
+	ld hl,0c154h		;a5bd   ; las opciones - 1
+	jr L_A5C7		;a5c0   ; a buscar
+arma_libre:		; La primera casilla de arma libre (0xC150-0xC152) en 0xD680; si no hay, 0xD680 = 0xFF, la variable 0x20A5 = 0 y no vuelve a quien llamo
+	ld b,003h		;a5c2   ; 3
+	ld hl,0c14fh		;a5c4   ; las armas - 1
 L_A5C7:
-	inc hl			;a5c7
-	ld a,(hl)			;a5c8
-	ld (0d680h),a		;a5c9   ; 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	cp 0ffh		;a5cc
-	ret nz			;a5ce
-	djnz L_A5C7		;a5cf
-	pop hl			;a5d1
-	ld a,0ffh		;a5d2
-	ld (0d680h),a		;a5d4   ; 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
+	inc hl			;a5c7   ; la siguiente
+	ld a,(hl)			;a5c8   ; lo que hay
+	ld (0d680h),a		;a5c9   ; 0xD680
+	cp 0ffh		;a5cc   ; 0xFF: libre?
+	ret nz			;a5ce   ; no...
+	djnz L_A5C7		;a5cf   ; quedan
+	pop hl			;a5d1   ; sin volver
+	ld a,0ffh		;a5d2   ; 0xFF
+	ld (0d680h),a		;a5d4   ; 0xD680 = 0xFF
 	xor a			;a5d7   ; A = el valor (pon_variable)
 	ld de,020a5h		;a5d8   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;a5db   ; -> motor pon_variable
-	ret			;a5de
+	call 018e1h		;a5db   ; -> motor pon_variable | la variable 0x20A5 = 0
+	ret			;a5de   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xa5df..0xa5eb  (12 bytes)
-DATA_A5DF:
+; DATOS sin_trazar_A5DF: 12 bytes de codigo que el trazado no alcanza: call
+;   0xA5EB y busca 0xFF en B casillas
+;   0xa5df..0xa5eb  (12 bytes)
+DATA_sin_trazar_A5DF:
 	defb 0cdh,0ebh,0a5h,023h,07eh,0feh,0ffh,0c8h,010h,0f9h,037h,0c9h	; a5df  ...#~.....7.
 
 ; ======================================================================
@@ -5834,213 +5851,215 @@ DATA_A5DF:
 ; ======================================================================
 
 
-L_A5EB:
-	ld b,003h		;a5eb
-	ld hl,0c14fh		;a5ed
-	cp 00ch		;a5f0
-	ret c			;a5f2
-	ld b,003h		;a5f3
-	ld hl,0c154h		;a5f5
-	ret			;a5f8
-L_A5F9:
-	ld c,a			;a5f9
-	call L_A5EB		;a5fa
+casillas_de:		; HL = las casillas (menos 1) del tipo del objeto A: armas (0xC150) si es menor que 0x0C, opciones (0xC155) si no; B = 3
+	ld b,003h		;a5eb   ; 3
+	ld hl,0c14fh		;a5ed   ; las armas - 1
+	cp 00ch		;a5f0   ; un arma?
+	ret c			;a5f2   ; si
+	ld b,003h		;a5f3   ; 3
+	ld hl,0c154h		;a5f5   ; las opciones - 1
+	ret			;a5f8   ; vuelve
+tiene:		; Sin acarreo si el objeto A esta en sus casillas (0xA5EB); acarreo si no
+	ld c,a			;a5f9   ; C = el objeto
+	call casillas_de		;a5fa   ; sus casillas
 L_A5FD:
-	inc hl			;a5fd
-	ld a,(hl)			;a5fe
-	cp c			;a5ff
-	ret z			;a600
-	djnz L_A5FD		;a601
-	scf			;a603
-	ret			;a604
-L_A605:
-	ld a,h			;a605
-	cp d			;a606
-	ret nz			;a607
-	ld a,l			;a608
-	cp e			;a609
-	ret			;a60a
-L_A60B:
+	inc hl			;a5fd   ; la siguiente
+	ld a,(hl)			;a5fe   ; lo que hay
+	cp c			;a5ff   ; el objeto?
+	ret z			;a600   ; si
+	djnz L_A5FD		;a601   ; quedan
+	scf			;a603   ; no: acarreo
+	ret			;a604   ; vuelve
+hl_igual_de:		; Z si HL = DE (acarreo si H o L es menor)
+	ld a,h			;a605   ; H
+	cp d			;a606   ; contra D
+	ret nz			;a607   ; distinto
+	ld a,l			;a608   ; L
+	cp e			;a609   ; contra E
+	ret			;a60a   ; vuelve
+arma_vacia:		; Rutina 0: la variable 0x20A5 = 4; con el objeto 0: casilla de arma 0 = 0, el arma 0 (0xC3A0) con 200 balas; con el 0x16: +5 de la medicina 0x16 (0xC450); y se ensena
 	ld a,004h		;a60b   ; A = el valor (pon_variable)
 	ld de,020a5h		;a60d   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	call 018e1h		;a610   ; -> motor pon_variable
-	ld a,(0c092h)		;a613
-	ld (0d680h),a		;a616   ; 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	or a			;a619
-	jr z,L_A621		;a61a
-	cp 016h		;a61c
-	jr z,L_A633		;a61e
-	ret			;a620
+	ld a,(0c092h)		;a613   ; el objeto
+	ld (0d680h),a		;a616   ; 0xD680 = el objeto
+	or a			;a619   ; 0?
+	jr z,L_A621		;a61a   ; si
+	cp 016h		;a61c   ; 0x16?
+	jr z,L_A633		;a61e   ; si
+	ret			;a620   ; vuelve
 L_A621:
-	xor a			;a621
-	ld (0c150h),a		;a622
-	ld hl,0c3a0h		;a625
-	ld (hl),001h		;a628
+	xor a			;a621   ; 0
+	ld (0c150h),a		;a622   ; la primera casilla de arma = el arma 0
+	ld hl,0c3a0h		;a625   ; el arma 0
+	ld (hl),001h		;a628   ; la tiene
 	inc hl			;a62a
-	ld (hl),0c8h		;a62b
+	ld (hl),0c8h		;a62b   ; 200 balas
 	inc hl			;a62d
-	ld (hl),000h		;a62e
-	jp L_A6F9		;a630
+	ld (hl),000h		;a62e   ; (y 0)
+	jp objeto_ensena		;a630   ; se ensena
 L_A633:
-	ld hl,0c450h		;a633
-	ld (hl),001h		;a636
-	inc hl			;a638
-	ld a,005h		;a639
-	add a,(hl)			;a63b
-	ld (hl),a			;a63c
-	jp L_A6F9		;a63d
-L_A640:
-	call L_A661		;a640
+	ld hl,0c450h		;a633   ; la medicina 0x16
+	ld (hl),001h		;a636   ; la tiene
+	inc hl			;a638   ; cuantas
+	ld a,005h		;a639   ; 5...
+	add a,(hl)			;a63b   ; ...mas
+	ld (hl),a			;a63c   ; nuevas
+	jp objeto_ensena		;a63d   ; se ensena
+dinero_y_variables:		; Rutina 2: el dinero (0xA661) y las variables 0x20A7/0x20A8 = 0xC092/0xC094
+	call dinero_suma		;a640   ; el dinero
 	ld de,020a7h		;a643   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	ld a,(0c092h)		;a646   ; A = el valor (pon_variable)
 	call 018e1h		;a649   ; -> motor pon_variable
 	ld de,020a8h		;a64c   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	ld a,(0c094h)		;a64f   ; A = el valor (pon_variable)
 	call 018e1h		;a652   ; -> motor pon_variable
-	ret			;a655
-L_A656:
+	ret			;a655   ; vuelve
+variables_dos:		; Las variables DE y DE + 1 = los dos bytes de BC
 	ld a,(bc)			;a656   ; A = el valor (pon_variable)
-	call 018e1h		;a657   ; -> motor pon_variable
-	inc de			;a65a
-	inc bc			;a65b
+	call 018e1h		;a657   ; -> motor pon_variable | a la variable DE
+	inc de			;a65a   ; la siguiente
+	inc bc			;a65b   ; el segundo byte
 	ld a,(bc)			;a65c   ; A = el valor (pon_variable)
-	call 018e1h		;a65d   ; -> motor pon_variable
-	ret			;a660
-L_A661:
+	call 018e1h		;a65d   ; -> motor pon_variable | a la variable
+	ret			;a660   ; vuelve
+dinero_suma:		; Rutina 3: la variable 0x20A5 = 3, el texto 0xA746, el dinero + (0xC094, 0xC092) hasta 0xFFFF (lleno: la variable 0x20A5 = 0 y el sonido 0x92; si no, el 0x87) y el dinero a las variables 0x208D/0x208E
 	ld a,003h		;a661   ; A = el valor (pon_variable)
 	ld de,020a5h		;a663   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	call 018e1h		;a666   ; -> motor pon_variable
-	ld de,0a746h		;a669
-	call 01ab4h		;a66c   ; -> motor L_1AB4
-	ld a,(0c092h)		;a66f
-	ld e,a			;a672
-	ld a,(0c094h)		;a673
+	ld de,0a746h		;a669   ; el texto
+	call 01ab4h		;a66c   ; -> motor L_1AB4 | se escribe
+	ld a,(0c092h)		;a66f   ; lo que se suma: bajo...
+	ld e,a			;a672   ; E
+	ld a,(0c094h)		;a673   ; ...alto
 	ld d,a			;a676
 	ld hl,(0ce8dh)		;a677   ; HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-	ld a,087h		;a67a
-	add hl,de			;a67c
-	jr nc,L_A68B		;a67d
-	ld hl,0ffffh		;a67f
+	ld a,087h		;a67a   ; el sonido 0x87
+	add hl,de			;a67c   ; + lo que se suma
+	jr nc,L_A68B		;a67d   ; sin pasarse
+	ld hl,0ffffh		;a67f   ; 0xFFFF
 	xor a			;a682   ; A = el valor (pon_variable)
 	ld de,020a5h		;a683   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	call 018e1h		;a686   ; -> motor pon_variable
-	ld a,092h		;a689
+	ld a,092h		;a689   ; el sonido 0x92
 L_A68B:
-	call 00257h		;a68b   ; -> motor L_0257
+	call 00257h		;a68b   ; -> motor L_0257 | se pide
 	ld (0ce8dh),hl		;a68e   ; 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
 	ld bc,0ce8dh		;a691   ; BC apunta a 0xCE8D dinero (el dinero (16 bits y uno mas))
-	ld de,0208dh		;a694
-	call L_A656		;a697
-	ret			;a69a
-L_A69B:
-	ld b,003h		;a69b
-	ld hl,0c150h		;a69d
+	ld de,0208dh		;a694   ; a las variables 0x208D y 0x208E
+	call variables_dos		;a697   ; se ponen
+	ret			;a69a   ; vuelve
+armas_recarga:		; Rutina 4: las tres armas que lleva (0xC150) con la municion al maximo (0xA6AF) y el sonido 0x87
+	ld b,003h		;a69b   ; 3
+	ld hl,0c150h		;a69d   ; las armas
 L_A6A0:
-	push bc			;a6a0
+	push bc			;a6a0   ; se guardan
 	push hl			;a6a1
-	call L_A6AF		;a6a2
-	pop hl			;a6a5
+	call arma_al_maximo		;a6a2   ; esta
+	pop hl			;a6a5   ; se recuperan
 	pop bc			;a6a6
-	inc hl			;a6a7
-	djnz L_A6A0		;a6a8
-	ld a,087h		;a6aa
-	jp 00257h		;a6ac   ; -> motor L_0257
-L_A6AF:
-	ld a,(hl)			;a6af
-	cp 0ffh		;a6b0
-	ret z			;a6b2
-	cp 00ch		;a6b3
-	ret nc			;a6b5
-	push af			;a6b6
-	call 03531h		;a6b7   ; -> motor entrada_c3a0
-	inc hl			;a6ba
-	pop af			;a6bb
-	push hl			;a6bc
-	call 03549h		;a6bd   ; -> motor L_3549
-	ld c,l			;a6c0
-	ld b,h			;a6c1
-	pop hl			;a6c2
-	ld (hl),c			;a6c3
-	inc hl			;a6c4
-	ld (hl),b			;a6c5
-	ret			;a6c6
-L_A6C7:
-	xor a			;a6c7
-	ld (0c218h),a		;a6c8
-	ret			;a6cb
-L_A6CC:
-	ld a,015h		;a6cc
-	call L_A5F9		;a6ce
-	ld a,001h		;a6d1
-	jr nc,L_A6D6		;a6d3
-	xor a			;a6d5
+	inc hl			;a6a7   ; la siguiente
+	djnz L_A6A0		;a6a8   ; quedan
+	ld a,087h		;a6aa   ; el sonido 0x87
+	jp 00257h		;a6ac   ; -> motor L_0257 | se pide
+arma_al_maximo:		; Si la casilla HL tiene un arma: su municion (+1/+2 de su entrada) = el maximo (0x3549)
+	ld a,(hl)			;a6af   ; el objeto
+	cp 0ffh		;a6b0   ; vacia?
+	ret z			;a6b2   ; si
+	cp 00ch		;a6b3   ; un arma?
+	ret nc			;a6b5   ; no
+	push af			;a6b6   ; se guarda
+	call 03531h		;a6b7   ; -> motor entrada_c3a0 | su entrada
+	inc hl			;a6ba   ; +1
+	pop af			;a6bb   ; el objeto
+	push hl			;a6bc   ; se guarda
+	call 03549h		;a6bd   ; -> motor L_3549 | HL = el maximo
+	ld c,l			;a6c0   ; C
+	ld b,h			;a6c1   ; B
+	pop hl			;a6c2   ; +1
+	ld (hl),c			;a6c3   ; la municion
+	inc hl			;a6c4   ; +2
+	ld (hl),b			;a6c5   ; al maximo
+	ret			;a6c6   ; vuelve
+rutina_c218:		; Rutina 5: 0xC218 = 0
+	xor a			;a6c7   ; 0
+	ld (0c218h),a		;a6c8   ; 0xC218 = 0
+	ret			;a6cb   ; vuelve
+tiene_15:		; Rutina 6: la bandera 0x1323 = 1 si tiene el objeto 0x15, 0 si no
+	ld a,015h		;a6cc   ; el 0x15
+	call tiene		;a6ce   ; lo tiene?
+	ld a,001h		;a6d1   ; 1
+	jr nc,L_A6D6		;a6d3   ; si
+	xor a			;a6d5   ; 0
 L_A6D6:
 	ld de,01323h		;a6d6   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	jp 018e1h		;a6d9   ; -> motor pon_variable
-L_A6DC:
-	ei			;a6dc
-	ld a,(0c090h)		;a6dd
-	cp 019h		;a6e0
-	ret c			;a6e2
-	cp 023h		;a6e3
-	ret nc			;a6e5
-	call 03531h		;a6e6   ; -> motor entrada_c3a0
-	ld (hl),000h		;a6e9
-	inc hl			;a6eb
-	ld (hl),000h		;a6ec
-	ret			;a6ee
-L_A6EF:
-	ei			;a6ef
-	ld a,(0c090h)		;a6f0
-	cp 023h		;a6f3
-	ret nc			;a6f5
-	ld (0d680h),a		;a6f6   ; 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-L_A6F9:
-	ld de,0a74eh		;a6f9
-	call 01ab4h		;a6fc   ; -> motor L_1AB4
+	jp 018e1h		;a6d9   ; -> motor pon_variable | la bandera 0x1323
+prueba_quita:		; 0x8045: quita la prueba 0xC090 (0x19-0x22): +0 y +1 de su entrada a 0
+	ei			;a6dc   ; interrupciones
+	ld a,(0c090h)		;a6dd   ; la prueba
+	cp 019h		;a6e0   ; menos de 0x19?
+	ret c			;a6e2   ; no es prueba
+	cp 023h		;a6e3   ; 0x23 o mas?
+	ret nc			;a6e5   ; no es prueba
+	call 03531h		;a6e6   ; -> motor entrada_c3a0 | su entrada
+	ld (hl),000h		;a6e9   ; no la tiene
+	inc hl			;a6eb   ; +1
+	ld (hl),000h		;a6ec   ; a 0
+	ret			;a6ee   ; vuelve
+objeto_ensena_p:		; 0x8048: ensena el objeto 0xC090 (menos de 0x23)
+	ei			;a6ef   ; interrupciones
+	ld a,(0c090h)		;a6f0   ; el objeto
+	cp 023h		;a6f3   ; 0x23 o mas?
+	ret nc			;a6f5   ; nada
+	ld (0d680h),a		;a6f6   ; 0xD680 = el objeto
+objeto_ensena:		; El texto 0xA74E, el sonido (0x87 si la variable 0x20A5 no es 0, 0x92 si es 0), el dibujo del objeto 0xD680 (24 x 16 las armas, 16 x 16 lo demas) en (0xA9, 0x11) con su marco (color 5) y 30 cuadros de espera
+	ld de,0a74eh		;a6f9   ; el texto
+	call 01ab4h		;a6fc   ; -> motor L_1AB4 | se escribe
 	ld de,020a5h		;a6ff   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
-	call 018c4h		;a702   ; -> motor lee_variable
-	or a			;a705
-	ld a,087h		;a706
-	jr nz,L_A70C		;a708
-	ld a,092h		;a70a
+	call 018c4h		;a702   ; -> motor lee_variable | la variable 0x20A5
+	or a			;a705   ; 0?
+	ld a,087h		;a706   ; el sonido 0x87
+	jr nz,L_A70C		;a708   ; no
+	ld a,092h		;a70a   ; el sonido 0x92
 L_A70C:
-	call 00257h		;a70c   ; -> motor L_0257
-	ld a,(0d680h)		;a70f   ; A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	ld bc,01810h		;a712
-	cp 00ch		;a715
-	jr c,L_A71B		;a717
-	ld b,010h		;a719
+	call 00257h		;a70c   ; -> motor L_0257 | se pide
+	ld a,(0d680h)		;a70f   ; el objeto
+	ld bc,01810h		;a712   ; 24 x 16
+	cp 00ch		;a715   ; un arma?
+	jr c,L_A71B		;a717   ; si
+	ld b,010h		;a719   ; 16 x 16
 L_A71B:
-	call 0353bh		;a71b   ; -> motor L_353B
-	ld de,011a9h		;a71e
-	ld a,(0c028h)		;a721   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
-	add a,a			;a724
+	call 0353bh		;a71b   ; -> motor L_353B | HL = su dibujo
+	ld de,011a9h		;a71e   ; en (0xA9, 0x11)
+	ld a,(0c028h)		;a721   ; la pagina...
+	add a,a			;a724   ; ...a los bits 4-5
 	add a,a			;a725
 	add a,a			;a726
 	add a,a			;a727
-	and 030h		;a728
+	and 030h		;a728   ; solo esos
 	or 0c8h		;a72a   ; A = paginas y operacion logica (copia_lmmm)
-	push de			;a72c
+	push de			;a72c   ; se guardan
 	push bc			;a72d
-	call 00f92h		;a72e   ; -> motor copia_lmmm_nucleo
-	pop de			;a731
-	pop hl			;a732
-	inc d			;a733
+	call 00f92h		;a72e   ; -> motor copia_lmmm_nucleo | se copia
+	pop de			;a731   ; DE = el tamano
+	pop hl			;a732   ; HL = el sitio
+	inc d			;a733   ; dos mas...
 	inc d			;a734
-	inc e			;a735
+	inc e			;a735   ; ...de ancho y alto
 	inc e			;a736
-	dec h			;a737
-	dec l			;a738
+	dec h			;a737   ; un punto antes...
+	dec l			;a738   ; ...en x e y
 	ld a,(0c028h)		;a739   ; A = la pagina (marco)
 	ld c,005h		;a73c   ; C = color (marco)
-	call 00ea2h		;a73e   ; -> motor marco_nucleo
+	call 00ea2h		;a73e   ; -> motor marco_nucleo | el marco
 	ld a,01eh		;a741   ; A = cuadros que se espera (espera_n)
-	jp 005a6h		;a743   ; -> motor espera_n_m
+	jp 005a6h		;a743   ; -> motor espera_n_m | espera
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xa746..0xa758  (18 bytes)
-DATA_A746:
+; DATOS textos_objeto: Los textos 0xA746 y 0xA74E: ordenes 0xFF del texto
+;   (pausas y avisos)
+;   0xa746..0xa758  (18 bytes)
+DATA_textos_objeto:
 	defb 0ffh,009h,0ffh,00fh,0ffh,006h,0ffh,000h,0ffh,009h,0ffh,006h,0ffh,00ah,000h,004h	; a746  ................
 	defb 0ffh,000h	; a756
 
@@ -6049,90 +6068,92 @@ DATA_A746:
 ; ======================================================================
 
 
-L_A758:
-	ld b,016h		;a758
-	ld hl,0c3a0h		;a75a
+armas_fuera:		; 0x8054: las 22 entradas de objetos de 0xC3A0 (8 bytes) con +0 = 1 pasan a 2, y las casillas de armas y opciones a 0xFF (vacias)
+	ld b,016h		;a758   ; 22
+	ld hl,0c3a0h		;a75a   ; los objetos
 L_A75D:
-	ld a,(hl)			;a75d
-	cp 001h		;a75e
-	jr nz,L_A764		;a760
-	ld (hl),002h		;a762
+	ld a,(hl)			;a75d   ; +0
+	cp 001h		;a75e   ; 1?
+	jr nz,L_A764		;a760   ; no
+	ld (hl),002h		;a762   ; 2
 L_A764:
 	ld a,008h		;a764   ; A = lo que se suma a HL (suma_a_hl)
-	call 009f5h		;a766   ; -> motor suma_a_hl_m
-	djnz L_A75D		;a769
-	ld hl,0c150h		;a76b
-	call L_A774		;a76e
-	ld hl,0c155h		;a771
-L_A774:
-	ld b,003h		;a774
+	call 009f5h		;a766   ; -> motor suma_a_hl_m | ...+8
+	djnz L_A75D		;a769   ; quedan
+	ld hl,0c150h		;a76b   ; las armas
+	call tres_vacias		;a76e   ; vacias
+	ld hl,0c155h		;a771   ; las opciones
+tres_vacias:		; 3 bytes de HL a 0xFF
+	ld b,003h		;a774   ; 3
 L_A776:
-	ld (hl),0ffh		;a776
-	inc hl			;a778
-	djnz L_A776		;a779
-	ret			;a77b
-L_A77C:
-	ei			;a77c
-	ld a,(0c090h)		;a77d
-	cp 0ffh		;a780
-	jr z,L_A787		;a782
-	call 0311ah		;a784   ; -> motor L_311A
+	ld (hl),0ffh		;a776   ; 0xFF
+	inc hl			;a778   ; siguiente
+	djnz L_A776		;a779   ; quedan
+	ret			;a77b   ; vuelve
+objeto_caja:		; 0x805A: un objeto de una caja (bandera 0x1200 + 0xC094): si ya se cogio, 0x311A con 0xC092; si no, la bandera, los datos de 0xC090 reordenados para 0xA4D1 (lo recibe), el texto de lo recibido (tabla 0xA802 por la variable 0x20A5) y 0x311A con 0xC098
+	ei			;a77c   ; interrupciones
+	ld a,(0c090h)		;a77d   ; 0xC090
+	cp 0ffh		;a780   ; 0xFF?
+	jr z,L_A787		;a782   ; si
+	call 0311ah		;a784   ; -> motor L_311A | 0x311A
 L_A787:
-	ld a,(0c094h)		;a787
-	ld de,01200h		;a78a
-	call 009fah		;a78d   ; -> motor suma_a_de_m
-	call 018c4h		;a790   ; -> motor lee_variable
-	or a			;a793
-	jr nz,L_A7ED		;a794
+	ld a,(0c094h)		;a787   ; la caja
+	ld de,01200h		;a78a   ; las banderas 0x1200...
+	call 009fah		;a78d   ; -> motor suma_a_de_m | ...+ la caja
+	call 018c4h		;a790   ; -> motor lee_variable | cogida?
+	or a			;a793   ; puesta?
+	jr nz,L_A7ED		;a794   ; si
 	ld a,001h		;a796   ; A = el valor (pon_variable)
-	call 018e1h		;a798   ; -> motor pon_variable
-	ld ix,0c090h		;a79b
-	ld a,(ix+002h)		;a79f   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-	ld b,(ix+004h)		;a7a2   ; +04 pasos (cuenta de pasos)
-	ld c,(ix+006h)		;a7a5   ; +06 movido_y (lo que se movio en y en el ultimo paso)
-	ld d,(ix+008h)		;a7a8   ; +08 fila (la fila (y) en el mapa, en bloques)
-	ld e,(ix+00ah)		;a7ab   ; +0A fila_vista (la fila en la pantalla, en bloques)
-	ld (ix+000h),c		;a7ae   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	ld (ix+002h),d		;a7b1   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-	ld (ix+004h),e		;a7b4   ; +04 pasos (cuenta de pasos)
-	ld (ix+008h),a		;a7b7   ; +08 fila (la fila (y) en el mapa, en bloques)
-	ld (ix+00ah),b		;a7ba   ; +0A fila_vista (la fila en la pantalla, en bloques)
-	call L_A4D1		;a7bd
+	call 018e1h		;a798   ; -> motor pon_variable | la bandera a 1
+	ld ix,0c090h		;a79b   ; los datos
+	ld a,(ix+002h)		;a79f   ; 0xC092
+	ld b,(ix+004h)		;a7a2   ; 0xC094
+	ld c,(ix+006h)		;a7a5   ; 0xC096
+	ld d,(ix+008h)		;a7a8   ; 0xC098
+	ld e,(ix+00ah)		;a7ab   ; 0xC09A
+	ld (ix+000h),c		;a7ae   ; 0xC090 = 0xC096
+	ld (ix+002h),d		;a7b1   ; 0xC092 = 0xC098
+	ld (ix+004h),e		;a7b4   ; 0xC094 = 0xC09A
+	ld (ix+008h),a		;a7b7   ; 0xC098 = 0xC092
+	ld (ix+00ah),b		;a7ba   ; 0xC09A = 0xC094
+	call objeto_recibe		;a7bd   ; lo recibe
 	ld de,020a5h		;a7c0   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 	call 018c4h		;a7c3   ; -> motor lee_variable
-	and 003h		;a7c6
-	call z,L_A7F2		;a7c8
-	ld hl,0a802h		;a7cb
-	call 00a28h		;a7ce   ; -> motor palabra_a_de
-	ld a,002h		;a7d1
-	ld (0c0d2h),a		;a7d3
-	ld (0c0cdh),a		;a7d6
-	call 01ab4h		;a7d9   ; -> motor L_1AB4
-	xor a			;a7dc
-	ld (0c0d2h),a		;a7dd
-	ld (0c0cdh),a		;a7e0
-	ld a,(0c098h)		;a7e3
+	and 003h		;a7c6   ; 0 a 3
+	call z,caja_vuelve		;a7c8   ; 0: la bandera de 0xC09A a 0
+	ld hl,0a802h		;a7cb   ; los textos
+	call 00a28h		;a7ce   ; -> motor palabra_a_de | DE = el suyo
+	ld a,002h		;a7d1   ; 2
+	ld (0c0d2h),a		;a7d3   ; 0xC0D2 = 2
+	ld (0c0cdh),a		;a7d6   ; 0xC0CD = 2
+	call 01ab4h		;a7d9   ; -> motor L_1AB4 | se escribe
+	xor a			;a7dc   ; 0
+	ld (0c0d2h),a		;a7dd   ; 0xC0D2 = 0
+	ld (0c0cdh),a		;a7e0   ; 0xC0CD = 0
+	ld a,(0c098h)		;a7e3   ; 0xC098
 L_A7E6:
-	cp 0ffh		;a7e6
-	ret z			;a7e8
-	call 0311ah		;a7e9   ; -> motor L_311A
-	ret			;a7ec
+	cp 0ffh		;a7e6   ; 0xFF?
+	ret z			;a7e8   ; si: vuelve
+	call 0311ah		;a7e9   ; -> motor L_311A | 0x311A
+	ret			;a7ec   ; vuelve
 L_A7ED:
-	ld a,(0c092h)		;a7ed
-	jr L_A7E6		;a7f0
-L_A7F2:
-	push af			;a7f2
-	ld a,(0c09ah)		;a7f3
-	ld de,01200h		;a7f6
-	call 009fah		;a7f9   ; -> motor suma_a_de_m
+	ld a,(0c092h)		;a7ed   ; 0xC092
+	jr L_A7E6		;a7f0   ; y sigue
+caja_vuelve:		; La bandera 0x1200 + 0xC09A a 0 (la caja se puede volver a abrir)
+	push af			;a7f2   ; se guarda
+	ld a,(0c09ah)		;a7f3   ; 0xC09A
+	ld de,01200h		;a7f6   ; las banderas 0x1200...
+	call 009fah		;a7f9   ; -> motor suma_a_de_m | ...+ 0xC09A
 	xor a			;a7fc   ; A = el valor (pon_variable)
-	call 018e1h		;a7fd   ; -> motor pon_variable
-	pop af			;a800
-	ret			;a801
+	call 018e1h		;a7fd   ; -> motor pon_variable | la bandera a 0
+	pop af			;a800   ; A
+	ret			;a801   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xa802..0xa8b1  (175 bytes)
-DATA_A802:
+; DATOS textos_caja: Los 4 textos de lo recibido (tabla de 4 palabras por la
+;   variable 0x20A5)
+;   0xa802..0xa89a  (152 bytes)
+DATA_textos_caja:
 	defb 00ah,0a8h,02eh,0a8h,057h,0a8h,079h,0a8h,0ffh,020h,005h,0ffh,01fh,004h,0f0h,0ach	; a802  ....W.y.. ......
 	defb 0e1h,0c4h,0fdh,0ach,086h,0fch,080h,0e6h,0feh,096h,076h,0fah,096h,086h,092h,081h	; a812  ..........v.....
 	defb 0a1h,0fbh,0f1h,0ffh,003h,0ffh,01dh,0ffh,020h,001h,0ffh,000h,0ffh,020h,005h,0ffh	; a822  ........ .... ..
@@ -6142,47 +6163,67 @@ DATA_A802:
 	defb 0fah,0ffh,012h,0a6h,020h,0b4h,020h,021h,07fh,092h,07fh,083h,0fbh,0f1h,0ffh,003h	; a862  .... . !........
 	defb 0ffh,01dh,0ffh,020h,001h,0ffh,000h,0ffh,020h,005h,0ffh,01fh,004h,0f0h,078h,001h	; a872  ... .... .....x.
 	defb 0e2h,0ffh,018h,0a7h,020h,0a0h,0fah,020h,021h,07fh,092h,07fh,083h,0fbh,0f1h,0ffh	; a882  .... .. !.......
-	defb 003h,0ffh,01dh,0ffh,020h,001h,0ffh,000h,0feh,00ch,038h,001h,0afh,021h,0a5h,0a8h	; a892  .... .....8..!..
-	defb 0c3h,009h,00ah,004h,006h,00ah,00ch,014h,018h,01eh,028h,030h,03ch,046h,05ah	; a8a2  ..........(0<FZ
+	defb 003h,0ffh,01dh,0ffh,020h,001h,0ffh,000h	; a892  .... ...
+
+; ======================================================================
+; CODIGO 0xa89a..0xa8a5  (11 bytes)
+; ======================================================================
+
+
+valor_de_12:		; 0x8063: A = el byte A (menos de 12; si no, el 0) de la tabla 0xA8A5
+	cp 00ch		;a89a   ; 12 o mas?
+	jr c,L_A89F		;a89c   ; no
+	xor a			;a89e   ; 0
+L_A89F:
+	ld hl,0a8a5h		;a89f   ; la tabla
+	jp 00a09h		;a8a2   ; -> motor byte_de_tabla_m | A = su byte
+
+; ----------------------------------------------------------------------
+; DATOS tabla_a8a5: 12 valores: 4, 6, 10, 12, 20, 24, 30, 40, 48, 60, 70, 90
+;   0xa8a5..0xa8b1  (12 bytes)
+DATA_tabla_a8a5:
+	defb 004h,006h,00ah,00ch,014h,018h,01eh,028h,030h,03ch,046h,05ah	; a8a5  .......(0<FZ
 
 ; ======================================================================
 ; CODIGO 0xa8b1..0xa8f3  (66 bytes)
 ; ======================================================================
 
 
-L_A8B1:
-	call 0328dh		;a8b1   ; -> motor vuelve_pagina0
-	ld a,(0c028h)		;a8b4   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
+fin_partida:		; 0x8066 (estado 6): la pagina 0, la pantalla apagada, 0x2C54, la musica 0x2E, "GAME OVER" (0xA8EA), la pantalla, 0x3051, el texto del nombre (0xA928), el otro texto (0xA8E5) y espera al disparo o GRAPH
+	call 0328dh		;a8b1   ; -> motor vuelve_pagina0 | la pagina 0
+	ld a,(0c028h)		;a8b4   ; la que se ve
 	ld (0c160h),a		;a8b7   ; 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
-	ld (0c0b7h),a		;a8ba
-	call 03034h		;a8bd   ; -> motor L_3034
-	call 00ce6h		;a8c0   ; -> motor pantalla_off_m
-	call 02c54h		;a8c3   ; -> motor L_2C54
-	call 00dc2h		;a8c6   ; -> motor L_0DC2
-	ld a,02eh		;a8c9
-	call 00257h		;a8cb   ; -> motor L_0257
-	call L_A8EA		;a8ce
-	call 00ccch		;a8d1   ; -> motor pantalla_on_m
-	call 03051h		;a8d4   ; -> motor L_3051
-	call L_A928		;a8d7
-	call L_A8E5		;a8da
+	ld (0c0b7h),a		;a8ba   ; 0xC0B7
+	call 03034h		;a8bd   ; -> motor L_3034 | 0x3034
+	call 00ce6h		;a8c0   ; -> motor pantalla_off_m | la pantalla apagada
+	call 02c54h		;a8c3   ; -> motor L_2C54 | 0x2C54
+	call 00dc2h		;a8c6   ; -> motor L_0DC2 | espera al VDP
+	ld a,02eh		;a8c9   ; la musica 0x2E
+	call 00257h		;a8cb   ; -> motor L_0257 | se pide
+	call texto_game_over		;a8ce   ; GAME OVER
+	call 00ccch		;a8d1   ; -> motor pantalla_on_m | la pantalla encendida
+	call 03051h		;a8d4   ; -> motor L_3051 | 0x3051
+	call fin_nombre		;a8d7   ; el nombre
+	call texto_a8ff		;a8da   ; el otro texto
 L_A8DD:
-	call 00b81h		;a8dd   ; -> motor lee_mandos_m
-	and 030h		;a8e0
-	jr z,L_A8DD		;a8e2
-	ret			;a8e4
-L_A8E5:
-	ld hl,0a8ffh		;a8e5
-	jr L_A8ED		;a8e8
-L_A8EA:
-	ld hl,0a8f3h		;a8ea
-L_A8ED:
-	ld bc,0010fh		;a8ed
-	jp 037d9h		;a8f0   ; -> motor L_37D9
+	call 00b81h		;a8dd   ; -> motor lee_mandos_m | los mandos
+	and 030h		;a8e0   ; disparo o GRAPH?
+	jr z,L_A8DD		;a8e2   ; espera
+	ret			;a8e4   ; vuelve
+texto_a8ff:		; El texto 0xA8FF (0x37D9)
+	ld hl,0a8ffh		;a8e5   ; el texto
+	jr rotulo		;a8e8   ; se escribe
+texto_game_over:		; El texto 0xA8F3: GAME OVER
+	ld hl,0a8f3h		;a8ea   ; el texto
+rotulo:		; Escribe el rotulo HL con B = 1 y C = 15 (0x37D9)
+	ld bc,0010fh		;a8ed   ; B = 1, C = 15
+	jp 037d9h		;a8f0   ; -> motor L_37D9 | se escribe
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xa8f3..0xa928  (53 bytes)
-DATA_A8F3:
+; DATOS textos_fin: "GAME OVER" (posicion 0x5C, 0x30) y los otros rotulos del
+;   final de la partida en la letra del juego
+;   0xa8f3..0xa928  (53 bytes)
+DATA_textos_fin:
 	defb 05ch,030h,060h,05ah,066h,05eh,0feh,068h,06fh,05eh,06bh,0ffh,058h,0a8h,069h,06eh	; a8f3  \0`Zf^.ho^k.X.in
 	defb 06ch,061h,0feh,06ch,069h,05ah,05ch,05eh,0ffh,0ffh,020h,005h,0ffh,01fh,004h,0ffh	; a903  la.liZ\^.. .....
 	defb 004h,0e7h,0b6h,0ech,0beh,0fch,0ffh,000h,07fh,0fch,0a8h,0a1h,07fh,0a9h,07bh,07fh	; a913  ..............{.
@@ -6193,61 +6234,63 @@ DATA_A8F3:
 ; ======================================================================
 
 
-L_A928:
+fin_nombre:		; Sin la bandera 0x111E: con la bandera 0x10B9 puesta mientras, escribe los dos textos de 0xA90C y 0xA91B centrados por el largo del nombre (0xA964)
 	ld de,0111eh		;a928   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 	call 018c4h		;a92b   ; -> motor lee_variable
-	or a			;a92e
-	ret nz			;a92f
+	or a			;a92e   ; puesta?
+	ret nz			;a92f   ; si: nada
 	ld de,010b9h		;a930   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	ld a,001h		;a933   ; A = el valor (pon_variable)
 	call 018e1h		;a935   ; -> motor pon_variable
-	call L_A964		;a938
-	ld d,a			;a93b
-	ld e,058h		;a93c
-	ld bc,0050fh		;a93e
-	ld hl,0a90ch		;a941
-	exx			;a944
-	ld hl,0f001h		;a945
-	exx			;a948
-	call 01a6eh		;a949   ; -> motor texto_empieza_m
-	ld hl,0a91bh		;a94c
-	ld de,05668h		;a94f
-	ld bc,0050fh		;a952
-	exx			;a955
-	ld hl,0f001h		;a956
-	exx			;a959
-	call 01a6eh		;a95a   ; -> motor texto_empieza_m
+	call nombre_centra		;a938   ; donde empieza
+	ld d,a			;a93b   ; D = x
+	ld e,058h		;a93c   ; E = y
+	ld bc,0050fh		;a93e   ; 5 y 15
+	ld hl,0a90ch		;a941   ; el texto
+	exx			;a944   ; los alternos
+	ld hl,0f001h		;a945   ; 0xF001
+	exx			;a948   ; los normales
+	call 01a6eh		;a949   ; -> motor texto_empieza_m | se escribe
+	ld hl,0a91bh		;a94c   ; el otro
+	ld de,05668h		;a94f   ; en (0x56, 0x68)
+	ld bc,0050fh		;a952   ; 5 y 15
+	exx			;a955   ; los alternos
+	ld hl,0f001h		;a956   ; 0xF001
+	exx			;a959   ; los normales
+	call 01a6eh		;a95a   ; -> motor texto_empieza_m | se escribe
 	ld de,010b9h		;a95d   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	xor a			;a960   ; A = el valor (pon_variable)
 	jp 018e1h		;a961   ; -> motor pon_variable
-L_A964:
-	ld hl,0dd11h		;a964   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
-	ld b,000h		;a967
+nombre_centra:		; A = la x para centrar el nombre del jugador (0xDD11): 4 puntos por letra 0xFC/0xFD, 8 por las demas
+	ld hl,0dd11h		;a964   ; el nombre
+	ld b,000h		;a967   ; B = 0
 L_A969:
-	ld a,(hl)			;a969
-	inc hl			;a96a
-	cp 0ffh		;a96b
-	jr z,L_A97D		;a96d
-	sub 0fch		;a96f
-	cp 002h		;a971
-	ld a,004h		;a973
-	jr c,L_A979		;a975
-	ld a,008h		;a977
+	ld a,(hl)			;a969   ; la letra
+	inc hl			;a96a   ; siguiente
+	cp 0ffh		;a96b   ; 0xFF: el final?
+	jr z,L_A97D		;a96d   ; si
+	sub 0fch		;a96f   ; 0xFC...
+	cp 002h		;a971   ; ...o 0xFD?
+	ld a,004h		;a973   ; 4
+	jr c,L_A979		;a975   ; si
+	ld a,008h		;a977   ; 8
 L_A979:
-	add a,b			;a979
-	ld b,a			;a97a
-	jr L_A969		;a97b
+	add a,b			;a979   ; + el ancho
+	ld b,a			;a97a   ; B
+	jr L_A969		;a97b   ; la siguiente
 L_A97D:
-	ld a,b			;a97d
-	add a,024h		;a97e
-	rrca			;a980
-	sub 080h		;a981
-	neg		;a983
-	ret			;a985
+	ld a,b			;a97d   ; el ancho
+	add a,024h		;a97e   ; + 36
+	rrca			;a980   ; / 2
+	sub 080h		;a981   ; - 128
+	neg		;a983   ; al reves: 128 - la mitad
+	ret			;a985   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xa986..0xae00  (1146 bytes)
-DATA_A986:
+; DATOS ceros_A986: 1146 bytes a cero: el resto del fichero hasta 0xAE00
+;   (donde se lee el fichero de la sala)
+;   0xa986..0xae00  (1146 bytes)
+DATA_ceros_A986:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; a986  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; a996  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; a9a6  ................

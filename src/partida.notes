@@ -3264,7 +3264,6 @@ C 0x9975 espera
 C 0x9977 lo que vale
 C 0x9978 vuelve
 D 0x9979 0x997E teclas_mira  Lo que vale pulsar por hacia donde se mira: 0x0F, 2, 1, 8, 4
-D 0x997E 0x99B4 sin_trazar_997E  54 bytes de codigo que el trazado no alcanza (push af; call 0x99A4; pop af; ... jp 0x387E; ... ld hl,0xC315 ...)
 C 0x99B4 la lista
 C 0x99B7 la parte
 C 0x99BA su entrada
@@ -4288,6 +4287,531 @@ D 0xA42A 0xA466 listas_parte  La lista de ficheros de cada grupo de parte (30 pu
 F 0xA42A w10
 D 0xA466 0xA46E c1cb_tabla  Lo que 0x9A3A copia a 0xC1CB (2 entradas de 4 bytes)
 F 0xA466 4
+L 0xA46E cambios_fijos  Sin 0xC1CF: los cambios del mapa que siempre corren de la sala (lista de (0xAE04): cuantos, hasta 24, y 6 bytes cada uno), cada uno con su estado de 2 bytes desde 0xC237 (0xA49A y 0x95F2)
+C 0xA46E 0xC1CF
+C 0xA471 0?
+C 0xA472 no: nada
+C 0xA473 la lista
+C 0xA476 cuantos
+C 0xA477 0?
+C 0xA478 ninguno
+C 0xA479 24 como mucho
+C 0xA47B mas?
+C 0xA47C no
+C 0xA47E 24
+C 0xA47F B = cuantos
+C 0xA480 los estados
+C 0xA484 el primero
+C 0xA485 se guardan
+C 0xA487 sus datos
+C 0xA48A un paso
+C 0xA48D el estado...
+C 0xA48F ...siguiente
+C 0xA491 la entrada
+C 0xA492 +6
+C 0xA495 sumado
+C 0xA496 la cuenta
+C 0xA497 quedan
+C 0xA499 vuelve
+L 0xA49A cambio_datos  Los 6 bytes de un cambio del mapa (HL): DE = el sitio en el mapa (columna + fila x 128), HL = su guion, BC = el tamano o el sitio de origen
+C 0xA49A se guarda
+C 0xA49B la columna
+C 0xA49C siguiente
+C 0xA49D la fila...
+C 0xA49E siguiente
+C 0xA49F ...x 128...
+C 0xA4A5 ...+ la columna
+C 0xA4A8 se guarda
+C 0xA4A9 el guion
+C 0xA4AA siguiente
+C 0xA4AC siguiente
+C 0xA4AD C
+C 0xA4AE siguiente
+C 0xA4AF B
+C 0xA4B0 siguiente
+C 0xA4B1 el sitio
+C 0xA4B2 HL = el guion, DE = el sitio
+C 0xA4B3 A
+C 0xA4B4 vuelve
+L 0xA4B5 sala_rutina_0  La rutina de la sala (0xAE14) con A = 0
+C 0xA4B5 la rutina
+C 0xA4B8 A = 0
+C 0xA4B9 salta
+L 0xA4BA sala_rutina_1  Con 0xC1CA: la rutina de la sala (0xAE14) con A = 1, B = A y DE = HL
+C 0xA4BA B = A
+C 0xA4BB 0xC1CA
+C 0xA4BE 0?
+C 0xA4BF no: vuelve
+C 0xA4C0 DE = HL
+C 0xA4C1 la rutina
+C 0xA4C4 A = 1
+C 0xA4C6 salta
+L 0xA4C7 sala_rutina_area15  En el area 15 (0xC1A2), la rutina de la sala (0xAE14)
+C 0xA4C7 el area
+C 0xA4CA 15?
+C 0xA4CC no
+C 0xA4CD la rutina
+C 0xA4D0 salta
+L 0xA4D1 objeto_recibe  0x8042: lo que pide 0xC090 (0-6, tabla 0xA4DB): 0 vacia el arma (0xA60B), 1 coge un objeto (0xA4E9), 2 y 3 dinero (0xA640, 0xA661), 4 recarga las armas (0xA69B), 5 0xC218 = 0, 6 la bandera 0x1323 si tiene el objeto 0x15
+C 0xA4D1 interrupciones
+C 0xA4D2 que se pide
+C 0xA4D5 7 o mas?
+C 0xA4D7 nada
+D 0xA4DB 0xA4E9 objeto_rutinas  Las rutinas de 0xA4D1: 7 palabras
+F 0xA4DB w7
+L 0xA4E9 objeto_coge  Coge el objeto 0xC092 (0xD680): armas (menos de 0x0C) con su municion (la de la variable 0x20AA o la primera libre, 0xA5C2; por la tabla 0xA5AF), opciones (0x0C-0x15) con 0xC094 de mas, medicinas (0x16-0x18) y pruebas (0x19-0x22); la variable 0x20A5 dice como fue y se ensena (0xA6F9)
+C 0xA4EC 0xD680 = el objeto
+C 0xA4EF se guarda
+C 0xA4F0 su entrada
+C 0xA4F3 el objeto
+C 0xA4F4 un arma?
+C 0xA4F6 si
+C 0xA4F8 una opcion?
+C 0xA4FA si
+C 0xA4FC una medicina?
+C 0xA4FE si
+C 0xA500 una prueba?
+C 0xA502 si
+C 0xA505 otra cosa: nada
+C 0xA509 el arma de la variable 0x20AA
+C 0xA50C 0xFF?
+C 0xA50E si: la primera libre
+C 0xA510 0xD680 = el arma
+C 0xA513 su entrada
+C 0xA516 +0
+C 0xA517 1: la tiene?
+C 0xA519 si
+C 0xA51B la primera casilla de arma libre
+C 0xA51E 0xD680 = esa
+C 0xA521 el arma
+C 0xA524 se guarda
+C 0xA525 su entrada
+C 0xA528 +1
+C 0xA529 la municion...
+C 0xA52B ...en DE
+C 0xA52C el arma
+C 0xA52D se guarda
+C 0xA531 la de esta
+C 0xA534 0xD681 = lo que se suma
+C 0xA537 DE + A
+C 0xA53A la entrada
+C 0xA53B 1: arma
+C 0xA53D y sigue
+C 0xA53F la opcion
+C 0xA542 ya la tiene?
+C 0xA545 no: la primera casilla libre
+C 0xA548 la opcion
+C 0xA54B su entrada
+C 0xA54E +1
+C 0xA54F la cuenta...
+C 0xA551 ...en DE
+C 0xA552 cuantas
+C 0xA555 0xD681 = cuantas
+C 0xA558 DE + A
+C 0xA55B 1
+C 0xA55D y sigue
+C 0xA55F la tiene
+C 0xA561 +1
+C 0xA562 la cuenta...
+C 0xA564 ...en DE
+C 0xA565 cuantas
+C 0xA568 0xD681 = cuantas
+C 0xA56B DE + A
+C 0xA56E 2: medicina
+C 0xA570 se guardan
+C 0xA575 la variable 0x20A5 = como fue
+C 0xA578 se recuperan
+C 0xA57A el objeto
+C 0xA57D HL = lo maximo
+C 0xA580 se pasa?
+C 0xA583 no
+C 0xA585 DE = lo maximo
+C 0xA587 se guarda
+C 0xA58C la variable 0x20A5 = 0: lleno
+C 0xA58F DE
+C 0xA590 el objeto
+C 0xA593 su entrada
+C 0xA596 +1
+C 0xA597 la cuenta
+C 0xA598 +2
+C 0xA599 nueva
+C 0xA59A lo que se suma
+C 0xA5A0 la variable 0x20A6
+C 0xA5A3 se ensena
+C 0xA5A6 la tiene
+C 0xA5A8 1
+C 0xA5AB 4: prueba
+C 0xA5AD y sigue
+D 0xA5AF 0xA5BB municion_arma  La municion que trae cada arma al cogerla (12 armas): 50, 45, 45, 40, 40, 35, 35, 30, 30, 25, 25, 20
+L 0xA5BB opcion_libre  La primera casilla de opcion libre (0xC155-0xC157) en 0xD680 (0xA5C7)
+C 0xA5BB 3
+C 0xA5BD las opciones - 1
+C 0xA5C0 a buscar
+L 0xA5C2 arma_libre  La primera casilla de arma libre (0xC150-0xC152) en 0xD680; si no hay, 0xD680 = 0xFF, la variable 0x20A5 = 0 y no vuelve a quien llamo
+C 0xA5C2 3
+C 0xA5C4 las armas - 1
+C 0xA5C7 la siguiente
+C 0xA5C8 lo que hay
+C 0xA5C9 0xD680
+C 0xA5CC 0xFF: libre?
+C 0xA5CE no...
+C 0xA5CF quedan
+C 0xA5D1 sin volver
+C 0xA5D2 0xFF
+C 0xA5D4 0xD680 = 0xFF
+C 0xA5DB la variable 0x20A5 = 0
+C 0xA5DE vuelve
+D 0xA5DF 0xA5EB sin_trazar_A5DF  12 bytes de codigo que el trazado no alcanza: call 0xA5EB y busca 0xFF en B casillas
+L 0xA5EB casillas_de  HL = las casillas (menos 1) del tipo del objeto A: armas (0xC150) si es menor que 0x0C, opciones (0xC155) si no; B = 3
+C 0xA5EB 3
+C 0xA5ED las armas - 1
+C 0xA5F0 un arma?
+C 0xA5F2 si
+C 0xA5F3 3
+C 0xA5F5 las opciones - 1
+C 0xA5F8 vuelve
+L 0xA5F9 tiene  Sin acarreo si el objeto A esta en sus casillas (0xA5EB); acarreo si no
+C 0xA5F9 C = el objeto
+C 0xA5FA sus casillas
+C 0xA5FD la siguiente
+C 0xA5FE lo que hay
+C 0xA5FF el objeto?
+C 0xA600 si
+C 0xA601 quedan
+C 0xA603 no: acarreo
+C 0xA604 vuelve
+L 0xA605 hl_igual_de  Z si HL = DE (acarreo si H o L es menor)
+C 0xA605 H
+C 0xA606 contra D
+C 0xA607 distinto
+C 0xA608 L
+C 0xA609 contra E
+C 0xA60A vuelve
+L 0xA60B arma_vacia  Rutina 0: la variable 0x20A5 = 4; con el objeto 0: casilla de arma 0 = 0, el arma 0 (0xC3A0) con 200 balas; con el 0x16: +5 de la medicina 0x16 (0xC450); y se ensena
+C 0xA613 el objeto
+C 0xA616 0xD680 = el objeto
+C 0xA619 0?
+C 0xA61A si
+C 0xA61C 0x16?
+C 0xA61E si
+C 0xA620 vuelve
+C 0xA621 0
+C 0xA622 la primera casilla de arma = el arma 0
+C 0xA625 el arma 0
+C 0xA628 la tiene
+C 0xA62B 200 balas
+C 0xA62E (y 0)
+C 0xA630 se ensena
+C 0xA633 la medicina 0x16
+C 0xA636 la tiene
+C 0xA638 cuantas
+C 0xA639 5...
+C 0xA63B ...mas
+C 0xA63C nuevas
+C 0xA63D se ensena
+L 0xA640 dinero_y_variables  Rutina 2: el dinero (0xA661) y las variables 0x20A7/0x20A8 = 0xC092/0xC094
+C 0xA640 el dinero
+C 0xA655 vuelve
+L 0xA656 variables_dos  Las variables DE y DE + 1 = los dos bytes de BC
+C 0xA657 a la variable DE
+C 0xA65A la siguiente
+C 0xA65B el segundo byte
+C 0xA65D a la variable
+C 0xA660 vuelve
+L 0xA661 dinero_suma  Rutina 3: la variable 0x20A5 = 3, el texto 0xA746, el dinero + (0xC094, 0xC092) hasta 0xFFFF (lleno: la variable 0x20A5 = 0 y el sonido 0x92; si no, el 0x87) y el dinero a las variables 0x208D/0x208E
+C 0xA669 el texto
+C 0xA66C se escribe
+C 0xA66F lo que se suma: bajo...
+C 0xA672 E
+C 0xA673 ...alto
+C 0xA674 D
+C 0xA67A el sonido 0x87
+C 0xA67C + lo que se suma
+C 0xA67D sin pasarse
+C 0xA67F 0xFFFF
+C 0xA689 el sonido 0x92
+C 0xA68B se pide
+C 0xA694 a las variables 0x208D y 0x208E
+C 0xA697 se ponen
+C 0xA69A vuelve
+L 0xA69B armas_recarga  Rutina 4: las tres armas que lleva (0xC150) con la municion al maximo (0xA6AF) y el sonido 0x87
+C 0xA69B 3
+C 0xA69D las armas
+C 0xA6A0 se guardan
+C 0xA6A2 esta
+C 0xA6A5 se recuperan
+C 0xA6A7 la siguiente
+C 0xA6A8 quedan
+C 0xA6AA el sonido 0x87
+C 0xA6AC se pide
+L 0xA6AF arma_al_maximo  Si la casilla HL tiene un arma: su municion (+1/+2 de su entrada) = el maximo (0x3549)
+C 0xA6AF el objeto
+C 0xA6B0 vacia?
+C 0xA6B2 si
+C 0xA6B3 un arma?
+C 0xA6B5 no
+C 0xA6B6 se guarda
+C 0xA6B7 su entrada
+C 0xA6BA +1
+C 0xA6BB el objeto
+C 0xA6BC se guarda
+C 0xA6BD HL = el maximo
+C 0xA6C0 C
+C 0xA6C1 B
+C 0xA6C2 +1
+C 0xA6C3 la municion
+C 0xA6C4 +2
+C 0xA6C5 al maximo
+C 0xA6C6 vuelve
+L 0xA6C7 rutina_c218  Rutina 5: 0xC218 = 0
+C 0xA6C7 0
+C 0xA6C8 0xC218 = 0
+C 0xA6CB vuelve
+L 0xA6CC tiene_15  Rutina 6: la bandera 0x1323 = 1 si tiene el objeto 0x15, 0 si no
+C 0xA6CC el 0x15
+C 0xA6CE lo tiene?
+C 0xA6D1 1
+C 0xA6D3 si
+C 0xA6D5 0
+C 0xA6D9 la bandera 0x1323
+L 0xA6DC prueba_quita  0x8045: quita la prueba 0xC090 (0x19-0x22): +0 y +1 de su entrada a 0
+C 0xA6DC interrupciones
+C 0xA6DD la prueba
+C 0xA6E0 menos de 0x19?
+C 0xA6E2 no es prueba
+C 0xA6E3 0x23 o mas?
+C 0xA6E5 no es prueba
+C 0xA6E6 su entrada
+C 0xA6E9 no la tiene
+C 0xA6EB +1
+C 0xA6EC a 0
+C 0xA6EE vuelve
+L 0xA6EF objeto_ensena_p  0x8048: ensena el objeto 0xC090 (menos de 0x23)
+C 0xA6EF interrupciones
+C 0xA6F0 el objeto
+C 0xA6F3 0x23 o mas?
+C 0xA6F5 nada
+C 0xA6F6 0xD680 = el objeto
+L 0xA6F9 objeto_ensena  El texto 0xA74E, el sonido (0x87 si la variable 0x20A5 no es 0, 0x92 si es 0), el dibujo del objeto 0xD680 (24 x 16 las armas, 16 x 16 lo demas) en (0xA9, 0x11) con su marco (color 5) y 30 cuadros de espera
+C 0xA6F9 el texto
+C 0xA6FC se escribe
+C 0xA702 la variable 0x20A5
+C 0xA705 0?
+C 0xA706 el sonido 0x87
+C 0xA708 no
+C 0xA70A el sonido 0x92
+C 0xA70C se pide
+C 0xA70F el objeto
+C 0xA712 24 x 16
+C 0xA715 un arma?
+C 0xA717 si
+C 0xA719 16 x 16
+C 0xA71B HL = su dibujo
+C 0xA71E en (0xA9, 0x11)
+C 0xA721 la pagina...
+C 0xA724 ...a los bits 4-5
+C 0xA728 solo esos
+C 0xA72C se guardan
+C 0xA72E se copia
+C 0xA731 DE = el tamano
+C 0xA732 HL = el sitio
+C 0xA733 dos mas...
+C 0xA735 ...de ancho y alto
+C 0xA737 un punto antes...
+C 0xA738 ...en x e y
+C 0xA73E el marco
+C 0xA743 espera
+D 0xA746 0xA758 textos_objeto  Los textos 0xA746 y 0xA74E: ordenes 0xFF del texto (pausas y avisos)
+L 0xA758 armas_fuera  0x8054: las 22 entradas de objetos de 0xC3A0 (8 bytes) con +0 = 1 pasan a 2, y las casillas de armas y opciones a 0xFF (vacias)
+C 0xA758 22
+C 0xA75A los objetos
+C 0xA75D +0
+C 0xA75E 1?
+C 0xA760 no
+C 0xA762 2
+C 0xA766 ...+8
+C 0xA769 quedan
+C 0xA76B las armas
+C 0xA76E vacias
+C 0xA771 las opciones
+L 0xA774 tres_vacias  3 bytes de HL a 0xFF
+C 0xA774 3
+C 0xA776 0xFF
+C 0xA778 siguiente
+C 0xA779 quedan
+C 0xA77B vuelve
+L 0xA77C objeto_caja  0x805A: un objeto de una caja (bandera 0x1200 + 0xC094): si ya se cogio, 0x311A con 0xC092; si no, la bandera, los datos de 0xC090 reordenados para 0xA4D1 (lo recibe), el texto de lo recibido (tabla 0xA802 por la variable 0x20A5) y 0x311A con 0xC098
+C 0xA77C interrupciones
+C 0xA77D 0xC090
+C 0xA780 0xFF?
+C 0xA782 si
+C 0xA784 0x311A
+C 0xA787 la caja
+C 0xA78A las banderas 0x1200...
+C 0xA78D ...+ la caja
+C 0xA790 cogida?
+C 0xA793 puesta?
+C 0xA794 si
+C 0xA798 la bandera a 1
+C 0xA79B los datos
+C 0xA79F 0xC092
+C 0xA7A2 0xC094
+C 0xA7A5 0xC096
+C 0xA7A8 0xC098
+C 0xA7AB 0xC09A
+C 0xA7AE 0xC090 = 0xC096
+C 0xA7B1 0xC092 = 0xC098
+C 0xA7B4 0xC094 = 0xC09A
+C 0xA7B7 0xC098 = 0xC092
+C 0xA7BA 0xC09A = 0xC094
+C 0xA7BD lo recibe
+C 0xA7C6 0 a 3
+C 0xA7C8 0: la bandera de 0xC09A a 0
+C 0xA7CB los textos
+C 0xA7CE DE = el suyo
+C 0xA7D1 2
+C 0xA7D3 0xC0D2 = 2
+C 0xA7D6 0xC0CD = 2
+C 0xA7D9 se escribe
+C 0xA7DC 0
+C 0xA7DD 0xC0D2 = 0
+C 0xA7E0 0xC0CD = 0
+C 0xA7E3 0xC098
+C 0xA7E6 0xFF?
+C 0xA7E8 si: vuelve
+C 0xA7E9 0x311A
+C 0xA7EC vuelve
+C 0xA7ED 0xC092
+C 0xA7F0 y sigue
+L 0xA7F2 caja_vuelve  La bandera 0x1200 + 0xC09A a 0 (la caja se puede volver a abrir)
+C 0xA7F2 se guarda
+C 0xA7F3 0xC09A
+C 0xA7F6 las banderas 0x1200...
+C 0xA7F9 ...+ 0xC09A
+C 0xA7FD la bandera a 0
+C 0xA800 A
+C 0xA801 vuelve
+D 0xA802 0xA89A textos_caja  Los 4 textos de lo recibido (tabla de 4 palabras por la variable 0x20A5)
+L 0xA8B1 fin_partida  0x8066 (estado 6): la pagina 0, la pantalla apagada, 0x2C54, la musica 0x2E, "GAME OVER" (0xA8EA), la pantalla, 0x3051, el texto del nombre (0xA928), el otro texto (0xA8E5) y espera al disparo o GRAPH
+C 0xA8B1 la pagina 0
+C 0xA8B4 la que se ve
+C 0xA8BA 0xC0B7
+C 0xA8BD 0x3034
+C 0xA8C0 la pantalla apagada
+C 0xA8C3 0x2C54
+C 0xA8C6 espera al VDP
+C 0xA8C9 la musica 0x2E
+C 0xA8CB se pide
+C 0xA8CE GAME OVER
+C 0xA8D1 la pantalla encendida
+C 0xA8D4 0x3051
+C 0xA8D7 el nombre
+C 0xA8DA el otro texto
+C 0xA8DD los mandos
+C 0xA8E0 disparo o GRAPH?
+C 0xA8E2 espera
+C 0xA8E4 vuelve
+L 0xA8E5 texto_a8ff  El texto 0xA8FF (0x37D9)
+C 0xA8E5 el texto
+C 0xA8E8 se escribe
+L 0xA8EA texto_game_over  El texto 0xA8F3: GAME OVER
+C 0xA8EA el texto
+L 0xA8ED rotulo  Escribe el rotulo HL con B = 1 y C = 15 (0x37D9)
+C 0xA8ED B = 1, C = 15
+C 0xA8F0 se escribe
+D 0xA8F3 0xA928 textos_fin  "GAME OVER" (posicion 0x5C, 0x30) y los otros rotulos del final de la partida en la letra del juego
+L 0xA928 fin_nombre  Sin la bandera 0x111E: con la bandera 0x10B9 puesta mientras, escribe los dos textos de 0xA90C y 0xA91B centrados por el largo del nombre (0xA964)
+C 0xA92E puesta?
+C 0xA92F si: nada
+C 0xA938 donde empieza
+C 0xA93B D = x
+C 0xA93C E = y
+C 0xA93E 5 y 15
+C 0xA941 el texto
+C 0xA944 los alternos
+C 0xA945 0xF001
+C 0xA948 los normales
+C 0xA949 se escribe
+C 0xA94C el otro
+C 0xA94F en (0x56, 0x68)
+C 0xA952 5 y 15
+C 0xA955 los alternos
+C 0xA956 0xF001
+C 0xA959 los normales
+C 0xA95A se escribe
+L 0xA964 nombre_centra  A = la x para centrar el nombre del jugador (0xDD11): 4 puntos por letra 0xFC/0xFD, 8 por las demas
+C 0xA964 el nombre
+C 0xA967 B = 0
+C 0xA969 la letra
+C 0xA96A siguiente
+C 0xA96B 0xFF: el final?
+C 0xA96D si
+C 0xA96F 0xFC...
+C 0xA971 ...o 0xFD?
+C 0xA973 4
+C 0xA975 si
+C 0xA977 8
+C 0xA979 + el ancho
+C 0xA97A B
+C 0xA97B la siguiente
+C 0xA97D el ancho
+C 0xA97E + 36
+C 0xA980 / 2
+C 0xA981 - 128
+C 0xA983 al reves: 128 - la mitad
+C 0xA985 vuelve
+D 0xA986 0xAE00 ceros_A986  1146 bytes a cero: el resto del fichero hasta 0xAE00 (donde se lee el fichero de la sala)
+D 0x802A 0x802D entrada_vacia  Un hueco de la tabla de entradas: 3 bytes a cero (0x802A)
+D 0x82A8 0x82D2 sin_trazar_82A8  42 bytes de codigo que el trazado no alcanza: otra copia de 0x8252/0x8272 (xor a; cp b; ret p; cp c; ret p; call 0x8272 ...) con un ldir propio
+L 0x8051 entrada_8051  jp 0x9493 (tipo 8 a 7)
+L 0x8057 entrada_8057  jp 0xA316 (actor suelto junto al jugador)
+L 0x8060 entrada_8060  jp 0x997E
+L 0x8063 entrada_8063  jp 0xA89A
+L 0x997E salida_cicla  0x8060: pide pasar a la salida siguiente (A impar) o a la anterior (A par) de la de ahora (0xC310), dando la vuelta entre las B salidas de la sala (0x99A4): 0xC315 = la nueva + 1 y 0xC316 = 0xFF
+C 0x997E se guarda
+C 0x997F B = cuantas salidas
+C 0x9982 A
+C 0x9983 B...
+C 0x9984 ...0?
+C 0x9985 ninguna
+C 0x9986 impar?
+C 0x9987 la de ahora
+C 0x998A A
+C 0x998B si: la siguiente
+C 0x998D la anterior
+C 0x998E dentro?
+C 0x998F si
+C 0x9991 la ultima...
+C 0x9992 ...B - 1
+C 0x9993 y se pone
+C 0x9995 la siguiente
+C 0x9996 dentro?
+C 0x9997 si
+C 0x9999 la primera
+C 0x999A 0xC310 = la nueva
+C 0x999B + 1
+C 0x999C la salida pedida
+C 0x999F = la nueva + 1
+C 0x99A0 +1
+C 0x99A1 0xFF
+C 0x99A3 vuelve
+L 0x99A4 salidas_cuenta  B = cuantas salidas tiene la sala (lista de (0xAE06) hasta 0xFF, 10 bytes cada una)
+C 0x99A4 la lista
+C 0x99A7 B = 0
+C 0x99A9 el primer byte
+C 0x99AA 0xFF?
+C 0x99AC el final
+C 0x99AD una mas
+C 0x99AE 10 bytes
+C 0x99B1 la siguiente
+C 0x99B2 otra
+L 0xA89A valor_de_12  0x8063: A = el byte A (menos de 12; si no, el 0) de la tabla 0xA8A5
+C 0xA89A 12 o mas?
+C 0xA89C no
+C 0xA89E 0
+C 0xA89F la tabla
+C 0xA8A2 A = su byte
+D 0xA8A5 0xA8B1 tabla_a8a5  12 valores: 4, 6, 10, 12, 20, 24, 30, 40, 48, 60, 70, 90
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x8145 A = lo que se suma a HL (suma_a_hl)
 C 0x814A A = el valor (pon_variable)
@@ -4398,7 +4922,6 @@ C 0xA52E HL = la tabla de bytes (byte_de_tabla)
 C 0xA572 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0xA588 A = el valor (pon_variable)
 C 0xA589 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-C 0xA59A A = el valor (pon_variable)
 C 0xA59D DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0xA5D7 A = el valor (pon_variable)
 C 0xA5D8 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -4535,37 +5058,8 @@ C 0x9C07 +13 dibujos_lo (la lista de sus dibujos (byte bajo))
 C 0x9C0A +14 dibujos_hi (la lista de sus dibujos (byte alto))
 C 0x9CAD A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x9EA8 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0xA4EC 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA510 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA51E 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA521 A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA534 0xD681 tr_fila = A (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-C 0xA53F A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA548 A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA555 0xD681 tr_fila = A (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-C 0xA568 0xD681 tr_fila = A (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-C 0xA57A A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA590 A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA5C9 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA5D4 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA616 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
 C 0xA677 HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
 C 0xA68E 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
 C 0xA691 BC apunta a 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0xA6F6 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA70F A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0xA721 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0xA79F +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-C 0xA7A2 +04 pasos (cuenta de pasos)
-C 0xA7A5 +06 movido_y (lo que se movio en y en el ultimo paso)
-C 0xA7A8 +08 fila (la fila (y) en el mapa, en bloques)
-C 0xA7AB +0A fila_vista (la fila en la pantalla, en bloques)
-C 0xA7AE +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0xA7B1 +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-C 0xA7B4 +04 pasos (cuenta de pasos)
-C 0xA7B7 +08 fila (la fila (y) en el mapa, en bloques)
-C 0xA7BA +0A fila_vista (la fila en la pantalla, en bloques)
-C 0xA8B4 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0xA8B7 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
-C 0xA964 HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 # --- fin de variables.py ---
