@@ -1121,7 +1121,6 @@ C 0x5092 H
 C 0x5093 bit 5?
 C 0x5095 no
 C 0x5097 sin el bit 6
-L 0x50BA 50c3_y_50dd  0x50C3 y 0x50DD (DE y HL guardados)
 C 0x50BA se guardan
 C 0x50BC 0x50C3
 C 0x50BF HL
@@ -1309,6 +1308,7 @@ C 0x54C9 BC
 C 0x54CA + 1
 C 0x54CB quedan
 C 0x54CD vuelve
+L 0x50BA llama_50c3_50dd  0x50C3 y 0x50DD (DE y HL guardados)
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x4051 A = el valor (pon_variable)
 C 0x4052 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)

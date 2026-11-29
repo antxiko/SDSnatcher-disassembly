@@ -2502,7 +2502,7 @@ L_5099:
 	and 0deh		;5099
 	jr z,L_50C3		;509b
 	and 0c0h		;509d
-	jr z,50c3_y_50dd		;509f
+	jr z,llama_50c3_50dd		;509f
 	rlca			;50a1
 	rlca			;50a2
 	and 003h		;50a3
@@ -2514,7 +2514,7 @@ L_5099:
 	ld a,(0d681h)		;50b2   ; A = 0xD681 tc_d680+1 (trabajo del combate (un sitio o un puntero))
 	and 0fch		;50b5   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	jp 00f0ch		;50b7   ; -> motor copia_hmmm_nucleo
-50c3_y_50dd:		; 0x50C3 y 0x50DD (DE y HL guardados)
+llama_50c3_50dd:		; 0x50C3 y 0x50DD (DE y HL guardados)
 	push de			;50ba   ; se guardan
 	push hl			;50bb
 	call L_50C3		;50bc   ; 0x50C3
