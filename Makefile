@@ -50,9 +50,10 @@ verify: listado
 	@echo "OK: los $(words $(MODULOS)) modulos reensamblan byte a byte"
 	@$(PY) tools/rehace.py
 
-# los argumentos de las llamadas a la biblioteca (src/argumentos.txt) y los accesos a variables con nombre
+# los bloques de datos de las salas y de las tablas de enemigos (tools/formatos.py), los argumentos de las llamadas a la biblioteca (src/argumentos.txt) y los accesos a variables con nombre
 # (src/variables.txt) a las notas, y los listados otra vez
 notas:
+	$(PY) tools/formatos.py notas
 	$(PY) tools/argumentos.py
 	$(PY) tools/vdp_notas.py
 	$(PY) tools/variables.py

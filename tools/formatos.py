@@ -189,7 +189,8 @@ def salas():
     r = []
     for n in (1, 2, 3):
         for k, (fl, sec, c, dest, z, _) in sorted(f.items()):
-            if dest != 0xAE00 or not duen[n][sec].startswith("fichero %02X" % k):
+            if dest != 0xAE00 or not (duen[n][sec].startswith("fichero %02X" % k) or
+                                      duen[n][sec] == "modulo " + nombre_sala(n, k)):
                 continue
             b = ds[n][sec * 512:(sec + c) * 512]
             if w16(b, 2) == 0xB400:
@@ -213,6 +214,101 @@ def sala_rutinas(b):
     return w16(b, 0x14), t, rut
 
 
+# las palabras de la cabecera de la sala: (desplazamiento, nombre, que es y quien lo lee, bytes por elemento)
+CABECERA_SALA = [
+    (0x00, "partes", "las partes de la sala: modo y limites (partida 0x99B4 parte_prepara)", 5),
+    (0x02, "actores", "la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; "
+                      "0xB400-0xB7FF va en la partida guardada (partidas 0xD12B)", 12),
+    (0x04, "cambios_fijos", "los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473)", 6),
+    (0x06, "salidas", "las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira)", 10),
+    (0x08, "cambios", "los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada)", 6),
+    (0x0A, "zonas", "las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira)", 6),
+    (0x0C, "guiones", "la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor "
+                      "(partida 0x9AC6 guion_llama, 0x9ADA guion_actor)", 2),
+    (0x0E, "tramos", "los tramos: 4 bytes (fila desde, hasta, columna desde, hasta; partida 0x955F tramo_busca)", 4),
+    (0x10, "cuadros", "los cuadros: palabras a sus piezas (partida 0x9CE8 cuadro_de)", 2),
+    (0x12, "clases", "las clases de actor: 6 bytes (partida 0x8FB7 clase)", 6),
+    (0x14, "rutina", "la rutina de la sala (partida 0xA4B5: jp (hl))", 0),
+    (0x16, "paletas", "las paletas de las partes: 8 bytes por parte (partida 0x9A59 parte_paleta)", 8),
+]
+
+
+def tabla_punteros(b, t, org=0xAE00):
+    """Las palabras de la tabla t que apuntan dentro del fichero y mas alla de la propia palabra (la tabla acaba donde
+    empieza lo primero que apunta)."""
+    fin, r, o = org + len(b), [], t
+    while o + 1 < fin and (not r or o < min(r)):
+        v = w16(b, o - org)
+        if not (o < v < fin):
+            break
+        r.append(v)
+        o += 2
+    return r
+
+
+def refs_de_codigo(asm, org, fin):
+    """{direccion: (donde, instruccion)} de las constantes de 16 bits del listado que caen en [org, fin)."""
+    import re
+    r = {}
+    for ln in open(asm, encoding="utf-8"):
+        mm = re.match(r"^\t((?:ld|call|jp|cp)\s[^;]*?\b0?([0-9a-f]{4})h[^;]*?)\s*;([0-9a-f]{4})", ln)
+        if mm:
+            a = int(mm.group(2), 16)
+            if org <= a < fin and not mm.group(1).startswith(("call", "jp")):
+                r.setdefault(a, (int(mm.group(3), 16), re.sub(r"\s+", " ", mm.group(1).strip())))
+    return r
+
+
+def sala_bloques(b, codigo=(), refs=None):
+    """Los bloques de una sala: {inicio: (nombre, descripcion)} desde la cabecera y sus tablas (los guiones y los
+    cuadros) y lo que nombra su codigo (refs, de refs_de_codigo), sin los tramos de codigo (codigo = [(desde,
+    hasta)] del trazado). Cada bloque llega hasta el siguiente."""
+    refs = refs or {}
+    org, fin = 0xAE00, 0xAE00 + len(b)
+    bl = {org: ("cabecera", "la cabecera de la sala: 12 palabras (CABECERA_SALA)"),
+          org + 0x18: ("modos", "los modos de las partes: 5 bytes por modo (partida 0x99E0 parte_modo, lista fija 0xAE18)")}
+
+    def pon(a, nombre, que):
+        if org <= a < fin and a not in bl and not any(x <= a < y for x, y in codigo):
+            bl[a] = (nombre, que)
+
+    for off, nombre, que, n in CABECERA_SALA:
+        a = w16(b, off)
+        if a and nombre != "rutina":
+            pon(a, nombre, que)
+    for off, nombre, prim in ((0x08, "cambio", 0), (0x04, "cambio_fijo", 1)):
+        # 6 bytes por cambio (partida 0x9764-0x976D): +0 la esquina, +2 la lista de cuadros (0x975A), +4 los datos
+        # (alto, ancho y alto x ancho bloques por cuadro: 0x9733, 0x9746); los cambios fijos llevan delante cuantos
+        t = w16(b, off)
+        if not (org <= t < fin):
+            continue
+        cuantos = b[t - org] if prim else None
+        o, i, tope = t + prim, 0, fin
+        while o + 6 <= tope and (cuantos is None or i < cuantos):
+            l2, d4 = w16(b, o + 2 - org), w16(b, o + 4 - org)
+            if not (o < l2 < fin and o < d4 < fin):
+                break
+            pon(l2, "%s_%d_lista" % (nombre, i + 1), "la lista de cuadros del %s %d (partida 0x975A)" % (nombre, i + 1))
+            pon(d4, "%s_%d_datos" % (nombre, i + 1), "alto, ancho y los cuadros (alto x ancho bloques cada uno) del "
+                "%s %d (partida 0x9733, 0x9746)" % (nombre, i + 1))
+            tope = min(tope, l2, d4)
+            o, i = o + 6, i + 1
+    g = w16(b, 0x0C)
+    pon(w16(b, g - org), "rutinas", "la tabla de rutinas de la sala (primera palabra de la lista de guiones)")
+    for i, v in enumerate(tabla_punteros(b, g + 2), 1):
+        pon(v, "guion_%d" % i, "el guion de actor %d (partida 0x9ADA guion_actor)" % i)
+    for a, (desde, ins) in sorted(refs.items()):
+        pon(a, "dato_%04X" % a, "lo nombra el codigo de la sala: %s en 0x%04X" % (ins, desde))
+    c = w16(b, 0x10)
+    if not any(x <= c < y for x, y in codigo):
+        for i, v in enumerate(tabla_punteros(b, c), 1):
+            pon(v, "cuadro_%d" % i, "las piezas del cuadro %d (partida 0x9CE8 cuadro_de)" % i)
+    for x, y in codigo:                 # detras de cada tramo de codigo empieza otro bloque (o el mismo de antes)
+        if y < fin and y not in bl:
+            bl[y] = ("suelto_%04X" % y, "detras del codigo y sin puntero que lo nombre")
+    return dict(sorted(bl.items()))
+
+
 def tablas_enemigos():
     """[(disco, fichero, sector, sectores, bytes, fichas)] de las tablas de enemigos (descompresor 6); fichas =
     [(numero, DE, BC, HL)] hasta el 0 (combate 0x8333)."""
@@ -222,7 +318,8 @@ def tablas_enemigos():
     r = []
     for n in (1, 2, 3):
         for k, (fl, sec, c, dest, z, _) in sorted(f.items()):
-            if z != 6 or not duen[n][sec].startswith("fichero %02X" % k):
+            if z != 6 or not (duen[n][sec].startswith("fichero %02X" % k) or
+                              duen[n][sec] == "modulo " + nombre_enemigos(n, k)):
                 continue
             b = ds[n][sec * 512:(sec + c) * 512]
             fichas, o = [], 0
@@ -250,25 +347,219 @@ def nombre_enemigos(n, k):
     return "enem_d%d_%02X" % (n, k)
 
 
+MARCA_NI = "# --- formatos.py notas: bloques de datos (no editar a mano) ---"
+MARCA_NF = "# --- fin de formatos.py notas ---"
+TAMANO = {nombre: n for off, nombre, que, n in CABECERA_SALA}
+
+
+def notas_sala(m, b):
+    """Las notas D de los bloques de datos de la sala m (bytes b): uno por bloque de sala_bloques(), sin el codigo."""
+    import json
+    raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    j = json.load(open(os.path.join(raiz, "work", m + ".trace.json")))
+    cod = [(x, y) for k, x, y in j["blocks"] if k == "c"]
+    fin = 0xAE00 + len(b)
+    refs = refs_de_codigo(os.path.join(raiz, "src", "sds_%s.asm" % m), 0xAE00, fin)
+    bl = sala_bloques(b, cod, refs)
+    tablas = {s + 3 for s, _ in j.get("tablas", [])}       # la tabla tras el call al despachador (la nombra mkasm)
+    ks = list(bl) + [fin]
+    out = []
+    for i, a in enumerate(ks[:-1]):
+        e = ks[i + 1]
+        for x, y in cod:
+            if a < x < e:
+                e = x
+        if e <= a or a in tablas:
+            continue
+        nombre, que = bl[a]
+        seg = b[a - 0xAE00:e - 0xAE00]
+        n = TAMANO.get(nombre) or (5 if nombre == "modos" else 0)
+        if nombre.endswith("_lista") and 0 in seg and seg.index(0) + 1 < len(seg):
+            k = seg.index(0) + 1                    # la lista acaba en su 0; lo de detras, aparte
+            out.append("D 0x%04X 0x%04X %s  %s; %d cuadros y el 0 final" % (a, a + k, nombre, que, k - 1))
+            a, seg = a + k, seg[k:]
+            nombre, que = "suelto_%04X" % a, "detras de una lista de cuadros y sin puntero que lo nombre"
+        if nombre.startswith("suelto") and any(seg) and ("lista de cuadros" in que or seg.startswith(bytes(b"" * 3))):
+            z = len(seg.rstrip(bytes(1)))
+            if 0 in seg[:z + 1] and z < len(seg):
+                z += 1                              # el 0 final de la ultima lista
+            k = seg[:z].count(0) + (1 if seg[z - 1] else 0)
+            if 0 in seg[:z]:
+                out.append("D 0x%04X 0x%04X listas_%04X  %d listas de cuadros mas (cada una hasta su 0) que ningun cambio "
+                           "de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas" % (a, a + z, a, k))
+            else:
+                out.append("D 0x%04X 0x%04X listas_%04X  el principio de una lista de cuadros de la biblioteca: el cambio "
+                           "de esta sala apunta a su cola, en 0x%04X" % (a, a + z, a, a + z))
+            a, seg = a + z, seg[z:]
+            if not seg:
+                continue
+        if nombre.startswith("suelto") and not any(seg):
+            nombre, que = "relleno_%04X" % a, "ceros hasta 0x%04X" % e
+        elif n and nombre not in ("guiones", "cuadros"):
+            r = len(seg) % n
+            que += "; %d bytes = %d x %d%s" % (len(seg), len(seg) // n, n,
+                                               " + 0xFF (el final)" if r == 1 and seg[-1] == 0xFF else
+                                               " + %d (%s)" % (r, seg[-r:].hex(" ")) if r else "")
+        out.append("D 0x%04X 0x%04X %s  %s" % (a, e, nombre if not nombre[-1].isdigit() or "_" in nombre
+                                                 else nombre, que))
+    return out
+
+
+LISTA_ENEMIGO = [
+    (0, "partes", "las partes: cuantas y 8 bytes cada una (combate 0x8224 enemigo_carga, 0x82DC parte_lee)"),
+    (1, "lista1", "la palabra 1 de su lista (combate 0x903D)"),
+    (2, "lista2", "la palabra 2 de su lista: su primer byte (combate 0x89C7 ficha_byte_2, 0x90B9)"),
+    (3, "lista3", "la palabra 3 de su lista: un byte por arma (combate 0x88D0)"),
+    (4, "lista4", "la palabra 4 de su lista: cuantos (nibble bajo) y 4 bytes cada uno, palabra y 2 mas "
+                  "(pagina1_d1 0x7FCA ficha_4)"),
+]
+DIBUJO = [
+    (0, "dib0", "la lista 0 del dibujo, hasta 0xFF (pagina1_d1 0x49AE)"),
+    (1, "dib1", "la lista 1 del dibujo, hasta 0xFF (pagina1_d1 0x499F)"),
+    (2, "dib2", "la tabla 2 del dibujo: una lista por +0B del enemigo (pagina1_d1 0x49D0)"),
+    (3, "dib3", "la tabla 3 del dibujo: una lista por +0C del enemigo - 1 (pagina1_d1 0x48FB, 0x49E5)"),
+    (4, "dib4", "la lista 4 del dibujo, hasta 0xFF (pagina1_d1 0x4A01)"),
+]
+
+
+def enemigos_bloques(b, fichas, codigo=(), refs=None):
+    """Los bloques de una tabla de enemigos: {inicio: (nombre, descripcion)}."""
+    org, fin = 0xAE00, 0xAE00 + len(b)
+    bl = {org: ("fichas", "las fichas: 7 bytes cada una (numero, DE = su lista, BC = sus sucesos, HL = su dibujo) "
+                          "hasta un 0 (combate 0x8333 ficha_enemigo); %d fichas" % len(fichas))}
+
+    def pon(a, nombre, que):
+        if org <= a < fin and a not in bl and not any(x <= a < y for x, y in codigo):
+            bl[a] = (nombre, que)
+
+    for num, de, bc, hl in fichas:
+        e = "e%02X_" % num
+        pon(de, e + "lista", "la lista del enemigo 0x%02X: 6 palabras (combate 0x8320 ficha_palabra); la 5 es una "
+                             "rutina (pagina1_d1 0x7FA4)" % num)
+        if org <= de < fin - 12:
+            for i, nombre, que in LISTA_ENEMIGO:
+                pon(w16(b, de - org + 2 * i), e + nombre, que)
+        if bc:
+            pon(bc, e + "sucesos", "los sucesos del enemigo 0x%02X: byte y rutina, 3 bytes cada uno, hasta 0xFF "
+                                   "(pagina1_d1 0x7F83 ficha_bc)" % num)
+        pon(hl, e + "dibujo", "el dibujo del enemigo 0x%02X: 5 palabras (a 0xD6A0), +0E y +0F banderas (pagina1_d1 "
+                              "0x4938, 0x4930), +10 el color (0xD685), desde +1C tablas de alto x ancho "
+                              "(0x4922 ficha_mas)" % num)
+        if org <= hl < fin - 10:
+            for i, nombre, que in DIBUJO:
+                v = w16(b, hl - org + 2 * i)
+                pon(v, e + nombre, que)
+                if i in (2, 3):
+                    for k, v2 in enumerate(tabla_punteros(b, v), 1):
+                        pon(v2, e + nombre + "_%d" % k, "la lista %d de la %s, hasta 0xFF" % (k, nombre))
+    for a, (desde, ins) in sorted((refs or {}).items()):
+        pon(a, "dato_%04X" % a, "lo nombra el codigo de la tabla: %s en 0x%04X" % (ins, desde))
+    for x, y in codigo:
+        if y < fin and y not in bl:
+            bl[y] = ("suelto_%04X" % y, "detras del codigo y sin puntero que lo nombre")
+    return dict(sorted(bl.items()))
+
+
+def notas_enemigos(m, b, fichas):
+    import json
+    raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    j = json.load(open(os.path.join(raiz, "work", m + ".trace.json")))
+    cod = [(x, y) for k, x, y in j["blocks"] if k == "c"]
+    fin = 0xAE00 + len(b)
+    refs = refs_de_codigo(os.path.join(raiz, "src", "sds_%s.asm" % m), 0xAE00, fin)
+    bl = enemigos_bloques(b, fichas, cod, refs)
+    tablas = {s + 3 for s, _ in j.get("tablas", [])}
+    ks, out = list(bl) + [fin], []
+    for i, a in enumerate(ks[:-1]):
+        e = ks[i + 1]
+        for x, y in cod:
+            if a < x < e:
+                e = x
+        if e <= a or a in tablas:
+            continue
+        nombre, que = bl[a]
+        seg = b[a - 0xAE00:e - 0xAE00]
+        if nombre.startswith("suelto") and not any(seg):
+            nombre, que = "relleno_%04X" % a, "ceros hasta 0x%04X" % e
+        elif nombre.startswith("suelto") and es_sucesos(b, a):
+            ev = sucesos(b, a)
+            k = 3 * len(ev) + 1
+            out.append("D 0x%04X 0x%04X sucesos_sin_ficha_%04X  una lista de sucesos (%s, hasta 0xFF) que ninguna ficha "
+                       "apunta (BC = 0 en todas): su rutina no la llama nadie" % (a, a + k, a, ", ".join(
+                           "%d -> 0x%04X" % x for x in ev)))
+            a, seg = a + k, seg[k:]
+            if not seg:
+                continue
+            nombre, que = "suelto_%04X" % a, "detras de una lista de sucesos y sin puntero que lo nombre"
+        out.append("D 0x%04X 0x%04X %s  %s" % (a, e, nombre, que))
+    return out
+
+
+def es_sucesos(b, a):
+    """Si en a hay una lista de sucesos (byte, direccion dentro de la tabla) hasta 0xFF."""
+    o, n = a - 0xAE00, 0
+    while o < len(b) and b[o] != 0xFF:
+        if o + 3 > len(b) or not 0xAE00 <= w16(b, o + 1) < 0xAE00 + len(b):
+            return False
+        o, n = o + 3, n + 1
+    return n > 0 and o < len(b)
+
+
+def notas():
+    """Escribe las notas D de todas las salas en src/<modulo>.notes (seccion propia al principio)."""
+    raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+    for n, k, sec, c, b in salas():
+        m = nombre_sala(n, k)
+        ls = notas_sala(m, b)
+        escribe_seccion(os.path.join(raiz, m + ".notes"), ls, MARCA_NI, MARCA_NF)
+        print("%-12s %3d bloques" % (m, len(ls)))
+    for n, k, sec, c, b, fichas in tablas_enemigos():
+        m = nombre_enemigos(n, k)
+        ls = notas_enemigos(m, b, fichas)
+        escribe_seccion(os.path.join(raiz, m + ".notes"), ls, MARCA_NI, MARCA_NF)
+        print("%-12s %3d bloques" % (m, len(ls)))
+
+
+MARCA_EI = "# --- formatos.py entradas: generado (no editar a mano) ---"
+MARCA_EF = "# --- fin de formatos.py entradas ---"
+
+
+def escribe_seccion(p, lineas, mi, mf):
+    """Pone las lineas entre las marcas mi/mf de p (al principio la primera vez) sin tocar lo demas."""
+    txt = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+    if mi in txt:
+        txt = txt[:txt.index(mi)] + txt[txt.index(mf) + len(mf):].lstrip("\n")
+    sec = mi + "\n" + "\n".join(lineas) + "\n" + mf + "\n"
+    open(p, "w", encoding="utf-8", newline="\n").write(sec + txt)
+
+
 def entradas():
-    """Escribe src/<modulo>.entries de las salas y de las tablas de enemigos con codigo (lo de a mano va aparte, en
-    src/<modulo>.entries.mano si hiciera falta)."""
+    """Las entradas de codigo de las salas y de las tablas de enemigos con codigo, en una seccion de
+    src/<modulo>.entries (lo demas del fichero, a mano o de tools/tablas_call.py, se queda)."""
     raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
     for n, k, sec, c, b in salas():
         r14, t, rut = sala_rutinas(b)
-        with open(os.path.join(raiz, nombre_sala(n, k) + ".entries"), "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("# generado por tools/formatos.py entradas: la rutina de 0xAE14 y la tabla de rutinas 0x%04X\n" % t)
-            fh.write("0x%04X   # 0xAE14 (partida 0xA4B5)\n" % r14)
-            for i, v in enumerate(rut):
-                fh.write("0x%04X   # rutina %d de la tabla 0x%04X (partida 0x9AC6)\n" % (v, i, t))
+        ls = ["0x%04X   # 0xAE14 (partida 0xA4B5)" % r14]
+        ls += ["0x%04X   # rutina %d de la tabla 0x%04X (partida 0x9AC6)" % (v, i, t) for i, v in enumerate(rut)]
+        escribe_seccion(os.path.join(raiz, nombre_sala(n, k) + ".entries"), ls, MARCA_EI, MARCA_EF)
     for n, k, sec, c, b, fichas in tablas_enemigos():
-        ls = [(num, bc, s) for num, de, bc, hl in fichas if bc for s in sucesos(b, bc)]
-        if not ls:
-            continue
-        with open(os.path.join(raiz, nombre_enemigos(n, k) + ".entries"), "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("# generado por tools/formatos.py entradas: los sucesos de las fichas (pagina1_d1 0x7F83)\n")
-            for num, bc, (ev, a) in ls:
-                fh.write("0x%04X   # enemigo 0x%02X, suceso %d (lista 0x%04X)\n" % (a, num, ev, bc))
+        ls = ["0x%04X   # enemigo 0x%02X, suceso %d (lista 0x%04X, pagina1_d1 0x7F83)" % (a, num, ev, bc)
+              for num, de, bc, hl in fichas if bc for ev, a in sucesos(b, bc)]
+        for num, de, bc, hl in fichas:            # la palabra 5 de la lista DE: una rutina (pagina1_d1 0x7FA4 ficha_5)
+            if 0xAE00 <= de < 0xAE00 + len(b) - 12:
+                r5 = w16(b, de - 0xAE00 + 10)
+                if 0xAE00 <= r5 < 0xAE00 + len(b):
+                    ls.append("0x%04X   # enemigo 0x%02X, palabra 5 de su lista (pagina1_d1 0x7FA4 ficha_5: jp (hl))" % (r5, num))
+                w4 = w16(b, de - 0xAE00 + 8)           # palabra 4: cuantas (nibble bajo) y (mascara, rutina)
+                if 0xAE00 <= w4 < 0xAE00 + len(b):
+                    o = w4 - 0xAE00
+                    for i in range(b[o] & 15):
+                        r = w16(b, o + 3 + 4 * i)
+                        if 0xAE00 <= r < 0xAE00 + len(b):
+                            ls.append("0x%04X   # enemigo 0x%02X, rutina %d de la palabra 4 (mascara de partes; "
+                                      "pagina1_d1 0x7FCA, combate 0x801C: jp (hl))" % (r, num, i))
+        if ls:
+            escribe_seccion(os.path.join(raiz, nombre_enemigos(n, k) + ".entries"), ls, MARCA_EI, MARCA_EF)
 
 
 def resumen():
@@ -304,13 +595,15 @@ if __name__ == "__main__":
         png(sys.argv[2])
     elif len(sys.argv) > 1 and sys.argv[1] == "entradas":
         entradas()
+    elif len(sys.argv) > 1 and sys.argv[1] == "notas":
+        notas()
     elif len(sys.argv) > 1 and sys.argv[1] == "modulos":
         for n, k, sec, c, b in salas():
             m = nombre_sala(n, k)
             print('    "%s": (%d, 0x%03X, %d, 0xAE00, "%s", "fichero 0x%02X del disco %d: sala (destino 0xAE00, banderas 0x40)"),'
                   % (m, n, sec, c, m, k, n))
         for n, k, sec, c, b, fichas in tablas_enemigos():
-            if any(x[2] for x in fichas):
+            if fichas:                            # todas: la palabra 5 de cada ficha es una rutina
                 m = nombre_enemigos(n, k)
                 print('    "%s": (%d, 0x%03X, %d, 0xAE00, "%s", "fichero 0x%02X del disco %d: tabla de enemigos con codigo '
                       '(descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),' % (m, n, sec, c, m, k, n))

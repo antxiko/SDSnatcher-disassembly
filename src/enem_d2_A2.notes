@@ -1,0 +1,55 @@
+# --- formatos.py notas: bloques de datos (no editar a mano) ---
+D 0xAE00 0xAE1D fichas  las fichas: 7 bytes cada una (numero, DE = su lista, BC = sus sucesos, HL = su dibujo) hasta un 0 (combate 0x8333 ficha_enemigo); 4 fichas
+D 0xAE1D 0xAE29 e10_lista  la lista del enemigo 0x10: 6 palabras (combate 0x8320 ficha_palabra); la 5 es una rutina (pagina1_d1 0x7FA4)
+D 0xAE29 0xAE92 e10_partes  las partes: cuantas y 8 bytes cada una (combate 0x8224 enemigo_carga, 0x82DC parte_lee)
+D 0xAE92 0xAE97 e10_lista1  la palabra 1 de su lista (combate 0x903D)
+D 0xAE97 0xAE98 e10_lista2  la palabra 2 de su lista: su primer byte (combate 0x89C7 ficha_byte_2, 0x90B9)
+D 0xAE98 0xAE9B e10_lista3  la palabra 3 de su lista: un byte por arma (combate 0x88D0)
+D 0xAE9B 0xAEA0 e10_lista4  la palabra 4 de su lista: cuantos (nibble bajo) y 4 bytes cada uno, palabra y 2 mas (pagina1_d1 0x7FCA ficha_4)
+D 0xAEA2 0xAEAE e11_lista  la lista del enemigo 0x11: 6 palabras (combate 0x8320 ficha_palabra); la 5 es una rutina (pagina1_d1 0x7FA4)
+D 0xAEAE 0xAEF7 e11_partes  las partes: cuantas y 8 bytes cada una (combate 0x8224 enemigo_carga, 0x82DC parte_lee)
+D 0xAEF7 0xAEFC e11_lista1  la palabra 1 de su lista (combate 0x903D)
+D 0xAEFC 0xAEFD e11_lista2  la palabra 2 de su lista: su primer byte (combate 0x89C7 ficha_byte_2, 0x90B9)
+D 0xAEFD 0xAF00 e11_lista3  la palabra 3 de su lista: un byte por arma (combate 0x88D0)
+D 0xAF00 0xAF05 e11_lista4  la palabra 4 de su lista: cuantos (nibble bajo) y 4 bytes cada uno, palabra y 2 mas (pagina1_d1 0x7FCA ficha_4)
+D 0xAF07 0xAF13 e14_lista  la lista del enemigo 0x14: 6 palabras (combate 0x8320 ficha_palabra); la 5 es una rutina (pagina1_d1 0x7FA4)
+D 0xAF13 0xAF4C e14_partes  las partes: cuantas y 8 bytes cada una (combate 0x8224 enemigo_carga, 0x82DC parte_lee)
+D 0xAF4C 0xAF51 e14_lista1  la palabra 1 de su lista (combate 0x903D)
+D 0xAF51 0xAF52 e14_lista2  la palabra 2 de su lista: su primer byte (combate 0x89C7 ficha_byte_2, 0x90B9)
+D 0xAF52 0xAF55 e14_lista3  la palabra 3 de su lista: un byte por arma (combate 0x88D0)
+D 0xAF55 0xAF5A e14_lista4  la palabra 4 de su lista: cuantos (nibble bajo) y 4 bytes cada uno, palabra y 2 mas (pagina1_d1 0x7FCA ficha_4)
+D 0xAF5C 0xAF68 e15_lista  la lista del enemigo 0x15: 6 palabras (combate 0x8320 ficha_palabra); la 5 es una rutina (pagina1_d1 0x7FA4)
+D 0xAF68 0xAFB1 e15_partes  las partes: cuantas y 8 bytes cada una (combate 0x8224 enemigo_carga, 0x82DC parte_lee)
+D 0xAFB1 0xAFB6 e15_lista1  la palabra 1 de su lista (combate 0x903D)
+D 0xAFB6 0xAFB7 e15_lista2  la palabra 2 de su lista: su primer byte (combate 0x89C7 ficha_byte_2, 0x90B9)
+D 0xAFB7 0xAFBA e15_lista3  la palabra 3 de su lista: un byte por arma (combate 0x88D0)
+D 0xAFBA 0xAFBF e15_lista4  la palabra 4 de su lista: cuantos (nibble bajo) y 4 bytes cada uno, palabra y 2 mas (pagina1_d1 0x7FCA ficha_4)
+D 0xAFC1 0xB019 e10_dibujo  el dibujo del enemigo 0x10: 5 palabras (a 0xD6A0), +0E y +0F banderas (pagina1_d1 0x4938, 0x4930), +10 el color (0xD685), desde +1C tablas de alto x ancho (0x4922 ficha_mas)
+D 0xB019 0xB071 e10_dib0  la lista 0 del dibujo, hasta 0xFF (pagina1_d1 0x49AE)
+D 0xB071 0xB0C9 e10_dib1  la lista 1 del dibujo, hasta 0xFF (pagina1_d1 0x499F)
+D 0xB0C9 0xB145 e10_dib2  la tabla 2 del dibujo: una lista por +0B del enemigo (pagina1_d1 0x49D0)
+D 0xB145 0xB157 e10_dib3  la tabla 3 del dibujo: una lista por +0C del enemigo - 1 (pagina1_d1 0x48FB, 0x49E5)
+D 0xB157 0xB193 e11_dibujo  el dibujo del enemigo 0x11: 5 palabras (a 0xD6A0), +0E y +0F banderas (pagina1_d1 0x4938, 0x4930), +10 el color (0xD685), desde +1C tablas de alto x ancho (0x4922 ficha_mas)
+D 0xB193 0xB1D3 e11_dib0  la lista 0 del dibujo, hasta 0xFF (pagina1_d1 0x49AE)
+D 0xB1D3 0xB213 e11_dib1  la lista 1 del dibujo, hasta 0xFF (pagina1_d1 0x499F)
+D 0xB213 0xB291 e11_dib2  la tabla 2 del dibujo: una lista por +0B del enemigo (pagina1_d1 0x49D0)
+D 0xB291 0xB29F e11_dib3  la tabla 3 del dibujo: una lista por +0C del enemigo - 1 (pagina1_d1 0x48FB, 0x49E5)
+D 0xB29F 0xB2D9 e14_dibujo  el dibujo del enemigo 0x14: 5 palabras (a 0xD6A0), +0E y +0F banderas (pagina1_d1 0x4938, 0x4930), +10 el color (0xD685), desde +1C tablas de alto x ancho (0x4922 ficha_mas)
+D 0xB2D9 0xB30D e14_dib0  la lista 0 del dibujo, hasta 0xFF (pagina1_d1 0x49AE)
+D 0xB30D 0xB341 e14_dib1  la lista 1 del dibujo, hasta 0xFF (pagina1_d1 0x499F)
+D 0xB341 0xB35A e14_dib2  la tabla 2 del dibujo: una lista por +0B del enemigo (pagina1_d1 0x49D0)
+D 0xB35A 0xB368 e14_dib3  la tabla 3 del dibujo: una lista por +0C del enemigo - 1 (pagina1_d1 0x48FB, 0x49E5)
+D 0xB368 0xB3A8 e15_dibujo  el dibujo del enemigo 0x15: 5 palabras (a 0xD6A0), +0E y +0F banderas (pagina1_d1 0x4938, 0x4930), +10 el color (0xD685), desde +1C tablas de alto x ancho (0x4922 ficha_mas)
+D 0xB3A8 0xB3E8 e15_dib0  la lista 0 del dibujo, hasta 0xFF (pagina1_d1 0x49AE)
+D 0xB3E8 0xB428 e15_dib1  la lista 1 del dibujo, hasta 0xFF (pagina1_d1 0x499F)
+D 0xB428 0xB485 e15_dib2  la tabla 2 del dibujo: una lista por +0B del enemigo (pagina1_d1 0x49D0)
+D 0xB485 0xB48D e15_dib3  la tabla 3 del dibujo: una lista por +0C del enemigo - 1 (pagina1_d1 0x48FB, 0x49E5)
+D 0xB48D 0xB493 e15_dib3_1  la lista 1 de la dib3, hasta 0xFF
+D 0xB493 0xB499 e15_dib3_2  la lista 2 de la dib3, hasta 0xFF
+D 0xB499 0xB49F e15_dib3_3  la lista 3 de la dib3, hasta 0xFF
+D 0xB49F 0xB4A5 e15_dib3_4  la lista 4 de la dib3, hasta 0xFF
+D 0xB4A5 0xB600 e15_dib4  la lista 4 del dibujo, hasta 0xFF (pagina1_d1 0x4A01)
+# --- fin de formatos.py notas ---
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+
+# --- fin de tablas_notas.py ---

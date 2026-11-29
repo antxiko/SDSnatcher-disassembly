@@ -23,16 +23,30 @@ MARCA_F = "# --- fin de tablas_call.py ---"
 DESPACHADOR = {"titulo": 0x0333, "final_a": 0x0333, "final_b": 0x0333}
 
 
+# despachadores propios de un modulo, con la misma forma (pop hl / add a,a / HL + A / jp a la palabra)
+PROPIOS = {"sala_d3_62": [0xB1C6]}        # 0xB1C6: pop hl / add a,a / call 0xB1B0 (HL + A) / jp (hl)
+
+
 def despachador(m):
     if m in DESPACHADOR:
         return DESPACHADOR[m]
-    return 0x09FF if MODULOS[m][4] in ("juego", "combate", None) else None
+    g = MODULOS[m][4]
+    return 0x09FF if g in ("juego", "combate", None) or g.startswith(("sala_", "enem_")) else None
+
+
+def despachadores(m):
+    d = despachador(m)
+    return ([d] if d is not None else []) + PROPIOS.get(m, [])
 
 
 def sitios(m):
-    d = despachador(m)
-    if d is None:
-        return []
+    out = []
+    for d in despachadores(m):
+        out += sitios_de(m, d)
+    return sorted(out)
+
+
+def sitios_de(m, d):
     b, org = bytes_de(m), MODULOS[m][3]
     fin = org + largo(m)
     out = []
@@ -64,8 +78,7 @@ def main():
             txt = txt[:txt.index(MARCA_I)].rstrip("\n") + "\n"
         # los !tabla_n escritos a mano mandan
         a_mano = {int(l.split()[1], 0) for l in txt.splitlines() if l.lower().startswith("!tabla_n")}
-        d = despachador(m)
-        lineas = ["!tabla 0x%04X" % d] + ["!tabla_n 0x%04X %d" % (s, n) for s, n in ss if s not in a_mano]
+        lineas = ["!tabla 0x%04X" % d for d in despachadores(m)] + ["!tabla_n 0x%04X %d" % (s, n) for s, n in ss if s not in a_mano]
         open(p, "w", encoding="utf-8", newline="\n").write(
             txt.rstrip("\n") + "\n" + MARCA_I + "\n" + "\n".join(lineas) + "\n" + MARCA_F + "\n")
         print("%-11s %3d tablas" % (m, len(ss)))

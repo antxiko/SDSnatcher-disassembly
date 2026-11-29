@@ -9,25 +9,42 @@
 	org 0x08000
 
 
-; ----------------------------------------------------------------------
-; DATOS sin_trazar_8000: 34 bytes de codigo que el trazado no alcanza: srl a
-;   x3, dec a, ld b,a, pop de, pop hl, add hl,hl (djnz), ... y un jp (hl) al
-;   final
-;   0x8000..0x8022  (34 bytes)
+; ======================================================================
+; CODIGO 0x8000..0x8112  (274 bytes)
+; ======================================================================
+
+
 
 ; ----------------------------------------------------------------------
 ; =====  El combate (pagina 2): el titulo lo aparca en la VRAM y el motor 0x1024 lo cambia por la partida al entrar en combate  =====
 ; ----------------------------------------------------------------------
-DATA_sin_trazar_8000:
-	defb 0cbh,03fh,0cbh,03fh,0cbh,03fh,03dh,047h,0d1h,0e1h,029h,010h,0fdh,0d0h,049h,0ddh	; 8000  .?.?.?=G..)...I.
-	defb 0e5h,0fdh,0e5h,0cdh,01ch,080h,0fdh,0e1h,0ddh,0e1h,049h,0c9h,0ebh,05eh,023h,056h	; 8010  ..........I..^#V
-	defb 0ebh,0e9h	; 8020
-
-; ======================================================================
-; CODIGO 0x8022..0x8112  (240 bytes)
-; ======================================================================
-
-
+parte_de_ix_sigue:		; Sigue pagina1_d1 0x7FEB parte_de_ix (cae de 0x7FFF): las partes empiezan en IY + 0x40, asi que (IX - IY) / 32 - 1 = la parte + 1; la mascara (la palabra de la entrada) se corre esas veces: el bit 15 es la parte 0; si sale puesto, salta a la rutina de la entrada (0x801C)
+	srl a		;8000   ; / 8 (con el / 4 de 0x7FF7: / 32, una parte)...
+	srl a		;8002
+	srl a		;8004
+	dec a			;8006   ; - 1: la parte + 1
+	ld b,a			;8007   ; B = la parte + 1
+	pop de			;8008   ; DE = el sitio de la rutina en la entrada
+	pop hl			;8009   ; HL = la mascara de partes
+L_800A:
+	add hl,hl			;800a   ; un bit a la izquierda por parte...
+	djnz L_800A		;800b   ; ...B veces: el bit de la parte sale al acarreo
+	ret nc			;800d   ; sin el bit de la parte: nada
+	ld c,c			;800e   ; ld c,c: marca de depuracion (no hace nada)
+	push ix		;800f
+	push iy		;8011
+	call salta_a_palabra		;8013   ; la rutina de la entrada
+	pop iy		;8016
+	pop ix		;8018
+	ld c,c			;801a   ; ld c,c: marca de depuracion
+	ret			;801b   ; vuelve
+salta_a_palabra:		; HL = la palabra que hay en (DE) y salta alli
+	ex de,hl			;801c
+	ld e,(hl)			;801d
+	inc hl			;801e   ; la palabra...
+	ld d,(hl)			;801f
+	ex de,hl			;8020
+	jp (hl)			;8021   ; ...y se salta
 gemelo_pon:		; Con dos enemigos iguales (0xC766): la x (0x8059), 0x57DD, el segundo copia al primero (0x80BE), 8 de separacion (0x8066 y 0x80D5) y 0x57DD
 	ld a,(0c766h)		;8022   ; dos iguales?
 	or a			;8025   ; 0?
@@ -4966,7 +4983,7 @@ DATA_funciones:
 ;   primera)
 ;   0x98aa..0x98b0  (6 bytes)
 DATA_funciones_mas:
-	defw 09a10h,08000h,08000h	; 98aa  -> 0x9a10 DATA_sin_trazar_8000 DATA_sin_trazar_8000
+	defw 09a10h,08000h,08000h	; 98aa  -> 0x9a10 parte_de_ix_sigue parte_de_ix_sigue
 
 ; ----------------------------------------------------------------------
 ; DATOS curvas: Los puntos de las 16 curvas (palabras x, y): por ejemplo la 0

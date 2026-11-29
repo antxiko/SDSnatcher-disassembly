@@ -1,2 +1,6 @@
-# generado por tools/formatos.py entradas: la rutina de 0xAE14 y la tabla de rutinas 0xAFA7
+# --- formatos.py entradas: generado (no editar a mano) ---
 0xAFE1   # 0xAE14 (partida 0xA4B5)
+# --- fin de formatos.py entradas ---
+# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
+!tabla 0x09FF
+# --- fin de tablas_call.py ---

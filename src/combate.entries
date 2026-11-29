@@ -1,5 +1,7 @@
 # el combate: lo llaman pagina1_d1 (0x8000-0xADFF con el combate en la pagina 2); las entradas salen del cruce
 # rutinas del combate con el argumento detras del call (pop hl / ld c,(hl) / inc hl / push hl; 0x9475: una palabra)
+0x8000   # sigue de pagina1_d1 0x7FEB parte_de_ix, que cae de 0x7FFF a 0x8000 (el combate en la pagina 2)
+0x801C   # call 0x801C de 0x8013: HL = la palabra de (HL) y jp (hl)
 !skip 0x95A3 1
 !skip 0x95AF 1
 !skip 0x95BF 1

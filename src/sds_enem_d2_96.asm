@@ -10,57 +10,251 @@
 
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xae00..0xb10b  (779 bytes)
-DATA_AE00:
-	defb 029h,00fh,0aeh,007h,0b1h,0e9h,0aeh,033h,084h,0aeh,000h,000h,00ah,0b0h,000h,01bh	; ae00  )......3........
-	defb 0aeh,074h,0aeh,079h,0aeh,07ah,0aeh,07dh,0aeh,082h,0aeh,00bh,000h,000h,000h,00fh	; ae10  .t.y.z.}........
-	defb 009h,080h,000h,000h,000h,000h,000h,000h,009h,080h,000h,000h,011h,000h,000h,000h	; ae20  ................
-	defb 000h,080h,000h,000h,011h,000h,000h,000h,000h,080h,000h,000h,000h,000h,000h,000h	; ae30  ................
-	defb 004h,080h,000h,000h,000h,000h,000h,000h,004h,080h,000h,000h,000h,000h,011h,000h	; ae40  ................
-	defb 00dh,080h,000h,000h,000h,018h,000h,000h,000h,055h,000h,000h,000h,000h,000h,000h	; ae50  .........U......
-	defb 00dh,080h,000h,000h,000h,018h,000h,000h,000h,055h,000h,000h,000h,000h,000h,000h	; ae60  .........U......
-	defb 024h,000h,000h,000h,00dh,010h,00ch,00eh,01ch,018h,0ffh,0ffh,0ffh,001h,000h,000h	; ae70  $...............
-	defb 083h,0aeh,0c9h,0c9h,090h,0aeh,0d9h,0aeh,0deh,0aeh,0dfh,0aeh,0e2h,0aeh,0e7h,0aeh	; ae80  ................
+; DATOS fichas: las fichas: 7 bytes cada una (numero, DE = su lista, BC = sus
+;   sucesos, HL = su dibujo) hasta un 0 (combate 0x8333 ficha_enemigo); 2
+;   fichas
+;   0xae00..0xae0f  (15 bytes)
+DATA_fichas:
+	defb 029h,00fh,0aeh,007h,0b1h,0e9h,0aeh,033h,084h,0aeh,000h,000h,00ah,0b0h,000h	; ae00  )......3.......
+
+; ----------------------------------------------------------------------
+; DATOS e29_lista: la lista del enemigo 0x29: 6 palabras (combate 0x8320
+;   ficha_palabra); la 5 es una rutina (pagina1_d1 0x7FA4)
+;   0xae0f..0xae1b  (12 bytes)
+DATA_e29_lista:
+	defb 01bh,0aeh,074h,0aeh,079h,0aeh,07ah,0aeh,07dh,0aeh,082h,0aeh	; ae0f  ..t.y.z.}...
+
+; ----------------------------------------------------------------------
+; DATOS e29_partes: las partes: cuantas y 8 bytes cada una (combate 0x8224
+;   enemigo_carga, 0x82DC parte_lee)
+;   0xae1b..0xae74  (89 bytes)
+DATA_e29_partes:
+	defb 00bh,000h,000h,000h,00fh,009h,080h,000h,000h,000h,000h,000h,000h,009h,080h,000h	; ae1b  ................
+	defb 000h,011h,000h,000h,000h,000h,080h,000h,000h,011h,000h,000h,000h,000h,080h,000h	; ae2b  ................
+	defb 000h,000h,000h,000h,000h,004h,080h,000h,000h,000h,000h,000h,000h,004h,080h,000h	; ae3b  ................
+	defb 000h,000h,000h,011h,000h,00dh,080h,000h,000h,000h,018h,000h,000h,000h,055h,000h	; ae4b  ..............U.
+	defb 000h,000h,000h,000h,000h,00dh,080h,000h,000h,000h,018h,000h,000h,000h,055h,000h	; ae5b  ..............U.
+	defb 000h,000h,000h,000h,000h,024h,000h,000h,000h	; ae6b  .....$...
+
+; ----------------------------------------------------------------------
+; DATOS e29_lista1: la palabra 1 de su lista (combate 0x903D)
+;   0xae74..0xae79  (5 bytes)
+DATA_e29_lista1:
+	defb 00dh,010h,00ch,00eh,01ch	; ae74
+
+; ----------------------------------------------------------------------
+; DATOS e29_lista2: la palabra 2 de su lista: su primer byte (combate 0x89C7
+;   ficha_byte_2, 0x90B9)
+;   0xae79..0xae7a  (1 bytes)
+DATA_e29_lista2:
+	defb 018h	; ae79
+
+; ----------------------------------------------------------------------
+; DATOS e29_lista3: la palabra 3 de su lista: un byte por arma (combate
+;   0x88D0)
+;   0xae7a..0xae7d  (3 bytes)
+DATA_e29_lista3:
+	defb 0ffh,0ffh,0ffh	; ae7a
+
+; ----------------------------------------------------------------------
+; DATOS e29_lista4: la palabra 4 de su lista: cuantos (nibble bajo) y 4 bytes
+;   cada uno, palabra y 2 mas (pagina1_d1 0x7FCA ficha_4)
+;   0xae7d..0xae82  (5 bytes)
+DATA_e29_lista4:
+	defb 001h,000h,000h,083h,0aeh	; ae7d
+
+; ======================================================================
+; CODIGO 0xae82..0xae84  (2 bytes)
+; ======================================================================
+
+
+L_AE82:
+	ret			;ae82
+L_AE83:
+	ret			;ae83
+
+; ----------------------------------------------------------------------
+; DATOS e33_lista: la lista del enemigo 0x33: 6 palabras (combate 0x8320
+;   ficha_palabra); la 5 es una rutina (pagina1_d1 0x7FA4)
+;   0xae84..0xae90  (12 bytes)
+DATA_e33_lista:
+	defb 090h,0aeh,0d9h,0aeh,0deh,0aeh,0dfh,0aeh,0e2h,0aeh,0e7h,0aeh	; ae84  ............
+
+; ----------------------------------------------------------------------
+; DATOS e33_partes: las partes: cuantas y 8 bytes cada una (combate 0x8224
+;   enemigo_carga, 0x82DC parte_lee)
+;   0xae90..0xaed9  (73 bytes)
+DATA_e33_partes:
 	defb 009h,000h,000h,000h,01eh,019h,079h,000h,000h,000h,000h,000h,000h,019h,079h,000h	; ae90  ......y.......y.
 	defb 000h,021h,000h,000h,000h,008h,079h,000h,000h,021h,000h,000h,000h,008h,079h,000h	; aea0  .!....y..!....y.
 	defb 000h,000h,000h,000h,000h,008h,079h,000h,000h,000h,000h,02ah,000h,008h,079h,000h	; aeb0  ......y....*..y.
 	defb 000h,000h,000h,000h,000h,000h,079h,000h,000h,000h,016h,000h,000h,000h,050h,000h	; aec0  ......y.......P.
-	defb 000h,000h,016h,000h,000h,000h,050h,000h,000h,00dh,00eh,00fh,00eh,01bh,017h,0ffh	; aed0  ......P.........
-	defb 0ffh,080h,001h,000h,000h,0e8h,0aeh,0c9h,0c9h,041h,0afh,095h,0afh,0e9h,0afh,0ech	; aee0  .........A......
-	defb 0afh,0f8h,0afh,0f9h,0afh,006h,005h,007h,000h,001h,000h,000h,00ah,007h,002h,000h	; aef0  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,001h,002h,000h,000h,000h,001h,002h,000h,000h	; af00  ................
-	defb 000h,003h,004h,005h,006h,006h,007h,007h,005h,000h,008h,009h,00ah,000h,000h,008h	; af10  ................
-	defb 000h,00ah,000h,000h,001h,001h,002h,000h,000h,001h,001h,002h,002h,000h,003h,003h	; af20  ................
-	defb 004h,005h,006h,006h,007h,007h,005h,000h,008h,009h,00ah,000h,000h,008h,000h,00ah	; af30  ................
-	defb 000h,000h,000h,000h,08dh,000h,000h,001h,002h,000h,005h,000h,00bh,006h,007h,00ch	; af40  ................
-	defb 00dh,000h,000h,003h,004h,008h,009h,00eh,00fh,00ah,000h,010h,000h,000h,011h,000h	; af50  ................
-	defb 018h,012h,013h,019h,01ah,014h,015h,01bh,01ch,016h,017h,01dh,01eh,027h,028h,031h	; af60  .............'(1
-	defb 000h,01fh,020h,029h,02ah,021h,022h,02bh,02ch,023h,024h,02dh,02eh,025h,026h,02fh	; af70  .. )*!"+,#$-.%&/
-	defb 030h,000h,032h,037h,038h,03dh,03eh,043h,044h,033h,034h,039h,03ah,035h,036h,03bh	; af80  0.278=>CD349:56.
-	defb 03ch,041h,042h,000h,000h,000h,000h,000h,000h,000h,000h,050h,051h,000h,054h,000h	; af90  <AB........PQ.T.
-	defb 05ah,055h,056h,05bh,05ch,000h,000h,052h,053h,057h,058h,05dh,05eh,059h,000h,05fh	; afa0  ZUV[\..RSWX]^Y._
-	defb 000h,000h,060h,000h,066h,061h,062h,067h,068h,063h,064h,069h,06ah,065h,000h,06bh	; afb0  ..`.fabghcdije.k
-	defb 000h,073h,074h,000h,000h,000h,06ch,075h,076h,06dh,06eh,077h,078h,06fh,070h,079h	; afc0  .st...luvmnwxopy
-	defb 07ah,071h,072h,07bh,07ch,000h,07dh,000h,082h,087h,088h,08bh,08ch,07eh,07fh,083h	; afd0  zqr{|.}......~..
-	defb 084h,080h,081h,085h,086h,089h,08ah,000h,000h,000h,000h,0ffh,0eeh,0afh,007h,0ffh	; afe0  ................
-	defb 048h,049h,04ch,04dh,04ah,04bh,04eh,04fh,0ffh,001h,0b0h,009h,0b0h,009h,0b0h,009h	; aff0  HILMJKNO........
-	defb 0b0h,0fdh,001h,001h,0feh,033h,02fh,000h,0ffh,0ffh,056h,0b0h,09eh,0b0h,0e6h,0b0h	; b000  .....3/...V.....
-	defb 0e9h,0b0h,0f5h,0b0h,0f6h,0b0h,006h,004h,007h,000h,000h,000h,000h,009h,006h,002h	; b010  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,001h,001h,000h,000h,002h,002h,000h,000h,003h	; b020  ................
-	defb 004h,000h,005h,006h,006h,007h,000h,008h,009h,000h,000h,008h,009h,000h,000h,001h	; b030  ................
-	defb 001h,000h,002h,002h,002h,002h,003h,003h,004h,004h,005h,006h,006h,007h,000h,008h	; b040  ................
-	defb 009h,000h,000h,008h,009h,000h,000h,000h,001h,002h,000h,000h,003h,004h,000h,005h	; b050  ................
-	defb 000h,00bh,006h,007h,00ch,00dh,008h,009h,00eh,00fh,00ah,000h,010h,000h,000h,011h	; b060  ................
-	defb 000h,017h,012h,013h,03bh,03ch,014h,015h,03dh,03eh,016h,000h,01ch,000h,01dh,01eh	; b070  .....<..=>......
-	defb 025h,026h,01fh,020h,027h,028h,021h,022h,029h,02ah,023h,024h,02bh,02ch,02dh,02eh	; b080  %&. '(!")*#$+,-.
-	defb 031h,032h,035h,036h,000h,000h,02fh,030h,033h,034h,037h,038h,039h,03ah,000h,000h	; b090  1256../034789:..
-	defb 000h,047h,000h,000h,048h,000h,000h,049h,000h,04fh,04ah,04bh,050h,051h,04ch,04dh	; b0a0  .G..H..I.OJKPQLM
-	defb 052h,053h,04eh,000h,054h,000h,000h,000h,000h,000h,055h,056h,05ah,05bh,057h,058h	; b0b0  RSN.T.....UVZ[WX
-	defb 05ch,05dh,059h,000h,000h,000h,05eh,05fh,066h,067h,060h,061h,068h,069h,062h,063h	; b0c0  \]Y...^_fg`ahibc
-	defb 06ah,06bh,064h,065h,06ch,06dh,06eh,06fh,072h,073h,076h,077h,000h,000h,070h,071h	; b0d0  jkdelmnorsvw..pq
-	defb 074h,075h,078h,079h,000h,07ah,000h,000h,0ffh,0ebh,0b0h,006h,0ffh,03fh,040h,043h	; b0e0  tuxy.z.......?@C
-	defb 044h,041h,042h,045h,046h,0ffh,0feh,0b0h,006h,0b1h,006h,0b1h,006h,0b1h,0fdh,001h	; b0f0  DABEF...........
-	defb 001h,0feh,033h,020h,000h,0ffh,0ffh,004h,00bh,0b1h,0ffh	; b100  ..3 .......
+	defb 000h,000h,016h,000h,000h,000h,050h,000h,000h	; aed0  ......P..
+
+; ----------------------------------------------------------------------
+; DATOS e33_lista1: la palabra 1 de su lista (combate 0x903D)
+;   0xaed9..0xaede  (5 bytes)
+DATA_e33_lista1:
+	defb 00dh,00eh,00fh,00eh,01bh	; aed9
+
+; ----------------------------------------------------------------------
+; DATOS e33_lista2: la palabra 2 de su lista: su primer byte (combate 0x89C7
+;   ficha_byte_2, 0x90B9)
+;   0xaede..0xaedf  (1 bytes)
+DATA_e33_lista2:
+	defb 017h	; aede
+
+; ----------------------------------------------------------------------
+; DATOS e33_lista3: la palabra 3 de su lista: un byte por arma (combate
+;   0x88D0)
+;   0xaedf..0xaee2  (3 bytes)
+DATA_e33_lista3:
+	defb 0ffh,0ffh,080h	; aedf
+
+; ----------------------------------------------------------------------
+; DATOS e33_lista4: la palabra 4 de su lista: cuantos (nibble bajo) y 4 bytes
+;   cada uno, palabra y 2 mas (pagina1_d1 0x7FCA ficha_4)
+;   0xaee2..0xaee7  (5 bytes)
+DATA_e33_lista4:
+	defb 001h,000h,000h,0e8h,0aeh	; aee2
+
+; ======================================================================
+; CODIGO 0xaee7..0xaee9  (2 bytes)
+; ======================================================================
+
+
+L_AEE7:
+	ret			;aee7
+L_AEE8:
+	ret			;aee8
+
+; ----------------------------------------------------------------------
+; DATOS e29_dibujo: el dibujo del enemigo 0x29: 5 palabras (a 0xD6A0), +0E y
+;   +0F banderas (pagina1_d1 0x4938, 0x4930), +10 el color (0xD685), desde +1C
+;   tablas de alto x ancho (0x4922 ficha_mas)
+;   0xaee9..0xaf41  (88 bytes)
+DATA_e29_dibujo:
+	defb 041h,0afh,095h,0afh,0e9h,0afh,0ech,0afh,0f8h,0afh,0f9h,0afh,006h,005h,007h,000h	; aee9  A...............
+	defb 001h,000h,000h,00ah,007h,002h,000h,000h,000h,000h,000h,000h,000h,000h,001h,002h	; aef9  ................
+	defb 000h,000h,000h,001h,002h,000h,000h,000h,003h,004h,005h,006h,006h,007h,007h,005h	; af09  ................
+	defb 000h,008h,009h,00ah,000h,000h,008h,000h,00ah,000h,000h,001h,001h,002h,000h,000h	; af19  ................
+	defb 001h,001h,002h,002h,000h,003h,003h,004h,005h,006h,006h,007h,007h,005h,000h,008h	; af29  ................
+	defb 009h,00ah,000h,000h,008h,000h,00ah,000h	; af39  ........
+
+; ----------------------------------------------------------------------
+; DATOS e29_dib0: la lista 0 del dibujo, hasta 0xFF (pagina1_d1 0x49AE)
+;   0xaf41..0xaf95  (84 bytes)
+DATA_e29_dib0:
+	defb 000h,000h,000h,08dh,000h,000h,001h,002h,000h,005h,000h,00bh,006h,007h,00ch,00dh	; af41  ................
+	defb 000h,000h,003h,004h,008h,009h,00eh,00fh,00ah,000h,010h,000h,000h,011h,000h,018h	; af51  ................
+	defb 012h,013h,019h,01ah,014h,015h,01bh,01ch,016h,017h,01dh,01eh,027h,028h,031h,000h	; af61  ............'(1.
+	defb 01fh,020h,029h,02ah,021h,022h,02bh,02ch,023h,024h,02dh,02eh,025h,026h,02fh,030h	; af71  . )*!"+,#$-.%&/0
+	defb 000h,032h,037h,038h,03dh,03eh,043h,044h,033h,034h,039h,03ah,035h,036h,03bh,03ch	; af81  .278=>CD349:56.<
+	defb 041h,042h,000h,000h	; af91
+
+; ----------------------------------------------------------------------
+; DATOS e29_dib1: la lista 1 del dibujo, hasta 0xFF (pagina1_d1 0x499F)
+;   0xaf95..0xafe9  (84 bytes)
+DATA_e29_dib1:
+	defb 000h,000h,000h,000h,000h,000h,050h,051h,000h,054h,000h,05ah,055h,056h,05bh,05ch	; af95  ......PQ.T.ZUV[\
+	defb 000h,000h,052h,053h,057h,058h,05dh,05eh,059h,000h,05fh,000h,000h,060h,000h,066h	; afa5  ..RSWX]^Y._..`.f
+	defb 061h,062h,067h,068h,063h,064h,069h,06ah,065h,000h,06bh,000h,073h,074h,000h,000h	; afb5  abghcdije.k.st..
+	defb 000h,06ch,075h,076h,06dh,06eh,077h,078h,06fh,070h,079h,07ah,071h,072h,07bh,07ch	; afc5  .luvmnwxopyzqr{|
+	defb 000h,07dh,000h,082h,087h,088h,08bh,08ch,07eh,07fh,083h,084h,080h,081h,085h,086h	; afd5  .}......~.......
+	defb 089h,08ah,000h,000h	; afe5
+
+; ----------------------------------------------------------------------
+; DATOS e29_dib2: la tabla 2 del dibujo: una lista por +0B del enemigo
+;   (pagina1_d1 0x49D0)
+;   0xafe9..0xafec  (3 bytes)
+DATA_e29_dib2:
+	defb 000h,000h,0ffh	; afe9
+
+; ----------------------------------------------------------------------
+; DATOS e29_dib3: la tabla 3 del dibujo: una lista por +0C del enemigo - 1
+;   (pagina1_d1 0x48FB, 0x49E5)
+;   0xafec..0xafee  (2 bytes)
+DATA_e29_dib3:
+	defb 0eeh,0afh	; afec
+
+; ----------------------------------------------------------------------
+; DATOS e29_dib3_1: la lista 1 de la dib3, hasta 0xFF
+;   0xafee..0xaff8  (10 bytes)
+DATA_e29_dib3_1:
+	defb 007h,0ffh,048h,049h,04ch,04dh,04ah,04bh,04eh,04fh	; afee  ..HILMJKNO
+
+; ----------------------------------------------------------------------
+; DATOS e29_dib4: la lista 4 del dibujo, hasta 0xFF (pagina1_d1 0x4A01)
+;   0xaff8..0xb00a  (18 bytes)
+DATA_e29_dib4:
+	defb 0ffh,001h,0b0h,009h,0b0h,009h,0b0h,009h,0b0h,0fdh,001h,001h,0feh,033h,02fh,000h	; aff8  .............3/.
+	defb 0ffh,0ffh	; b008
+
+; ----------------------------------------------------------------------
+; DATOS e33_dibujo: el dibujo del enemigo 0x33: 5 palabras (a 0xD6A0), +0E y
+;   +0F banderas (pagina1_d1 0x4938, 0x4930), +10 el color (0xD685), desde +1C
+;   tablas de alto x ancho (0x4922 ficha_mas)
+;   0xb00a..0xb056  (76 bytes)
+DATA_e33_dibujo:
+	defb 056h,0b0h,09eh,0b0h,0e6h,0b0h,0e9h,0b0h,0f5h,0b0h,0f6h,0b0h,006h,004h,007h,000h	; b00a  V...............
+	defb 000h,000h,000h,009h,006h,002h,000h,000h,000h,000h,000h,000h,000h,001h,001h,000h	; b01a  ................
+	defb 000h,002h,002h,000h,000h,003h,004h,000h,005h,006h,006h,007h,000h,008h,009h,000h	; b02a  ................
+	defb 000h,008h,009h,000h,000h,001h,001h,000h,002h,002h,002h,002h,003h,003h,004h,004h	; b03a  ................
+	defb 005h,006h,006h,007h,000h,008h,009h,000h,000h,008h,009h,000h	; b04a  ............
+
+; ----------------------------------------------------------------------
+; DATOS e33_dib0: la lista 0 del dibujo, hasta 0xFF (pagina1_d1 0x49AE)
+;   0xb056..0xb09e  (72 bytes)
+DATA_e33_dib0:
+	defb 000h,000h,001h,002h,000h,000h,003h,004h,000h,005h,000h,00bh,006h,007h,00ch,00dh	; b056  ................
+	defb 008h,009h,00eh,00fh,00ah,000h,010h,000h,000h,011h,000h,017h,012h,013h,03bh,03ch	; b066  ...............<
+	defb 014h,015h,03dh,03eh,016h,000h,01ch,000h,01dh,01eh,025h,026h,01fh,020h,027h,028h	; b076  ..=>......%&. '(
+	defb 021h,022h,029h,02ah,023h,024h,02bh,02ch,02dh,02eh,031h,032h,035h,036h,000h,000h	; b086  !")*#$+,-.1256..
+	defb 02fh,030h,033h,034h,037h,038h,039h,03ah	; b096  /034789:
+
+; ----------------------------------------------------------------------
+; DATOS e33_dib1: la lista 1 del dibujo, hasta 0xFF (pagina1_d1 0x499F)
+;   0xb09e..0xb0e6  (72 bytes)
+DATA_e33_dib1:
+	defb 000h,000h,000h,047h,000h,000h,048h,000h,000h,049h,000h,04fh,04ah,04bh,050h,051h	; b09e  ...G..H..I.OJKPQ
+	defb 04ch,04dh,052h,053h,04eh,000h,054h,000h,000h,000h,000h,000h,055h,056h,05ah,05bh	; b0ae  LMRSN.T.....UVZ[
+	defb 057h,058h,05ch,05dh,059h,000h,000h,000h,05eh,05fh,066h,067h,060h,061h,068h,069h	; b0be  WX\]Y...^_fg`ahi
+	defb 062h,063h,06ah,06bh,064h,065h,06ch,06dh,06eh,06fh,072h,073h,076h,077h,000h,000h	; b0ce  bcjkdelmnorsvw..
+	defb 070h,071h,074h,075h,078h,079h,000h,07ah	; b0de  pqtuxy.z
+
+; ----------------------------------------------------------------------
+; DATOS e33_dib2: la tabla 2 del dibujo: una lista por +0B del enemigo
+;   (pagina1_d1 0x49D0)
+;   0xb0e6..0xb0e9  (3 bytes)
+DATA_e33_dib2:
+	defb 000h,000h,0ffh	; b0e6
+
+; ----------------------------------------------------------------------
+; DATOS e33_dib3: la tabla 3 del dibujo: una lista por +0C del enemigo - 1
+;   (pagina1_d1 0x48FB, 0x49E5)
+;   0xb0e9..0xb0eb  (2 bytes)
+DATA_e33_dib3:
+	defb 0ebh,0b0h	; b0e9
+
+; ----------------------------------------------------------------------
+; DATOS e33_dib3_1: la lista 1 de la dib3, hasta 0xFF
+;   0xb0eb..0xb0f5  (10 bytes)
+DATA_e33_dib3_1:
+	defb 006h,0ffh,03fh,040h,043h,044h,041h,042h,045h,046h	; b0eb  ..?@CDABEF
+
+; ----------------------------------------------------------------------
+; DATOS e33_dib4: la lista 4 del dibujo, hasta 0xFF (pagina1_d1 0x4A01)
+;   0xb0f5..0xb107  (18 bytes)
+DATA_e33_dib4:
+	defb 0ffh,0feh,0b0h,006h,0b1h,006h,0b1h,006h,0b1h,0fdh,001h,001h,0feh,033h,020h,000h	; b0f5  .............3 .
+	defb 0ffh,0ffh	; b105
+
+; ----------------------------------------------------------------------
+; DATOS e29_sucesos: los sucesos del enemigo 0x29: byte y rutina, 3 bytes cada
+;   uno, hasta 0xFF (pagina1_d1 0x7F83 ficha_bc)
+;   0xb107..0xb10b  (4 bytes)
+DATA_e29_sucesos:
+	defb 004h,00bh,0b1h,0ffh	; b107
 
 ; ======================================================================
 ; CODIGO 0xb10b..0xb12a  (31 bytes)
@@ -83,8 +277,9 @@ L_B10B:
 	ret			;b129
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb12a..0xb600  (1238 bytes)
-DATA_B12A:
+; DATOS relleno_B12A: ceros hasta 0xB600
+;   0xb12a..0xb600  (1238 bytes)
+DATA_relleno_B12A:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b12a  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b13a  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b14a  ................

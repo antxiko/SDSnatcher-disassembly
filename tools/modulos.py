@@ -61,8 +61,8 @@ MODULOS = {
                 "disco 3, 0x530 x40 en 0x2000 (carga_d3 0xD01E, entrada 0xD000), con el nucleo en 0x0200: una escena con conversacion que al acabar vuelve a la partida (no es un final)"),
     "final_b": (3, 0x558, 24, 0x2000, "final_b",
                 "disco 3, 0x558 x24 en 0x2000 (carga_d3 0xD032, entrada 0xD003), con el nucleo en 0x0200"),
-    # las salas (tools/formatos.py salas(): destino 0xAE00 y cabecera de sala) y las tablas de enemigos que llevan
-    # codigo (sucesos de las fichas, tools/formatos.py sucesos()); cada una es su propio grupo: no hay dos a la vez
+    # las salas (tools/formatos.py salas(): destino 0xAE00 y cabecera de sala) y las tablas de enemigos (todas llevan
+    # codigo: la palabra 5 de cada ficha y los sucesos, tools/formatos.py); cada una es su propio grupo: no hay dos a la vez
     "sala_d1_30": (1, 0x1D8, 4, 0xAE00, "sala_d1_30", "fichero 0x30 del disco 1: sala (destino 0xAE00, banderas 0x40)"),
     "sala_d1_31": (1, 0x1DC, 4, 0xAE00, "sala_d1_31", "fichero 0x31 del disco 1: sala (destino 0xAE00, banderas 0x40)"),
     "sala_d1_33": (1, 0x254, 5, 0xAE00, "sala_d1_33", "fichero 0x33 del disco 1: sala (destino 0xAE00, banderas 0x40)"),
@@ -89,15 +89,30 @@ MODULOS = {
     "sala_d3_79": (3, 0x170, 4, 0xAE00, "sala_d3_79", "fichero 0x79 del disco 3: sala (destino 0xAE00, banderas 0x40)"),
     "sala_d3_7B": (3, 0x31C, 4, 0xAE00, "sala_d3_7B", "fichero 0x7B del disco 3: sala (destino 0xAE00, banderas 0x40)"),
     "sala_d3_D8": (3, 0x41C, 4, 0xAE00, "sala_d3_D8", "fichero 0xD8 del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "enem_d1_1E": (1, 0x340, 4, 0xAE00, "enem_d1_1E", "fichero 0x1E del disco 1: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d1_51": (1, 0x2CC, 4, 0xAE00, "enem_d1_51", "fichero 0x51 del disco 1: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d1_58": (1, 0x2D4, 4, 0xAE00, "enem_d1_58", "fichero 0x58 del disco 1: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d1_5F": (1, 0x396, 4, 0xAE00, "enem_d1_5F", "fichero 0x5F del disco 1: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d1_67": (1, 0x392, 4, 0xAE00, "enem_d1_67", "fichero 0x67 del disco 1: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d1_90": (1, 0x2D0, 4, 0xAE00, "enem_d1_90", "fichero 0x90 del disco 1: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_68": (2, 0x3C0, 4, 0xAE00, "enem_d2_68", "fichero 0x68 del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
     "enem_d2_96": (2, 0x340, 4, 0xAE00, "enem_d2_96", "fichero 0x96 del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
     "enem_d2_99": (2, 0x33C, 4, 0xAE00, "enem_d2_99", "fichero 0x99 del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_9B": (2, 0x3C4, 4, 0xAE00, "enem_d2_9B", "fichero 0x9B del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
     "enem_d2_9C": (2, 0x2CA, 4, 0xAE00, "enem_d2_9C", "fichero 0x9C del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_9F": (2, 0x37C, 4, 0xAE00, "enem_d2_9F", "fichero 0x9F del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_A2": (2, 0x240, 4, 0xAE00, "enem_d2_A2", "fichero 0xA2 del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
     "enem_d2_A5": (2, 0x244, 4, 0xAE00, "enem_d2_A5", "fichero 0xA5 del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_A8": (2, 0x3A4, 4, 0xAE00, "enem_d2_A8", "fichero 0xA8 del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_AC": (2, 0x3BC, 4, 0xAE00, "enem_d2_AC", "fichero 0xAC del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
     "enem_d2_AF": (2, 0x353, 4, 0xAE00, "enem_d2_AF", "fichero 0xAF del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_B2": (2, 0x1D8, 5, 0xAE00, "enem_d2_B2", "fichero 0xB2 del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
     "enem_d3_BD": (3, 0x360, 5, 0xAE00, "enem_d3_BD", "fichero 0xBD del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d3_C3": (3, 0x365, 5, 0xAE00, "enem_d3_C3", "fichero 0xC3 del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
     "enem_d3_C4": (3, 0x36A, 4, 0xAE00, "enem_d3_C4", "fichero 0xC4 del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
     "enem_d3_CA": (3, 0x36E, 5, 0xAE00, "enem_d3_CA", "fichero 0xCA del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
     "enem_d3_CB": (3, 0x373, 5, 0xAE00, "enem_d3_CB", "fichero 0xCB del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d3_CC": (3, 0x378, 5, 0xAE00, "enem_d3_CC", "fichero 0xCC del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
     "enem_d3_D2": (3, 0x2AB, 5, 0xAE00, "enem_d3_D2", "fichero 0xD2 del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
 }
 # el mismo modulo, identico byte a byte, en otro sitio (disco, primer sector): medido comparando los discos

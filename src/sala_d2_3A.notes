@@ -1,0 +1,42 @@
+# --- formatos.py notas: bloques de datos (no editar a mano) ---
+D 0xAE00 0xAE18 cabecera  la cabecera de la sala: 12 palabras (CABECERA_SALA)
+D 0xAE18 0xAE2C modos  los modos de las partes: 5 bytes por modo (partida 0x99E0 parte_modo, lista fija 0xAE18); 20 bytes = 4 x 5
+D 0xAE2C 0xAE40 partes  las partes de la sala: modo y limites (partida 0x99B4 parte_prepara); 20 bytes = 4 x 5
+D 0xAE40 0xAE58 paletas  las paletas de las partes: 8 bytes por parte (partida 0x9A59 parte_paleta); 24 bytes = 3 x 8
+D 0xAE58 0xAEAC clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 84 bytes = 14 x 6
+D 0xAEAC 0xAEFD salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 81 bytes = 8 x 10 + 0xFF (el final)
+D 0xAEFD 0xAF75 cambios  los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 120 bytes = 20 x 6
+D 0xAF75 0xAF7F cambio_15_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 15 (partida 0x9733, 0x9746)
+D 0xAF7F 0xAF93 cambio_11_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 11 (partida 0x9733, 0x9746)
+D 0xAF93 0xAF9D cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746)
+D 0xAF9D 0xAFA7 cambio_3_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 3 (partida 0x9733, 0x9746)
+D 0xAFA7 0xAFD1 cambio_5_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 5 (partida 0x9733, 0x9746)
+D 0xAFD1 0xAFFB cambio_9_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 9 (partida 0x9733, 0x9746)
+D 0xAFFB 0xAFFE cambio_17_lista  la lista de cuadros del cambio 17 (partida 0x975A); 2 cuadros y el 0 final
+D 0xAFFE 0xB002 listas_AFFE  el principio de una lista de cuadros de la biblioteca: el cambio de esta sala apunta a su cola, en 0xB002
+D 0xB002 0xB0B8 cambio_17_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 17 (partida 0x9733, 0x9746)
+D 0xB0B8 0xB0DE cambio_18_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 18 (partida 0x9733, 0x9746)
+D 0xB0DE 0xB0E8 cambio_19_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 19 (partida 0x9733, 0x9746)
+D 0xB0E8 0xB0E9 cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
+D 0xB0E9 0xB168 zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira); 127 bytes = 21 x 6 + 0xFF (el final)
+D 0xB168 0xB172 guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor)
+D 0xB172 0xB180 rutinas  la tabla de rutinas de la sala (primera palabra de la lista de guiones)
+D 0xB180 0xB187 dato_B180  lo nombra el codigo de la sala: ld hl,0b180h en 0xB188
+D 0xB196 0xB19F guion_1  el guion de actor 1 (partida 0x9ADA guion_actor)
+D 0xB19F 0xB1AA guion_2  el guion de actor 2 (partida 0x9ADA guion_actor)
+D 0xB1BE 0xB1CA guion_3  el guion de actor 3 (partida 0x9ADA guion_actor)
+D 0xB1CA 0xB1D7 guion_4  el guion de actor 4 (partida 0x9ADA guion_actor)
+D 0xB1ED 0xB1F4 dato_B1ED  lo nombra el codigo de la sala: ld hl,0b1edh en 0xB1E7
+D 0xB203 0xB206 cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A)
+D 0xB206 0xB209 cambio_2_lista  la lista de cuadros del cambio 2 (partida 0x975A)
+D 0xB209 0xB20D cambio_11_lista  la lista de cuadros del cambio 11 (partida 0x975A)
+D 0xB20D 0xB211 cambio_12_lista  la lista de cuadros del cambio 12 (partida 0x975A)
+D 0xB211 0xB216 cambio_5_lista  la lista de cuadros del cambio 5 (partida 0x975A)
+D 0xB216 0xB21B cambio_6_lista  la lista de cuadros del cambio 6 (partida 0x975A); 4 cuadros y el 0 final
+D 0xB21B 0xB227 listas_B21B  1 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
+D 0xB227 0xB400 relleno_B227  ceros hasta 0xB400
+D 0xB400 0xB800 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 1024 bytes = 85 x 12 + 4 (00 00 00 00)
+# --- fin de formatos.py notas ---
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+
+# --- fin de tablas_notas.py ---

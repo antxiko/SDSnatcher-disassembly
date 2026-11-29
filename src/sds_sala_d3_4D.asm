@@ -10,37 +10,124 @@
 
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xae00..0xafca  (458 bytes)
-DATA_AE00:
+; DATOS cabecera: la cabecera de la sala: 12 palabras (CABECERA_SALA)
+;   0xae00..0xae18  (24 bytes)
+DATA_cabecera:
 	defb 01dh,0aeh,000h,0b4h,005h,0afh,09ch,0aeh,0bbh,0aeh,006h,0afh,073h,0afh,000h,000h	; ae00  ............s...
-	defb 047h,0b2h,02ah,0aeh,080h,0b2h,022h,0aeh,000h,029h,042h,001h,000h,000h,0ffh,04ch	; ae10  G.*..."..)B....L
-	defb 0ffh,080h,022h,002h,007h,003h,022h,003h,024h,005h,04bh,052h,001h,002h,000h,020h	; ae20  .."...".$.KR...
-	defb 03ah,07eh,001h,002h,000h,020h,024h,020h,000h,002h,000h,000h,024h,060h,000h,004h	; ae30  :~... $ ....$`..
-	defb 033h,000h,022h,0a0h,000h,004h,0a1h,000h,022h,0c0h,000h,004h,022h,000h,022h,0e0h	; ae40  3."....."...".".
-	defb 000h,004h,021h,000h,022h,000h,001h,004h,022h,000h,022h,020h,001h,004h,021h,000h	; ae50  ..!."..."." ..!.
-	defb 024h,060h,000h,004h,0a3h,000h,024h,020h,000h,004h,033h,000h,046h,066h,001h,002h	; ae60  $`....$ ..3.Ff..
-	defb 000h,020h,034h,09ch,001h,004h,010h,030h,024h,0ffh,001h,002h,000h,080h,033h,0c0h	; ae70  . 4....0$.....3.
-	defb 001h,002h,000h,000h,023h,040h,001h,004h,010h,030h,032h,04ch,001h,004h,010h,030h	; ae80  ....#@...02L...0
-	defb 023h,046h,001h,004h,010h,030h,034h,0a8h,001h,004h,010h,030h,003h,019h,04bh,002h	; ae90  #F...04....0..K.
-	defb 001h,004h,000h,000h,03ah,000h,000h,014h,011h,052h,003h,001h,000h,001h,00ah,048h	; aea0  ....:....R.....H
-	defb 000h,011h,000h,077h,001h,008h,000h,002h,000h,062h,0ffh,07ah,03eh,0f8h,0b3h,0f1h	; aeb0  ...w.....b.z>...
-	defb 0aeh,07ah,03eh,0fch,0b3h,0f1h,0aeh,052h,010h,0f2h,0b3h,0dfh,0aeh,052h,010h,0f5h	; aec0  .z>....R.....R..
-	defb 0b3h,0dfh,0aeh,034h,019h,0f5h,0b3h,0ffh,0aeh,034h,019h,0f2h,0b3h,0ffh,0aeh,004h	; aed0  ...4.....4......
-	defb 002h,0fah,0fah,0fah,0fah,0f9h,0fah,063h,0f9h,001h,001h,028h,028h,019h,028h,00ah	; aee0  .......c...((.(.
-	defb 019h,002h,002h,016h,016h,0d0h,0d0h,03bh,016h,041h,0d0h,03bh,03bh,03ch,041h,001h	; aef0  .........A...<A.
-	defb 002h,0dfh,0ebh,01ah,01bh,000h,061h,000h,007h,003h,001h,002h,061h,001h,007h,01ah	; af00  ......a.....a...
-	defb 001h,002h,061h,002h,006h,033h,001h,002h,061h,003h,007h,04bh,001h,002h,061h,004h	; af10  ..a..3..a..K..a.
-	defb 049h,00ah,001h,004h,061h,005h,006h,006h,001h,002h,061h,006h,01dh,058h,001h,002h	; af20  I...a.....a..X..
-	defb 063h,000h,044h,006h,002h,001h,063h,001h,03eh,07ah,001h,002h,063h,002h,040h,07ah	; af30  c.D...c.>z..c.@z
-	defb 001h,002h,060h,005h,03dh,025h,005h,001h,060h,006h,016h,031h,001h,007h,060h,006h	; af40  ..`.=%..`..1..`.
-	defb 01dh,031h,001h,007h,060h,006h,017h,031h,006h,001h,060h,007h,01eh,053h,005h,003h	; af50  .1..`..1..`..S..
-	defb 062h,001h,038h,07ah,001h,002h,062h,002h,036h,07bh,001h,002h,00ch,000h,016h,038h	; af60  b.8z..b.6{.....8
-	defb 008h,001h,0ffh,0a1h,0afh,0c1h,0b1h,0d3h,0b1h,0f8h,0b1h,00eh,0b2h,02fh,0b2h,0bah	; af70  ............./..
-	defb 0b0h,0efh,0b0h,00bh,0b1h,044h,0b1h,063h,0b1h,01fh,0b0h,02fh,0b0h,069h,0b0h,052h	; af80  .....D.c.../.i.R
-	defb 0b0h,05dh,0b0h,094h,0b0h,08ch,0b1h,0e5h,0b0h,0b4h,0b1h,0ach,0b1h,0e7h,0afh,017h	; af90  .]..............
-	defb 0b2h,01dh,0b2h,0e5h,0b1h,0b7h,0b1h,0edh,0b1h,0ffh,0b1h,0c8h,0b1h,09ch,0b0h,0b0h	; afa0  ................
-	defb 0b0h,0cah,0afh,0f6h,0afh,0beh,0b0h,022h,0b1h,071h,0b0h,010h,0b0h,03fh,0b0h,049h	; afb0  .......".q...?.I
-	defb 0b0h,082h,0b1h,09ah,0b1h,0deh,0afh,004h,0b2h,0c9h	; afc0  ..........
+	defb 047h,0b2h,02ah,0aeh,080h,0b2h,022h,0aeh	; ae10  G.*...".
+
+; ----------------------------------------------------------------------
+; DATOS modos: los modos de las partes: 5 bytes por modo (partida 0x99E0
+;   parte_modo, lista fija 0xAE18); 5 bytes = 1 x 5
+;   0xae18..0xae1d  (5 bytes)
+DATA_modos:
+	defb 000h,029h,042h,001h,000h	; ae18
+
+; ----------------------------------------------------------------------
+; DATOS partes: las partes de la sala: modo y limites (partida 0x99B4
+;   parte_prepara); 5 bytes = 1 x 5
+;   0xae1d..0xae22  (5 bytes)
+DATA_partes:
+	defb 000h,0ffh,04ch,0ffh,080h	; ae1d
+
+; ----------------------------------------------------------------------
+; DATOS paletas: las paletas de las partes: 8 bytes por parte (partida 0x9A59
+;   parte_paleta); 8 bytes = 1 x 8
+;   0xae22..0xae2a  (8 bytes)
+DATA_paletas:
+	defb 022h,002h,007h,003h,022h,003h,024h,005h	; ae22  "...".$.
+
+; ----------------------------------------------------------------------
+; DATOS clases: las clases de actor: 6 bytes (partida 0x8FB7 clase); 114 bytes
+;   = 19 x 6
+;   0xae2a..0xae9c  (114 bytes)
+DATA_clases:
+	defb 04bh,052h,001h,002h,000h,020h,03ah,07eh,001h,002h,000h,020h,024h,020h,000h,002h	; ae2a  KR... :~... $ ..
+	defb 000h,000h,024h,060h,000h,004h,033h,000h,022h,0a0h,000h,004h,0a1h,000h,022h,0c0h	; ae3a  ..$`..3.".....".
+	defb 000h,004h,022h,000h,022h,0e0h,000h,004h,021h,000h,022h,000h,001h,004h,022h,000h	; ae4a  .."."...!."...".
+	defb 022h,020h,001h,004h,021h,000h,024h,060h,000h,004h,0a3h,000h,024h,020h,000h,004h	; ae5a  " ..!.$`....$ ..
+	defb 033h,000h,046h,066h,001h,002h,000h,020h,034h,09ch,001h,004h,010h,030h,024h,0ffh	; ae6a  3.Ff... 4....0$.
+	defb 001h,002h,000h,080h,033h,0c0h,001h,002h,000h,000h,023h,040h,001h,004h,010h,030h	; ae7a  ....3.....#@...0
+	defb 032h,04ch,001h,004h,010h,030h,023h,046h,001h,004h,010h,030h,034h,0a8h,001h,004h	; ae8a  2L...0#F...04...
+	defb 010h,030h	; ae9a
+
+; ----------------------------------------------------------------------
+; DATOS salidas: las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00
+;   salidas_mira); 31 bytes = 3 x 10 + 0xFF (el final)
+;   0xae9c..0xaebb  (31 bytes)
+DATA_salidas:
+	defb 003h,019h,04bh,002h,001h,004h,000h,000h,03ah,000h,000h,014h,011h,052h,003h,001h	; ae9c  ..K.....:....R..
+	defb 000h,001h,00ah,048h,000h,011h,000h,077h,001h,008h,000h,002h,000h,062h,0ffh	; aeac  ...H...w.....b.
+
+; ----------------------------------------------------------------------
+; DATOS cambios: los cambios del mapa por numero: 6 bytes (partida 0x96F1
+;   cambio_entrada); 36 bytes = 6 x 6
+;   0xaebb..0xaedf  (36 bytes)
+DATA_cambios:
+	defb 07ah,03eh,0f8h,0b3h,0f1h,0aeh,07ah,03eh,0fch,0b3h,0f1h,0aeh,052h,010h,0f2h,0b3h	; aebb  z>....z>....R...
+	defb 0dfh,0aeh,052h,010h,0f5h,0b3h,0dfh,0aeh,034h,019h,0f5h,0b3h,0ffh,0aeh,034h,019h	; aecb  ..R.....4.....4.
+	defb 0f2h,0b3h,0ffh,0aeh	; aedb
+
+; ----------------------------------------------------------------------
+; DATOS cambio_3_datos: alto, ancho y los cuadros (alto x ancho bloques cada
+;   uno) del cambio 3 (partida 0x9733, 0x9746)
+;   0xaedf..0xaef1  (18 bytes)
+DATA_cambio_3_datos:
+	defb 004h,002h,0fah,0fah,0fah,0fah,0f9h,0fah,063h,0f9h,001h,001h,028h,028h,019h,028h	; aedf  ........c...((.(
+	defb 00ah,019h	; aeef
+
+; ----------------------------------------------------------------------
+; DATOS cambio_1_datos: alto, ancho y los cuadros (alto x ancho bloques cada
+;   uno) del cambio 1 (partida 0x9733, 0x9746)
+;   0xaef1..0xaeff  (14 bytes)
+DATA_cambio_1_datos:
+	defb 002h,002h,016h,016h,0d0h,0d0h,03bh,016h,041h,0d0h,03bh,03bh,03ch,041h	; aef1  ........A...<A
+
+; ----------------------------------------------------------------------
+; DATOS cambio_5_datos: alto, ancho y los cuadros (alto x ancho bloques cada
+;   uno) del cambio 5 (partida 0x9733, 0x9746)
+;   0xaeff..0xaf05  (6 bytes)
+DATA_cambio_5_datos:
+	defb 001h,002h,0dfh,0ebh,01ah,01bh	; aeff
+
+; ----------------------------------------------------------------------
+; DATOS cambios_fijos: los cambios del mapa que siempre corren: cuantos y 6
+;   bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
+;   0xaf05..0xaf06  (1 bytes)
+DATA_cambios_fijos:
+	defb 000h	; af05
+
+; ----------------------------------------------------------------------
+; DATOS zonas: las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho;
+;   partida 0x8A6B zonas_mira); 109 bytes = 18 x 6 + 0xFF (el final)
+;   0xaf06..0xaf73  (109 bytes)
+DATA_zonas:
+	defb 061h,000h,007h,003h,001h,002h,061h,001h,007h,01ah,001h,002h,061h,002h,006h,033h	; af06  a.....a.....a..3
+	defb 001h,002h,061h,003h,007h,04bh,001h,002h,061h,004h,049h,00ah,001h,004h,061h,005h	; af16  ..a..K..a.I...a.
+	defb 006h,006h,001h,002h,061h,006h,01dh,058h,001h,002h,063h,000h,044h,006h,002h,001h	; af26  ....a..X..c.D...
+	defb 063h,001h,03eh,07ah,001h,002h,063h,002h,040h,07ah,001h,002h,060h,005h,03dh,025h	; af36  c.>z..c.@z..`.=%
+	defb 005h,001h,060h,006h,016h,031h,001h,007h,060h,006h,01dh,031h,001h,007h,060h,006h	; af46  ..`..1..`..1..`.
+	defb 017h,031h,006h,001h,060h,007h,01eh,053h,005h,003h,062h,001h,038h,07ah,001h,002h	; af56  .1..`..S..b.8z..
+	defb 062h,002h,036h,07bh,001h,002h,00ch,000h,016h,038h,008h,001h,0ffh	; af66  b.6{.....8...
+
+; ----------------------------------------------------------------------
+; DATOS guiones: la lista de guiones: la palabra 0 es la tabla de rutinas, las
+;   demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA
+;   guion_actor)
+;   0xaf73..0xafa1  (46 bytes)
+DATA_guiones:
+	defb 0a1h,0afh,0c1h,0b1h,0d3h,0b1h,0f8h,0b1h,00eh,0b2h,02fh,0b2h,0bah,0b0h,0efh,0b0h	; af73  ........../.....
+	defb 00bh,0b1h,044h,0b1h,063h,0b1h,01fh,0b0h,02fh,0b0h,069h,0b0h,052h,0b0h,05dh,0b0h	; af83  ..D.c.../.i.R.].
+	defb 094h,0b0h,08ch,0b1h,0e5h,0b0h,0b4h,0b1h,0ach,0b1h,0e7h,0afh,017h,0b2h	; af93  ..............
+
+; ----------------------------------------------------------------------
+; DATOS rutinas: la tabla de rutinas de la sala (primera palabra de la lista
+;   de guiones)
+;   0xafa1..0xafca  (41 bytes)
+DATA_rutinas:
+	defb 01dh,0b2h,0e5h,0b1h,0b7h,0b1h,0edh,0b1h,0ffh,0b1h,0c8h,0b1h,09ch,0b0h,0b0h,0b0h	; afa1  ................
+	defb 0cah,0afh,0f6h,0afh,0beh,0b0h,022h,0b1h,071h,0b0h,010h,0b0h,03fh,0b0h,049h,0b0h	; afb1  ......".q...?.I.
+	defb 082h,0b1h,09ah,0b1h,0deh,0afh,004h,0b2h,0c9h	; afc1  .........
 
 ; ======================================================================
 ; CODIGO 0xafca..0xafe3  (25 bytes)
@@ -62,10 +149,16 @@ L_AFDE:
 	jr $+97		;afe1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xafe3..0xaff6  (19 bytes)
-DATA_AFE3:
-	defb 037h,028h,002h,015h,000h,080h,000h,003h,003h,002h,001h,003h,003h,005h,08eh,084h	; afe3  7(..............
-	defb 004h,01fh,0ffh	; aff3
+; DATOS dato_AFE3: lo nombra el codigo de la sala: ld hl,0afe3h en 0xAFDE
+;   0xafe3..0xafe7  (4 bytes)
+DATA_dato_AFE3:
+	defb 037h,028h,002h,015h	; afe3
+
+; ----------------------------------------------------------------------
+; DATOS guion_21: el guion de actor 21 (partida 0x9ADA guion_actor)
+;   0xafe7..0xaff6  (15 bytes)
+DATA_guion_21:
+	defb 000h,080h,000h,003h,003h,002h,001h,003h,003h,005h,08eh,084h,004h,01fh,0ffh	; afe7  ...............
 
 ; ======================================================================
 ; CODIGO 0xaff6..0xb01f  (41 bytes)
@@ -96,9 +189,15 @@ L_B010:
 	ret			;b01e
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb01f..0xb03f  (32 bytes)
-DATA_B01F:
+; DATOS guion_11: el guion de actor 11 (partida 0x9ADA guion_actor)
+;   0xb01f..0xb02f  (16 bytes)
+DATA_guion_11:
 	defb 000h,080h,000h,003h,082h,000h,003h,083h,000h,001h,00bh,00eh,080h,00ah,006h,0ffh	; b01f  ................
+
+; ----------------------------------------------------------------------
+; DATOS guion_12: el guion de actor 12 (partida 0x9ADA guion_actor)
+;   0xb02f..0xb03f  (16 bytes)
+DATA_guion_12:
 	defb 000h,080h,000h,003h,082h,000h,003h,083h,000h,001h,00bh,00fh,080h,00ah,006h,0ffh	; b02f  ................
 
 ; ======================================================================
@@ -112,8 +211,9 @@ L_B042:
 	jp L_B247		;b042
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb045..0xb049  (4 bytes)
-DATA_B045:
+; DATOS dato_B045: lo nombra el codigo de la sala: ld hl,0b045h en 0xB03F
+;   0xb045..0xb049  (4 bytes)
+DATA_dato_B045:
 	defb 016h,034h,002h,00eh	; b045
 
 ; ======================================================================
@@ -126,11 +226,28 @@ L_B049:
 	jr $-10		;b04c
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb04e..0xb071  (35 bytes)
-DATA_B04E:
-	defb 016h,034h,002h,00fh,000h,084h,080h,081h,000h,003h,083h,003h,01fh,08eh,0ffh,000h	; b04e  .4..............
-	defb 084h,084h,084h,080h,081h,000h,003h,003h,040h,08eh,0ffh,001h,00ah,005h,080h,082h	; b05e  ........@.......
-	defb 081h,009h,002h	; b06e
+; DATOS dato_B04E: lo nombra el codigo de la sala: ld hl,0b04eh en 0xB049
+;   0xb04e..0xb052  (4 bytes)
+DATA_dato_B04E:
+	defb 016h,034h,002h,00fh	; b04e
+
+; ----------------------------------------------------------------------
+; DATOS guion_14: el guion de actor 14 (partida 0x9ADA guion_actor)
+;   0xb052..0xb05d  (11 bytes)
+DATA_guion_14:
+	defb 000h,084h,080h,081h,000h,003h,083h,003h,01fh,08eh,0ffh	; b052  ...........
+
+; ----------------------------------------------------------------------
+; DATOS guion_15: el guion de actor 15 (partida 0x9ADA guion_actor)
+;   0xb05d..0xb069  (12 bytes)
+DATA_guion_15:
+	defb 000h,084h,084h,084h,080h,081h,000h,003h,003h,040h,08eh,0ffh	; b05d  .........@..
+
+; ----------------------------------------------------------------------
+; DATOS guion_13: el guion de actor 13 (partida 0x9ADA guion_actor)
+;   0xb069..0xb071  (8 bytes)
+DATA_guion_13:
+	defb 001h,00ah,005h,080h,082h,081h,009h,002h	; b069  ........
 
 ; ======================================================================
 ; CODIGO 0xb071..0xb090  (31 bytes)
@@ -155,9 +272,16 @@ L_B087:
 	ret			;b08f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb090..0xb09c  (12 bytes)
-DATA_B090:
-	defb 01ah,05ah,002h,010h,000h,080h,000h,007h,004h,010h,08eh,0ffh	; b090  .Z..........
+; DATOS dato_B090: lo nombra el codigo de la sala: ld hl,0b090h en 0xB071
+;   0xb090..0xb094  (4 bytes)
+DATA_dato_B090:
+	defb 01ah,05ah,002h,010h	; b090
+
+; ----------------------------------------------------------------------
+; DATOS guion_16: el guion de actor 16 (partida 0x9ADA guion_actor)
+;   0xb094..0xb09c  (8 bytes)
+DATA_guion_16:
+	defb 000h,080h,000h,007h,004h,010h,08eh,0ffh	; b094  ........
 
 ; ======================================================================
 ; CODIGO 0xb09c..0xb0a8  (12 bytes)
@@ -171,9 +295,16 @@ L_B09C:
 	jp L_B247		;b0a5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb0a8..0xb0b0  (8 bytes)
-DATA_B0A8:
-	defb 034h,07ah,00eh,006h,036h,07bh,008h,006h	; b0a8  4z..6{..
+; DATOS dato_B0A8: lo nombra el codigo de la sala: ld hl,0b0a8h en 0xB0A2
+;   0xb0a8..0xb0ac  (4 bytes)
+DATA_dato_B0A8:
+	defb 034h,07ah,00eh,006h	; b0a8
+
+; ----------------------------------------------------------------------
+; DATOS dato_B0AC: lo nombra el codigo de la sala: ld hl,0b0ach en 0xB09C
+;   0xb0ac..0xb0b0  (4 bytes)
+DATA_dato_B0AC:
+	defb 036h,07bh,008h,006h	; b0ac
 
 ; ======================================================================
 ; CODIGO 0xb0b0..0xb0ba  (10 bytes)
@@ -187,8 +318,9 @@ L_B0B0:
 	jp L_B26F		;b0b7
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb0ba..0xb0be  (4 bytes)
-DATA_B0BA:
+; DATOS guion_6: el guion de actor 6 (partida 0x9ADA guion_actor)
+;   0xb0ba..0xb0be  (4 bytes)
+DATA_guion_6:
 	defb 000h,080h,080h,0fdh	; b0ba
 
 ; ======================================================================
@@ -217,12 +349,24 @@ L_B0BE:
 	ret			;b0e4
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb0e5..0xb122  (61 bytes)
-DATA_B0E5:
-	defb 000h,080h,000h,005h,000h,001h,084h,000h,001h,0ffh,000h,080h,000h,005h,000h,004h	; b0e5  ................
-	defb 00fh,009h,080h,000h,005h,00fh,009h,080h,000h,002h,00ch,08bh,00fh,009h,080h,000h	; b0f5  ................
-	defb 002h,00fh,0cah,004h,035h,0ffh,000h,084h,004h,005h,000h,005h,083h,083h,084h,084h	; b105  ....5...........
-	defb 000h,001h,086h,080h,000h,002h,004h,031h,000h,005h,004h,005h,0ffh	; b115  .......1.....
+; DATOS guion_18: el guion de actor 18 (partida 0x9ADA guion_actor)
+;   0xb0e5..0xb0ef  (10 bytes)
+DATA_guion_18:
+	defb 000h,080h,000h,005h,000h,001h,084h,000h,001h,0ffh	; b0e5  ..........
+
+; ----------------------------------------------------------------------
+; DATOS guion_7: el guion de actor 7 (partida 0x9ADA guion_actor)
+;   0xb0ef..0xb10b  (28 bytes)
+DATA_guion_7:
+	defb 000h,080h,000h,005h,000h,004h,00fh,009h,080h,000h,005h,00fh,009h,080h,000h,002h	; b0ef  ................
+	defb 00ch,08bh,00fh,009h,080h,000h,002h,00fh,0cah,004h,035h,0ffh	; b0ff  ..........5.
+
+; ----------------------------------------------------------------------
+; DATOS guion_8: el guion de actor 8 (partida 0x9ADA guion_actor)
+;   0xb10b..0xb122  (23 bytes)
+DATA_guion_8:
+	defb 000h,084h,004h,005h,000h,005h,083h,083h,084h,084h,000h,001h,086h,080h,000h,002h	; b10b  ................
+	defb 004h,031h,000h,005h,004h,005h,0ffh	; b11b
 
 ; ======================================================================
 ; CODIGO 0xb122..0xb138  (22 bytes)
@@ -240,13 +384,30 @@ L_B122:
 	jp L_B247		;b135
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb138..0xb182  (74 bytes)
-DATA_B138:
-	defb 025h,07ah,00eh,009h,0ffh,0ffh,037h,07bh,000h,004h,032h,0ffh,000h,00fh,02dh,080h	; b138  %z....7{..2...-.
-	defb 001h,003h,00ch,085h,001h,00bh,000h,002h,00fh,0e5h,080h,000h,002h,000h,003h,00fh	; b148  ................
-	defb 0f7h,080h,000h,002h,00bh,010h,080h,00fh,0f7h,080h,0feh,000h,080h,000h,00fh,000h	; b158  ................
-	defb 006h,085h,080h,000h,002h,000h,003h,000h,01fh,003h,002h,001h,002h,002h,003h,001h	; b168  ................
-	defb 006h,080h,001h,001h,00ch,074h,00ah,002h,080h,0ffh	; b178  .....t....
+; DATOS dato_B138: lo nombra el codigo de la sala: ld hl,0b138h en 0xB132
+;   0xb138..0xb13c  (4 bytes)
+DATA_dato_B138:
+	defb 025h,07ah,00eh,009h	; b138
+
+; ----------------------------------------------------------------------
+; DATOS dato_B13C: lo nombra el codigo de la sala: ld hl,0b13ch en 0xB122
+;   0xb13c..0xb144  (8 bytes)
+DATA_dato_B13C:
+	defb 0ffh,0ffh,037h,07bh,000h,004h,032h,0ffh	; b13c  ..7{..2.
+
+; ----------------------------------------------------------------------
+; DATOS guion_9: el guion de actor 9 (partida 0x9ADA guion_actor)
+;   0xb144..0xb163  (31 bytes)
+DATA_guion_9:
+	defb 000h,00fh,02dh,080h,001h,003h,00ch,085h,001h,00bh,000h,002h,00fh,0e5h,080h,000h	; b144  ..-.............
+	defb 002h,000h,003h,00fh,0f7h,080h,000h,002h,00bh,010h,080h,00fh,0f7h,080h,0feh	; b154  ...............
+
+; ----------------------------------------------------------------------
+; DATOS guion_10: el guion de actor 10 (partida 0x9ADA guion_actor)
+;   0xb163..0xb182  (31 bytes)
+DATA_guion_10:
+	defb 000h,080h,000h,00fh,000h,006h,085h,080h,000h,002h,000h,003h,000h,01fh,003h,002h	; b163  ................
+	defb 001h,002h,002h,003h,001h,006h,080h,001h,001h,00ch,074h,00ah,002h,080h,0ffh	; b173  ..........t....
 
 ; ======================================================================
 ; CODIGO 0xb182..0xb188  (6 bytes)
@@ -258,10 +419,16 @@ L_B182:
 	jp L_B247		;b185
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb188..0xb19a  (18 bytes)
-DATA_B188:
-	defb 037h,07ah,008h,011h,000h,080h,001h,004h,080h,00ch,074h,00ah,001h,001h,002h,002h	; b188  7z........t.....
-	defb 020h,0ffh	; b198
+; DATOS dato_B188: lo nombra el codigo de la sala: ld hl,0b188h en 0xB182
+;   0xb188..0xb18c  (4 bytes)
+DATA_dato_B188:
+	defb 037h,07ah,008h,011h	; b188
+
+; ----------------------------------------------------------------------
+; DATOS guion_17: el guion de actor 17 (partida 0x9ADA guion_actor)
+;   0xb18c..0xb19a  (14 bytes)
+DATA_guion_17:
+	defb 000h,080h,001h,004h,080h,00ch,074h,00ah,001h,001h,002h,002h,020h,0ffh	; b18c  ......t..... .
 
 ; ======================================================================
 ; CODIGO 0xb19a..0xb1ac  (18 bytes)
@@ -278,9 +445,16 @@ L_B19A:
 	jp L_B25B		;b1a9
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb1ac..0xb1b7  (11 bytes)
-DATA_B1AC:
-	defb 002h,080h,00ah,003h,002h,003h,08eh,0ffh,000h,080h,0feh	; b1ac  ...........
+; DATOS guion_20: el guion de actor 20 (partida 0x9ADA guion_actor)
+;   0xb1ac..0xb1b4  (8 bytes)
+DATA_guion_20:
+	defb 002h,080h,00ah,003h,002h,003h,08eh,0ffh	; b1ac  ........
+
+; ----------------------------------------------------------------------
+; DATOS guion_19: el guion de actor 19 (partida 0x9ADA guion_actor)
+;   0xb1b4..0xb1b7  (3 bytes)
+DATA_guion_19:
+	defb 000h,080h,0feh	; b1b4
 
 ; ======================================================================
 ; CODIGO 0xb1b7..0xb1bd  (6 bytes)
@@ -292,9 +466,16 @@ L_B1B7:
 	jp L_B247		;b1ba
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb1bd..0xb1c8  (11 bytes)
-DATA_B1BD:
-	defb 042h,004h,001h,001h,000h,080h,00ch,0a9h,000h,005h,0ffh	; b1bd  B..........
+; DATOS dato_B1BD: lo nombra el codigo de la sala: ld hl,0b1bdh en 0xB1B7
+;   0xb1bd..0xb1c1  (4 bytes)
+DATA_dato_B1BD:
+	defb 042h,004h,001h,001h	; b1bd
+
+; ----------------------------------------------------------------------
+; DATOS guion_1: el guion de actor 1 (partida 0x9ADA guion_actor)
+;   0xb1c1..0xb1c8  (7 bytes)
+DATA_guion_1:
+	defb 000h,080h,00ch,0a9h,000h,005h,0ffh	; b1c1
 
 ; ======================================================================
 ; CODIGO 0xb1c8..0xb1d3  (11 bytes)
@@ -309,8 +490,9 @@ L_B1C8:
 	jp L_B25D		;b1d0
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb1d3..0xb1e5  (18 bytes)
-DATA_B1D3:
+; DATOS guion_2: el guion de actor 2 (partida 0x9ADA guion_actor)
+;   0xb1d3..0xb1e5  (18 bytes)
+DATA_guion_2:
 	defb 001h,082h,080h,00bh,002h,080h,002h,001h,086h,080h,00bh,003h,000h,00eh,00bh,001h	; b1d3  ................
 	defb 080h,0ffh	; b1e3
 
@@ -324,8 +506,9 @@ L_B1E5:
 	jp 00218h		;b1e8   ; -> motor L_0218
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb1eb..0xb1ed  (2 bytes)
-DATA_B1EB:
+; DATOS dato_B1EB: lo nombra el codigo de la sala: ld hl,0b1ebh en 0xB1E5
+;   0xb1eb..0xb1ed  (2 bytes)
+DATA_dato_B1EB:
 	defb 003h,019h	; b1eb
 
 ; ======================================================================
@@ -341,8 +524,9 @@ L_B1ED:
 	jp L_B261		;b1f5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb1f8..0xb1ff  (7 bytes)
-DATA_B1F8:
+; DATOS guion_3: el guion de actor 3 (partida 0x9ADA guion_actor)
+;   0xb1f8..0xb1ff  (7 bytes)
+DATA_guion_3:
 	defb 001h,080h,00ch,08ah,001h,00ah,0ffh	; b1f8
 
 ; ======================================================================
@@ -358,10 +542,22 @@ L_B204:
 	jp L_B247		;b207
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb20a..0xb21d  (19 bytes)
-DATA_B20A:
-	defb 04ch,002h,000h,004h,001h,084h,00ch,084h,004h,00ah,000h,001h,0fdh,001h,087h,000h	; b20a  L...............
-	defb 009h,088h,0ffh	; b21a
+; DATOS dato_B20A: lo nombra el codigo de la sala: ld hl,0b20ah en 0xB204
+;   0xb20a..0xb20e  (4 bytes)
+DATA_dato_B20A:
+	defb 04ch,002h,000h,004h	; b20a
+
+; ----------------------------------------------------------------------
+; DATOS guion_4: el guion de actor 4 (partida 0x9ADA guion_actor)
+;   0xb20e..0xb217  (9 bytes)
+DATA_guion_4:
+	defb 001h,084h,00ch,084h,004h,00ah,000h,001h,0fdh	; b20e  .........
+
+; ----------------------------------------------------------------------
+; DATOS guion_22: el guion de actor 22 (partida 0x9ADA guion_actor)
+;   0xb217..0xb21d  (6 bytes)
+DATA_guion_22:
+	defb 001h,087h,000h,009h,088h,0ffh	; b217
 
 ; ======================================================================
 ; CODIGO 0xb21d..0xb22d  (16 bytes)
@@ -377,10 +573,17 @@ L_B21D:
 	jp L_B25D		;b22a
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb22d..0xb247  (26 bytes)
-DATA_B22D:
-	defb 000h,0ffh,001h,084h,00bh,013h,000h,006h,004h,005h,083h,083h,00bh,002h,085h,080h	; b22d  ................
-	defb 003h,003h,081h,000h,001h,00bh,003h,000h,009h,0ffh	; b23d  ..........
+; DATOS dato_B22D: lo nombra el codigo de la sala: ld hl,0b22dh en 0xB21D
+;   0xb22d..0xb22f  (2 bytes)
+DATA_dato_B22D:
+	defb 000h,0ffh	; b22d
+
+; ----------------------------------------------------------------------
+; DATOS guion_5: el guion de actor 5 (partida 0x9ADA guion_actor)
+;   0xb22f..0xb247  (24 bytes)
+DATA_guion_5:
+	defb 001h,084h,00bh,013h,000h,006h,004h,005h,083h,083h,00bh,002h,085h,080h,003h,003h	; b22f  ................
+	defb 081h,000h,001h,00bh,003h,000h,009h,0ffh	; b23f  ........
 
 ; ======================================================================
 ; CODIGO 0xb247..0xb254  (13 bytes)
@@ -396,8 +599,9 @@ L_B247:
 	jp 0022ah		;b251   ; -> motor L_022A
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb254..0xb25b  (7 bytes)
-DATA_B254:
+; DATOS dato_B254: lo nombra el codigo de la sala: ld de,0b254h en 0xB247
+;   0xb254..0xb25b  (7 bytes)
+DATA_dato_B254:
 	defb 000h,000h,000h,000h,002h,0ffh,0ffh	; b254
 
 ; ======================================================================
@@ -529,9 +733,16 @@ L_B31A:
 	jp 0022ah		;b324   ; -> motor L_022A
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb327..0xb32e  (7 bytes)
-DATA_B327:
-	defb 000h,000h,000h,000h,000h,0ffh,0ffh	; b327
+; DATOS dato_B327: lo nombra el codigo de la sala: ld (0b327h),hl en 0xB31A
+;   0xb327..0xb329  (2 bytes)
+DATA_dato_B327:
+	defb 000h,000h	; b327
+
+; ----------------------------------------------------------------------
+; DATOS dato_B329: lo nombra el codigo de la sala: ld (0b329h),a en 0xB31E
+;   0xb329..0xb32e  (5 bytes)
+DATA_dato_B329:
+	defb 000h,000h,000h,0ffh,0ffh	; b329
 
 ; ======================================================================
 ; CODIGO 0xb32e..0xb3ad  (127 bytes)
@@ -631,43 +842,79 @@ L_B3A6:
 	ret			;b3ac
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xb3ad..0xb600  (595 bytes)
-DATA_B3AD:
+; DATOS dato_B3AD: lo nombra el codigo de la sala: ld hl,0b3adh en 0xB36F
+;   0xb3ad..0xb3c5  (24 bytes)
+DATA_dato_B3AD:
 	defb 003h,007h,06ah,0c7h,0c3h,060h,004h,008h,08ah,0c6h,0c2h,040h,005h,029h,0a9h,0c5h	; b3ad  ..j..`.....@.)..
-	defb 0a1h,021h,006h,04ah,0c8h,0c4h,080h,002h,004h,049h,0cch,0b1h,010h,00bh,089h,0c4h	; b3bd  .!.J.....I......
-	defb 060h,005h,069h,0cdh,092h,00fh,02ah,0a8h,0c3h,040h,006h,089h,0ceh,072h,00eh,049h	; b3cd  `.i...*..@...r.I
-	defb 0c7h,0c2h,021h,007h,0aah,0cfh,052h,00dh,069h,0c6h,0a1h,002h,028h,0cbh,0d0h,031h	; b3dd  ..!...R.i...(..1
-	defb 00ch,069h,0c5h,080h,003h,001h,001h,001h,001h,001h,000h,002h,005h,001h,002h,002h	; b3ed  .i..............
-	defb 005h,001h,000h,002h,016h,034h,00dh,0ffh,080h,0ffh,080h,00dh,002h,0ffh,0ffh,002h	; b3fd  .....4..........
-	defb 011h,055h,008h,0ffh,080h,0ffh,080h,013h,003h,062h,003h,000h,046h,00eh,007h,042h	; b40d  .U.......b..F..B
-	defb 049h,00dh,010h,000h,000h,05fh,002h,000h,03eh,00bh,004h,037h,044h,009h,00fh,000h	; b41d  I...._..>..7D...
-	defb 000h,05fh,001h,000h,028h,011h,005h,023h,02ch,00fh,016h,000h,000h,05fh,006h,000h	; b42d  ._..(..#,...._..
-	defb 01ch,00ch,006h,015h,020h,009h,010h,000h,000h,05fh,00ah,000h,00ah,00fh,009h,007h	; b43d  .... ...._......
-	defb 00fh,008h,016h,000h,000h,05fh,011h,000h,007h,028h,009h,004h,018h,024h,030h,000h	; b44d  ....._...(...$0.
-	defb 000h,05fh,00dh,000h,01ah,020h,007h,017h,01ch,01bh,024h,000h,000h,05fh,00ch,000h	; b45d  ._... ....$.._..
-	defb 00dh,03ch,004h,008h,012h,034h,044h,000h,000h,05fh,00eh,000h,02ch,02eh,004h,02ah	; b46d  .<...4D.._..,..*
-	defb 030h,027h,032h,000h,000h,05fh,007h,000h,018h,04ch,006h,015h,01ch,047h,054h,000h	; b47d  0'2.._...L...GT.
-	defb 000h,05fh,00fh,000h,00ah,061h,005h,007h,00eh,05dh,066h,000h,000h,05fh,00bh,000h	; b48d  ._...a...]f.._..
-	defb 012h,06dh,004h,00dh,018h,068h,072h,000h,000h,05fh,010h,000h,028h,04ch,006h,026h	; b49d  .m...hr.._..(L.&
-	defb 02bh,047h,053h,000h,000h,05fh,008h,000h,038h,041h,005h,034h,03dh,03eh,045h,000h	; b4ad  +GS.._..8A.4=>E.
-	defb 000h,05fh,004h,000h,040h,03ch,006h,03ch,044h,036h,044h,000h,000h,05fh,000h,000h	; b4bd  ._..@<.<D6D.._..
-	defb 042h,04ch,007h,040h,044h,047h,052h,000h,000h,05fh,003h,000h,028h,06ch,005h,027h	; b4cd  BL.@DGR.._..(l.'
-	defb 02ch,065h,071h,000h,000h,05fh,009h,000h,036h,061h,009h,032h,03ch,05fh,068h,000h	; b4dd  ,eq.._..6a.2<_h.
-	defb 000h,05fh,005h,0ffh,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b4ed  ._..............
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b4fd  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b50d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b51d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b52d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b53d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b54d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b55d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b56d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b57d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b58d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b59d  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5ad  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5bd  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5cd  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5dd  ................
-	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5ed  ................
-	defb 000h,000h,000h	; b5fd
+	defb 0a1h,021h,006h,04ah,0c8h,0c4h,080h,002h	; b3bd  .!.J....
+
+; ----------------------------------------------------------------------
+; DATOS dato_B3C5: lo nombra el codigo de la sala: ld hl,0b3c5h en 0xB387
+;   0xb3c5..0xb3f2  (45 bytes)
+DATA_dato_B3C5:
+	defb 004h,049h,0cch,0b1h,010h,00bh,089h,0c4h,060h,005h,069h,0cdh,092h,00fh,02ah,0a8h	; b3c5  .I......`.i...*.
+	defb 0c3h,040h,006h,089h,0ceh,072h,00eh,049h,0c7h,0c2h,021h,007h,0aah,0cfh,052h,00dh	; b3d5  .@...r.I..!...R.
+	defb 069h,0c6h,0a1h,002h,028h,0cbh,0d0h,031h,00ch,069h,0c5h,080h,003h	; b3e5  i...(..1.i...
+
+; ----------------------------------------------------------------------
+; DATOS cambio_3_lista: la lista de cuadros del cambio 3 (partida 0x975A)
+;   0xb3f2..0xb3f5  (3 bytes)
+DATA_cambio_3_lista:
+	defb 001h,001h,001h	; b3f2
+
+; ----------------------------------------------------------------------
+; DATOS cambio_4_lista: la lista de cuadros del cambio 4 (partida 0x975A)
+;   0xb3f5..0xb3f8  (3 bytes)
+DATA_cambio_4_lista:
+	defb 001h,001h,000h	; b3f5
+
+; ----------------------------------------------------------------------
+; DATOS cambio_1_lista: la lista de cuadros del cambio 1 (partida 0x975A)
+;   0xb3f8..0xb3fc  (4 bytes)
+DATA_cambio_1_lista:
+	defb 002h,005h,001h,002h	; b3f8
+
+; ----------------------------------------------------------------------
+; DATOS cambio_2_lista: la lista de cuadros del cambio 2 (partida 0x975A)
+;   0xb3fc..0xb400  (4 bytes)
+DATA_cambio_2_lista:
+	defb 002h,005h,001h,000h	; b3fc
+
+; ----------------------------------------------------------------------
+; DATOS actores: la lista de actores (partida 0x9460 entrada_n): 12 bytes,
+;   0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas
+;   0xD12B); 512 bytes = 42 x 12 + 8 (00 00 00 00 00 00 00 00)
+;   0xb400..0xb600  (512 bytes)
+DATA_actores:
+	defb 002h,016h,034h,00dh,0ffh,080h,0ffh,080h,00dh,002h,0ffh,0ffh,002h,011h,055h,008h	; b400  ..4...........U.
+	defb 0ffh,080h,0ffh,080h,013h,003h,062h,003h,000h,046h,00eh,007h,042h,049h,00dh,010h	; b410  ......b..F..BI..
+	defb 000h,000h,05fh,002h,000h,03eh,00bh,004h,037h,044h,009h,00fh,000h,000h,05fh,001h	; b420  .._..>..7D...._.
+	defb 000h,028h,011h,005h,023h,02ch,00fh,016h,000h,000h,05fh,006h,000h,01ch,00ch,006h	; b430  .(..#,...._.....
+	defb 015h,020h,009h,010h,000h,000h,05fh,00ah,000h,00ah,00fh,009h,007h,00fh,008h,016h	; b440  . ...._.........
+	defb 000h,000h,05fh,011h,000h,007h,028h,009h,004h,018h,024h,030h,000h,000h,05fh,00dh	; b450  .._...(...$0.._.
+	defb 000h,01ah,020h,007h,017h,01ch,01bh,024h,000h,000h,05fh,00ch,000h,00dh,03ch,004h	; b460  .. ....$.._...<.
+	defb 008h,012h,034h,044h,000h,000h,05fh,00eh,000h,02ch,02eh,004h,02ah,030h,027h,032h	; b470  ..4D.._..,..*0'2
+	defb 000h,000h,05fh,007h,000h,018h,04ch,006h,015h,01ch,047h,054h,000h,000h,05fh,00fh	; b480  .._...L...GT.._.
+	defb 000h,00ah,061h,005h,007h,00eh,05dh,066h,000h,000h,05fh,00bh,000h,012h,06dh,004h	; b490  ..a...]f.._...m.
+	defb 00dh,018h,068h,072h,000h,000h,05fh,010h,000h,028h,04ch,006h,026h,02bh,047h,053h	; b4a0  ..hr.._..(L.&+GS
+	defb 000h,000h,05fh,008h,000h,038h,041h,005h,034h,03dh,03eh,045h,000h,000h,05fh,004h	; b4b0  .._..8A.4=>E.._.
+	defb 000h,040h,03ch,006h,03ch,044h,036h,044h,000h,000h,05fh,000h,000h,042h,04ch,007h	; b4c0  .@<.<D6D.._..BL.
+	defb 040h,044h,047h,052h,000h,000h,05fh,003h,000h,028h,06ch,005h,027h,02ch,065h,071h	; b4d0  @DGR.._..(l.',eq
+	defb 000h,000h,05fh,009h,000h,036h,061h,009h,032h,03ch,05fh,068h,000h,000h,05fh,005h	; b4e0  .._..6a.2<_h.._.
+	defb 0ffh,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b4f0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b500  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b510  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b520  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b530  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b540  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b550  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b560  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b570  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b580  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b590  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5a0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5b0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5c0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5d0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5e0  ................
+	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; b5f0  ................

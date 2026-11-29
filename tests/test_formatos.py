@@ -56,5 +56,30 @@ class LosMapas(unittest.TestCase):
             self.assertNotEqual(s, "?", "d%d f%02X" % (n, k))
 
 
+class SalasYEnemigos(unittest.TestCase):
+    """Cada byte de las salas y de las tablas de enemigos es codigo o un bloque con nombre (tools/formatos.py notas)."""
+    @classmethod
+    def setUpClass(cls):
+        if not os.path.exists(os.path.join(RAIZ, "work", "sds1.dsk")):
+            raise unittest.SkipTest("sin work/sds1.dsk (make discos)")
+
+    def test_26_salas_y_25_tablas(self):
+        self.assertEqual(len(F.salas()), 26)
+        self.assertEqual(len(F.tablas_enemigos()), 25)
+
+    def test_nada_suelto(self):
+        import glob
+        sueltos = [ln.split()[1] + " " + os.path.basename(p) for p in glob.glob(os.path.join(RAIZ, "src", "sala_*.notes"))
+                   + glob.glob(os.path.join(RAIZ, "src", "enem_*.notes"))
+                   for ln in open(p, encoding="utf-8") if ln.startswith("D ") and "suelto_" in ln]
+        self.assertEqual(sueltos, [])
+
+    def test_la_biblioteca_de_listas_son_listas_de_cambios(self):
+        # la "cola" igual en casi todas las salas son las listas de cuadros de los cambios del mapa (d1 f30: el cambio
+        # 1 apunta a 0xB1C9)
+        txt = open(os.path.join(RAIZ, "src", "sala_d1_30.notes"), encoding="utf-8").read()
+        self.assertIn("D 0xB1C9 0xB1CF cambio_1_lista", txt)
+
+
 if __name__ == "__main__":
     unittest.main()

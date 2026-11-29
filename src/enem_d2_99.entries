@@ -1,2 +1,12 @@
-# generado por tools/formatos.py entradas: los sucesos de las fichas (pagina1_d1 0x7F83)
-0xAE1A   # enemigo 0x28, suceso 4 (lista 0xAE16)
+# --- formatos.py entradas: generado (no editar a mano) ---
+0xAE1A   # enemigo 0x28, suceso 4 (lista 0xAE16, pagina1_d1 0x7F83)
+0xAEB0   # enemigo 0x13, palabra 5 de su lista (pagina1_d1 0x7FA4 ficha_5: jp (hl))
+0xAEB1   # enemigo 0x13, rutina 0 de la palabra 4 (mascara de partes; pagina1_d1 0x7FCA, combate 0x801C: jp (hl))
+0xAF15   # enemigo 0x28, palabra 5 de su lista (pagina1_d1 0x7FA4 ficha_5: jp (hl))
+0xAF15   # enemigo 0x28, rutina 0 de la palabra 4 (mascara de partes; pagina1_d1 0x7FCA, combate 0x801C: jp (hl))
+0xAEB0   # enemigo 0x44, palabra 5 de su lista (pagina1_d1 0x7FA4 ficha_5: jp (hl))
+0xAEB1   # enemigo 0x44, rutina 0 de la palabra 4 (mascara de partes; pagina1_d1 0x7FCA, combate 0x801C: jp (hl))
+# --- fin de formatos.py entradas ---
+# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
+!tabla 0x09FF
+# --- fin de tablas_call.py ---

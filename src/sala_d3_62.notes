@@ -1,0 +1,28 @@
+# --- formatos.py notas: bloques de datos (no editar a mano) ---
+D 0xAE00 0xAE18 cabecera  la cabecera de la sala: 12 palabras (CABECERA_SALA)
+D 0xAE18 0xAE2C modos  los modos de las partes: 5 bytes por modo (partida 0x99E0 parte_modo, lista fija 0xAE18); 20 bytes = 4 x 5
+D 0xAE2C 0xAE4A partes  las partes de la sala: modo y limites (partida 0x99B4 parte_prepara); 30 bytes = 6 x 5
+D 0xAE4A 0xAE62 paletas  las paletas de las partes: 8 bytes por parte (partida 0x9A59 parte_paleta); 24 bytes = 3 x 8
+D 0xAE62 0xAE86 clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 36 bytes = 6 x 6
+D 0xAE86 0xAF63 salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 221 bytes = 22 x 10 + 0xFF (el final)
+D 0xAF63 0xAF6F cambios  los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 12 bytes = 2 x 6
+D 0xAF6F 0xAFA1 cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746)
+D 0xAFA1 0xAFA2 cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
+D 0xAFA2 0xB003 zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira); 97 bytes = 16 x 6 + 0xFF (el final)
+D 0xB003 0xB009 guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor)
+D 0xB009 0xB011 rutinas  la tabla de rutinas de la sala (primera palabra de la lista de guiones)
+D 0xB026 0xB041 guion_1  el guion de actor 1 (partida 0x9ADA guion_actor)
+D 0xB04F 0xB066 guion_2  el guion de actor 2 (partida 0x9ADA guion_actor)
+D 0xB077 0xB0D7 dato_B077  lo nombra el codigo de la sala: ld hl,0b077h en 0xB06F
+D 0xB141 0xB149 dato_B141  lo nombra el codigo de la sala: ld hl,0b141h en 0xB135
+D 0xB1D0 0xB1DE listas_B1D0  2 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
+D 0xB1DE 0xB1E3 cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A)
+D 0xB1E3 0xB1E8 cambio_2_lista  la lista de cuadros del cambio 2 (partida 0x975A); 4 cuadros y el 0 final
+D 0xB1E8 0xB1F4 listas_B1E8  1 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
+D 0xB1F4 0xB400 relleno_B1F4  ceros hasta 0xB400
+D 0xB400 0xB600 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 512 bytes = 42 x 12 + 8 (00 00 00 00 00 00 00 00)
+# --- fin de formatos.py notas ---
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0xB0FF 0xB103 saltos_B0FF  Tabla de saltos (2 destinos de codigo), tras el call de 0xB0FC
+F 0xB0FF w2
+# --- fin de tablas_notas.py ---

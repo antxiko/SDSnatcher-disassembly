@@ -1,0 +1,64 @@
+# --- formatos.py notas: bloques de datos (no editar a mano) ---
+D 0xAE00 0xAE18 cabecera  la cabecera de la sala: 12 palabras (CABECERA_SALA)
+D 0xAE18 0xAE1D modos  los modos de las partes: 5 bytes por modo (partida 0x99E0 parte_modo, lista fija 0xAE18); 5 bytes = 1 x 5
+D 0xAE1D 0xAE22 partes  las partes de la sala: modo y limites (partida 0x99B4 parte_prepara); 5 bytes = 1 x 5
+D 0xAE22 0xAE2A paletas  las paletas de las partes: 8 bytes por parte (partida 0x9A59 parte_paleta); 8 bytes = 1 x 8
+D 0xAE2A 0xAE9C clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 114 bytes = 19 x 6
+D 0xAE9C 0xAEBB salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 31 bytes = 3 x 10 + 0xFF (el final)
+D 0xAEBB 0xAEDF cambios  los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 36 bytes = 6 x 6
+D 0xAEDF 0xAEF1 cambio_3_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 3 (partida 0x9733, 0x9746)
+D 0xAEF1 0xAEFF cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746)
+D 0xAEFF 0xAF05 cambio_5_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 5 (partida 0x9733, 0x9746)
+D 0xAF05 0xAF06 cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
+D 0xAF06 0xAF73 zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira); 109 bytes = 18 x 6 + 0xFF (el final)
+D 0xAF73 0xAFA1 guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor)
+D 0xAFA1 0xAFCA rutinas  la tabla de rutinas de la sala (primera palabra de la lista de guiones)
+D 0xAFE3 0xAFE7 dato_AFE3  lo nombra el codigo de la sala: ld hl,0afe3h en 0xAFDE
+D 0xAFE7 0xAFF6 guion_21  el guion de actor 21 (partida 0x9ADA guion_actor)
+D 0xB01F 0xB02F guion_11  el guion de actor 11 (partida 0x9ADA guion_actor)
+D 0xB02F 0xB03F guion_12  el guion de actor 12 (partida 0x9ADA guion_actor)
+D 0xB045 0xB049 dato_B045  lo nombra el codigo de la sala: ld hl,0b045h en 0xB03F
+D 0xB04E 0xB052 dato_B04E  lo nombra el codigo de la sala: ld hl,0b04eh en 0xB049
+D 0xB052 0xB05D guion_14  el guion de actor 14 (partida 0x9ADA guion_actor)
+D 0xB05D 0xB069 guion_15  el guion de actor 15 (partida 0x9ADA guion_actor)
+D 0xB069 0xB071 guion_13  el guion de actor 13 (partida 0x9ADA guion_actor)
+D 0xB090 0xB094 dato_B090  lo nombra el codigo de la sala: ld hl,0b090h en 0xB071
+D 0xB094 0xB09C guion_16  el guion de actor 16 (partida 0x9ADA guion_actor)
+D 0xB0A8 0xB0AC dato_B0A8  lo nombra el codigo de la sala: ld hl,0b0a8h en 0xB0A2
+D 0xB0AC 0xB0B0 dato_B0AC  lo nombra el codigo de la sala: ld hl,0b0ach en 0xB09C
+D 0xB0BA 0xB0BE guion_6  el guion de actor 6 (partida 0x9ADA guion_actor)
+D 0xB0E5 0xB0EF guion_18  el guion de actor 18 (partida 0x9ADA guion_actor)
+D 0xB0EF 0xB10B guion_7  el guion de actor 7 (partida 0x9ADA guion_actor)
+D 0xB10B 0xB122 guion_8  el guion de actor 8 (partida 0x9ADA guion_actor)
+D 0xB138 0xB13C dato_B138  lo nombra el codigo de la sala: ld hl,0b138h en 0xB132
+D 0xB13C 0xB144 dato_B13C  lo nombra el codigo de la sala: ld hl,0b13ch en 0xB122
+D 0xB144 0xB163 guion_9  el guion de actor 9 (partida 0x9ADA guion_actor)
+D 0xB163 0xB182 guion_10  el guion de actor 10 (partida 0x9ADA guion_actor)
+D 0xB188 0xB18C dato_B188  lo nombra el codigo de la sala: ld hl,0b188h en 0xB182
+D 0xB18C 0xB19A guion_17  el guion de actor 17 (partida 0x9ADA guion_actor)
+D 0xB1AC 0xB1B4 guion_20  el guion de actor 20 (partida 0x9ADA guion_actor)
+D 0xB1B4 0xB1B7 guion_19  el guion de actor 19 (partida 0x9ADA guion_actor)
+D 0xB1BD 0xB1C1 dato_B1BD  lo nombra el codigo de la sala: ld hl,0b1bdh en 0xB1B7
+D 0xB1C1 0xB1C8 guion_1  el guion de actor 1 (partida 0x9ADA guion_actor)
+D 0xB1D3 0xB1E5 guion_2  el guion de actor 2 (partida 0x9ADA guion_actor)
+D 0xB1EB 0xB1ED dato_B1EB  lo nombra el codigo de la sala: ld hl,0b1ebh en 0xB1E5
+D 0xB1F8 0xB1FF guion_3  el guion de actor 3 (partida 0x9ADA guion_actor)
+D 0xB20A 0xB20E dato_B20A  lo nombra el codigo de la sala: ld hl,0b20ah en 0xB204
+D 0xB20E 0xB217 guion_4  el guion de actor 4 (partida 0x9ADA guion_actor)
+D 0xB217 0xB21D guion_22  el guion de actor 22 (partida 0x9ADA guion_actor)
+D 0xB22D 0xB22F dato_B22D  lo nombra el codigo de la sala: ld hl,0b22dh en 0xB21D
+D 0xB22F 0xB247 guion_5  el guion de actor 5 (partida 0x9ADA guion_actor)
+D 0xB254 0xB25B dato_B254  lo nombra el codigo de la sala: ld de,0b254h en 0xB247
+D 0xB327 0xB329 dato_B327  lo nombra el codigo de la sala: ld (0b327h),hl en 0xB31A
+D 0xB329 0xB32E dato_B329  lo nombra el codigo de la sala: ld (0b329h),a en 0xB31E
+D 0xB3AD 0xB3C5 dato_B3AD  lo nombra el codigo de la sala: ld hl,0b3adh en 0xB36F
+D 0xB3C5 0xB3F2 dato_B3C5  lo nombra el codigo de la sala: ld hl,0b3c5h en 0xB387
+D 0xB3F2 0xB3F5 cambio_3_lista  la lista de cuadros del cambio 3 (partida 0x975A)
+D 0xB3F5 0xB3F8 cambio_4_lista  la lista de cuadros del cambio 4 (partida 0x975A)
+D 0xB3F8 0xB3FC cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A)
+D 0xB3FC 0xB400 cambio_2_lista  la lista de cuadros del cambio 2 (partida 0x975A)
+D 0xB400 0xB600 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 512 bytes = 42 x 12 + 8 (00 00 00 00 00 00 00 00)
+# --- fin de formatos.py notas ---
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+
+# --- fin de tablas_notas.py ---

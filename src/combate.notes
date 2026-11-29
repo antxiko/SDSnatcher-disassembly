@@ -1,6 +1,5 @@
 # notas de combate
 B 0x8000 =====  El combate (pagina 2): el titulo lo aparca en la VRAM y el motor 0x1024 lo cambia por la partida al entrar en combate  =====
-D 0x8000 0x8022 sin_trazar_8000  34 bytes de codigo que el trazado no alcanza: srl a x3, dec a, ld b,a, pop de, pop hl, add hl,hl (djnz), ... y un jp (hl) al final
 L 0x8022 gemelo_pon  Con dos enemigos iguales (0xC766): la x (0x8059), 0x57DD, el segundo copia al primero (0x80BE), 8 de separacion (0x8066 y 0x80D5) y 0x57DD
 C 0x8022 dos iguales?
 C 0x8025 0?
@@ -4000,6 +3999,22 @@ C 0xA6FA DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F by
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
 # --- fin de vdp_notas.py ---
+C 0x8000 / 8 (con el / 4 de 0x7FF7: / 32, una parte)...
+C 0x8006 - 1: la parte + 1
+C 0x8007 B = la parte + 1
+C 0x8008 DE = el sitio de la rutina en la entrada
+C 0x8009 HL = la mascara de partes
+C 0x800A un bit a la izquierda por parte...
+C 0x800B ...B veces: el bit de la parte sale al acarreo
+C 0x800D sin el bit de la parte: nada
+C 0x800E ld c,c: marca de depuracion (no hace nada)
+C 0x8013 la rutina de la entrada
+C 0x801B vuelve
+L 0x801C salta_a_palabra  HL = la palabra que hay en (DE) y salta alli
+C 0x801E la palabra...
+C 0x8021 ...y se salta
+L 0x8000 parte_de_ix_sigue  Sigue pagina1_d1 0x7FEB parte_de_ix (cae de 0x7FFF): las partes empiezan en IY + 0x40, asi que (IX - IY) / 32 - 1 = la parte + 1; la mascara (la palabra de la entrada) se corre esas veces: el bit 15 es la parte 0; si sale puesto, salta a la rutina de la entrada (0x801C)
+C 0x801A ld c,c: marca de depuracion
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x89B9 A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
 C 0x904A A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))

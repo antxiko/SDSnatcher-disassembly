@@ -1,5 +1,17 @@
-# generado por tools/formatos.py entradas: los sucesos de las fichas (pagina1_d1 0x7F83)
-0xAE24   # enemigo 0x42, suceso 0 (lista 0xAE1D)
-0xAE2A   # enemigo 0x42, suceso 2 (lista 0xAE1D)
-0xAE83   # enemigo 0x43, suceso 0 (lista 0xAE7C)
-0xAE90   # enemigo 0x43, suceso 2 (lista 0xAE7C)
+# --- formatos.py entradas: generado (no editar a mano) ---
+0xAE24   # enemigo 0x42, suceso 0 (lista 0xAE1D, pagina1_d1 0x7F83)
+0xAE2A   # enemigo 0x42, suceso 2 (lista 0xAE1D, pagina1_d1 0x7F83)
+0xAE83   # enemigo 0x43, suceso 0 (lista 0xAE7C, pagina1_d1 0x7F83)
+0xAE90   # enemigo 0x43, suceso 2 (lista 0xAE7C, pagina1_d1 0x7F83)
+0xAEE5   # enemigo 0x3C, palabra 5 de su lista (pagina1_d1 0x7FA4 ficha_5: jp (hl))
+0xAEE6   # enemigo 0x3C, rutina 0 de la palabra 4 (mascara de partes; pagina1_d1 0x7FCA, combate 0x801C: jp (hl))
+0xAF3A   # enemigo 0x41, palabra 5 de su lista (pagina1_d1 0x7FA4 ficha_5: jp (hl))
+0xAF3B   # enemigo 0x41, rutina 0 de la palabra 4 (mascara de partes; pagina1_d1 0x7FCA, combate 0x801C: jp (hl))
+0xAF8F   # enemigo 0x42, palabra 5 de su lista (pagina1_d1 0x7FA4 ficha_5: jp (hl))
+0xAF90   # enemigo 0x42, rutina 0 de la palabra 4 (mascara de partes; pagina1_d1 0x7FCA, combate 0x801C: jp (hl))
+0xAFEB   # enemigo 0x43, palabra 5 de su lista (pagina1_d1 0x7FA4 ficha_5: jp (hl))
+0xAFEC   # enemigo 0x43, rutina 0 de la palabra 4 (mascara de partes; pagina1_d1 0x7FCA, combate 0x801C: jp (hl))
+# --- fin de formatos.py entradas ---
+# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
+!tabla 0x09FF
+# --- fin de tablas_call.py ---

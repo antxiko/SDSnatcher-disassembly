@@ -1,0 +1,9 @@
+# --- formatos.py entradas: generado (no editar a mano) ---
+0xAE7A   # enemigo 0x26, palabra 5 de su lista (pagina1_d1 0x7FA4 ficha_5: jp (hl))
+0xAE7B   # enemigo 0x26, rutina 0 de la palabra 4 (mascara de partes; pagina1_d1 0x7FCA, combate 0x801C: jp (hl))
+0xAF0F   # enemigo 0x40, palabra 5 de su lista (pagina1_d1 0x7FA4 ficha_5: jp (hl))
+0xAF10   # enemigo 0x40, rutina 0 de la palabra 4 (mascara de partes; pagina1_d1 0x7FCA, combate 0x801C: jp (hl))
+# --- fin de formatos.py entradas ---
+# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
+!tabla 0x09FF
+# --- fin de tablas_call.py ---
