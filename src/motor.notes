@@ -3834,6 +3834,13 @@ C 0x0F60 al registro R#17 puntero indirecto
 C 0x0FEF al registro R#17 puntero indirecto
 C 0x0FF6 R#37 DX alto = A
 # --- fin de vdp_notas.py ---
+C 0x34DD HL = +0x3F de la tabla de niveles (sector 0x7E del disco 1, en 0xD700): la experiencia por RANK
+C 0x34E9 HL = +0xC2 de la tabla de niveles (sector 0x7E): STR por nivel
+C 0x34F1 HL = +0x3F de la tabla de niveles: la experiencia por nivel
+C 0x34F9 HL = +0x103 de la tabla de niveles (sector 0x7E): DEF por nivel
+C 0x3501 HL = +0x3F de la tabla de niveles: la experiencia por nivel
+C 0x3509 HL = +0x144 de la tabla de niveles (sector 0x7E): SPD por nivel
+C 0x3511 HL = +0x3F de la tabla de niveles: la experiencia por nivel
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0315 0xC010 con_sprites = A (distinto de 0: se ven los sprites)
 C 0x0454 HL apunta a 0xC053 cuenta_c053 (cuenta de cuadros que baja)
@@ -4070,17 +4077,12 @@ C 0x34BB DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) 
 C 0x34C4 A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
 C 0x34D0 A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
 C 0x34DA A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
-C 0x34DD HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
 C 0x34E6 A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
-C 0x34E9 HL apunta a 0xC0C2 sala_carga (la sala que se carga)
 C 0x34EE A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
-C 0x34F1 HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
 C 0x34F6 A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
 C 0x34FE A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
-C 0x3501 HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
 C 0x3506 A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
 C 0x350E A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
-C 0x3511 HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
 C 0x357B DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
 C 0x3592 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x3595 DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)

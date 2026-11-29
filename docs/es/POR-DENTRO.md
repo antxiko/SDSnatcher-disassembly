@@ -40,7 +40,7 @@ su p&aacute;gina 1, los seis acontecimientos, las partidas guardadas, la carga d
 | De ellos, c&oacute;digo trazado | 87.221 |
 | Rutinas | 5.924, ninguna con menos de un 10 % de comentarios |
 | Instrucciones | 43.013 |
-| Comentadas | 28.776 (66,9 %) |
+| Comentadas | 28.778 (66,9 %) |
 
 ## Reproducirlo
 

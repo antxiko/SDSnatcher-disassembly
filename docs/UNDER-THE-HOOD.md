@@ -36,7 +36,7 @@ module has its commented listing in `src/sds_NAME.asm`, which reassembles to its
 | Of which, traced code | 87,221 |
 | Routines | 5,924, none with under 10% comments |
 | Instructions | 43,013 |
-| Commented | 28,776 (66.9%) |
+| Commented | 28,778 (66.9%) |
 
 ## Rebuilding it
 

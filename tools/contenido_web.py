@@ -22,7 +22,7 @@ CODIGO = 87221
 DATOS = 169834
 RUTINAS = 5924
 INSTRUCCIONES = 43013
-COMENTARIOS = 28776
+COMENTARIOS = 28778
 FLOJAS = 0
 MUSICAS = 95
 
@@ -114,8 +114,8 @@ PAGINAS = [
       "every tune on the three disks, played by the game's own sound driver",
       "todas las m&uacute;sicas de los tres discos, tocadas por el propio controlador de sonido del juego"),
      ("THE-TEXTS.html", "LOS-TEXTOS.html", "The texts", "Los textos",
-      "the opening narration and lines from every zone, with their translation",
-      "la narraci&oacute;n de la apertura y frases de cada zona, con su traducci&oacute;n")],
+      "the opening narration and the lines of the first room, with their translation",
+      "la narraci&oacute;n de la apertura y las frases de la primera sala, con su traducci&oacute;n")],
     [("CURIOSITIES.html", "CURIOSIDADES.html", "Curiosities", "Curiosidades",
       "the copy protection, a rigged slot machine, and what is still not known",
       "la protecci&oacute;n anticopia, una tragaperras amañada y lo que a&uacute;n no se sabe")],

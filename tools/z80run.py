@@ -171,18 +171,23 @@ class Z80:
     def _sz(self, v):
         self.f = (self.f & FC) | (FZ if v == 0 else 0) | (v & FS)
 
+    def _paridad(self):
+        return FPV if bin(self.a).count("1") % 2 == 0 else 0
+
     def _suma(self, v, acarreo=0):
         r = self.a + v + acarreo
         h = (self.a & 0x0F) + (v & 0x0F) + acarreo
         self.f = ((FZ if (r & 0xFF) == 0 else 0) | (r & FS)
-                  | (FC if r > 0xFF else 0) | (FH if h > 0x0F else 0))
+                  | (FC if r > 0xFF else 0) | (FH if h > 0x0F else 0)
+                  | (FPV if (self.a ^ r) & (v ^ r) & 0x80 else 0))
         self.a = r & 0xFF
 
     def _resta(self, v, acarreo=0, guarda=True):
         r = self.a - v - acarreo
         h = (self.a & 0x0F) - (v & 0x0F) - acarreo
         f = (FN | (FZ if (r & 0xFF) == 0 else 0) | (r & FS)
-             | (FC if r < 0 else 0) | (FH if h < 0 else 0))
+             | (FC if r < 0 else 0) | (FH if h < 0 else 0)
+             | (FPV if (self.a ^ v) & (self.a ^ r) & 0x80 else 0))
         if guarda:
             self.a = r & 0xFF
         self.f = f
@@ -190,13 +195,13 @@ class Z80:
     def _inc8(self, v):
         r = (v + 1) & 0xFF
         self.f = (self.f & FC) | (FZ if r == 0 else 0) | (r & FS) \
-            | (FH if (v & 0x0F) == 0x0F else 0)
+            | (FH if (v & 0x0F) == 0x0F else 0) | (FPV if v == 0x7F else 0)
         return r
 
     def _dec8(self, v):
         r = (v - 1) & 0xFF
         self.f = (self.f & FC) | FN | (FZ if r == 0 else 0) | (r & FS) \
-            | (FH if (v & 0x0F) == 0 else 0)
+            | (FH if (v & 0x0F) == 0 else 0) | (FPV if v == 0x80 else 0)
         return r
 
     def _add16(self, x, y):
@@ -512,11 +517,11 @@ class Z80:
         elif cual == 3:
             self._resta(v, 1 if self.f & FC else 0)
         elif cual == 4:
-            self.a &= v; self._sz(self.a); self.f = (self.f & ~FC) | FH
+            self.a &= v; self._sz(self.a); self.f = (self.f & ~FC) | FH | self._paridad()
         elif cual == 5:
-            self.a ^= v; self.f = 0; self._sz(self.a)
+            self.a ^= v; self.f = 0; self._sz(self.a); self.f |= self._paridad()
         elif cual == 6:
-            self.a |= v; self.f = 0; self._sz(self.a)
+            self.a |= v; self.f = 0; self._sz(self.a); self.f |= self._paridad()
         else:
             self._resta(v, 0, guarda=False)              # cp
 
@@ -588,7 +593,8 @@ class Z80:
             c = 1 if self.f & FC else 0
             r = self.hl - otro - c
             self.f = (FN | (FZ if (r & 0xFFFF) == 0 else 0)
-                      | ((r >> 8) & FS) | (FC if r < 0 else 0))
+                      | ((r >> 8) & FS) | (FC if r < 0 else 0)
+                      | (FPV if (self.hl ^ otro) & (self.hl ^ r) & 0x8000 else 0))
             self.hl = r & 0xFFFF
             return
         if op in (0x4A, 0x5A, 0x6A, 0x7A):               # adc hl,rr
@@ -597,7 +603,8 @@ class Z80:
             c = 1 if self.f & FC else 0
             r = self.hl + otro + c
             self.f = ((FZ if (r & 0xFFFF) == 0 else 0) | ((r >> 8) & FS)
-                      | (FC if r > 0xFFFF else 0))
+                      | (FC if r > 0xFFFF else 0)
+                      | (FPV if (self.hl ^ r) & (otro ^ r) & 0x8000 else 0))
             self.hl = r & 0xFFFF
             return
         if op in (0x43, 0x53, 0x63, 0x73):               # ld (nn),rr

@@ -2,3 +2,5 @@ work/
 __pycache__/
 *.dsk
 *.dmk
+.forja/
+.pytest_cache/

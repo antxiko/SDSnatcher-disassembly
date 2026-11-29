@@ -7731,33 +7731,33 @@ exp_rango_antes:		; HL = la experiencia que pedia el RANK de ahora (0 en el 1)
 exp_siguiente_vida:		; HL = la experiencia que pide el RANK siguiente (palabra de 0xD73F)
 	ld a,(0ce80h)		;34da   ; A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
 L_34DD:
-	ld hl,0c03fh		;34dd   ; HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
+	ld hl,0c03fh		;34dd   ; HL = +0x3F de la tabla de niveles (sector 0x7E del disco 1, en 0xD700): la experiencia por RANK
 palabra_nivel:		; HL = la palabra A de la tabla HL (llevada a 0xD700)
 	call tabla_a_d700		;34e0
 	jp palabra_de_tabla_m		;34e3
 str_de_nivel:		; A = STR por su nivel (tabla 0xD7C2 + 0xCE84)
 	ld a,(0ce84h)		;34e6   ; A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
-	ld hl,0c0c2h		;34e9   ; HL apunta a 0xC0C2 sala_carga (la sala que se carga)
+	ld hl,0c0c2h		;34e9   ; HL = +0xC2 de la tabla de niveles (sector 0x7E): STR por nivel
 	jr byte_nivel		;34ec
 exp_siguiente_str:		; La experiencia del nivel siguiente de STR
 	ld a,(0ce84h)		;34ee   ; A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
-	ld hl,0c03fh		;34f1   ; HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
+	ld hl,0c03fh		;34f1   ; HL = +0x3F de la tabla de niveles: la experiencia por nivel
 	jr palabra_nivel		;34f4
 def_de_nivel:		; A = DEF por su nivel (tabla 0xD803 + 0xCE87)
 	ld a,(0ce87h)		;34f6   ; A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
-	ld hl,0c103h		;34f9
+	ld hl,0c103h		;34f9   ; HL = +0x103 de la tabla de niveles (sector 0x7E): DEF por nivel
 	jr byte_nivel		;34fc
 exp_siguiente_def:		; La experiencia del nivel siguiente de DEF
 	ld a,(0ce87h)		;34fe   ; A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
-	ld hl,0c03fh		;3501   ; HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
+	ld hl,0c03fh		;3501   ; HL = +0x3F de la tabla de niveles: la experiencia por nivel
 	jr palabra_nivel		;3504
 spd_de_nivel:		; A = SPD por su nivel (tabla 0xD844 + 0xCE8A)
 	ld a,(0ce8ah)		;3506   ; A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
-	ld hl,0c144h		;3509
+	ld hl,0c144h		;3509   ; HL = +0x144 de la tabla de niveles (sector 0x7E): SPD por nivel
 	jr byte_nivel		;350c
 exp_siguiente_spd:		; La experiencia del nivel siguiente de SPD
 	ld a,(0ce8ah)		;350e   ; A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
-	ld hl,0c03fh		;3511   ; HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
+	ld hl,0c03fh		;3511   ; HL = +0x3F de la tabla de niveles: la experiencia por nivel
 	jr palabra_nivel		;3514
 
 ; ----------------------------------------------------------------------
