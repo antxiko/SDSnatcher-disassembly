@@ -1029,7 +1029,7 @@ L_471B:
 	ld a,09fh		;471f
 	call c,00257h		;4721   ; -> motor L_0257
 	pop af			;4724
-	jp c,0a642h		;4725   ; -> combate L_A642
+	jp c,0a642h		;4725   ; -> combate combate_rehace
 	ret			;4728
 L_4729:
 	ld c,c			;4729
@@ -1119,7 +1119,7 @@ L_47C0:
 	inc hl			;47d2
 	ld a,(0c764h)		;47d3
 	ld (hl),a			;47d6
-	call 0a642h		;47d7   ; -> combate L_A642
+	call 0a642h		;47d7   ; -> combate combate_rehace
 	ld c,c			;47da
 	ret			;47db
 L_47DC:

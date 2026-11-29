@@ -3783,6 +3783,196 @@ C 0xA6EB siguiente
 C 0xA6EC si
 C 0xA6EE se salta el otro
 C 0xA6EF otra
+D 0x898F 0x89A7 tabla_898f  Los 4 bytes (D, E, B, C) de 6 entradas que usa 0x890D
+F 0x898F 4
+D 0x89A7 0x89AD sin_trazar_89A7  6 bytes de codigo que el trazado no alcanza: ld a,0xFF; ld (0xD6E0),a; ret
+D 0x8D80 0x8D86 lista_8d80  6 bytes: 6, 7, 0x15, 0x12, 0x0B, 0x2A
+D 0x8EC4 0x8EDC armas_tamano  B y C de cada una de las 12 armas (0x8EB2): las partes que toca su disparo
+F 0x8EC4 2
+D 0x900E 0x9022 sin_trazar_900E  20 bytes de codigo que el trazado no alcanza: 0xC2BD-0xC2C4 a 0 y 0xC2CD/0xC2CE a 0
+D 0x9FDA 0x9FFC sin_trazar_9FDA  34 bytes de codigo que el trazado no alcanza: call 0x4471 y comparaciones con +28/+2C del enemigo; 0xC760 = 0x0C
+D 0xA194 0xA198 sin_trazar_A194  4 bytes de codigo que el trazado no alcanza: ld a,0x0A; jr atras
+D 0xA198 0xA1E0 tabla_a198  72 bytes de valores 1, 2 o 3
+D 0xA2DD 0xA2F2 sin_trazar_A2DD  21 bytes de codigo que el trazado no alcanza: C = cuantos de 0xC800 y 0xCA40 existen
+D 0xA4C0 0xA4C8 tabla_a4c0  8 bytes: 2, 1, 0x20, 1, 8, 0, 1, 2
+D 0xA532 0xA53C sin_trazar_A532  10 bytes de codigo que el trazado no alcanza: el primer byte no 0 de los tres de antes de HL
+D 0xA701 0xA71A pares_a701  Parejas (numero, valor) hasta 0xFF: 3/0x4C, 7/0x66, 0x0E/0x40, 0x10/0x33, 0x15/0x4C, 0x1A/0x4C, 0x1C/0x66, 0x1F/0x80, 0x21/0x80, 0x23/0x33, 0x3C/0x80, 0x16/0x4C
+F 0xA701 2
+D 0xA71A 0xADE7 enemigos_listas  La tabla por enemigo de 0xA1FD (palabras: el byte de antes de cada lista es su cuenta) y las listas
+F 0xA71A w8
+D 0xADE7 0xAE00 ceros_ADE7  25 bytes a cero hasta 0xAE00
+L 0xA5E1 sitio_prueba_disparo  Con el disparo del jugador (0xC780): las sumas de +4 (0x8A7E), el menor (0x8A1B) y la resta (0x8A66); luego compara 6 bytes de +20 con los de +30 del enemigo (0xA60C)
+C 0xA5E1 el disparo del jugador
+C 0xA5E5 el sitio
+C 0xA5E8 se guardan
+C 0xA5EC C = 1
+C 0xA5EE las sumas
+C 0xA5F1 el menor
+C 0xA5F4 la resta
+C 0xA5F7 se recuperan
+C 0xA5FB el enemigo...
+C 0xA5FD ...a HL
+C 0xA5FE DE = HL
+C 0xA602 HL = +20
+C 0xA605 +30
+C 0xA607 DE = +30
+C 0xA60A 6 bytes
+L 0xA615 compara_sigue  El siguiente; al acabar, NZ si +1A/+1B no son 0
+L 0xA60C compara_6  Compara (DE) con (HL) salvo en el tercero: NZ si son distintos
+L 0x8C78 parte_recibe  La parte IX recibe el disparo si tiene +0E: con el bit 5 de 0xD6E4, 0x8CC7; si no, con +6: 0x7FBB, el bit 7 de +1D, +16 (0x8CA1) y, si queda, las banderas de 0xD6E4 en +1C y 0x7FBF
+C 0x8C78 +0E
+C 0x8C7B 0?
+C 0x8C7C si: nada
+C 0x8C7D 0xD6E4
+C 0x8C80 bit 5?
+C 0x8C82 si
+C 0x8C84 +6
+C 0x8C87 0?
+C 0x8C88 si: nada
+C 0x8C89 0x7FBB
+C 0x8C8C el bit 7 de +1D
+C 0x8C90 +16
+C 0x8C93 NZ: vuelve
+C 0x8C94 0xD6E4...
+C 0x8C97 ...con +1C
+C 0x8C9A a +1C
+C 0x8C9D 0x7FBF
+C 0x8CA0 vuelve
+L 0x8FEA disparo_especial  Con el disparo 0xD6E5 (+1E/+1F, el arma +10): las armas 0x0F y 0x10 van a 0x51F8 con la fila + 1, la 0x11 a 0x51FD; las demas, acarreo
+C 0x8FEA se guarda
+C 0x8FEC el disparo
+C 0x8FF0 x
+C 0x8FF3 y
+C 0x8FF6 el arma
+C 0x8FF9 IY
+C 0x8FFB + 1
+C 0x8FFC 0x0F?
+C 0x8FFE si
+C 0x9001 0x10?
+C 0x9003 si
+C 0x9006 - 1
+C 0x9007 0x11?
+C 0x9009 si
+C 0x900C acarreo
+C 0x900D vuelve
+L 0x9E58 parte_elige_azar  Compara +20 de HL y DE: si DE es mayor, 0x9E54; una vez de cada 4 al azar, 0x9E54; si son iguales, al azar
+C 0x9E58 se guardan
+C 0x9E5C ...en HL
+C 0x9E61 ...en DE
+C 0x9E64 el de DE
+C 0x9E65 contra el de HL
+C 0x9E66 se recuperan
+C 0x9E68 iguales
+C 0x9E6A mayor: 0x9E54
+C 0x9E6D al azar
+C 0x9E70 0 a 3
+C 0x9E72 no 0: vuelve
+C 0x9E73 0x9E54
+C 0x9E75 al azar
+C 0x9E78 sin acarreo
+C 0x9E79 un bit
+C 0x9E7A 1: vuelve
+L 0x9DF6 arma_valor  El arma A en 0xC2A5 y en el disparo 0xC780 (+10), su punto (0x6E5B con 0xC2A1) a +1E/+1F, el menor (0x8A1B) y A = +30 del enemigo
+C 0x9DF6 0xC2A5
+C 0x9DF9 el disparo del jugador
+C 0x9DFD su arma
+C 0x9E00 el sitio
+C 0x9E03 0x6E5B
+C 0x9E06 x
+C 0x9E09 y
+C 0x9E0C el menor
+C 0x9E0F el enemigo...
+C 0x9E11 ...a HL
+C 0x9E14 sumado
+C 0x9E17 A = +30
+C 0x9E18 vuelve
+L 0x9EE7 c220_de  A - 1: HL = 0xC220 + los bits 3-6 y B = los bits 0-2 + 1
+C 0x9EE7 - 1
+C 0x9EE8 C
+C 0x9EE9 los bits 3-6...
+C 0x9EEE 0xC220
+C 0x9EF1 + eso
+C 0x9EF4 C
+C 0x9EF5 bits 0-2
+C 0x9EF7 + 1
+C 0x9EF8 B
+C 0x9EF9 vuelve
+L 0x93D6 destello_vida  0xC0E1 = 16 + (A x 256 / (vida | 1)) / 4 (255 como mucho): cuanto dura el destello del dano
+C 0x93D6 H = A
+C 0x93D7 L = 0
+C 0x93D9 la vida
+C 0x93DC impar
+C 0x93DE E
+C 0x93DF D = 0
+C 0x93E1 divide
+C 0x93E4 el alto
+C 0x93E5 0?
+C 0x93E6 si
+C 0x93E8 255
+C 0x93EA L
+C 0x93EB / 4
+C 0x93EF + 16
+C 0x93F1 0xC0E1 = la cuenta
+C 0x93F4 vuelve
+L 0xA642 combate_rehace  A quien se apunta, 0xA69E, 0xA65F, 0x57DD, 0x4127, 0x4553, 0xC2CB y 0xC2BC = 0x80 y otra vez a quien se apunta
+C 0xA642 a quien
+C 0xA645 0xA69E
+C 0xA648 0xA65F
+C 0xA64B 0x57DD
+C 0xA64E 0x4127
+C 0xA651 0x4553
+C 0xA654 0x80
+C 0xA656 0xC2CB
+C 0xA659 0xC2BC
+C 0xA65C a quien
+L 0x9F2B partes_lista_sigue  +32 a DE, C + 1, otra parte; al acabar, ordena (0x9F3C) y C = el numero de la primera
+C 0x9F2B +32
+C 0x9F2D sumado
+C 0x9F30 + 1
+C 0x9F31 quedan
+C 0x9F33 C - 1
+C 0x9F34 ordena
+C 0x9F37 la primera
+C 0x9F3A C
+C 0x9F3B vuelve
+L 0x9F3C ordena_lista  Ordena la lista de 0xC720 (con sus numeros en 0xC740) de mayor a menor: los punteros en 0xD680-0xD687 y 0xD688 = 0
+C 0x9F3C 0xC721
+C 0x9F3F 0xD680 = 0xC721
+C 0x9F42 0xC720
+C 0x9F45 0xD682 = 0xC720
+C 0x9F48 0xC741
+C 0x9F4B 0xD684 = 0xC741
+C 0x9F4E 0xC740
+C 0x9F51 0xD686 = 0xC740
+C 0x9F54 0
+C 0x9F55 y sigue
+L 0xA6AE refuerzo_texto  0xC21E = 0xFF, 0xC21F = A; rehace (0xA642, 0xA65F, 0x4127) y 0x58A1
+C 0xA6AE 0xC21E
+C 0xA6B1 0xFF
+C 0xA6B3 0xC21F
+C 0xA6B4 = A
+C 0xA6B5 rehace
+C 0xA6B8 0xA65F
+C 0xA6BB 0x4127
+C 0xA6BE 0x58A1
+C 0xA6C1 vuelve
+L 0xA16C ataque_azar  +13 del enemigo = la tabla 0xA197 + B + (al azar and B; 6 pasa a 3 y 7 a 4)
+C 0xA16C la tabla
+C 0xA16F + B
+C 0xA172 al azar
+C 0xA175 con B
+C 0xA176 6?
+C 0xA178 no
+C 0xA17A 3
+C 0xA17C 7?
+C 0xA17E no
+C 0xA180 4
+C 0xA182 + la tabla
+C 0xA183 +13
+C 0xA186 sin acarreo
+C 0xA187 vuelve
+C 0x9E5A +20...
+C 0x9E5F +20...
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x9431 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x9B9D DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -3794,7 +3984,6 @@ C 0x9DD6 A = lo que se suma a HL (suma_a_hl)
 C 0x9E12 A = lo que se suma a HL (suma_a_hl)
 C 0x9E27 A = lo que se suma a HL (suma_a_hl)
 C 0x9E30 A = lo que se suma a HL (suma_a_hl)
-C 0x9E5A A = lo que se suma a HL (suma_a_hl)
 C 0x9EEC A = lo que se suma a HL (suma_a_hl)
 C 0xA1E0 A = la entrada (palabra_de_tabla)
 C 0xA1E3 HL = la tabla de palabras (palabra_de_tabla)
@@ -3831,8 +4020,6 @@ C 0x91D8 0xCE85 exp_str = HL (la experiencia de STR)
 C 0x91E3 0xCE85 exp_str = DE (la experiencia de STR)
 C 0x91F6 DE = 0xCE8D dinero (el dinero (16 bits y uno mas))
 C 0x91FE 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
-C 0x93D9 A = 0xCE81 vida (la vida que le queda (LIFE))
-C 0x93F1 0xC0E1 destello_cuenta = A (cuadros que quedan de destello)
 C 0x93F5 A = 0xC0E1 destello_cuenta (cuadros que quedan de destello)
 C 0x9401 0xC0E0 destello = A (destello del borde en marcha)
 C 0x9404 A = 0xC0E1 destello_cuenta (cuadros que quedan de destello)
@@ -3840,9 +4027,6 @@ C 0x9417 A = 0xCE81 vida (la vida que le queda (LIFE))
 C 0x941B 0xCE81 vida = A (la vida que le queda (LIFE))
 C 0x9428 0xCE81 vida = A (la vida que le queda (LIFE))
 C 0x942D 0xCE81 vida = A (la vida que le queda (LIFE))
-C 0x9F3F 0xD680 op_primero = HL (la orden en curso: el primer operando (nibble))
-C 0x9F45 0xD682 op_destino = HL (la orden en curso: el registro destino (nibble))
-C 0x9F4B 0xD684 op_hl = HL (HL guardado mientras se hace la orden)
 C 0x9F5A 0xD680 op_primero = HL (la orden en curso: el primer operando (nibble))
 C 0x9F60 0xD682 op_destino = HL (la orden en curso: el registro destino (nibble))
 C 0x9F66 0xD684 op_hl = HL (HL guardado mientras se hace la orden)
