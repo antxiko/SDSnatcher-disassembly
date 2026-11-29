@@ -110,7 +110,7 @@ L_60CB:
 	jp L_6033		;60d1
 L_60D4:
 	call L_61B1		;60d4
-	call 032d2h		;60d7   ; -> motor L_32D2
+	call 032d2h		;60d7   ; -> motor sprites_libres
 	call 020ddh		;60da   ; -> motor L_20DD
 	call 005bdh		;60dd   ; -> motor espera_cuadro_m
 	ret			;60e0

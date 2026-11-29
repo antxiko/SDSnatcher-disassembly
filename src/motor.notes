@@ -1233,6 +1233,432 @@ C 0x3B8D HL = H sectores y L la unidad (2Fh) (BDOS)
 C 0x3B90 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
 C 0x3B93 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 # --- fin de argumentos.py ---
+L 0x3230 musica_sala  Si toca (0xC1A5), la musica de la sala segun su tipo (actor 0x3350: tipos 3 y 4): si cambio (0xC1F7), pide su musica (+1B, +1C)
+C 0x3230 la vuelta por defecto
+C 0x3234 toca?
+C 0x3239 el actor
+C 0x323C su tipo
+C 0x323D 7 o mas: nada
+C 0x3240 5-6: nada
+C 0x3243 menos de 3: nada
+C 0x3248 IX = el actor
+C 0x324A su musica
+C 0x324D la de ahora
+C 0x3250 la misma: nada
+C 0x3252 la nueva
+C 0x3253 el canal
+C 0x3256 el sonido
+C 0x3259 0xFF: ninguno
+L 0x39E9 lista_por_variable  Recorre una lista de entradas de 4 bytes (byte, variable, ...) hasta 0xFF: apunta las que no son de la sala 0xC1A2 y cuya variable este puesta
+C 0x39E9 el byte de la entrada
+C 0x39EE 0xFF: fin
+C 0x39F3 la sala de ahora
+C 0x39F7 la misma: se salta
+C 0x39FB la variable
+C 0x39FF puesta?
+C 0x3A05 apunta
+C 0x3A0B una mas
+L 0x0F50 copia_ymmm  YMMM: copia en vertical dentro de una columna (R#34 en adelante): de la y L a la E en x H, alto D
+C 0x0F50 las paginas a A'
+C 0x0F51 que acabe la orden
+C 0x0F54 el puerto de control
+C 0x0F59 R#17 = 34
+C 0x0F64 SY = L
+C 0x0F6A y su pagina
+C 0x0F6C DX = H
+C 0x0F7F NY = D
+L 0x1D5C sube_texto_m  Sube el texto de la ventana una linea (LMMM) y borra la de abajo
+L 0x27E6 sube_de_nivel  Acarreo si la experiencia del primero (0xCE82) paso de la mitad del camino entre el nivel de ahora y el siguiente
+C 0x27E6 la del nivel de ahora
+C 0x27EA la de ahora
+C 0x27EE menos: no
+C 0x27F4 la del siguiente
+C 0x27F8 lo que hay entre los dos
+C 0x27FB lo que ya lleva
+C 0x280C su proporcion
+C 0x280F mas de la mitad?
+L 0x2931 crea_ventana  Prepara la ventana IX: modo (4 - B), color (C), paginas (H, L) y las medidas de los registros alternos (x, y, ancho, alto, destino)
+C 0x2931 el modo
+C 0x2937 estado 0
+C 0x293B el color
+C 0x2941 la pagina de la fuente
+C 0x2947 la del destino
+C 0x294E x, y
+C 0x2954 la esquina de destino
+C 0x295A ancho, alto
+L 0x1EF7 letra_m  Una letra del texto (dibuja, avanza, sonido, boca); 0xFC y 0xFD siguen sin esperar; con la bandera 0x10B9 o el disparo B, todo seguido (0xC0C1)
+C 0x1EF7 la letra
+C 0x1F16 ya todo seguido?
+C 0x1F1E la bandera 0x10B9
+C 0x1F27 el mando
+C 0x1F2D disparo B: todo seguido
+L 0x2B65 ventana_abre_paso  Un paso de abrir la ventana IX: copia las cuatro lineas del borde y crece en las dos direcciones
+C 0x2B65 arriba
+C 0x2B6E abajo
+C 0x2B77 izquierda
+C 0x2B7E derecha
+C 0x2B85 crece
+C 0x2B91 un paso menos
+L 0x11C3 llama_lejos  Llama a la rutina A de la tabla del banco 13 (con C de argumento): guarda registros, slots y bancos, pone los bancos 12-13 y sigue en llama_lejos_fin
+C 0x11C4 0xC051: la rutina
+C 0x11C8 0xC066: el argumento
+C 0x11CB 0xC050 = 1: llamada en marcha
+C 0x11F1 la rutina * 2
+L 0x31E6 cada_cuadro_juego  La musica de la sala, la del actor (0x3207) y una cuenta (0xC214) que al acabar pide el sonido guardado en 0xC216
+C 0x31EC la cuenta
+C 0x31F2 una menos
+C 0x31F9 el sonido guardado
+C 0x3202 una vez
+L 0x3207 musica_actor  Si hay actor con musica (0xC1A7) y cambio (0xC1F5/0xC1AB), pide su sonido
+L 0x1513 carga_grupo_tabla  Copia el grupo (8 bytes) de la palabra de HL a 0xC108 y lo carga
+C 0x1513 el puntero al grupo
+C 0x1518 a 0xC108
+C 0x1525 sin preparar la pantalla
+C 0x152B lo carga
+C 0x1531 los bancos 12-13 otra vez
+L 0x1A6E texto_empieza_m  Empieza un texto: colores, ventana, cursor, en la pagina de ahora, 8 cuadros por letra, separacion 2
+C 0x1A6F 0xC0B5: colores
+C 0x1A73 0xC0C8: la fuente
+C 0x1A77 lineas
+C 0x1A7B la esquina
+C 0x1A81 el cursor
+C 0x1A89 sin todo seguido
+C 0x1A8F en la pagina de ahora
+C 0x1A94 8 cuadros por letra
+C 0x1A99 separacion 2
+L 0x29D8 ventana_cuadro  Un cuadro de la ventana IX segun su estado (+1): 1 abrir, mayor cerrar, 0 el marco
+C 0x29D8 el estado
+C 0x29E1 la esquina
+C 0x29ED el color
+C 0x29F0 la pagina
+C 0x29F3 el marco
+L 0x2C97 marcos_rombo  Cinco marcos concentricos (de 6 x 6 a 2 x 2) con colores 3, 2, 3, 1 y 3
+L 0x2F59 pinta_cifras  Pinta los caracteres de HL (0 fin; 1 otra cosa) con bloques de 8 x 8 (HMMM), 8 puntos cada uno
+C 0x2F5B 0: fin
+C 0x2F63 donde esta el bloque
+C 0x2F66 8 x 8
+C 0x2F69 las paginas
+C 0x2F72 8 puntos mas
+L 0x1046 cambia_franja  Intercambia 128 bytes de la RAM (HL) con 128 de la VRAM (DE alterno) usando 0xD680
+C 0x1047 la RAM a 0xD680
+C 0x1055 la VRAM a la RAM
+C 0x105B 0xD680 a la VRAM
+L 0x2B34 ventana_abre  Empieza a abrir la ventana IX desde su centro
+C 0x2B34 el estado
+C 0x2B3D la x
+C 0x2B43 + el ancho
+C 0x2B4A la y
+C 0x2B50 + el alto
+C 0x2B57 el ancho / 2
+C 0x2ECB el nombre
+C 0x2ED1 en decimal
+C 0x2ED4 una cifra
+C 0x2EDE escrita
+C 0x2EE5 en decimal
+C 0x2EF6 escrito
+C 0x2EF9 mas
+C 0x2EFC el valor del segundo
+C 0x2F0C escrito
+C 0x2F0F el del tercero
+C 0x05D8 sin interrupciones
+C 0x05E4 se guardan los slots
+C 0x05E8 el modo
+C 0x05EC los bancos
+C 0x05FB 0xB000
+C 0x0602 0x9000
+C 0x060A 0x7000
+C 0x0611 0x5000
+L 0x3429 juego_ocupado  NZ si el juego esta ocupado: 0xC502, 0xC329, 0xC1D4, 0xC1B8, la variable 0x2008 o la pausa
+C 0x3429 0xC502
+C 0x342E 0xC329
+C 0x3434 0xC1D4
+C 0x3439 0xC1B8
+C 0x343E la variable 0x2008
+C 0x3446 la pausa
+L 0x39AB elige_destino  El sonido 0x65, 30 cuadros, y la entrada elegida (0xC922 en la lista de 0xC925) de la tabla 0x3ADA (4 bytes) a 0xC231
+C 0x39AB el sonido 0x65
+C 0x39B0 30 cuadros
+C 0x39B5 la elegida
+C 0x39B8 en la lista
+C 0x39BE 0xFF: ninguna
+C 0x39C2 * 4
+C 0x39C4 la tabla
+C 0x39CA la palabra
+C 0x39CD a 0xC231
+L 0x056F color_m  El color A = D (RB), E (G) en el VDP
+C 0x0571 B = el color
+C 0x0572 el puerto de control
+C 0x0577 R#16
+C 0x0579 con el bit 7
+C 0x057D el de la paleta
+C 0x057E rojo y azul
+C 0x0580 pausa
+C 0x0582 verde
+L 0x1CC2 tapa_texto  Tapa la franja del texto de la otra pagina (HMMC con 0x22) y la copia (0x28EE)
+C 0x1CC2 la otra pagina
+C 0x1CC8 desde (0x81, 0)...
+C 0x1CCB ...0x1F lineas
+C 0x1CCE color 0x22
+L 0x1CEC destapa_texto  Igual con 0xFF y 0x2907
+C 0x1CEC la otra pagina
+C 0x1CF8 color 0xFF
+L 0x3919 menu_pausa  Si el juego no esta ocupado y se pide (0x3966): el sonido 0xF2, guarda lo que tapa la ventana y la abre con el texto de 0x3974
+C 0x3919 ocupado?
+C 0x391D se pide?
+C 0x3921 el sonido 0xF2
+C 0x3926 guarda (0x49, 0x68)...
+C 0x3929 ...en (0x50, 0)...
+C 0x392C ...0x0F x 0x30
+C 0x3937 la ventana
+C 0x3940 marco
+C 0x3943 el texto
+L 0x3A2B lista_destinos  Ventana del alto de la lista (0xC921 * 12 + 12) y elegido a 0
+C 0x3A2B cuantas
+C 0x3A2E * 12
+C 0x3A33 + 12: el alto
+C 0x3A36 0x5C de ancho
+C 0x3A38 en (0x18, 0x78)
+C 0x3A3E marco
+C 0x3A41 0
+L 0x1A4E borra_variables_sala  Si no se carga una partida: 0xCDF0-0xCDFF y 0xCEF0-0xCF7F a cero (las banderas y bytes de la sala)
+C 0x1A4E cargando?
+C 0x1A53 16 bytes de banderas...
+C 0x1A5C ...a cero
+C 0x1A60 0x90 bytes de variables...
+C 0x1A69 ...a cero
+L 0x1AD8 texto_orden_m  Si no hay texto en pausa (0xC0B6): 0xC0C0 = 0; las ordenes 0xFF 0x08 y 0xFF 0x10 se tratan aparte
+C 0x1AD8 en pausa?
+C 0x1ADE 0xC0C0 = 0
+C 0x1AE1 el byte
+C 0x1AE2 una orden?
+C 0x1AE7 cual
+C 0x1AE9 0x08
+C 0x1AEC 0x10
+L 0x279E barra_nivel  Pinta la barra (5 de alto) de la diferencia entre el valor de la tabla del nivel y el de ahora, desde (0xB7, 0x50)
+C 0x279E el valor de la tabla
+C 0x27A1 el de ahora
+C 0x27A5 la diferencia
+C 0x27A6 nada
+C 0x27A9 5 de alto
+C 0x27AB desde (0xB7, 0x50)
+C 0x27AE + lo de antes
+C 0x27B1 la pagina
+C 0x27B5 color 4
+L 0x14AD copia_palabras  Copia palabras de HL al destino HL alterno mientras 0x18B9 no diga basta; luego llama
+L 0x1B7D texto_tapa  Si no hay pausa de texto ni 0xC0C0: fuera de la pausa 0x209D; en ella, tapa_texto
+L 0x1B96 texto_destapa  Igual con 0x20A5 y destapa_texto
+L 0x32D2 sprites_libres  Las tablas de 0xB800 (0x6C0 bytes) a 0xFF y sus punteros (0xC318, 0xC31A, 0xC31C)
+C 0x32D2 0
+C 0x32D6 0xB800
+C 0x32DC 0xBC80
+C 0x32E2 0xBA40
+C 0x32E8 0xB800...
+C 0x32EE ...0x6C0 bytes...
+C 0x32F1 ...a 0xFF
+L 0x3573 tabla_a_d700_b  Lee el fichero de tablas (0x358E) y HL = HL + 0xD700 - 0xC000
+C 0x3577 el fichero
+C 0x357E + 0xD700
+C 0x3582 - 0xC000
+L 0x109D pon_tiras  D tiras de 32 bytes desde 0x6A00 + A * 2 (OTIR), cada una 0x90 mas
+C 0x109D la tira A
+C 0x10A1 32 bytes
+C 0x10A3 al VDP
+C 0x10A5 la siguiente
+L 0x10EC sonido_vuelve  Si no hay peticion: el sonido 0xF5, 60 cuadros, y el 1 o el 0xF8 segun la bandera 0x1108
+C 0x10EC peticion en marcha?
+C 0x10F1 el sonido 0xF5
+C 0x10F6 60 cuadros
+C 0x10FB la bandera 0x1108
+C 0x1102 1...
+C 0x1106 ...o 0xF8
+C 0x100E el color
+C 0x1010 nibble bajo
+C 0x1018 la operacion: nibble alto
+L 0x1C5B pon_c06e  0xC06E = A
+L 0x1C5F texto_pausa_larga  Orden de texto: espera larga (0xC0B0 = 1; 8 cuadros por letra y 180 de pausa si no hay pausa)
+C 0x1C5F 1
+C 0x1C64 en pausa?
+C 0x1C69 8 cuadros por letra
+C 0x1C6E 180 cuadros
+L 0x1FF0 salta_orden_texto  Salta la orden de texto de HL (su largo de la tabla 0x1C27); si detras viene otra (0xFF), tambien
+C 0x1FF1 la orden
+C 0x1FF4 la tabla de largos
+C 0x1FFB se salta
+C 0x1FFE otra orden?
+L 0x2049 cursor_x  E = la columna del cursor * 8 + la esquina (0xC0A6) + C
+C 0x2049 el cursor
+C 0x204E * 8
+C 0x2052 + la esquina
+C 0x2056 + C
+L 0x2281 sonido_letra_m  Con 0xC0C5 puesto, un sonido cada letra segun el patron de 0x22BA
+C 0x2281 sonido de letras?
+C 0x2289 una letra mas
+C 0x228A la letra
+C 0x228F solo letras
+C 0x2290 cuenta
+C 0x2292 el bit
+C 0x2297 segundo byte del patron
+L 0x2868 barra_otra  Barra de la diferencia (5 de alto) desde (0xBE, 0x50) o (0xA6, 0x50)
+C 0x2869 el de ahora
+C 0x286D la diferencia
+C 0x286E nada
+C 0x2871 5 de alto
+C 0x2873 desde (0xBE, 0x50)
+C 0x287A o (0xA6, ...)
+L 0x2BCD ventana_cierra_paso  Un paso de cerrar: las dos lineas de los lados y la ventana se estrecha
+C 0x2BCD izquierda
+C 0x2BD6 derecha
+C 0x2BDF se estrecha
+C 0x2BEB un paso menos
+L 0x305A fundido_salida_m  8 pasos del fundido a la copia de la paleta (aplica_fundido), del 7 al 0
+C 0x305A se guardan
+C 0x3060 aplica
+C 0x3065 el siguiente
+C 0x3066 8 pasos
+C 0x306A sin fundido
+L 0x31C2 busca_en_lista  Si la entrada HL no es 0xFF, llama a la partida (0x8024) con su dato y acarreo
+C 0x31C2 0xFF: fin
+C 0x31C6 el dato
+C 0x31CA la partida
+L 0x3320 punto_a_bloque  HL (coordenadas de 8.8) a (x, y) de bloque: los bits de bloque de cada uno
+L 0x332C bloque_a_punto_m  HL = el punto del bloque A: x = (A y 0x1F) * 8, y = (A y 0xE0) / 4
+C 0x332D la columna
+C 0x3332 H = x
+C 0x3334 la fila
+C 0x3338 L = y
+L 0x33D1 mira_disco_partidas  Lee la cabecera del disco (0x34A4) y si su numero (0xD71D) no es el de 0xDD10, aviso (sonido 0x65 la primera vez, 0x92 despues)
+C 0x33D1 lee el sector 0
+C 0x33D4 su numero
+C 0x33D7 el que se espera
+C 0x33DB el mismo
+C 0x33DD ya avisado?
+C 0x33E4 0x65...
+C 0x33E8 ...o 0x92
+L 0x37B6 letra_de_fuente  HL = la letra A * 8 y BC = la fuente: 0xF800 (o 0xF400 para las letras de menos de 0x50 si 0xC0CD lo dice)
+C 0x37B9 * 8
+C 0x37BC la fuente de 0xF800
+C 0x37BF las de 0x50 en adelante
+C 0x37C3 la otra fuente?
+C 0x37C9 0xF400
+L 0x127C orden_guion  Una orden del guion (HL): su rutina de la tabla 0x12A7 (escrita en el call de 0x128C), y 0x1293
+C 0x127C fin?
+C 0x127F la orden
+C 0x1282 la tabla de rutinas
+C 0x1288 en el call
+C 0x128C (call cambiado)
+L 0x18B9 fin_lista  Acarreo si (HL+1) no es 0xFF; si lo es, A = (HL) sin acarreo
+L 0x1B06 ventana_texto_a  Ventana de texto: 8 cuadros por letra, esquina (0xA8, 0x10), 4 lineas de 0xF0, separacion 2
+C 0x1B06 8 cuadros por letra
+C 0x1B0B la esquina
+C 0x1B12 lineas y ancho
+C 0x1B19 el cursor
+C 0x1B20 separacion 2
+L 0x1B28 ventana_texto_b  Ventana de texto: 4 cuadros por letra, esquina (0x83, 0x10), 3 lineas, separacion 1
+C 0x1B28 4 cuadros por letra
+C 0x1B2D la esquina
+C 0x1B34 lineas y ancho
+C 0x1B3B el cursor
+C 0x1B42 separacion 1
+L 0x20C0 franja_texto  HL = DE = (0xA2, 0), BC = 0x32 lineas y las dos paginas en los alternos; A = 8
+C 0x20CA la pagina de ahora...
+C 0x20CE ...y la otra
+L 0x22D6 parpadeo  Si no esta la bandera 0x10B3: cuenta 0xC0C7 o un numero al azar decide si parpadea
+C 0x22D6 la bandera 0x10B3
+C 0x22DF la cuenta
+C 0x22E6 al azar
+L 0x2325 boca_m  El cuadro de la boca: 5 fuera de las letras; si no, 5 o 3 una letra si y otra no
+C 0x2325 la letra
+C 0x2328 no es letra
+C 0x232E cuenta
+C 0x2333 una si...
+C 0x2339 ...otra no
+L 0x2995 ventana_activa  Z si la ventana 0xC0E4 (o ninguna) esta parada: entrada de 0xC120 + (n - 1) * 16
+C 0x2995 cual
+C 0x299B - 1
+C 0x299D * 16
+C 0x29A0 desde 0xC120
+C 0x29A4 su estado
+L 0x30C1 copia_columnas  Si toca (0xC26E): dos copias YMMM (0x50 a 0x3000 de la pagina 0x0F y 0x78 a 0x0830 de la 0x0E)
+L 0x3949 menu_pausa_cierra  Espera a que se suelte, el sonido 0xF1 y deja lo que tapaba la ventana
+C 0x3949 aun pulsado
+C 0x394E el sonido 0xF1
+C 0x3953 desde (0x50, 0)
+C 0x3956 a (0x49, 0x68)
+L 0x0562 paleta_lista_m  B colores de 2 bytes desde HL a partir del color A
+C 0x0562 rojo y azul
+C 0x0564 verde
+C 0x0567 al VDP
+C 0x056B el siguiente
+L 0x0DEB rect_logico_dos  rect_logico en las paginas 0 y 1
+C 0x0DEE pagina 0
+C 0x0DF6 pagina 1
+L 0x0DFB hmmc_dos  hmmc en las paginas 0 y 1
+C 0x0DFE pagina 0
+C 0x0E06 pagina 1
+L 0x0E18 marco_dos  marco en las paginas 0 y 1
+C 0x0E1B pagina 0
+C 0x0E22 pagina 1
+L 0x1AA2 texto_hasta  Escribe el texto: letras (0x1EDC) y ordenes (0x1BAF) hasta que 0xC0B0 lo pare
+C 0x1AA2 el byte
+C 0x1AA3 una orden?
+C 0x1AA6 una letra
+C 0x1AAA una orden
+C 0x1AAD parar?
+L 0x1F3E texto_seguido_m  Todas las letras hasta la orden siguiente
+C 0x1F3E por donde va
+C 0x1F42 orden: fin
+C 0x1F45 la letra
+C 0x1F4C la pinta
+C 0x1F4F avanza
+L 0x1F54 texto_seguido_b  Igual que texto_seguido_m (otra entrada)
+C 0x1F54 por donde va
+C 0x1F58 orden: fin
+C 0x1F5B la letra
+C 0x1F62 la pinta
+L 0x212B si_no  Pregunta si/no: la y de la ventana, y las dos opciones con el color del cursor segun la variable 0x177E
+C 0x212B la ventana
+C 0x2133 la variable de la eleccion
+C 0x213B si: color 1
+C 0x213F no: 15
+L 0x2141 si_no_pinta  Las opciones de 0x2162 con su color
+L 0x2703 sube_valor  Sube (HL) hasta C, de uno en uno, con el sonido 0x8D cada vez (B veces)
+C 0x2703 el valor
+C 0x2704 llego
+C 0x2706 uno mas
+C 0x2707 lo pinta
+C 0x270A el sonido 0x8D
+L 0x2785 barra_valor  La barra del valor de 0xCE81 (5 de alto) desde (0xB7, 0x50)
+L 0x2841 barra_valor_b  La barra del valor C desde (0xBE, 0x50) o (0xA6, 0x50)
+L 0x2AD1 paginas_ventana  A = las paginas de la ventana IX (+04 fuente, +05 destino) en los bits 7-4
+C 0x2AD1 fuente
+C 0x2AD6 y destino
+L 0x300E pinta_en  Pinta A (0x3028) en la pagina de ahora o en las dos (0xC162)
+L 0x328D vuelve_pagina0  Sprites libres; si se ve la pagina 1, la copia a la 0 (YMMM) y vuelve a la 0
+C 0x3290 la pagina
+C 0x3294 la 0: nada
+C 0x32A3 la 0
+L 0x3300 sprites_turno  Rota los punteros de las tablas de sprites (0xC318 -> 0xC31A -> 0xC31C) y elige el nuevo segun 0xC31E (tabla 0x331A)
+L 0x3350 actor  HL = 0xC500 + A * 32: la entrada del actor A
+C 0x3350 * 16
+C 0x3357 * 32
+C 0x3358 la tabla de actores
+L 0x33EA aviso_partidas  El sonido A, borra la ventana, el aviso del disco 0xDD10 y 60 cuadros
+C 0x33EA el sonido
+C 0x33ED la ventana
+C 0x33FC el disco
+C 0x3402 60 cuadros
+L 0x3993 elige_bucle  Espera: disparo A elige; arriba/abajo cambian (0x3A59, sonido 0x64)
+C 0x3993 un cuadro
+C 0x3996 el mando
+C 0x3999 disparo A
+C 0x399D arriba o abajo
+C 0x39A1 cambia
+C 0x39A4 el sonido 0x64
+L 0x3A18 lista_acaba  Acaba la lista con 0xFF y escribe su largo en el codigo de 0x3A4C, 0x3A64 y 0x3A6F
+L 0x3AAC fila_destino  E = 0x20 + elegido * 12 (D = 0x80): la fila del elegido
+L 0x10C5 tiras_byte  Escribe y sigue con la tira siguiente (+0x48 y 0x78)
+L 0x11A2 llama_lejos_pagina  Llama a la rutina A del banco 13 escribiendo en la pagina que se ve (0xC06F = 1)
+L 0x1293 tras_orden  Segun 0xC0D7 (0x30, 0x32...) despues de una orden del guion
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0315 0xC010 con_sprites = A (distinto de 0: se ven los sprites)
 C 0x0454 HL apunta a 0xC053 cuenta_c053 (cuenta de cuadros que baja)
@@ -1306,8 +1732,6 @@ C 0x0B59 HL = 0xC11A division+2 (dividendo, divisor y resto de divide_32)
 C 0x0B60 0xC11A division+2 = HL (dividendo, divisor y resto de divide_32)
 C 0x1025 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x1032 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x1047 DE apunta a 0xD680 disco_pedido_m (el disco que se pide)
-C 0x105B HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
 C 0x107A HL apunta a 0xDD23 sprites_cambia (1: cambiar de tablas de sprites)
 C 0x108E 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x1091 HL = 0xC024 sprites_colores (tabla de colores de los sprites en uso)
@@ -1345,22 +1769,18 @@ C 0x1A14 A = 0xC0C2 sala_carga (la sala que se carga)
 C 0x1A1A A = 0xDD08 cargando_partida (1 mientras se carga una partida)
 C 0x1A2B 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x1A2E A = 0xC0C2 sala_carga (la sala que se carga)
-C 0x1A4E A = 0xDD08 cargando_partida (1 mientras se carga una partida)
 C 0x1A8C A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x1AF2 A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 C 0x1AFE A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 C 0x1B6A A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x1B88 A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 C 0x1BA1 A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
-C 0x1CC2 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x1CDD A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x1CEC A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x1D07 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x1D31 A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 C 0x1E66 A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 C 0x1F2A A = 0xC01B pulsado_m (lo pulsado en este cuadro)
 C 0x20B1 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x20CA A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x2102 A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 C 0x22FD A = 0xC03C cuadro_m (sube en cada interrupcion)
 C 0x234B HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
@@ -1378,11 +1798,8 @@ C 0x2772 A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 C 0x277F A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 C 0x2785 A = 0xCE81 nivel_antes (el nivel de antes)
 C 0x2795 A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
-C 0x27B1 A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 C 0x27BA A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 C 0x27CE A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
-C 0x27EA HL = 0xCE82 exp_1 (la experiencia del primero)
-C 0x27FB HL = 0xCE82 exp_1 (la experiencia del primero)
 C 0x2819 A = 0xCE81 nivel_antes (el nivel de antes)
 C 0x2826 0xD680 disco_pedido_m = A (el disco que se pide)
 C 0x2829 A = 0xCE81 nivel_antes (el nivel de antes)
@@ -1446,7 +1863,6 @@ C 0x3070 DE apunta a 0xD680 disco_pedido_m (el disco que se pide)
 C 0x3079 HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
 C 0x3094 HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
 C 0x30F5 HL apunta a 0xC343 copia_paleta_m (copia de la paleta (16 colores x 2 bytes))
-C 0x3290 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x32A4 0xC028 pagina = A (la pagina que se ve (0 o 1))
 C 0x32BA A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x336F 0xCE81 nivel_antes = A (el nivel de antes)
@@ -1454,8 +1870,6 @@ C 0x3376 0xCE8F dinero+2 = A (el dinero (16 bits y uno mas))
 C 0x33BD A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 C 0x33F3 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x3419 0xC01A recien_pulsado_m = HL (lo que se acaba de pulsar)
-C 0x3439 A = 0xC1B8 c1b8 (2: al estado 1)
-C 0x3446 A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 C 0x3457 A = 0xD71D dir_bufer+29 (una parte del directorio (o el sector 0) leida)
 C 0x346C A = 0xD71D dir_bufer+29 (una parte del directorio (o el sector 0) leida)
 C 0x34A7 HL = 0xD701 dir_bufer+1 (una parte del directorio (o el sector 0) leida)

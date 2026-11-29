@@ -240,7 +240,7 @@ L_811E:
 	ld a,(0c1a5h)		;811e
 	and a			;8121
 	jr z,L_815B		;8122
-	call 03350h		;8124   ; -> motor L_3350
+	call 03350h		;8124   ; -> motor actor
 	ld a,(hl)			;8127
 	cp 005h		;8128
 	ret c			;812a
@@ -524,7 +524,7 @@ L_82F5:
 	push hl			;82f5
 	push de			;82f6
 	push bc			;82f7
-	call 0332ch		;82f8   ; -> motor L_332C
+	call 0332ch		;82f8   ; -> motor bloque_a_punto_m
 	ld a,(0d682h)		;82fb   ; A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	add a,l			;82fe
 	ld l,a			;82ff
@@ -543,7 +543,7 @@ L_8312:
 	ld hl,(0c318h)		;8313
 	ex de,hl			;8316
 	sbc hl,de		;8317
-	call 03320h		;8319   ; -> motor L_3320
+	call 03320h		;8319   ; -> motor punto_a_bloque
 	ex de,hl			;831c
 	ret			;831d
 L_831E:
@@ -701,7 +701,7 @@ L_8423:
 	ld (hl),000h		;8432
 	cp 010h		;8434
 	ret nc			;8436
-	call 03350h		;8437   ; -> motor L_3350
+	call 03350h		;8437   ; -> motor actor
 	push hl			;843a
 	pop iy		;843b
 	ld a,010h		;843d
@@ -1110,7 +1110,7 @@ L_86B9:
 L_86C3:
 	res 7,h		;86c3
 	push bc			;86c5
-	call 03320h		;86c6   ; -> motor L_3320
+	call 03320h		;86c6   ; -> motor punto_a_bloque
 	pop bc			;86c9
 	ld a,b			;86ca
 	add a,l			;86cb
@@ -1119,7 +1119,7 @@ L_86C3:
 	ld de,(0d684h)		;86ce
 	jr $+39		;86d2
 L_86D4:
-	call 0332ch		;86d4   ; -> motor L_332C
+	call 0332ch		;86d4   ; -> motor bloque_a_punto_m
 	ld a,(0d6e3h)		;86d7
 	add a,l			;86da
 	ld l,a			;86db
@@ -4172,7 +4172,7 @@ L_99B4:
 	ld a,(0c1a2h)		;99d3
 	ld (0c1c6h),a		;99d6
 	call L_9A9D		;99d9
-	call 032d2h		;99dc   ; -> motor L_32D2
+	call 032d2h		;99dc   ; -> motor sprites_libres
 	ret			;99df
 L_99E0:
 	ld hl,0ae18h		;99e0
@@ -4584,7 +4584,7 @@ L_9C82:
 	jr L_9C63		;9c85
 L_9C87:
 	call 032aah		;9c87   ; -> motor L_32AA
-	jp 032d2h		;9c8a   ; -> motor L_32D2
+	jp 032d2h		;9c8a   ; -> motor sprites_libres
 L_9C8D:
 	push ix		;9c8d
 	inc ix		;9c8f
@@ -4744,7 +4744,7 @@ L_9D7E:
 	call z,L_9EC9		;9d88
 	pop af			;9d8b
 	call nz,L_9E08		;9d8c
-	call 032d2h		;9d8f   ; -> motor L_32D2
+	call 032d2h		;9d8f   ; -> motor sprites_libres
 	ret			;9d92
 L_9D93:
 	ld hl,05040h		;9d93
@@ -5479,7 +5479,7 @@ L_A418:
 	ld hl,0a42ah		;a41e   ; HL = la tabla de palabras (palabra_de_tabla)
 	call 00a10h		;a421   ; -> motor palabra_de_tabla_m
 	call 005cah		;a424   ; -> motor carga_grupo
-	jp 032d2h		;a427   ; -> motor L_32D2
+	jp 032d2h		;a427   ; -> motor sprites_libres
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xa42a..0xa46e  (68 bytes)
@@ -6054,7 +6054,7 @@ DATA_A802:
 
 
 L_A8B1:
-	call 0328dh		;a8b1   ; -> motor L_328D
+	call 0328dh		;a8b1   ; -> motor vuelve_pagina0
 	ld a,(0c028h)		;a8b4   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld (0c160h),a		;a8b7   ; 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 	ld (0c0b7h),a		;a8ba
@@ -6112,14 +6112,14 @@ L_A928:
 	exx			;a944
 	ld hl,0f001h		;a945
 	exx			;a948
-	call 01a6eh		;a949   ; -> motor L_1A6E
+	call 01a6eh		;a949   ; -> motor texto_empieza_m
 	ld hl,0a91bh		;a94c
 	ld de,05668h		;a94f
 	ld bc,0050fh		;a952
 	exx			;a955
 	ld hl,0f001h		;a956
 	exx			;a959
-	call 01a6eh		;a95a   ; -> motor L_1A6E
+	call 01a6eh		;a95a   ; -> motor texto_empieza_m
 	ld de,010b9h		;a95d   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	xor a			;a960   ; A = el valor (pon_variable)
 	jp 018e1h		;a961   ; -> motor pon_variable

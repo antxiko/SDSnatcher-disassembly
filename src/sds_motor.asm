@@ -97,7 +97,7 @@ L_0257:
 L_025A:
 	jp L_1116		;025a
 L_025D:
-	jp L_10EC		;025d
+	jp sonido_vuelve		;025d
 L_0260:
 	jp 0803ch		;0260   ; -> partida L_803C
 L_0263:
@@ -553,32 +553,32 @@ paleta_si_toca:		; Si 0xC036 lo pide, la copia de la paleta (0xC343) al VDP
 	ld hl,0c343h		;055b   ; la copia de la paleta
 	ld b,010h		;055e
 	ld a,000h		;0560
-L_0562:
-	ld d,(hl)			;0562
+paleta_lista_m:		; B colores de 2 bytes desde HL a partir del color A
+	ld d,(hl)			;0562   ; rojo y azul
 	inc hl			;0563
-	ld e,(hl)			;0564
+	ld e,(hl)			;0564   ; verde
 	inc hl			;0565
 	push af			;0566
-	call L_056F		;0567
+	call color_m		;0567   ; al VDP
 	pop af			;056a
-	inc a			;056b
-	djnz L_0562		;056c
+	inc a			;056b   ; el siguiente
+	djnz paleta_lista_m		;056c
 	ret			;056e
-L_056F:
+color_m:		; El color A = D (RB), E (G) en el VDP
 	push bc			;056f
 	push hl			;0570
-	ld b,a			;0571
-	ld a,(00007h)		;0572
+	ld b,a			;0571   ; B = el color
+	ld a,(00007h)		;0572   ; el puerto de control
 	inc a			;0575
 	ld c,a			;0576
-	out (c),b		;0577
-	ld a,090h		;0579
+	out (c),b		;0577   ; R#16
+	ld a,090h		;0579   ; con el bit 7
 	out (c),a		;057b
-	inc c			;057d
-	out (c),d		;057e
-	push af			;0580
+	inc c			;057d   ; el de la paleta
+	out (c),d		;057e   ; rojo y azul
+	push af			;0580   ; pausa
 	pop af			;0581
-	out (c),e		;0582
+	out (c),e		;0582   ; verde
 	pop hl			;0584
 	pop bc			;0585
 	ret			;0586
@@ -647,33 +647,33 @@ carga_grupo:		; Carga el grupo HL (disco, ficheros..., 0xFF): pide el disco, lee
 	call L_025D		;05d4
 	pop hl			;05d7
 L_05D8:
-	di			;05d8
+	di			;05d8   ; sin interrupciones
 	ld a,0c9h		;05d9   ; 0x38 = ret: la interrupcion no hace nada...
 	ld (00038h),a		;05db   ; ...mientras se usa el disco
 	ld (0c040h),hl		;05de   ; 0xC040: el grupo
 	ld hl,(0dd02h)		;05e1   ; slots...
-	push hl			;05e4
+	push hl			;05e4   ; se guardan los slots
 	ld a,(0dd01h)		;05e5   ; ...modo...
-	push af			;05e8
+	push af			;05e8   ; el modo
 	ld hl,(0dd04h)		;05e9   ; ...y bancos se guardan
-	push hl			;05ec
+	push hl			;05ec   ; los bancos
 	ld hl,(0dd06h)		;05ed   ; HL = 0xDD06 banco_8000 (el banco del cartucho en 0x8000)
 	push hl			;05f0
 	call lee_grupo		;05f1   ; lee el grupo
 	call cartucho_en_1_y_2_nucleo		;05f4   ; el cartucho
 	call modo_20_nucleo		;05f7   ; modo 0x20
 	pop hl			;05fa   ; los bancos de antes
-	ld a,h			;05fb
+	ld a,h			;05fb   ; 0xB000
 	ld (0b000h),a		;05fc
 	ld (0dd07h),a		;05ff   ; 0xDD07 banco_a000 = A (el banco del cartucho en 0xA000)
-	ld a,l			;0602
+	ld a,l			;0602   ; 0x9000
 	ld (09000h),a		;0603
 	ld (0dd06h),a		;0606   ; 0xDD06 banco_8000 = A (el banco del cartucho en 0x8000)
 	pop hl			;0609
-	ld a,h			;060a
+	ld a,h			;060a   ; 0x7000
 	ld (07000h),a		;060b
 	ld (0dd05h),a		;060e   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
-	ld a,l			;0611
+	ld a,l			;0611   ; 0x5000
 	ld (05000h),a		;0612
 	ld (0dd04h),a		;0615   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	pop af			;0618   ; el modo de antes
@@ -1881,27 +1881,27 @@ lee_estado_nucleo:		; A = el registro de estado A del VDP (y deja puesto el S#0)
 	pop hl			;0de8
 	pop bc			;0de9
 	ret			;0dea
-L_0DEB:
+rect_logico_dos:		; rect_logico en las paginas 0 y 1
 	push hl			;0deb
 	push bc			;0dec
 	push af			;0ded
-	ld d,000h		;0dee
+	ld d,000h		;0dee   ; pagina 0
 	call rect_logico_nucleo		;0df0
 	pop af			;0df3
 	pop bc			;0df4
 	pop hl			;0df5
-	ld d,001h		;0df6
+	ld d,001h		;0df6   ; pagina 1
 	jp rect_logico_nucleo		;0df8
-L_0DFB:
+hmmc_dos:		; hmmc en las paginas 0 y 1
 	push hl			;0dfb
 	push bc			;0dfc
 	push af			;0dfd
-	ld d,000h		;0dfe
+	ld d,000h		;0dfe   ; pagina 0
 	call hmmc_nucleo		;0e00
 	pop af			;0e03
 	pop bc			;0e04
 	pop hl			;0e05
-	ld d,001h		;0e06
+	ld d,001h		;0e06   ; pagina 1
 	jp hmmc_nucleo		;0e08
 L_0E0B:
 	push hl			;0e0b
@@ -1912,16 +1912,16 @@ L_0E0B:
 	pop hl			;0e12
 	ld a,001h		;0e13
 	jp linea_h_pagina_nucleo		;0e15
-L_0E18:
+marco_dos:		; marco en las paginas 0 y 1
 	push hl			;0e18
 	push de			;0e19
 	push bc			;0e1a
-	xor a			;0e1b
+	xor a			;0e1b   ; pagina 0
 	call marco_nucleo		;0e1c
 	pop bc			;0e1f
 	pop de			;0e20
 	pop hl			;0e21
-	ld a,001h		;0e22
+	ld a,001h		;0e22   ; pagina 1
 	jp marco_nucleo		;0e24
 linea_h_pagina_nucleo:		; linea_h en la pagina A. Ningun call ni jp la nombra (buscado en todos los modulos)
 	ld (0c02bh),a		;0e27
@@ -2132,25 +2132,25 @@ copia_hmmm_nucleo:		; HMMM: copia (H, L) de la pagina A bits 0-1 a (D, E) de la 
 	out (c),a		;0f4c
 	ei			;0f4e
 	ret			;0f4f
-L_0F50:
-	ex af,af'			;0f50
-	call L_0DC2		;0f51
-	ld a,(00007h)		;0f54
+copia_ymmm:		; YMMM: copia en vertical dentro de una columna (R#34 en adelante): de la y L a la E en x H, alto D
+	ex af,af'			;0f50   ; las paginas a A'
+	call L_0DC2		;0f51   ; que acabe la orden
+	ld a,(00007h)		;0f54   ; el puerto de control
 	inc a			;0f57
 	ld c,a			;0f58
-	ld a,022h		;0f59
+	ld a,022h		;0f59   ; R#17 = 34
 	di			;0f5b
 	out (c),a		;0f5c
 	ld a,091h		;0f5e   ; R#17 con bit 7
 	out (c),a		;0f60
 	inc c			;0f62   ; C = 0x9B
 	inc c			;0f63
-	out (c),l		;0f64
+	out (c),l		;0f64   ; SY = L
 	ex af,af'			;0f66
 	ld l,a			;0f67
 	and 003h		;0f68
-	out (c),a		;0f6a
-	out (c),h		;0f6c
+	out (c),a		;0f6a   ; y su pagina
+	out (c),h		;0f6c   ; DX = H
 	xor a			;0f6e   ; DX alto = 0
 	out (c),a		;0f6f
 	out (c),e		;0f71   ; DY = E...
@@ -2162,7 +2162,7 @@ L_0F50:
 	xor a			;0f7a
 	out (c),a		;0f7b
 	out (c),a		;0f7d
-	out (c),d		;0f7f
+	out (c),d		;0f7f   ; NY = D
 	cp d			;0f81
 	jr nz,L_0F85		;0f82
 	inc a			;0f84
@@ -2258,14 +2258,14 @@ L_1003:
 	inc a			;100b
 L_100C:
 	out (c),a		;100c
-	ex af,af'			;100e
+	ex af,af'			;100e   ; el color
 	ld b,a			;100f   ; el color: nibble bajo
-	and 00fh		;1010
+	and 00fh		;1010   ; nibble bajo
 	out (c),a		;1012   ; R#44
 	xor a			;1014
 	out (c),a		;1015
 	ld a,b			;1017   ; la operacion: nibble alto...
-	and 0f0h		;1018
+	and 0f0h		;1018   ; la operacion: nibble alto
 	rra			;101a
 	rra			;101b
 	rra			;101c
@@ -2291,24 +2291,24 @@ L_103A:
 	exx			;103d
 L_103E:
 	push bc			;103e
-	call L_1046		;103f
+	call cambia_franja		;103f
 	pop bc			;1042
 	djnz L_103E		;1043
 	ret			;1045
-L_1046:
+cambia_franja:		; Intercambia 128 bytes de la RAM (HL) con 128 de la VRAM (DE alterno) usando 0xD680
 	push hl			;1046
-	ld de,0d680h		;1047   ; DE apunta a 0xD680 disco_pedido_m (el disco que se pide)
+	ld de,0d680h		;1047   ; la RAM a 0xD680
 	ld bc,00080h		;104a
 	ldir		;104d
 	exx			;104f
 	pop de			;1050
 	push hl			;1051
 	ld bc,00080h		;1052
-	call vram_a_ram		;1055
+	call vram_a_ram		;1055   ; la VRAM a la RAM
 	ex de,hl			;1058
 	pop de			;1059
 	push hl			;105a
-	ld hl,0d680h		;105b   ; HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
+	ld hl,0d680h		;105b   ; 0xD680 a la VRAM
 	ld bc,00080h		;105e
 	call ram_a_vram_m		;1061
 	ex de,hl			;1064
@@ -2355,15 +2355,15 @@ L_1080:
 	ld a,(0c020h)		;1097
 	ld d,010h		;109a
 	add a,a			;109c
-L_109D:
-	ld h,06ah		;109d
+pon_tiras:		; D tiras de 32 bytes desde 0x6A00 + A * 2 (OTIR), cada una 0x90 mas
+	ld h,06ah		;109d   ; la tira A
 	ld l,a			;109f
 	add hl,hl			;10a0
-	ld b,020h		;10a1
-	otir		;10a3
-	add a,090h		;10a5
+	ld b,020h		;10a1   ; 32 bytes
+	otir		;10a3   ; al VDP
+	add a,090h		;10a5   ; la siguiente
 	dec d			;10a7
-	jr nz,L_109D		;10a8
+	jr nz,pon_tiras		;10a8
 	ld a,(0c023h)		;10aa
 	ld e,a			;10ad
 	ld a,(0c020h)		;10ae
@@ -2377,12 +2377,12 @@ L_10B9:
 	ld a,l			;10b9
 	and 003h		;10ba
 	ld a,(hl)			;10bc
-	jr nz,L_10C5		;10bd
+	jr nz,tiras_byte		;10bd
 	add a,e			;10bf
 	cp 0d0h		;10c0
-	jr nz,L_10C5		;10c2
+	jr nz,tiras_byte		;10c2
 	inc a			;10c4
-L_10C5:
+tiras_byte:		; Escribe y sigue con la tira siguiente (+0x48 y 0x78)
 	out (c),a		;10c5
 	inc l			;10c7
 	djnz L_10B9		;10c8
@@ -2406,20 +2406,20 @@ L_10E2:
 	cp (hl)			;10e8
 	ret z			;10e9
 	jr L_1118		;10ea
-L_10EC:
-	ld a,(0c039h)		;10ec
+sonido_vuelve:		; Si no hay peticion: el sonido 0xF5, 60 cuadros, y el 1 o el 0xF8 segun la bandera 0x1108
+	ld a,(0c039h)		;10ec   ; peticion en marcha?
 	or a			;10ef
 	ret nz			;10f0
-	ld a,0f5h		;10f1
+	ld a,0f5h		;10f1   ; el sonido 0xF5
 	call L_1118		;10f3
-	ld a,03ch		;10f6
+	ld a,03ch		;10f6   ; 60 cuadros
 	call espera_n_m		;10f8
-	ld de,L_1108		;10fb
+	ld de,L_1108		;10fb   ; la bandera 0x1108
 	call lee_variable		;10fe
 	or a			;1101
-	ld a,001h		;1102
+	ld a,001h		;1102   ; 1...
 	jr z,L_1108		;1104
-	ld a,0f8h		;1106
+	ld a,0f8h		;1106   ; ...o 0xF8
 L_1108:
 	call L_1118		;1108
 	ld a,001h		;110b
@@ -2505,7 +2505,7 @@ pide_sonido_m:		; Pide el sonido A al controlador (0x4403) con el cartucho y los
 	pop af			;119f
 	ei			;11a0
 	ret			;11a1
-L_11A2:
+llama_lejos_pagina:		; Llama a la rutina A del banco 13 escribiendo en la pagina que se ve (0xC06F = 1)
 	push af			;11a2
 	ld a,(0c028h)		;11a3   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld (0c0b7h),a		;11a6
@@ -2514,7 +2514,7 @@ L_11A2:
 	ld a,001h		;11ab
 	ld (0c06fh),a		;11ad
 	pop af			;11b0
-	call L_11C3		;11b1
+	call llama_lejos		;11b1
 	ret			;11b4
 L_11B5:
 	ld a,0ffh		;11b5
@@ -2526,12 +2526,12 @@ L_11BD:
 	xor a			;11be
 	ld (0c06fh),a		;11bf
 	pop af			;11c2
-L_11C3:
+llama_lejos:		; Llama a la rutina A de la tabla del banco 13 (con C de argumento): guarda registros, slots y bancos, pone los bancos 12-13 y sigue en llama_lejos_fin
 	push af			;11c3
-	ld (0c051h),a		;11c4
+	ld (0c051h),a		;11c4   ; 0xC051: la rutina
 	ld a,c			;11c7
-	ld (0c066h),a		;11c8
-	ld a,001h		;11cb
+	ld (0c066h),a		;11c8   ; 0xC066: el argumento
+	ld a,001h		;11cb   ; 0xC050 = 1: llamada en marcha
 	ld (0c050h),a		;11cd
 	ex af,af'			;11d0   ; ...y su alterno
 	push af			;11d1
@@ -2554,7 +2554,7 @@ L_11C3:
 	push hl			;11ec
 	call cartucho_12_13_p1_nucleo		;11ed   ; el cartucho en las paginas 1 y 2
 	ei			;11f0
-	ld a,(0c051h)		;11f1
+	ld a,(0c051h)		;11f1   ; la rutina * 2
 	ld l,a			;11f4
 	ld h,000h		;11f5
 	add hl,hl			;11f7
@@ -2632,25 +2632,25 @@ L_125F:
 	ld hl,(0c054h)		;126c   ; HL = 0xC054 rutina_lejos (la rutina que se llama con llama_lejos)
 	jr L_1274		;126f
 L_1271:
-	call L_127C		;1271
+	call orden_guion		;1271
 L_1274:
-	call L_18B9		;1274
+	call fin_lista		;1274
 	cp 000h		;1277
 	ret z			;1279
 	jr L_1271		;127a
-L_127C:
-	call L_18B9		;127c
-	inc hl			;127f
+orden_guion:		; Una orden del guion (HL): su rutina de la tabla 0x12A7 (escrita en el call de 0x128C), y 0x1293
+	call fin_lista		;127c   ; fin?
+	inc hl			;127f   ; la orden
 	inc hl			;1280
 	push hl			;1281
-	ld hl,012a7h		;1282
+	ld hl,012a7h		;1282   ; la tabla de rutinas
 	call palabra_de_tabla_de_m		;1285
-	ld (0128dh),hl		;1288
+	ld (0128dh),hl		;1288   ; en el call
 	pop hl			;128b
-	call 00000h		;128c   ; BIOS CHKRAM - Tests RAM and sets RAM slot for the system  [alias: STARTUP, RESET, BOOT]
-	call L_1293		;128f
+	call 00000h		;128c   ; BIOS CHKRAM - Tests RAM and sets RAM slot for the system  [alias: STARTUP, RESET, BOOT] | (call cambiado)
+	call tras_orden		;128f
 	ret			;1292
-L_1293:
+tras_orden:		; Segun 0xC0D7 (0x30, 0x32...) despues de una orden del guion
 	ld a,(0c0d7h)		;1293
 	cp 000h		;1296
 	ret z			;1298
@@ -2690,7 +2690,7 @@ L_1359:
 	call lee_variable		;135c
 	sub 001h		;135f
 	call L_136E		;1361
-	call L_18B9		;1364
+	call fin_lista		;1364
 	jr c,L_1359		;1367
 	ret			;1369
 
@@ -2734,14 +2734,14 @@ L_13DD:
 	call lee_palabra		;13dd
 	ld a,001h		;13e0
 	call pon_variable		;13e2
-	call L_18B9		;13e5
+	call fin_lista		;13e5
 	jr c,L_13DD		;13e8
 	ret			;13ea
 L_13EB:
 	call lee_palabra		;13eb
 	xor a			;13ee
 	call pon_variable		;13ef
-	call L_18B9		;13f2
+	call fin_lista		;13f2
 	jr c,L_13EB		;13f5
 	ret			;13f7
 
@@ -2787,8 +2787,8 @@ DATA_1477:
 	exx			;14a5
 	call lee_palabra		;14a6
 	ld (014d3h),de		;14a9
-L_14AD:
-	call L_18B9		;14ad
+copia_palabras:		; Copia palabras de HL al destino HL alterno mientras 0x18B9 no diga basta; luego llama
+	call fin_lista		;14ad
 	jr nc,llama_codigo		;14b0
 	call lee_palabra		;14b2
 	ld a,e			;14b5
@@ -2801,7 +2801,7 @@ L_14AD:
 	ld (hl),a			;14bc
 	inc hl			;14bd
 	exx			;14be
-	jr L_14AD		;14bf
+	jr copia_palabras		;14bf
 llama_codigo:		; Llama a la rutina escrita en 0x14D2 con la RAM (o, en pausa, los bancos 14-15) en la pagina 1, y deja los bancos 12-13 despues
 	push hl			;14c1
 	exx			;14c2
@@ -2848,10 +2848,11 @@ DATA_14F1:
 ; ======================================================================
 
 
-	call lee_palabra		;1513
+carga_grupo_tabla:		; Copia el grupo (8 bytes) de la palabra de HL a 0xC108 y lo carga
+	call lee_palabra		;1513   ; el puntero al grupo
 	push hl			;1516
 	ex de,hl			;1517
-	ld de,0c108h		;1518
+	ld de,0c108h		;1518   ; a 0xC108
 	ld bc,00008h		;151b
 	ldir		;151e
 	pop hl			;1520
@@ -2859,11 +2860,11 @@ DATA_14F1:
 	exx			;1522
 	push de			;1523
 	exx			;1524
-	call carga_modo_2		;1525
+	call carga_modo_2		;1525   ; sin preparar la pantalla
 	ld hl,0c108h		;1528
-	call carga_grupo		;152b
+	call carga_grupo		;152b   ; lo carga
 	call carga_modo_0		;152e
-	call cartucho_12_13_p1_nucleo		;1531
+	call cartucho_12_13_p1_nucleo		;1531   ; los bancos 12-13 otra vez
 	pop de			;1534
 	exx			;1535
 	pop hl			;1536
@@ -2889,9 +2890,9 @@ DATA_1538:
 	exx			;1543
 	ret			;1544
 L_1545:
-	call L_127C		;1545
+	call orden_guion		;1545
 L_1548:
-	call L_18B9		;1548
+	call fin_lista		;1548
 	cp 010h		;154b
 	jr z,L_1555		;154d
 	cp 011h		;154f
@@ -2940,9 +2941,9 @@ L_1585:
 	call z,L_1585		;158f
 	jr L_1585		;1592
 L_1594:
-	call L_127C		;1594
+	call orden_guion		;1594
 L_1597:
-	call L_18B9		;1597
+	call fin_lista		;1597
 	cp 010h		;159a
 	ret z			;159c
 	cp 011h		;159d
@@ -3005,9 +3006,9 @@ DATA_1615:
 
 
 L_1622:
-	call L_127C		;1622
+	call orden_guion		;1622
 L_1625:
-	call L_18B9		;1625
+	call fin_lista		;1625
 	cp 012h		;1628
 	ret z			;162a
 	cp 005h		;162b
@@ -3119,7 +3120,7 @@ L_18AF:
 	dec hl			;18b6
 	ld a,(hl)			;18b7
 	ret			;18b8
-L_18B9:
+fin_lista:		; Acarreo si (HL+1) no es 0xFF; si lo es, A = (HL) sin acarreo
 	ld a,(hl)			;18b9
 	ex af,af'			;18ba
 	inc hl			;18bb
@@ -3359,7 +3360,7 @@ L_1A0B:
 	ld a,(0dd08h)		;1a1a   ; A = 0xDD08 cargando_partida (1 mientras se carga una partida)
 	ld de,011c8h		;1a1d
 	call pon_variable		;1a20
-	call L_1A4E		;1a23
+	call borra_variables_sala		;1a23
 	jp L_11B5		;1a26
 L_1A29:
 	ld a,003h		;1a29
@@ -3384,65 +3385,65 @@ L_1A3F:
 	ld b,h			;1a49
 	pop hl			;1a4a
 	jp ram_a_vram_m		;1a4b
-L_1A4E:
-	ld a,(0dd08h)		;1a4e   ; A = 0xDD08 cargando_partida (1 mientras se carga una partida)
+borra_variables_sala:		; Si no se carga una partida: 0xCDF0-0xCDFF y 0xCEF0-0xCF7F a cero (las banderas y bytes de la sala)
+	ld a,(0dd08h)		;1a4e   ; cargando?
 	or a			;1a51
 	ret nz			;1a52
-	ld hl,0cdf0h		;1a53
+	ld hl,0cdf0h		;1a53   ; 16 bytes de banderas...
 	ld d,h			;1a56
 	ld e,l			;1a57
 	inc de			;1a58
 	ld bc,0000fh		;1a59
-	ld (hl),000h		;1a5c
+	ld (hl),000h		;1a5c   ; ...a cero
 	ldir		;1a5e
-	ld hl,0cef0h		;1a60
+	ld hl,0cef0h		;1a60   ; 0x90 bytes de variables...
 	ld d,h			;1a63
 	ld e,l			;1a64
 	inc de			;1a65
 	ld bc,0008fh		;1a66
-	ld (hl),000h		;1a69
+	ld (hl),000h		;1a69   ; ...a cero
 	ldir		;1a6b
 L_1A6D:
 	ret			;1a6d
-L_1A6E:
+texto_empieza_m:		; Empieza un texto: colores, ventana, cursor, en la pagina de ahora, 8 cuadros por letra, separacion 2
 	ld a,c			;1a6e
-	ld (0c0b5h),a		;1a6f
+	ld (0c0b5h),a		;1a6f   ; 0xC0B5: colores
 	ld a,b			;1a72
-	ld (0c0c8h),a		;1a73
+	ld (0c0c8h),a		;1a73   ; 0xC0C8: la fuente
 	exx			;1a76
-	ld (0c0a8h),hl		;1a77
+	ld (0c0a8h),hl		;1a77   ; lineas
 	exx			;1a7a
-	ld (0c0a6h),de		;1a7b
+	ld (0c0a6h),de		;1a7b   ; la esquina
 	ld e,000h		;1a7f
-	ld (0c0a4h),de		;1a81
+	ld (0c0a4h),de		;1a81   ; el cursor
 	xor a			;1a85
 	ld (0c0b0h),a		;1a86
-	ld (0c0c1h),a		;1a89
+	ld (0c0c1h),a		;1a89   ; sin todo seguido
 	ld a,(0c028h)		;1a8c   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
-	ld (0c0b7h),a		;1a8f
+	ld (0c0b7h),a		;1a8f   ; en la pagina de ahora
 	ld a,008h		;1a92
-	ld (0c0b2h),a		;1a94
+	ld (0c0b2h),a		;1a94   ; 8 cuadros por letra
 	ld a,002h		;1a97
-	ld (0c0ceh),a		;1a99
+	ld (0c0ceh),a		;1a99   ; separacion 2
 	call L_1E4F		;1a9c
 	call L_1E3B		;1a9f
-L_1AA2:
-	ld a,(hl)			;1aa2
-	cp 0ffh		;1aa3
+texto_hasta:		; Escribe el texto: letras (0x1EDC) y ordenes (0x1BAF) hasta que 0xC0B0 lo pare
+	ld a,(hl)			;1aa2   ; el byte
+	cp 0ffh		;1aa3   ; una orden?
 	push af			;1aa5
-	call nz,L_1EDC		;1aa6
+	call nz,L_1EDC		;1aa6   ; una letra
 	pop af			;1aa9
-	call z,L_1BAF		;1aaa
-	ld a,(0c0b0h)		;1aad
+	call z,L_1BAF		;1aaa   ; una orden
+	ld a,(0c0b0h)		;1aad   ; parar?
 	or a			;1ab0
-	jr z,L_1AA2		;1ab1
+	jr z,texto_hasta		;1ab1
 	ret			;1ab3
 L_1AB4:
 	ex de,hl			;1ab4
 	xor a			;1ab5
 	ld (0c0b0h),a		;1ab6
 	ld (0c0c1h),a		;1ab9
-	call L_1AD8		;1abc
+	call texto_orden_m		;1abc
 L_1ABF:
 	ld a,(hl)			;1abf
 	cp 0ffh		;1ac0
@@ -3453,60 +3454,60 @@ L_1ABF:
 	ld a,(0c0b0h)		;1aca
 	or a			;1acd
 	jr z,L_1ABF		;1ace
-	call L_1B96		;1ad0
+	call texto_destapa		;1ad0
 	xor a			;1ad3
 	ld (0c0b0h),a		;1ad4
 	ret			;1ad7
-L_1AD8:
-	ld a,(0c0b6h)		;1ad8
+texto_orden_m:		; Si no hay texto en pausa (0xC0B6): 0xC0C0 = 0; las ordenes 0xFF 0x08 y 0xFF 0x10 se tratan aparte
+	ld a,(0c0b6h)		;1ad8   ; en pausa?
 	or a			;1adb
 	ret nz			;1adc
 	xor a			;1add
-	ld (0c0c0h),a		;1ade
-	ld a,(hl)			;1ae1
-	cp 0ffh		;1ae2
+	ld (0c0c0h),a		;1ade   ; 0xC0C0 = 0
+	ld a,(hl)			;1ae1   ; el byte
+	cp 0ffh		;1ae2   ; una orden?
 	jr nz,L_1AEF		;1ae4
 	inc hl			;1ae6
-	ld a,(hl)			;1ae7
+	ld a,(hl)			;1ae7   ; cual
 	dec hl			;1ae8
-	cp 008h		;1ae9
+	cp 008h		;1ae9   ; 0x08
 	ret z			;1aeb
-	cp 010h		;1aec
+	cp 010h		;1aec   ; 0x10
 	ret z			;1aee
 L_1AEF:
 	call L_1B65		;1aef
 	ld a,(0c1a1h)		;1af2   ; A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 	or a			;1af5
 	push af			;1af6
-	call nz,L_1B28		;1af7
+	call nz,ventana_texto_b		;1af7
 	pop af			;1afa
-	call z,L_1B06		;1afb
+	call z,ventana_texto_a		;1afb
 	ld a,(0c1a1h)		;1afe   ; A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 	or a			;1b01
 	ret nz			;1b02
-	jp L_1B7D		;1b03
-L_1B06:
-	ld a,008h		;1b06
+	jp texto_tapa		;1b03
+ventana_texto_a:		; Ventana de texto: 8 cuadros por letra, esquina (0xA8, 0x10), 4 lineas de 0xF0, separacion 2
+	ld a,008h		;1b06   ; 8 cuadros por letra
 	ld (0c0b2h),a		;1b08
-	ld de,010a8h		;1b0b
+	ld de,010a8h		;1b0b   ; la esquina
 	ld (0c0a6h),de		;1b0e
-	ld de,0f004h		;1b12
+	ld de,0f004h		;1b12   ; lineas y ancho
 	ld (0c0a8h),de		;1b15
-	ld de,01000h		;1b19
+	ld de,01000h		;1b19   ; el cursor
 	ld (0c0a4h),de		;1b1c
-	ld a,002h		;1b20
+	ld a,002h		;1b20   ; separacion 2
 	ld (0c0ceh),a		;1b22
 	jp L_1E4F		;1b25
-L_1B28:
-	ld a,004h		;1b28
+ventana_texto_b:		; Ventana de texto: 4 cuadros por letra, esquina (0x83, 0x10), 3 lineas, separacion 1
+	ld a,004h		;1b28   ; 4 cuadros por letra
 	ld (0c0b2h),a		;1b2a
-	ld de,01083h		;1b2d
+	ld de,01083h		;1b2d   ; la esquina
 	ld (0c0a6h),de		;1b30
-	ld de,0f003h		;1b34
+	ld de,0f003h		;1b34   ; lineas y ancho
 	ld (0c0a8h),de		;1b37
-	ld de,01000h		;1b3b
+	ld de,01000h		;1b3b   ; el cursor
 	ld (0c0a4h),de		;1b3e
-	ld a,001h		;1b42
+	ld a,001h		;1b42   ; separacion 1
 	ld (0c0ceh),a		;1b44
 	jp L_1E47		;1b47
 
@@ -3531,7 +3532,7 @@ L_1B65:
 	ld a,001h		;1b75
 	ld (0c0c8h),a		;1b77
 	jp L_1E3B		;1b7a
-L_1B7D:
+texto_tapa:		; Si no hay pausa de texto ni 0xC0C0: fuera de la pausa 0x209D; en ella, tapa_texto
 	ld a,(0c0b6h)		;1b7d
 	or a			;1b80
 	ret nz			;1b81
@@ -3544,10 +3545,10 @@ L_1B7D:
 	push af			;1b8c
 	call z,L_209D		;1b8d
 	pop af			;1b90
-	call nz,L_1CC2		;1b91
+	call nz,tapa_texto		;1b91
 	pop hl			;1b94
 	ret			;1b95
-L_1B96:
+texto_destapa:		; Igual con 0x20A5 y destapa_texto
 	ld a,(0c0b6h)		;1b96
 	or a			;1b99
 	ret nz			;1b9a
@@ -3560,7 +3561,7 @@ L_1B96:
 	push af			;1ba5
 	call z,L_20A5		;1ba6
 	pop af			;1ba9
-	call nz,L_1CEC		;1baa
+	call nz,destapa_texto		;1baa
 	pop hl			;1bad
 	ret			;1bae
 L_1BAF:
@@ -3604,20 +3605,21 @@ L_1C4E:
 	ret z			;1c53
 	cp 002h		;1c54
 	ld a,001h		;1c56
-	jr z,L_1C5B		;1c58
+	jr z,pon_c06e		;1c58
 L_1C5A:
 	xor a			;1c5a
-L_1C5B:
+pon_c06e:		; 0xC06E = A
 	ld (0c06eh),a		;1c5b
 	ret			;1c5e
-	ld a,001h		;1c5f
+texto_pausa_larga:		; Orden de texto: espera larga (0xC0B0 = 1; 8 cuadros por letra y 180 de pausa si no hay pausa)
+	ld a,001h		;1c5f   ; 1
 	ld (0c0b0h),a		;1c61
-	ld a,(0c0b6h)		;1c64
+	ld a,(0c0b6h)		;1c64   ; en pausa?
 	or a			;1c67
 	ret nz			;1c68
-	ld a,008h		;1c69
+	ld a,008h		;1c69   ; 8 cuadros por letra
 	ld (0c0b2h),a		;1c6b
-	ld a,0b4h		;1c6e
+	ld a,0b4h		;1c6e   ; 180 cuadros
 	ld (0c0b3h),a		;1c70
 	ret			;1c73
 L_1C74:
@@ -3675,13 +3677,13 @@ DATA_1CB8:
 ; ======================================================================
 
 
-L_1CC2:
-	ld a,(0c028h)		;1cc2   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
+tapa_texto:		; Tapa la franja del texto de la otra pagina (HMMC con 0x22) y la copia (0x28EE)
+	ld a,(0c028h)		;1cc2   ; la otra pagina
 	xor 001h		;1cc5
 	ld d,a			;1cc7
-	ld hl,00081h		;1cc8
-	ld bc,0001fh		;1ccb
-	ld a,022h		;1cce
+	ld hl,00081h		;1cc8   ; desde (0x81, 0)...
+	ld bc,0001fh		;1ccb   ; ...0x1F lineas
+	ld a,022h		;1cce   ; color 0x22
 	call hmmc_nucleo		;1cd0
 	ld hl,00081h		;1cd3
 	ld de,00081h		;1cd6
@@ -3695,13 +3697,13 @@ L_1CC2:
 	exx			;1ce6
 	ld a,010h		;1ce7
 	jp L_28EE		;1ce9
-L_1CEC:
-	ld a,(0c028h)		;1cec   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
+destapa_texto:		; Igual con 0xFF y 0x2907
+	ld a,(0c028h)		;1cec   ; la otra pagina
 	xor 001h		;1cef
 	ld d,a			;1cf1
 	ld hl,00081h		;1cf2
 	ld bc,0001fh		;1cf5
-	ld a,0ffh		;1cf8
+	ld a,0ffh		;1cf8   ; color 0xFF
 	call hmmc_nucleo		;1cfa
 	ld hl,00081h		;1cfd
 	ld de,00081h		;1d00
@@ -3764,8 +3766,8 @@ L_1D4B:
 L_1D53:
 	call esquina_ventana_nucleo		;1d53
 	call otra_esquina_nucleo		;1d56
-	jp L_1D5C		;1d59
-L_1D5C:
+	jp sube_texto_m		;1d59
+sube_texto_m:		; Sube el texto de la ventana una linea (LMMM) y borra la de abajo
 	push hl			;1d5c
 	push de			;1d5d
 	ld a,(0c0ceh)		;1d5e   ; la separacion entre letras
@@ -3975,40 +3977,40 @@ L_1EDC:
 	or a			;1ee5
 	jr z,L_1EF0		;1ee6
 	dec a			;1ee8
-	jr z,L_1F3E		;1ee9
+	jr z,texto_seguido_m		;1ee9
 	dec a			;1eeb
-	jp z,L_1F54		;1eec
+	jp z,texto_seguido_b		;1eec
 	ret			;1eef
 L_1EF0:
 	ld hl,(0c0a2h)		;1ef0   ; la letra
 	ld a,(hl)			;1ef3
 	cp 0ffh		;1ef4
 	ret z			;1ef6
-L_1EF7:
-	ld (0c0aeh),a		;1ef7
+letra_m:		; Una letra del texto (dibuja, avanza, sonido, boca); 0xFC y 0xFD siguen sin esperar; con la bandera 0x10B9 o el disparo B, todo seguido (0xC0C1)
+	ld (0c0aeh),a		;1ef7   ; la letra
 	inc hl			;1efa
 	ld (0c0a2h),hl		;1efb
 	call dibuja_letra_nucleo		;1efe   ; la busca en la fuente
 	call L_1F77		;1f01   ; la pone
-	call L_2281		;1f04
+	call sonido_letra_m		;1f04
 	call L_22C4		;1f07
 	ld hl,(0c0a2h)		;1f0a
 	ld a,(hl)			;1f0d
 	cp 0fch		;1f0e   ; 0xFC y 0xFD (marcas de sonido) y 0xE4 no esperan
-	jr z,L_1EF7		;1f10
+	jr z,letra_m		;1f10
 	cp 0fdh		;1f12
-	jr z,L_1EF7		;1f14
-	ld a,(0c0c1h)		;1f16
+	jr z,letra_m		;1f14
+	ld a,(0c0c1h)		;1f16   ; ya todo seguido?
 	or a			;1f19
 	ld a,001h		;1f1a
 	jr nz,L_1F39		;1f1c
-	ld de,010b9h		;1f1e
+	ld de,010b9h		;1f1e   ; la bandera 0x10B9
 	call lee_variable		;1f21
 	or a			;1f24
 	jr nz,L_1F36		;1f25
-	call lee_mandos_m		;1f27
+	call lee_mandos_m		;1f27   ; el mando
 	ld a,(0c01bh)		;1f2a   ; A = 0xC01B pulsado_m (lo pulsado en este cuadro)
-	and 020h		;1f2d
+	and 020h		;1f2d   ; disparo B: todo seguido
 	jr z,L_1F36		;1f2f
 	ld a,001h		;1f31
 	ld (0c0c1h),a		;1f33
@@ -4017,28 +4019,28 @@ L_1F36:
 L_1F39:
 	call L_1E5D		;1f39
 	jr L_1EF0		;1f3c
-L_1F3E:
-	ld hl,(0c0a2h)		;1f3e
+texto_seguido_m:		; Todas las letras hasta la orden siguiente
+	ld hl,(0c0a2h)		;1f3e   ; por donde va
 	ld a,(hl)			;1f41
-	cp 0ffh		;1f42
+	cp 0ffh		;1f42   ; orden: fin
 	ret z			;1f44
-	ld (0c0aeh),a		;1f45
+	ld (0c0aeh),a		;1f45   ; la letra
 	inc hl			;1f48
 	ld (0c0a2h),hl		;1f49
-	call dibuja_letra_nucleo		;1f4c
-	call L_1F77		;1f4f
-	jr L_1F3E		;1f52
-L_1F54:
-	ld hl,(0c0a2h)		;1f54
+	call dibuja_letra_nucleo		;1f4c   ; la pinta
+	call L_1F77		;1f4f   ; avanza
+	jr texto_seguido_m		;1f52
+texto_seguido_b:		; Igual que texto_seguido_m (otra entrada)
+	ld hl,(0c0a2h)		;1f54   ; por donde va
 	ld a,(hl)			;1f57
-	cp 0ffh		;1f58
+	cp 0ffh		;1f58   ; orden: fin
 	ret z			;1f5a
-	ld (0c0aeh),a		;1f5b
+	ld (0c0aeh),a		;1f5b   ; la letra
 	inc hl			;1f5e
 	ld (0c0a2h),hl		;1f5f
-	call dibuja_letra_nucleo		;1f62
+	call dibuja_letra_nucleo		;1f62   ; la pinta
 	call L_1F77		;1f65
-	jr L_1F54		;1f68
+	jr texto_seguido_b		;1f68
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x1f6a..0x1f77  (13 bytes)
@@ -4108,7 +4110,7 @@ L_1FD6:
 	ret			;1fdb
 L_1FDC:
 	cp 0ffh		;1fdc
-	call z,L_1FF0		;1fde
+	call z,salta_orden_texto		;1fde
 	ld (0c0d9h),hl		;1fe1
 es_marca_nucleo:		; Z si A es 0xFA, 0xFB, 0xFC o 0xFD (marcas que ocupan media letra)
 	cp 0fah		;1fe4   ; 0xFA
@@ -4119,18 +4121,18 @@ es_marca_nucleo:		; Z si A es 0xFA, 0xFB, 0xFC o 0xFD (marcas que ocupan media l
 	ret z			;1fec
 	cp 0fdh		;1fed   ; 0xFD: Z si lo es
 	ret			;1fef
-L_1FF0:
+salta_orden_texto:		; Salta la orden de texto de HL (su largo de la tabla 0x1C27); si detras viene otra (0xFF), tambien
 	inc hl			;1ff0
-	ld a,(hl)			;1ff1
+	ld a,(hl)			;1ff1   ; la orden
 	inc hl			;1ff2
 	push hl			;1ff3
-	ld hl,01c27h		;1ff4
+	ld hl,01c27h		;1ff4   ; la tabla de largos
 	call byte_de_tabla_m		;1ff7
 	pop hl			;1ffa
-	call suma_a_hl_m		;1ffb
-	ld a,(hl)			;1ffe
+	call suma_a_hl_m		;1ffb   ; se salta
+	ld a,(hl)			;1ffe   ; otra orden?
 	cp 0ffh		;1fff
-	call z,L_1FF0		;2001
+	call z,salta_orden_texto		;2001
 	ret			;2004
 ancho_letra_nucleo:		; C = 4 puntos para 0xFC y 0xFD (las marcas de sonoridad), 8 para las demas
 	ld c,004h		;2005
@@ -4163,7 +4165,7 @@ cursor_en_puntos_nucleo:		; DE = el cursor en puntos: x = 0xC0A6 + columna * (8 
 	ld c,000h		;2037
 	ld a,(0c0a4h)		;2039
 	or a			;203c
-	jr z,L_2049		;203d
+	jr z,cursor_x		;203d
 	ld b,a			;203f
 	ld a,(0c0ceh)		;2040
 	ld c,a			;2043
@@ -4172,16 +4174,16 @@ L_2045:
 	add a,c			;2045   ; columna * (8 + separacion)
 	djnz L_2045		;2046
 	ld c,a			;2048
-L_2049:
-	ld de,(0c0a4h)		;2049
+cursor_x:		; E = la columna del cursor * 8 + la esquina (0xC0A6) + C
+	ld de,(0c0a4h)		;2049   ; el cursor
 	ld a,e			;204d
-	add a,a			;204e
+	add a,a			;204e   ; * 8
 	add a,a			;204f
 	add a,a			;2050
 	ld e,a			;2051
-	ld a,(0c0a6h)		;2052
+	ld a,(0c0a6h)		;2052   ; + la esquina
 	add a,e			;2055
-	add a,c			;2056
+	add a,c			;2056   ; + C
 	ld e,a			;2057
 	pop bc			;2058
 	ret			;2059
@@ -4233,23 +4235,23 @@ L_20A5:
 	call L_20B1		;20a5
 	call L_2C37		;20a8
 L_20AB:
-	call L_20C0		;20ab
+	call franja_texto		;20ab
 	jp L_28EE		;20ae
 L_20B1:
 	ld a,(0c028h)		;20b1   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	xor 001h		;20b4
 	ld d,a			;20b6
 	call L_2C7C		;20b7
-	call L_20C0		;20ba
+	call franja_texto		;20ba
 	jp L_2907		;20bd
-L_20C0:
+franja_texto:		; HL = DE = (0xA2, 0), BC = 0x32 lineas y las dos paginas en los alternos; A = 8
 	ld hl,000a2h		;20c0
 	ld de,000a2h		;20c3
 	ld bc,00032h		;20c6
 	exx			;20c9
-	ld a,(0c028h)		;20ca   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
+	ld a,(0c028h)		;20ca   ; la pagina de ahora...
 	ld l,a			;20cd
-	xor 001h		;20ce
+	xor 001h		;20ce   ; ...y la otra
 	ld h,a			;20d0
 	ld c,003h		;20d1
 	exx			;20d3
@@ -4277,7 +4279,7 @@ L_20F1:
 	ld de,0177eh		;20f3
 	call pon_variable		;20f6
 	call L_1C7D		;20f9
-	call L_212B		;20fc
+	call si_no		;20fc
 L_20FF:
 	call lee_mandos_m		;20ff
 	ld a,(0c01ah)		;2102   ; A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
@@ -4289,7 +4291,7 @@ L_20FF:
 	call lee_variable		;2110
 	cpl			;2113
 	call pon_variable		;2114
-	call L_212B		;2117
+	call si_no		;2117
 	ld a,064h		;211a
 	call L_0257		;211c
 	jr L_20FF		;211f
@@ -4298,18 +4300,18 @@ L_2121:
 	call L_0257		;2123
 	ld a,01eh		;2126
 	jp espera_n_m		;2128
-L_212B:
-	call L_222F		;212b
+si_no:		; Pregunta si/no: la y de la ventana, y las dos opciones con el color del cursor segun la variable 0x177E
+	call L_222F		;212b   ; la ventana
 	sub 018h		;212e
 	ld (0c0a5h),a		;2130
-	ld de,0177eh		;2133
+	ld de,0177eh		;2133   ; la variable de la eleccion
 	call lee_variable		;2136
 	or a			;2139
 	push af			;213a
-	ld a,001h		;213b
-	jr nz,L_2141		;213d
-	ld a,00fh		;213f
-L_2141:
+	ld a,001h		;213b   ; si: color 1
+	jr nz,si_no_pinta		;213d
+	ld a,00fh		;213f   ; no: 15
+si_no_pinta:		; Las opciones de 0x2162 con su color
 	ld (0c0cfh),a		;2141
 	ld hl,02162h		;2144
 	call L_223B		;2147
@@ -4400,20 +4402,20 @@ DATA_227C:
 ; ======================================================================
 
 
-L_2281:
-	ld a,(0c0c5h)		;2281
+sonido_letra_m:		; Con 0xC0C5 puesto, un sonido cada letra segun el patron de 0x22BA
+	ld a,(0c0c5h)		;2281   ; sonido de letras?
 	or a			;2284
 	ret z			;2285
 	ld hl,0c0c6h		;2286   ; 0xC0C6: letras escritas
-	inc (hl)			;2289
-	ld a,(0c0aeh)		;228a
+	inc (hl)			;2289   ; una letra mas
+	ld a,(0c0aeh)		;228a   ; la letra
 	cp 0e2h		;228d   ; solo las letras (< 0xE2)
-	ret nc			;228f
-	ld a,(hl)			;2290
+	ret nc			;228f   ; solo letras
+	ld a,(hl)			;2290   ; cuenta
 	ld b,a			;2291
-	and 00fh		;2292
+	and 00fh		;2292   ; el bit
 	ld hl,022bah		;2294   ; el patron: un bit por letra
-	cp 008h		;2297
+	cp 008h		;2297   ; segundo byte del patron
 	jr c,L_229C		;2299
 	inc hl			;229b
 L_229C:
@@ -4454,18 +4456,18 @@ L_22C4:
 	call lee_variable		;22cc
 	or a			;22cf
 	ret nz			;22d0
-	call L_22D6		;22d1
+	call parpadeo		;22d1
 	jr $+81		;22d4
-L_22D6:
-	ld de,010b3h		;22d6
+parpadeo:		; Si no esta la bandera 0x10B3: cuenta 0xC0C7 o un numero al azar decide si parpadea
+	ld de,010b3h		;22d6   ; la bandera 0x10B3
 	call lee_variable		;22d9
 	or a			;22dc
 	jr nz,L_22FD		;22dd
-	ld hl,0c0c7h		;22df
+	ld hl,0c0c7h		;22df   ; la cuenta
 	ld a,(hl)			;22e2
 	or a			;22e3
 	jr nz,L_22EB		;22e4
-	ld a,r		;22e6
+	ld a,r		;22e6   ; al azar
 	and 00fh		;22e8
 	ret nz			;22ea
 L_22EB:
@@ -4500,18 +4502,18 @@ DATA_2309:
 ; ======================================================================
 
 
-L_2325:
-	ld a,(0c0aeh)		;2325
-	cp 0e2h		;2328
+boca_m:		; El cuadro de la boca: 5 fuera de las letras; si no, 5 o 3 una letra si y otra no
+	ld a,(0c0aeh)		;2325   ; la letra
+	cp 0e2h		;2328   ; no es letra
 	ld a,005h		;232a
 	jr nc,L_233B		;232c
-	ld hl,0c0c4h		;232e
+	ld hl,0c0c4h		;232e   ; cuenta
 	inc (hl)			;2331
 	ld a,(hl)			;2332
-	and 001h		;2333
+	and 001h		;2333   ; una si...
 	ld a,005h		;2335
 	jr z,L_233B		;2337
-	ld a,003h		;2339
+	ld a,003h		;2339   ; ...otra no
 L_233B:
 	ld b,a			;233b
 	ld de,01307h		;233c
@@ -4832,16 +4834,16 @@ L_26FC:
 	call valor_nivel_1		;26fc
 	ld c,a			;26ff
 	ld hl,0ce81h		;2700   ; HL apunta a 0xCE81 nivel_antes (el nivel de antes)
-L_2703:
-	ld a,(hl)			;2703
-	cp c			;2704
+sube_valor:		; Sube (HL) hasta C, de uno en uno, con el sonido 0x8D cada vez (B veces)
+	ld a,(hl)			;2703   ; el valor
+	cp c			;2704   ; llego
 	ret nc			;2705
-	inc (hl)			;2706
-	call L_2729		;2707
-	ld a,08dh		;270a
+	inc (hl)			;2706   ; uno mas
+	call L_2729		;2707   ; lo pinta
+	ld a,08dh		;270a   ; el sonido 0x8D
 	call L_0257		;270c
 	dec b			;270f
-	jr nz,L_2703		;2710
+	jr nz,sube_valor		;2710
 	ret			;2712
 L_2713:
 	ld de,(0c090h)		;2713
@@ -4871,7 +4873,7 @@ L_2729:
 L_273D:
 	ld a,(0c1a1h)		;273d   ; A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 	or a			;2740
-	jp z,L_2785		;2741
+	jp z,barra_valor		;2741
 	jp L_2825		;2744
 L_2747:
 	ld a,(0c1a1h)		;2747   ; A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
@@ -4900,12 +4902,12 @@ L_275B:
 	ld c,003h		;277d
 	ld a,(0c160h)		;277f   ; A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 	jp linea_h_pagina_nucleo		;2782
-L_2785:
+barra_valor:		; La barra del valor de 0xCE81 (5 de alto) desde (0xB7, 0x50)
 	ld a,(0ce81h)		;2785   ; A = 0xCE81 nivel_antes (el nivel de antes)
 	call L_28C0		;2788
 	push af			;278b
 	or a			;278c
-	jr z,L_279E		;278d
+	jr z,barra_nivel		;278d
 	ld b,a			;278f
 	ld c,005h		;2790
 	ld hl,050b7h		;2792
@@ -4913,22 +4915,22 @@ L_2785:
 	ld d,a			;2798
 	ld a,005h		;2799
 	call rect_logico_nucleo		;279b
-L_279E:
-	call valor_nivel_1		;279e
-	call L_28C0		;27a1
+barra_nivel:		; Pinta la barra (5 de alto) de la diferencia entre el valor de la tabla del nivel y el de ahora, desde (0xB7, 0x50)
+	call valor_nivel_1		;279e   ; el valor de la tabla
+	call L_28C0		;27a1   ; el de ahora
 	pop bc			;27a4
-	sub b			;27a5
-	ret z			;27a6
+	sub b			;27a5   ; la diferencia
+	ret z			;27a6   ; nada
 	ld d,b			;27a7
 	ld b,a			;27a8
-	ld c,005h		;27a9
-	ld hl,050b7h		;27ab
-	ld a,h			;27ae
+	ld c,005h		;27a9   ; 5 de alto
+	ld hl,050b7h		;27ab   ; desde (0xB7, 0x50)
+	ld a,h			;27ae   ; + lo de antes
 	add a,d			;27af
 	ld h,a			;27b0
-	ld a,(0c160h)		;27b1   ; A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
+	ld a,(0c160h)		;27b1   ; la pagina
 	ld d,a			;27b4
-	ld a,004h		;27b5
+	ld a,004h		;27b5   ; color 4
 	jp rect_logico_nucleo		;27b7
 L_27BA:
 	ld a,(0c1a1h)		;27ba   ; A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
@@ -4936,7 +4938,7 @@ L_27BA:
 	jp z,L_27C4		;27be
 	jp L_27D7		;27c1
 L_27C4:
-	call L_27E6		;27c4
+	call sube_de_nivel		;27c4
 	ret nc			;27c7
 	ld b,a			;27c8
 	ld c,002h		;27c9
@@ -4946,26 +4948,26 @@ L_27C4:
 	ld a,001h		;27d2
 	jp rect_logico_nucleo		;27d4
 L_27D7:
-	call L_27E6		;27d7
+	call sube_de_nivel		;27d7
 	ret nc			;27da
 	ld b,a			;27db
 	ld c,002h		;27dc
 	ld hl,050c4h		;27de
 	ld a,001h		;27e1
-	jp L_0DEB		;27e3
-L_27E6:
-	call exp_nivel_1_antes		;27e6
+	jp rect_logico_dos		;27e3
+sube_de_nivel:		; Acarreo si la experiencia del primero (0xCE82) paso de la mitad del camino entre el nivel de ahora y el siguiente
+	call exp_nivel_1_antes		;27e6   ; la del nivel de ahora
 	ex de,hl			;27e9
-	ld hl,(0ce82h)		;27ea   ; HL = 0xCE82 exp_1 (la experiencia del primero)
+	ld hl,(0ce82h)		;27ea   ; la de ahora
 	or a			;27ed
-	sbc hl,de		;27ee
+	sbc hl,de		;27ee   ; menos: no
 	jr z,L_2817		;27f0
 	jr c,L_2817		;27f2
-	call exp_siguiente_1		;27f4
+	call exp_siguiente_1		;27f4   ; la del siguiente
 	or a			;27f7
-	sbc hl,de		;27f8
+	sbc hl,de		;27f8   ; lo que hay entre los dos
 	push hl			;27fa
-	ld hl,(0ce82h)		;27fb   ; HL = 0xCE82 exp_1 (la experiencia del primero)
+	ld hl,(0ce82h)		;27fb   ; lo que ya lleva
 	or a			;27fe
 	sbc hl,de		;27ff
 	ld c,l			;2801
@@ -4975,8 +4977,8 @@ L_27E6:
 	pop de			;2807
 	ld bc,00000h		;2808
 	exx			;280b
-	call divide_32		;280c
-	ld a,d			;280f
+	call divide_32		;280c   ; su proporcion
+	ld a,d			;280f   ; mas de la mitad?
 	srl a		;2810
 	or a			;2812
 	jr z,L_2817		;2813
@@ -4996,7 +4998,7 @@ L_2825:
 	xor a			;2825
 	ld (0d680h),a		;2826   ; 0xD680 disco_pedido_m = A (el disco que se pide)
 	ld a,(0ce81h)		;2829   ; A = 0xCE81 nivel_antes (el nivel de antes)
-	call L_2841		;282c
+	call barra_valor_b		;282c
 	ret			;282f
 L_2830:
 	ld b,(ix+020h)		;2830
@@ -5008,7 +5010,7 @@ L_2839:
 	push bc			;283c
 	call L_2887		;283d
 	pop af			;2840
-L_2841:
+barra_valor_b:		; La barra del valor C desde (0xBE, 0x50) o (0xA6, 0x50)
 	call L_28C0		;2841
 	push af			;2844
 	or a			;2845
@@ -5022,34 +5024,34 @@ L_2841:
 	ld l,0a6h		;2854
 L_2856:
 	ld a,005h		;2856
-	call L_0DEB		;2858
+	call rect_logico_dos		;2858
 L_285B:
 	call valor_nivel_1		;285b
 	ld c,a			;285e
 	ld a,(0d680h)		;285f   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	or a			;2862
-	jr z,L_2868		;2863
+	jr z,barra_otra		;2863
 	ld c,(ix+028h)		;2865
-L_2868:
+barra_otra:		; Barra de la diferencia (5 de alto) desde (0xBE, 0x50) o (0xA6, 0x50)
 	ld a,c			;2868
-	call L_28C0		;2869
+	call L_28C0		;2869   ; el de ahora
 	pop bc			;286c
-	sub b			;286d
-	ret z			;286e
+	sub b			;286d   ; la diferencia
+	ret z			;286e   ; nada
 	ld d,b			;286f
 	ld b,a			;2870
-	ld c,005h		;2871
-	ld hl,050beh		;2873
+	ld c,005h		;2871   ; 5 de alto
+	ld hl,050beh		;2873   ; desde (0xBE, 0x50)
 	ld a,(0d680h)		;2876   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	or a			;2879
-	jr z,L_287E		;287a
+	jr z,L_287E		;287a   ; o (0xA6, ...)
 	ld l,0a6h		;287c
 L_287E:
 	ld a,h			;287e
 	add a,d			;287f
 	ld h,a			;2880
 	ld a,004h		;2881
-	call L_0DEB		;2883
+	call rect_logico_dos		;2883
 	ret			;2886
 L_2887:
 	ld a,(0d680h)		;2887   ; A = 0xD680 disco_pedido_m (el disco que se pide)
@@ -5061,7 +5063,7 @@ L_2887:
 	ld c,005h		;2895
 L_2897:
 	ld a,0ffh		;2897
-	call L_0DFB		;2899
+	call hmmc_dos		;2899
 	ld a,(0d680h)		;289c   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	or a			;289f
 	ld hl,04fbdh		;28a0
@@ -5071,7 +5073,7 @@ L_2897:
 	ld e,007h		;28aa
 L_28AC:
 	ld c,003h		;28ac
-	call L_0E18		;28ae
+	call marco_dos		;28ae
 	ld a,(0d680h)		;28b1   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	or a			;28b4
 	ret nz			;28b5
@@ -5168,31 +5170,31 @@ L_291B:
 	xor a			;2925
 L_2926:
 	cp (ix+000h)		;2926
-	jr z,L_2931		;2929
+	jr z,crea_ventana		;2929
 	add ix,de		;292b
 	djnz L_2926		;292d
 	xor a			;292f
 	ret			;2930
-L_2931:
-	ld a,004h		;2931
+crea_ventana:		; Prepara la ventana IX: modo (4 - B), color (C), paginas (H, L) y las medidas de los registros alternos (x, y, ancho, alto, destino)
+	ld a,004h		;2931   ; el modo
 	sub b			;2933
 	ld (ix+000h),a		;2934
-	ld (ix+001h),000h		;2937
-	ld a,c			;293b
+	ld (ix+001h),000h		;2937   ; estado 0
+	ld a,c			;293b   ; el color
 	and 00fh		;293c
 	ld (ix+003h),a		;293e
-	ld a,h			;2941
+	ld a,h			;2941   ; la pagina de la fuente
 	and 003h		;2942
 	ld (ix+004h),a		;2944
-	ld a,l			;2947
+	ld a,l			;2947   ; la del destino
 	and 003h		;2948
 	ld (ix+005h),a		;294a
 	exx			;294d
-	ld (ix+007h),h		;294e
+	ld (ix+007h),h		;294e   ; x, y
 	ld (ix+006h),l		;2951
-	ld (ix+00bh),d		;2954
+	ld (ix+00bh),d		;2954   ; la esquina de destino
 	ld (ix+00ah),e		;2957
-	ld (ix+009h),b		;295a
+	ld (ix+009h),b		;295a   ; ancho, alto
 	ld (ix+008h),c		;295d
 	ld a,(ix+000h)		;2960
 	ld c,a			;2963
@@ -5230,22 +5232,22 @@ L_2981:
 L_2985:
 	push bc			;2985
 	call L_29B7		;2986
-	call L_2995		;2989
+	call ventana_activa		;2989
 	pop bc			;298c
 	ret z			;298d
 	djnz L_2985		;298e
 	call espera_cuadro_m		;2990
 	jr L_2981		;2993
-L_2995:
-	ld a,(0c0e4h)		;2995
+ventana_activa:		; Z si la ventana 0xC0E4 (o ninguna) esta parada: entrada de 0xC120 + (n - 1) * 16
+	ld a,(0c0e4h)		;2995   ; cual
 	or a			;2998
 	jr z,L_29A7		;2999
-	dec a			;299b
+	dec a			;299b   ; - 1
 	add a,a			;299c
-	call por_8		;299d
-	ld de,0c120h		;29a0
+	call por_8		;299d   ; * 16
+	ld de,0c120h		;29a0   ; desde 0xC120
 	add hl,de			;29a3
-	ld a,(hl)			;29a4
+	ld a,(hl)			;29a4   ; su estado
 	or a			;29a5
 	ret			;29a6
 L_29A7:
@@ -5278,21 +5280,21 @@ L_29CA:
 	ld b,a			;29cf
 	ld a,(0c0e4h)		;29d0
 	or a			;29d3
-	jr z,L_29D8		;29d4
+	jr z,ventana_cuadro		;29d4
 	cp b			;29d6
 	ret nz			;29d7
-L_29D8:
-	ld a,(ix+001h)		;29d8
+ventana_cuadro:		; Un cuadro de la ventana IX segun su estado (+1): 1 abrir, mayor cerrar, 0 el marco
+	ld a,(ix+001h)		;29d8   ; el estado
 	dec a			;29db
 	jr z,ventana_linea		;29dc
 	jp p,ventana_cierra		;29de
-	ld h,(ix+007h)		;29e1
+	ld h,(ix+007h)		;29e1   ; la esquina
 	ld l,(ix+006h)		;29e4
 	ld d,(ix+009h)		;29e7
 	ld e,(ix+008h)		;29ea
-	ld c,(ix+003h)		;29ed
-	ld a,(ix+004h)		;29f0
-	call marco_nucleo		;29f3
+	ld c,(ix+003h)		;29ed   ; el color
+	ld a,(ix+004h)		;29f0   ; la pagina
+	call marco_nucleo		;29f3   ; el marco
 	ld a,(ix+008h)		;29f6
 	srl a		;29f9
 	add a,(ix+00ah)		;29fb
@@ -5395,7 +5397,7 @@ ventana_cierra:		; Un paso de cerrar la ventana IX: copia dos lineas de fondo en
 L_2AB2:
 	ld b,(ix+009h)		;2ab2
 	ld c,001h		;2ab5
-	call L_2AD1		;2ab7
+	call paginas_ventana		;2ab7
 	call copia_lmmm_nucleo		;2aba
 	ret			;2abd
 L_2ABE:
@@ -5407,11 +5409,11 @@ L_2ABE:
 	ld a,(ix+005h)		;2aca
 	call linea_h_pagina_nucleo		;2acd
 	ret			;2ad0
-L_2AD1:
-	ld a,(ix+004h)		;2ad1
+paginas_ventana:		; A = las paginas de la ventana IX (+04 fuente, +05 destino) en los bits 7-4
+	ld a,(ix+004h)		;2ad1   ; fuente
 	rlca			;2ad4
 	rlca			;2ad5
-	or (ix+005h)		;2ad6
+	or (ix+005h)		;2ad6   ; y destino
 	rlca			;2ad9
 	rlca			;2ada
 	rlca			;2adb
@@ -5445,7 +5447,7 @@ L_2AFF:
 L_2B03:
 	push bc			;2b03
 	call L_2B13		;2b04
-	call L_2995		;2b07
+	call ventana_activa		;2b07
 	pop bc			;2b0a
 	ret z			;2b0b
 	djnz L_2B03		;2b0c
@@ -5469,49 +5471,49 @@ L_2B26:
 	ld b,a			;2b2b
 	ld a,(0c0e4h)		;2b2c
 	or a			;2b2f
-	jr z,L_2B34		;2b30
+	jr z,ventana_abre		;2b30
 	cp b			;2b32
 	ret nz			;2b33
-L_2B34:
-	ld a,(ix+001h)		;2b34
+ventana_abre:		; Empieza a abrir la ventana IX desde su centro
+	ld a,(ix+001h)		;2b34   ; el estado
 	dec a			;2b37
-	jr z,L_2B65		;2b38
-	jp p,L_2BCD		;2b3a
-	ld a,(ix+006h)		;2b3d
+	jr z,ventana_abre_paso		;2b38
+	jp p,ventana_cierra_paso		;2b3a
+	ld a,(ix+006h)		;2b3d   ; la x
 	ld (ix+00ch),a		;2b40
-	add a,(ix+008h)		;2b43
+	add a,(ix+008h)		;2b43   ; + el ancho
 	dec a			;2b46
 	ld (ix+00dh),a		;2b47
-	ld a,(ix+00ah)		;2b4a
+	ld a,(ix+00ah)		;2b4a   ; la y
 	ld (ix+00eh),a		;2b4d
-	add a,(ix+008h)		;2b50
+	add a,(ix+008h)		;2b50   ; + el alto
 	dec a			;2b53
 	ld (ix+00fh),a		;2b54
-	ld a,(ix+008h)		;2b57
+	ld a,(ix+008h)		;2b57   ; el ancho / 2
 	srl a		;2b5a
 	jr c,L_2B5F		;2b5c
 	dec a			;2b5e
 L_2B5F:
 	ld (ix+002h),a		;2b5f
 	jp L_2A6A		;2b62
-L_2B65:
-	ld l,(ix+00ch)		;2b65
+ventana_abre_paso:		; Un paso de abrir la ventana IX: copia las cuatro lineas del borde y crece en las dos direcciones
+	ld l,(ix+00ch)		;2b65   ; arriba
 	ld e,(ix+00eh)		;2b68
 	call L_2C04		;2b6b
-	ld l,(ix+00dh)		;2b6e
+	ld l,(ix+00dh)		;2b6e   ; abajo
 	ld e,(ix+00fh)		;2b71
 	call L_2C04		;2b74
-	ld l,(ix+00eh)		;2b77
+	ld l,(ix+00eh)		;2b77   ; izquierda
 	inc l			;2b7a
 	call L_2C16		;2b7b
-	ld l,(ix+00fh)		;2b7e
+	ld l,(ix+00fh)		;2b7e   ; derecha
 	dec l			;2b81
 	call L_2C16		;2b82
-	inc (ix+00ch)		;2b85
+	inc (ix+00ch)		;2b85   ; crece
 	inc (ix+00eh)		;2b88
 	dec (ix+00dh)		;2b8b
 	dec (ix+00fh)		;2b8e
-	dec (ix+002h)		;2b91
+	dec (ix+002h)		;2b91   ; un paso menos
 	ret nz			;2b94
 	bit 0,(ix+008h)		;2b95
 	jr nz,L_2BA4		;2b99
@@ -5539,18 +5541,18 @@ L_2BC2:
 L_2BC7:
 	ld (ix+002h),a		;2bc7
 	jp L_2A6A		;2bca
-L_2BCD:
-	ld h,(ix+007h)		;2bcd
+ventana_cierra_paso:		; Un paso de cerrar: las dos lineas de los lados y la ventana se estrecha
+	ld h,(ix+007h)		;2bcd   ; izquierda
 	ld d,(ix+00bh)		;2bd0
 	call L_2BF4		;2bd3
-	ld h,(ix+00dh)		;2bd6
+	ld h,(ix+00dh)		;2bd6   ; derecha
 	ld d,(ix+00fh)		;2bd9
 	call L_2BF4		;2bdc
-	inc (ix+007h)		;2bdf
+	inc (ix+007h)		;2bdf   ; se estrecha
 	inc (ix+00bh)		;2be2
 	dec (ix+00dh)		;2be5
 	dec (ix+00fh)		;2be8
-	dec (ix+002h)		;2beb
+	dec (ix+002h)		;2beb   ; un paso menos
 	ret nz			;2bee
 L_2BEF:
 	ld (ix+000h),000h		;2bef
@@ -5559,7 +5561,7 @@ L_2BF4:
 	ld l,(ix+00ch)		;2bf4
 	ld e,(ix+00eh)		;2bf7
 	ld bc,00101h		;2bfa
-	call L_2AD1		;2bfd
+	call paginas_ventana		;2bfd
 	call copia_lmmm_nucleo		;2c00
 	ret			;2c03
 L_2C04:
@@ -5567,7 +5569,7 @@ L_2C04:
 	ld d,(ix+00bh)		;2c07
 	ld b,(ix+009h)		;2c0a
 	ld c,001h		;2c0d
-	call L_2AD1		;2c0f
+	call paginas_ventana		;2c0f
 	call copia_lmmm_nucleo		;2c12
 	ret			;2c15
 L_2C16:
@@ -5581,7 +5583,7 @@ L_2C16:
 	ret			;2c28
 L_2C29:
 	call L_2C54		;2c29
-	call L_2C97		;2c2c
+	call marcos_rombo		;2c2c
 L_2C2F:
 	call L_2C37		;2c2f
 	ld a,(0c028h)		;2c32   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
@@ -5637,27 +5639,27 @@ L_2C86:
 	ld bc,00032h		;2c8f
 	ld a,022h		;2c92
 	jp hmmc_nucleo		;2c94
-L_2C97:
+marcos_rombo:		; Cinco marcos concentricos (de 6 x 6 a 2 x 2) con colores 3, 2, 3, 1 y 3
 	ld hl,00606h		;2c97
 	ld de,0f494h		;2c9a
 	ld c,003h		;2c9d
-	call L_0E18		;2c9f
+	call marco_dos		;2c9f
 	ld hl,00505h		;2ca2
 	ld de,0f696h		;2ca5
 	ld c,002h		;2ca8
-	call L_0E18		;2caa
+	call marco_dos		;2caa
 	ld hl,00404h		;2cad
 	ld de,0f898h		;2cb0
 	ld c,003h		;2cb3
-	call L_0E18		;2cb5
+	call marco_dos		;2cb5
 	ld hl,00303h		;2cb8
 	ld de,0fa9ah		;2cbb
 	ld c,001h		;2cbe
-	call L_0E18		;2cc0
+	call marco_dos		;2cc0
 	ld hl,00202h		;2cc3
 	ld de,0fc9ch		;2cc6
 	ld c,003h		;2cc9
-	jp L_0E18		;2ccb
+	jp marco_dos		;2ccb
 L_2CCE:
 	ld hl,02cd4h		;2cce
 	jp L_2F50		;2cd1
@@ -5826,30 +5828,30 @@ pinta_ficha:		; La ficha del jugador: el nombre (0xDD11, o el de 0x2F36 si la ba
 L_2EC5:
 	ld de,04ca8h		;2ec5   ; en (0xA8, 0x4C)
 	ld a,(0c160h)		;2ec8   ; A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
-	call L_380F		;2ecb
+	call L_380F		;2ecb   ; el nombre
 	ld a,(0ce80h)		;2ece   ; el nivel
-	call a_bcd		;2ed1
-	ld a,e			;2ed4
+	call a_bcd		;2ed1   ; en decimal
+	ld a,e			;2ed4   ; una cifra
 	ld (0c0b9h),a		;2ed5   ; 0xC0B9 cifras = A (el numero en decimal que se escribe)
 	ld hl,0c0b9h		;2ed8   ; en (0xA8, 0xA0)
 	ld de,0a0a8h		;2edb
-	call L_2FCF		;2ede
+	call L_2FCF		;2ede   ; escrita
 	ld de,(0ce8dh)		;2ee1   ; el dinero (0xCE8D)
-	call hl_a_bcd		;2ee5
+	call hl_a_bcd		;2ee5   ; en decimal
 	ld (0c0b9h),de		;2ee8   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld a,c			;2eec
 	ld (0c0bbh),a		;2eed   ; 0xC0BB cifras+2 = A (el numero en decimal que se escribe)
 	ld hl,0c0bbh		;2ef0
 	ld de,0cca8h		;2ef3   ; en (0xA8, 0xCC)
-	call L_2FDE		;2ef6
-	call L_2F3C		;2ef9
-	call valor_nivel_2		;2efc
+	call L_2FDE		;2ef6   ; escrito
+	call L_2F3C		;2ef9   ; mas
+	call valor_nivel_2		;2efc   ; el valor del segundo
 	call a_bcd		;2eff
 	ld (0c0b9h),de		;2f02   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;2f06
 	ld de,048c6h		;2f09
-	call L_2FD4		;2f0c
-	call valor_nivel_3		;2f0f
+	call L_2FD4		;2f0c   ; escrito
+	call valor_nivel_3		;2f0f   ; el del tercero
 	call a_bcd		;2f12
 	ld (0c0b9h),de		;2f15   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;2f19
@@ -5886,27 +5888,27 @@ L_2F50:
 	ld (0c161h),a		;2f53
 L_2F56:
 	call L_0A2E		;2f56
-L_2F59:
+pinta_cifras:		; Pinta los caracteres de HL (0 fin; 1 otra cosa) con bloques de 8 x 8 (HMMM), 8 puntos cada uno
 	ld a,(hl)			;2f59
 	inc hl			;2f5a
-	or a			;2f5b
+	or a			;2f5b   ; 0: fin
 	ret z			;2f5c
 	cp 001h		;2f5d
 	jr z,L_2F56		;2f5f
 	push hl			;2f61
 	push de			;2f62
-	call L_2F7A		;2f63
-	ld bc,00808h		;2f66
-	ld a,(0c161h)		;2f69
+	call L_2F7A		;2f63   ; donde esta el bloque
+	ld bc,00808h		;2f66   ; 8 x 8
+	ld a,(0c161h)		;2f69   ; las paginas
 	rlca			;2f6c
 	rlca			;2f6d
 	call copia_hmmm_nucleo		;2f6e
 	pop de			;2f71
-	ld hl,00800h		;2f72
+	ld hl,00800h		;2f72   ; 8 puntos mas
 	add hl,de			;2f75
 	ex de,hl			;2f76
 	pop hl			;2f77
-	jr L_2F59		;2f78
+	jr pinta_cifras		;2f78
 L_2F7A:
 	ld l,a			;2f7a
 	and 01fh		;2f7b
@@ -5953,14 +5955,14 @@ L_2FA5:
 	jp hmmc_nucleo		;2fab
 L_2FAE:
 	ld a,022h		;2fae
-	jp L_0DFB		;2fb0
+	jp hmmc_dos		;2fb0
 L_2FB3:
 	ld a,(0c160h)		;2fb3   ; A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 	ld c,003h		;2fb6
 	jp marco_nucleo		;2fb8
 L_2FBB:
 	ld c,003h		;2fbb
-	jp L_0E18		;2fbd
+	jp marco_dos		;2fbd
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x2fc0..0x2fc5  (5 bytes)
@@ -6042,12 +6044,12 @@ L_3000:
 	ret			;3003
 L_3004:
 	add a,050h		;3004
-	call L_300E		;3006
+	call pinta_en		;3006
 	ld a,008h		;3009
 	add a,d			;300b
 	ld d,a			;300c
 	ret			;300d
-L_300E:
+pinta_en:		; Pinta A (0x3028) en la pagina de ahora o en las dos (0xC162)
 	push bc			;300e
 	push hl			;300f
 	push de			;3010
@@ -6103,18 +6105,18 @@ L_3054:
 	and a			;3057
 	ret z			;3058
 	xor a			;3059
-L_305A:
-	push af			;305a
+fundido_salida_m:		; 8 pasos del fundido a la copia de la paleta (aplica_fundido), del 7 al 0
+	push af			;305a   ; se guardan
 	push hl			;305b
 	sub 007h		;305c   ; paso 7 - n: cada vez menos
 	neg		;305e
-	call aplica_fundido_nucleo		;3060
+	call aplica_fundido_nucleo		;3060   ; aplica
 	pop hl			;3063
 	pop af			;3064
-	inc a			;3065
-	cp 008h		;3066
-	jr c,L_305A		;3068
-	ld hl,0c219h		;306a
+	inc a			;3065   ; el siguiente
+	cp 008h		;3066   ; 8 pasos
+	jr c,fundido_salida_m		;3068
+	ld hl,0c219h		;306a   ; sin fundido
 	ld (hl),000h		;306d
 	ret			;306f
 aplica_fundido_nucleo:		; Copia los 32 bytes de la paleta HL a 0xD680, aplica el paso A a cada componente y la pone
@@ -6172,18 +6174,18 @@ L_30B3:
 	ld hl,0da29h		;30b8
 	call carga_grupo		;30bb
 	jp ret_suelto_nucleo		;30be
-L_30C1:
+copia_columnas:		; Si toca (0xC26E): dos copias YMMM (0x50 a 0x3000 de la pagina 0x0F y 0x78 a 0x0830 de la 0x0E)
 	ld a,(0c26eh)		;30c1
 	and a			;30c4
 	ret z			;30c5
 	ld hl,00050h		;30c6
 	ld de,l3000h		;30c9
 	ld a,00fh		;30cc
-	call L_0F50		;30ce
+	call copia_ymmm		;30ce
 	ld hl,00078h		;30d1
 	ld de,00830h		;30d4
 	ld a,00eh		;30d7
-	jp L_0F50		;30d9
+	jp copia_ymmm		;30d9
 L_30DC:
 	ld a,(0c26eh)		;30dc
 	and a			;30df
@@ -6319,19 +6321,19 @@ L_31B3:
 	inc hl			;31b7
 	inc hl			;31b8
 L_31B9:
-	call L_31C2		;31b9
+	call busca_en_lista		;31b9
 	ret nc			;31bc
 	call L_31D1		;31bd
 	jr L_31B9		;31c0
-L_31C2:
-	ld a,(hl)			;31c2
+busca_en_lista:		; Si la entrada HL no es 0xFF, llama a la partida (0x8024) con su dato y acarreo
+	ld a,(hl)			;31c2   ; 0xFF: fin
 	cp 0ffh		;31c3
 	ret z			;31c5
-	inc hl			;31c6
+	inc hl			;31c6   ; el dato
 	inc hl			;31c7
 	push hl			;31c8
 	push bc			;31c9
-	call 08024h		;31ca   ; -> partida L_8024
+	call 08024h		;31ca   ; -> partida L_8024 | la partida
 	pop bc			;31cd
 	pop hl			;31ce
 	scf			;31cf
@@ -6354,29 +6356,29 @@ L_31E0:
 	ld a,(0c090h)		;31e0
 L_31E3:
 	jp 0801eh		;31e3   ; -> partida L_801E
-L_31E6:
-	call L_3230		;31e6
-	call L_3207		;31e9
-	ld hl,(0c214h)		;31ec
+cada_cuadro_juego:		; La musica de la sala, la del actor (0x3207) y una cuenta (0xC214) que al acabar pide el sonido guardado en 0xC216
+	call musica_sala		;31e6
+	call musica_actor		;31e9
+	ld hl,(0c214h)		;31ec   ; la cuenta
 	ld a,h			;31ef
 	or l			;31f0
 	ret z			;31f1
-	dec hl			;31f2
+	dec hl			;31f2   ; una menos
 	ld (0c214h),hl		;31f3
 	ld a,h			;31f6
 	or l			;31f7
 	ret nz			;31f8
-	ld hl,0c216h		;31f9
+	ld hl,0c216h		;31f9   ; el sonido guardado
 	ld a,(hl)			;31fc
 	inc hl			;31fd
 	ld c,(hl)			;31fe
 	dec hl			;31ff
 	and a			;3200
 	ret z			;3201
-	ld (hl),000h		;3202
+	ld (hl),000h		;3202   ; una vez
 	dec a			;3204
 	jr L_322B		;3205
-L_3207:
+musica_actor:		; Si hay actor con musica (0xC1A7) y cambio (0xC1F5/0xC1AB), pide su sonido
 	ld hl,0c1a7h		;3207
 	ld a,(hl)			;320a
 	and a			;320b
@@ -6401,31 +6403,31 @@ L_3207:
 L_322B:
 	call L_11BD		;322b
 	jr L_3260		;322e
-L_3230:
-	ld hl,l3271h		;3230
+musica_sala:		; Si toca (0xC1A5), la musica de la sala segun su tipo (actor 0x3350: tipos 3 y 4): si cambio (0xC1F7), pide su musica (+1B, +1C)
+	ld hl,l3271h		;3230   ; la vuelta por defecto
 	push hl			;3233
-	ld a,(0c1a5h)		;3234
+	ld a,(0c1a5h)		;3234   ; toca?
 	and a			;3237
 	ret z			;3238
-	call L_3350		;3239
-	ld a,(hl)			;323c
-	cp 007h		;323d
+	call actor		;3239   ; el actor
+	ld a,(hl)			;323c   ; su tipo
+	cp 007h		;323d   ; 7 o mas: nada
 	ret nc			;323f
-	cp 005h		;3240
+	cp 005h		;3240   ; 5-6: nada
 	ret nc			;3242
-	cp 003h		;3243
+	cp 003h		;3243   ; menos de 3: nada
 	ret c			;3245
 	pop de			;3246
 	push hl			;3247
-	pop ix		;3248
-	ld a,(ix+012h)		;324a
-	ld hl,0c1f7h		;324d
-	cp (hl)			;3250
+	pop ix		;3248   ; IX = el actor
+	ld a,(ix+012h)		;324a   ; su musica
+	ld hl,0c1f7h		;324d   ; la de ahora
+	cp (hl)			;3250   ; la misma: nada
 	ret z			;3251
-	ld (hl),a			;3252
-	ld c,(ix+01ch)		;3253
-	ld a,(ix+01bh)		;3256
-	cp 0ffh		;3259
+	ld (hl),a			;3252   ; la nueva
+	ld c,(ix+01ch)		;3253   ; el canal
+	ld a,(ix+01bh)		;3256   ; el sonido
+	cp 0ffh		;3259   ; 0xFF: ninguno
 	ret z			;325b
 	call L_322B		;325c
 	ret			;325f
@@ -6456,17 +6458,17 @@ L_327E:
 	ld a,050h		;3286
 	ld c,001h		;3288
 	jp L_11BD		;328a
-L_328D:
-	call L_32D2		;328d
-	ld a,(0c028h)		;3290   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
+vuelve_pagina0:		; Sprites libres; si se ve la pagina 1, la copia a la 0 (YMMM) y vuelve a la 0
+	call sprites_libres		;328d
+	ld a,(0c028h)		;3290   ; la pagina
 	and a			;3293
-	ret z			;3294
+	ret z			;3294   ; la 0: nada
 	ld hl,00000h		;3295
 	ld de,09800h		;3298
 	ld a,001h		;329b
-	call L_0F50		;329d
+	call copia_ymmm		;329d
 	call L_0DC2		;32a0
-	xor a			;32a3
+	xor a			;32a3   ; la 0
 	ld (0c028h),a		;32a4   ; 0xC028 pagina = A (la pagina que se ve (0 o 1))
 	jp espera_cuadro_m		;32a7
 L_32AA:
@@ -6492,19 +6494,19 @@ L_32CA:
 	ld hl,000a0h		;32ca
 	ld bc,00034h		;32cd
 	jr L_32B8		;32d0
-L_32D2:
-	xor a			;32d2
+sprites_libres:		; Las tablas de 0xB800 (0x6C0 bytes) a 0xFF y sus punteros (0xC318, 0xC31A, 0xC31C)
+	xor a			;32d2   ; 0
 	ld (0c31eh),a		;32d3
-	ld hl,0b800h		;32d6
+	ld hl,0b800h		;32d6   ; 0xB800
 	ld (0c318h),hl		;32d9
-	ld hl,0bc80h		;32dc
+	ld hl,0bc80h		;32dc   ; 0xBC80
 	ld (0c31ah),hl		;32df
-	ld hl,0ba40h		;32e2
+	ld hl,0ba40h		;32e2   ; 0xBA40
 	ld (0c31ch),hl		;32e5
-	ld hl,0b800h		;32e8
+	ld hl,0b800h		;32e8   ; 0xB800...
 	ld de,0b801h		;32eb
-	ld bc,006bfh		;32ee
-	ld (hl),0ffh		;32f1
+	ld bc,006bfh		;32ee   ; ...0x6C0 bytes...
+	ld (hl),0ffh		;32f1   ; ...a 0xFF
 	ldir		;32f3
 	ret			;32f5
 L_32F6:
@@ -6512,9 +6514,9 @@ L_32F6:
 	ld a,(hl)			;32f9
 	inc a			;32fa
 	cp 003h		;32fb
-	jr c,L_3300		;32fd
+	jr c,sprites_turno		;32fd
 	xor a			;32ff
-L_3300:
+sprites_turno:		; Rota los punteros de las tablas de sprites (0xC318 -> 0xC31A -> 0xC31C) y elige el nuevo segun 0xC31E (tabla 0x331A)
 	ld (hl),a			;3300
 	ld hl,(0c31ah)		;3301
 	ld (0c31ch),hl		;3304
@@ -6536,7 +6538,7 @@ DATA_331A:
 ; ======================================================================
 
 
-L_3320:
+punto_a_bloque:		; HL (coordenadas de 8.8) a (x, y) de bloque: los bits de bloque de cada uno
 	add hl,hl			;3320
 	add hl,hl			;3321
 	add hl,hl			;3322
@@ -6549,18 +6551,18 @@ L_3320:
 	add a,a			;3329
 	ld l,a			;332a
 	ret			;332b
-L_332C:
+bloque_a_punto_m:		; HL = el punto del bloque A: x = (A y 0x1F) * 8, y = (A y 0xE0) / 4
 	push af			;332c
-	and 01fh		;332d
+	and 01fh		;332d   ; la columna
 	add a,a			;332f
 	add a,a			;3330
 	add a,a			;3331
-	ld h,a			;3332
+	ld h,a			;3332   ; H = x
 	pop af			;3333
-	and 0e0h		;3334
+	and 0e0h		;3334   ; la fila
 	rrca			;3336
 	rrca			;3337
-	ld l,a			;3338
+	ld l,a			;3338   ; L = y
 	ret			;3339
 
 ; ----------------------------------------------------------------------
@@ -6583,15 +6585,15 @@ L_334C:
 	add a,c			;334c
 	djnz L_334C		;334d
 	ret			;334f
-L_3350:
-	add a,a			;3350
+actor:		; HL = 0xC500 + A * 32: la entrada del actor A
+	add a,a			;3350   ; * 16
 	add a,a			;3351
 	add a,a			;3352
 	add a,a			;3353
 	ld h,000h		;3354
 	ld l,a			;3356
-	add hl,hl			;3357
-	ld de,0c500h		;3358
+	add hl,hl			;3357   ; * 32
+	ld de,0c500h		;3358   ; la tabla de actores
 	add hl,de			;335b
 	ret			;335c
 L_335D:
@@ -6643,7 +6645,7 @@ DATA_33A9:
 
 
 L_33B9:
-	call L_3429		;33b9
+	call juego_ocupado		;33b9
 	ret nz			;33bc
 	ld a,(0c01ah)		;33bd   ; A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 	bit 7,a		;33c0
@@ -6655,38 +6657,38 @@ L_33B9:
 L_33CD:
 	xor a			;33cd
 	ld (0c26fh),a		;33ce
-L_33D1:
-	call L_34A4		;33d1
-	ld hl,0d71dh		;33d4
-	ld a,(0dd10h)		;33d7
+mira_disco_partidas:		; Lee la cabecera del disco (0x34A4) y si su numero (0xD71D) no es el de 0xDD10, aviso (sonido 0x65 la primera vez, 0x92 despues)
+	call L_34A4		;33d1   ; lee el sector 0
+	ld hl,0d71dh		;33d4   ; su numero
+	ld a,(0dd10h)		;33d7   ; el que se espera
 	cp (hl)			;33da
-	jr z,L_3410		;33db
-	ld hl,0c26fh		;33dd
+	jr z,L_3410		;33db   ; el mismo
+	ld hl,0c26fh		;33dd   ; ya avisado?
 	ld a,(hl)			;33e0
 	ld (hl),001h		;33e1
 	or a			;33e3
-	ld a,065h		;33e4
-	jr z,L_33EA		;33e6
-	ld a,092h		;33e8
-L_33EA:
-	call L_0257		;33ea
-	ld hl,00808h		;33ed
+	ld a,065h		;33e4   ; 0x65...
+	jr z,aviso_partidas		;33e6
+	ld a,092h		;33e8   ; ...o 0x92
+aviso_partidas:		; El sonido A, borra la ventana, el aviso del disco 0xDD10 y 60 cuadros
+	call L_0257		;33ea   ; el sonido
+	ld hl,00808h		;33ed   ; la ventana
 	ld bc,0f090h		;33f0
 	ld a,(0c028h)		;33f3   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld d,a			;33f6
 	ld a,0ffh		;33f7
 	call hmmc_nucleo		;33f9
-	ld a,(0dd10h)		;33fc
+	ld a,(0dd10h)		;33fc   ; el disco
 	call aviso_letra		;33ff
-	ld a,03ch		;3402
+	ld a,03ch		;3402   ; 60 cuadros
 	call espera_n_m		;3404
 L_3407:
 	call lee_mandos_m		;3407
 	and 030h		;340a
 	jr z,L_3407		;340c
-	jr L_33D1		;340e
+	jr mira_disco_partidas		;340e
 L_3410:
-	call L_32D2		;3410
+	call sprites_libres		;3410
 	call L_10E2		;3413
 L_3416:
 	ld hl,00000h		;3416
@@ -6698,25 +6700,25 @@ L_341D:
 	call 0d000h		;3422   ; -> partidas cargar o carga_d3 entrada_escena
 	jr nc,L_33CD		;3425
 	jr L_3416		;3427
-L_3429:
-	ld a,(0c502h)		;3429
+juego_ocupado:		; NZ si el juego esta ocupado: 0xC502, 0xC329, 0xC1D4, 0xC1B8, la variable 0x2008 o la pausa
+	ld a,(0c502h)		;3429   ; 0xC502
 	or a			;342c
 	ret nz			;342d
-	ld hl,(0c329h)		;342e
+	ld hl,(0c329h)		;342e   ; 0xC329
 	ld a,l			;3431
 	or h			;3432
 	ret nz			;3433
-	ld a,(0c1d4h)		;3434
+	ld a,(0c1d4h)		;3434   ; 0xC1D4
 	or a			;3437
 	ret nz			;3438
-	ld a,(0c1b8h)		;3439   ; A = 0xC1B8 c1b8 (2: al estado 1)
+	ld a,(0c1b8h)		;3439   ; 0xC1B8
 	or a			;343c
 	ret nz			;343d
-	ld de,02008h		;343e
+	ld de,02008h		;343e   ; la variable 0x2008
 	call lee_variable		;3441
 	or a			;3444
 	ret nz			;3445
-	ld a,(0c1a1h)		;3446   ; A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
+	ld a,(0c1a1h)		;3446   ; la pausa
 	or a			;3449
 	ret			;344a
 L_344B:
@@ -6872,7 +6874,7 @@ entrada_c3a0:		; HL = 0xC3A0 + A * 8
 L_353B:
 	ld hl,0c000h		;353b
 L_353E:
-	call L_3573		;353e
+	call tabla_a_d700_b		;353e
 	jp palabra_de_tabla_m		;3541
 L_3544:
 	ld hl,0c052h		;3544
@@ -6895,14 +6897,14 @@ DATA_3553:
 
 
 L_3556:
-	call L_3573		;3556
+	call tabla_a_d700_b		;3556
 	jp byte_de_tabla_m		;3559
 L_355C:
 	ld hl,0c0f6h		;355c
 	jr L_3556		;355f
 L_3561:
 	ld hl,0c102h		;3561
-	call L_3573		;3564
+	call tabla_a_d700_b		;3564
 	or a			;3567
 	ret z			;3568
 	ld b,a			;3569
@@ -6913,17 +6915,17 @@ L_356C:
 	jr nz,L_356C		;356e
 	djnz L_356C		;3570
 	ret			;3572
-L_3573:
+tabla_a_d700_b:		; Lee el fichero de tablas (0x358E) y HL = HL + 0xD700 - 0xC000
 	push af			;3573
 	push bc			;3574
 	push de			;3575
 	push hl			;3576
-	call L_358E		;3577
+	call L_358E		;3577   ; el fichero
 	pop hl			;357a
 	ld de,0d700h		;357b   ; DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
-	add hl,de			;357e
+	add hl,de			;357e   ; + 0xD700
 	ld de,0c000h		;357f
-	or a			;3582
+	or a			;3582   ; - 0xC000
 	sbc hl,de		;3583
 	pop de			;3585
 	pop bc			;3586
@@ -6948,7 +6950,7 @@ bucle_juego:		; Cada vuelta: el estado (0x35CF), espera 3 cuadros, la pantalla (
 	call estado_juego		;359e   ; el estado
 	call espera_3		;35a1   ; espera a que pasen 3 cuadros
 	call pantalla_cuadro		;35a4   ; la pantalla
-	call L_3919		;35a7
+	call menu_pausa		;35a7
 	call L_315D		;35aa
 	call estados_juego		;35ad
 	jp bucle_juego		;35b0   ; otra vuelta
@@ -6964,7 +6966,7 @@ estados_juego:		; Si no hay pausa (0xC1A1): estados 0-7, la partida (0x31E6); es
 	ret nz			;35c0
 	ld a,(0c1a0h)		;35c1   ; el estado
 	cp 008h		;35c4   ; menos de 8: jugando
-	jp c,L_31E6		;35c6
+	jp c,cada_cuadro_juego		;35c6
 	cp 00bh		;35c9   ; 11
 	jp z,L_327E		;35cb
 	ret			;35ce
@@ -6990,7 +6992,7 @@ DATA_saltos_35DF:
 
 
 estado_0:		; Prepara (0x32D2) y la partida (0x8006); al estado 1
-	call L_32D2		;35f7
+	call sprites_libres		;35f7
 	call 08006h		;35fa   ; -> partida L_8006
 estado_siguiente_m:		; 0xC1A0 + 1
 	ld hl,0c1a0h		;35fd   ; HL apunta a 0xC1A0 c1a0 (por debajo de 8, sin sprites)
@@ -7082,7 +7084,7 @@ L_36A2:
 	call bandera_1181_estado		;36ad
 	ret			;36b0
 estado_10:		; Prepara, la partida 0x8009 y al estado 11
-	call L_32D2		;36b1
+	call sprites_libres		;36b1
 	call 08009h		;36b4   ; -> partida L_8009
 	call pide_redibujar		;36b7
 	jp estado_siguiente_m		;36ba
@@ -7117,7 +7119,7 @@ L_36E4:
 	call cartucho_14_15_p1_nucleo		;36f0   ; los bancos 14-15 en la pagina 1 (el fichero 1)
 	ei			;36f3
 	call llama_1024		;36f4
-	call L_30C1		;36f7
+	call copia_columnas		;36f7
 	ret			;36fa
 vuelve_fichero1:		; La RAM en la pagina 1, 0x1024 desde 0x8000 y 0x30DC
 	xor a			;36fb
@@ -7149,7 +7151,7 @@ bandera_1181:		; Lee la bandera 0x1181; si esta o 0xC21A, la pone a 1 y 0xC21A =
 	or a			;3730
 	ret			;3731
 disparo_libre:		; Acarreo si 0x3429 da cero y se pulsa el disparo A
-	call L_3429		;3732
+	call juego_ocupado		;3732
 	jr nz,L_3740		;3735
 	ld a,(0c01ah)		;3737   ; A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 	and 010h		;373a
@@ -7208,7 +7210,7 @@ pinta_letra_nucleo:		; Pinta la letra A en DE (B = bit 16 de la VRAM, C = colore
 	push de			;378c
 	push de			;378d
 	push bc			;378e
-	call L_37B6		;378f
+	call letra_de_fuente		;378f
 	ld (0faf6h),a		;3792   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld de,0ccd0h		;3795
 	ld bc,00008h		;3798
@@ -7229,19 +7231,19 @@ pinta_letra_nucleo:		; Pinta la letra A en DE (B = bit 16 de la VRAM, C = colore
 	pop hl			;37b3
 	pop bc			;37b4
 	ret			;37b5
-L_37B6:
+letra_de_fuente:		; HL = la letra A * 8 y BC = la fuente: 0xF800 (o 0xF400 para las letras de menos de 0x50 si 0xC0CD lo dice)
 	ld l,a			;37b6
 	ld h,000h		;37b7
-	add hl,hl			;37b9
+	add hl,hl			;37b9   ; * 8
 	add hl,hl			;37ba
 	add hl,hl			;37bb
-	ld bc,0f800h		;37bc
-	cp 050h		;37bf
+	ld bc,0f800h		;37bc   ; la fuente de 0xF800
+	cp 050h		;37bf   ; las de 0x50 en adelante
 	jr nc,L_37CB		;37c1
-	ld a,(0c0cdh)		;37c3
+	ld a,(0c0cdh)		;37c3   ; la otra fuente?
 	or a			;37c6
 	jr z,L_37CB		;37c7
-	ld b,0f4h		;37c9
+	ld b,0f4h		;37c9   ; 0xF400
 L_37CB:
 	add hl,bc			;37cb
 	ld a,003h		;37cc
@@ -7505,32 +7507,32 @@ L_3908:
 	ld (0c04bh),hl		;3914
 	exx			;3917
 	ret			;3918
-L_3919:
-	call L_3429		;3919
+menu_pausa:		; Si el juego no esta ocupado y se pide (0x3966): el sonido 0xF2, guarda lo que tapa la ventana y la abre con el texto de 0x3974
+	call juego_ocupado		;3919   ; ocupado?
 	ret nz			;391c
-	call L_3966		;391d
+	call L_3966		;391d   ; se pide?
 	ret z			;3920
-	ld a,0f2h		;3921
+	ld a,0f2h		;3921   ; el sonido 0xF2
 	call L_0257		;3923
-	ld hl,06849h		;3926
-	ld de,00050h		;3929
-	ld bc,0300fh		;392c
+	ld hl,06849h		;3926   ; guarda (0x49, 0x68)...
+	ld de,00050h		;3929   ; ...en (0x50, 0)...
+	ld bc,0300fh		;392c   ; ...0x0F x 0x30
 	ld a,(0c028h)		;392f   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	or 00ch		;3932
 	call copia_hmmm_nucleo		;3934
-	ld hl,06849h		;3937
+	ld hl,06849h		;3937   ; la ventana
 	ld bc,0300fh		;393a
 	ld de,00302h		;393d
-	call L_28CF		;3940
-	ld hl,03974h		;3943
+	call L_28CF		;3940   ; marco
+	ld hl,03974h		;3943   ; el texto
 	call L_37D6		;3946
-L_3949:
-	call L_3966		;3949
-	jr z,L_3949		;394c
-	ld a,0f1h		;394e
+menu_pausa_cierra:		; Espera a que se suelte, el sonido 0xF1 y deja lo que tapaba la ventana
+	call L_3966		;3949   ; aun pulsado
+	jr z,menu_pausa_cierra		;394c
+	ld a,0f1h		;394e   ; el sonido 0xF1
 	call L_0257		;3950
-	ld hl,00050h		;3953
-	ld de,06849h		;3956
+	ld hl,00050h		;3953   ; desde (0x50, 0)
+	ld de,06849h		;3956   ; a (0x49, 0x68)
 	ld bc,0300fh		;3959
 	ld a,(0c028h)		;395c   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	rlca			;395f
@@ -7562,38 +7564,38 @@ L_397C:
 	ret nz			;3983
 	call L_32AA		;3984
 	call L_39DC		;3987
-	call L_3A2B		;398a
-	call L_3993		;398d
-	jp L_32D2		;3990
-L_3993:
-	call espera_cuadro_m		;3993
-	call lee_mandos_m		;3996
-	bit 4,a		;3999
-	jr nz,L_39AB		;399b
-	and 003h		;399d
-	jr z,L_3993		;399f
-	call L_3A59		;39a1
-	ld a,064h		;39a4
+	call lista_destinos		;398a
+	call elige_bucle		;398d
+	jp sprites_libres		;3990
+elige_bucle:		; Espera: disparo A elige; arriba/abajo cambian (0x3A59, sonido 0x64)
+	call espera_cuadro_m		;3993   ; un cuadro
+	call lee_mandos_m		;3996   ; el mando
+	bit 4,a		;3999   ; disparo A
+	jr nz,elige_destino		;399b
+	and 003h		;399d   ; arriba o abajo
+	jr z,elige_bucle		;399f
+	call L_3A59		;39a1   ; cambia
+	ld a,064h		;39a4   ; el sonido 0x64
 	call L_0257		;39a6
-	jr L_3993		;39a9
-L_39AB:
-	ld a,065h		;39ab
+	jr elige_bucle		;39a9
+elige_destino:		; El sonido 0x65, 30 cuadros, y la entrada elegida (0xC922 en la lista de 0xC925) de la tabla 0x3ADA (4 bytes) a 0xC231
+	ld a,065h		;39ab   ; el sonido 0x65
 	call L_0257		;39ad
-	ld a,01eh		;39b0
+	ld a,01eh		;39b0   ; 30 cuadros
 	call espera_n_m		;39b2
-	ld a,(0c922h)		;39b5
-	ld hl,0c925h		;39b8
+	ld a,(0c922h)		;39b5   ; la elegida
+	ld hl,0c925h		;39b8   ; en la lista
 	call byte_de_tabla_m		;39bb
-	cp 0ffh		;39be
+	cp 0ffh		;39be   ; 0xFF: ninguna
 	jr z,L_39D9		;39c0
-	add a,a			;39c2
+	add a,a			;39c2   ; * 4
 	add a,a			;39c3
-	ld hl,03adah		;39c4
+	ld hl,03adah		;39c4   ; la tabla
 	call suma_a_hl_m		;39c7
-	ld e,(hl)			;39ca
+	ld e,(hl)			;39ca   ; la palabra
 	inc hl			;39cb
 	ld d,(hl)			;39cc
-	ld (0c231h),de		;39cd
+	ld (0c231h),de		;39cd   ; a 0xC231
 	ld a,001h		;39d1
 L_39D3:
 	ld de,011b5h		;39d3
@@ -7607,32 +7609,32 @@ L_39DC:
 	ld (0c921h),a		;39e0
 	ld hl,03adah		;39e3
 	ld bc,0c925h		;39e6
-L_39E9:
-	ld a,(hl)			;39e9
+lista_por_variable:		; Recorre una lista de entradas de 4 bytes (byte, variable, ...) hasta 0xFF: apunta las que no son de la sala 0xC1A2 y cuya variable este puesta
+	ld a,(hl)			;39e9   ; el byte de la entrada
 	inc hl			;39ea
 	inc hl			;39eb
 	inc hl			;39ec
 	inc hl			;39ed
-	cp 0ffh		;39ee
-	jr z,L_3A18		;39f0
+	cp 0ffh		;39ee   ; 0xFF: fin
+	jr z,lista_acaba		;39f0
 	ld e,a			;39f2
-	ld a,(0c1a2h)		;39f3
+	ld a,(0c1a2h)		;39f3   ; la sala de ahora
 	cp e			;39f6
-	jr z,L_3A10		;39f7
+	jr z,L_3A10		;39f7   ; la misma: se salta
 	dec hl			;39f9
 	dec hl			;39fa
-	ld e,(hl)			;39fb
+	ld e,(hl)			;39fb   ; la variable
 	inc hl			;39fc
 	ld d,(hl)			;39fd
 	inc hl			;39fe
-	call lee_variable		;39ff
+	call lee_variable		;39ff   ; puesta?
 	or a			;3a02
 	jr z,L_3A10		;3a03
-	ld a,(0c920h)		;3a05
+	ld a,(0c920h)		;3a05   ; apunta
 	ld (bc),a			;3a08
 	inc bc			;3a09
 	push hl			;3a0a
-	ld hl,0c921h		;3a0b
+	ld hl,0c921h		;3a0b   ; una mas
 	inc (hl)			;3a0e
 	pop hl			;3a0f
 L_3A10:
@@ -7640,8 +7642,8 @@ L_3A10:
 	ld hl,0c920h		;3a11
 	inc (hl)			;3a14
 	pop hl			;3a15
-	jr L_39E9		;3a16
-L_3A18:
+	jr lista_por_variable		;3a16
+lista_acaba:		; Acaba la lista con 0xFF y escribe su largo en el codigo de 0x3A4C, 0x3A64 y 0x3A6F
 	ld a,0ffh		;3a18
 	ld (bc),a			;3a1a
 	ld hl,0c921h		;3a1b
@@ -7652,20 +7654,20 @@ L_3A18:
 	dec a			;3a26
 	ld (03a6fh),a		;3a27
 	ret			;3a2a
-L_3A2B:
-	ld a,(0c921h)		;3a2b
-	add a,a			;3a2e
+lista_destinos:		; Ventana del alto de la lista (0xC921 * 12 + 12) y elegido a 0
+	ld a,(0c921h)		;3a2b   ; cuantas
+	add a,a			;3a2e   ; * 12
 	add a,a			;3a2f
 	ld b,a			;3a30
 	add a,a			;3a31
 	add a,b			;3a32
-	add a,00ch		;3a33
+	add a,00ch		;3a33   ; + 12: el alto
 	ld c,a			;3a35
-	ld b,05ch		;3a36
-	ld hl,07818h		;3a38
+	ld b,05ch		;3a36   ; 0x5C de ancho
+	ld hl,07818h		;3a38   ; en (0x18, 0x78)
 	ld de,00302h		;3a3b
-	call L_28CF		;3a3e
-	xor a			;3a41
+	call L_28CF		;3a3e   ; marco
+	xor a			;3a41   ; 0
 	ld (0c922h),a		;3a42
 	ld (0c923h),a		;3a45
 	ld (0c924h),a		;3a48
@@ -7707,7 +7709,7 @@ L_3A7F:
 	jr z,L_3A9D		;3a8d
 	call L_3AC8		;3a8f
 L_3A92:
-	call L_3AAC		;3a92
+	call fila_destino		;3a92
 	call L_3ABA		;3a95
 	ld c,002h		;3a98
 	jp L_380A		;3a9a
@@ -7719,7 +7721,7 @@ L_3A9D:
 	ld hl,03b4bh		;3aa7
 L_3AAA:
 	jr L_3A92		;3aaa
-L_3AAC:
+fila_destino:		; E = 0x20 + elegido * 12 (D = 0x80): la fila del elegido
 	ld de,08020h		;3aac
 	ld a,(0c924h)		;3aaf
 	add a,a			;3ab2
@@ -7771,13 +7773,13 @@ DATA_3ADA:
 
 
 L_3B4F:
-	call L_10EC		;3b4f
+	call sonido_vuelve		;3b4f
 	call L_3034		;3b52
 	call L_3B6A		;3b55
 	call L_3B7D		;3b58
 	jp 0d000h		;3b5b   ; -> partidas cargar o carga_d3 entrada_escena
 L_3B5E:
-	call L_10EC		;3b5e
+	call sonido_vuelve		;3b5e
 	call L_3B6A		;3b61
 	call L_3B7D		;3b64
 	jp 0d003h		;3b67   ; -> partidas guardar o carga_d3 entrada_final

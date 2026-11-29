@@ -72,7 +72,7 @@ L_4030:
 	ld de,010abh		;4059   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	call 018e1h		;405c   ; -> motor pon_variable
 	call 01b65h		;405f   ; -> motor L_1B65
-	call 01b28h		;4062   ; -> motor L_1B28
+	call 01b28h		;4062   ; -> motor ventana_texto_b
 	call 01c74h		;4065   ; -> motor L_1C74
 	ld a,001h		;4068   ; A = el valor (pon_variable)
 	ld de,010bbh		;406a   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -362,7 +362,7 @@ L_4241:
 L_4279:
 	cp 0ffh		;4279
 	jr z,L_4287		;427b
-	call 03350h		;427d   ; -> motor L_3350
+	call 03350h		;427d   ; -> motor actor
 	ld a,01fh		;4280   ; A = lo que se suma a HL (suma_a_hl)
 	call 009f5h		;4282   ; -> motor suma_a_hl_m
 	ld a,(hl)			;4285
@@ -2249,7 +2249,7 @@ L_4FAD:
 	pop hl			;4fb3
 	jr L_4FC9		;4fb4
 L_4FB6:
-	jp 00dfbh		;4fb6   ; -> motor L_0DFB
+	jp 00dfbh		;4fb6   ; -> motor hmmc_dos
 L_4FB9:
 	ld a,(0c2f9h)		;4fb9
 	or a			;4fbc
@@ -2266,7 +2266,7 @@ L_4FC9:
 	jr z,L_4FD3		;4fcf
 	ld c,001h		;4fd1
 L_4FD3:
-	jp 00e18h		;4fd3   ; -> motor L_0E18
+	jp 00e18h		;4fd3   ; -> motor marco_dos
 L_4FD6:
 	ld (0c2a8h),a		;4fd6
 	jr L_4FE1		;4fd9
@@ -2462,7 +2462,7 @@ L_5106:
 	ld de,00003h		;511e
 L_5121:
 	push de			;5121
-	call 03320h		;5122   ; -> motor L_3320
+	call 03320h		;5122   ; -> motor punto_a_bloque
 	pop de			;5125
 	ld a,l			;5126
 	add a,d			;5127
@@ -2472,7 +2472,7 @@ L_5121:
 	ret			;512b
 L_512C:
 	push de			;512c
-	call 03320h		;512d   ; -> motor L_3320
+	call 03320h		;512d   ; -> motor punto_a_bloque
 	pop de			;5130
 	ld a,l			;5131
 	add a,080h		;5132
@@ -2486,7 +2486,7 @@ L_5136:
 	sbc hl,de		;513d
 	srl h		;513f
 	rr l		;5141
-	call 03320h		;5143   ; -> motor L_3320
+	call 03320h		;5143   ; -> motor punto_a_bloque
 	ex de,hl			;5146
 	pop hl			;5147
 	ret			;5148
@@ -3661,7 +3661,7 @@ L_59C3:
 	ret nz			;59cd
 	ld a,b			;59ce
 	push bc			;59cf
-	call 011a2h		;59d0   ; -> motor L_11A2
+	call 011a2h		;59d0   ; -> motor llama_lejos_pagina
 	call L_59E2		;59d3
 	pop bc			;59d6
 	ld a,(0c06eh)		;59d7
@@ -3766,7 +3766,7 @@ L_5A72:
 	ld a,(ix+000h)		;5a85
 	cp 010h		;5a88
 	jr nc,L_5A91		;5a8a
-	call 03350h		;5a8c   ; -> motor L_3350
+	call 03350h		;5a8c   ; -> motor actor
 	ld (hl),008h		;5a8f
 L_5A91:
 	push ix		;5a91
