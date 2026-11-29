@@ -3,7 +3,8 @@
 # Los volcados (disk/*.dmk y disk/sdsave.dsk) no se distribuyen; `make comprueba` verifica su sha1.
 # Orden: sacar los sectores de los .dmk (tools/dmk.py) -> cortar los modulos de codigo
 # (tools/modulos.py) -> trazar todos a la vez (tools/cruce.py) -> listado de cada modulo
-# (tools/mkasm.py) -> cada listado reensambla a sus bytes (make verify).
+# (tools/mkasm.py) -> cada listado reensambla a sus bytes y con ellos salen los tres .dmk enteros por sha1
+# (make verify; tools/rehace.py).
 
 PY       = python
 SRC      = src
@@ -47,6 +48,7 @@ verify: listado
 	     || { cat $(WORK)/verify_$$m.log; exit 1; }; \
 	done
 	@echo "OK: los $(words $(MODULOS)) modulos reensamblan byte a byte"
+	@$(PY) tools/rehace.py
 
 densidad:
 	@for m in $(MODULOS); do \
