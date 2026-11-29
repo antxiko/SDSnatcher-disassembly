@@ -50,6 +50,11 @@ verify: listado
 	@echo "OK: los $(words $(MODULOS)) modulos reensamblan byte a byte"
 	@$(PY) tools/rehace.py
 
+# los accesos a variables con nombre (src/variables.txt) a las notas, y los listados otra vez
+notas:
+	$(PY) tools/variables.py
+	$(MAKE) listado
+
 densidad:
 	@for m in $(MODULOS); do \
 	  echo "-- $$m"; $(PY) tools/densidad.py $(SRC)/sds_$$m.asm | tail -2; \
@@ -61,4 +66,4 @@ test:
 clean:
 	rm -f $(WORK)/.trazado $(WORK)/*.trace.json $(WORK)/*.blocks $(WORK)/*.out.bin $(WORK)/verify_*.log
 
-.PHONY: all comprueba discos trace listado verify densidad test clean
+.PHONY: all comprueba discos trace listado notas verify densidad test clean

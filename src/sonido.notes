@@ -1,1 +1,5 @@
 # notas de sonido
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+C 0x449E 0xDD18 nombre_jugador+7 = A (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
+C 0x4F81 0xDD18 nombre_jugador+7 = A (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
+# --- fin de variables.py ---

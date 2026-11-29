@@ -29,7 +29,7 @@ L_2000:
 	ld (0c93eh),a		;200b
 	call 00450h		;200e   ; -> nucleo limpia_pantalla
 	call L_2057		;2011
-	call 00eb0h		;2014   ; -> nucleo L_0EB0
+	call 00eb0h		;2014   ; -> nucleo paleta_eb7
 	call L_6127		;2017
 	call 00a0dh		;201a   ; -> nucleo lee_130
 	call L_2070		;201d
@@ -37,7 +37,7 @@ L_2000:
 	xor a			;2023
 	ld (0c986h),a		;2024
 	ld (0c94eh),a		;2027
-	ld (0c219h),a		;202a
+	ld (0c219h),a		;202a   ; 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
 	di			;202d
 	ld hl,022a0h		;202e
 	ld (00039h),hl		;2031
@@ -49,7 +49,7 @@ L_2000:
 	call 0047fh		;2040   ; -> nucleo pantalla_off
 	call 00450h		;2043   ; -> nucleo limpia_pantalla
 	call 0045dh		;2046   ; -> nucleo limpia_pagina1
-	call 00eb0h		;2049   ; -> nucleo L_0EB0
+	call 00eb0h		;2049   ; -> nucleo paleta_eb7
 	call 00473h		;204c   ; -> nucleo pantalla_on
 	ld a,001h		;204f
 	ld (0dd1eh),a		;2051
@@ -181,31 +181,31 @@ L_2121:
 	call L_2257		;215f
 	call L_2269		;2162
 	call 0160bh		;2165   ; -> nucleo L_160B
-	ld de,0d700h		;2168
+	ld de,0d700h		;2168   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld c,01ah		;216b
 	call 0f37dh		;216d   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld hl,00100h		;2170
 	ld de,0007fh		;2173
 	ld c,02fh		;2176
 	call 0f37dh		;2178   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	ld hl,0d700h		;217b
+	ld hl,0d700h		;217b   ; HL apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld de,06a00h		;217e
 	ld bc,00200h		;2181
 	xor a			;2184
-	ld (0faf6h),a		;2185
+	ld (0faf6h),a		;2185   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	call 003e1h		;2188   ; -> nucleo ram_a_vram
-	ld de,0d700h		;218b
+	ld de,0d700h		;218b   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld c,01ah		;218e
 	call 0f37dh		;2190   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld hl,00100h		;2193
 	ld de,0007eh		;2196
 	ld c,02fh		;2199
 	call 0f37dh		;219b   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	ld hl,0d700h		;219e
+	ld hl,0d700h		;219e   ; HL apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld de,0ea00h		;21a1
 	ld bc,00200h		;21a4
 	xor a			;21a7
-	ld (0faf6h),a		;21a8
+	ld (0faf6h),a		;21a8   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	call 003e1h		;21ab   ; -> nucleo ram_a_vram
 	ld de,08000h		;21ae
 	ld c,01ah		;21b1
@@ -221,7 +221,7 @@ L_2121:
 	ld de,00005h		;21cc
 	ld c,02fh		;21cf
 	call 0f37dh		;21d1   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	ld de,0d700h		;21d4
+	ld de,0d700h		;21d4   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld c,01ah		;21d7
 	call 0f37dh		;21d9   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld hl,00100h		;21dc
@@ -308,13 +308,13 @@ L_2269:
 	ld de,0f000h		;2282
 	ld bc,01000h		;2285
 	xor a			;2288
-	ld (0faf6h),a		;2289
+	ld (0faf6h),a		;2289   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	call 003e1h		;228c   ; -> nucleo ram_a_vram
 	ld hl,09000h		;228f
 	ld de,08000h		;2292
 	ld bc,02000h		;2295
 	ld a,002h		;2298
-	ld (0faf6h),a		;229a
+	ld (0faf6h),a		;229a   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	jp 003e1h		;229d   ; -> nucleo ram_a_vram
 
 ; ----------------------------------------------------------------------
@@ -340,13 +340,13 @@ L_22E0:
 L_22EA:
 	xor a			;22ea
 	ld (0c817h),a		;22eb
-	ld (0c800h),a		;22ee
-	ld (0c801h),a		;22f1
-	ld (0ca10h),a		;22f4
+	ld (0c800h),a		;22ee   ; 0xC800 estado = A (estado del titulo)
+	ld (0c801h),a		;22f1   ; 0xC801 subestado = A (subestado del titulo)
+	ld (0ca10h),a		;22f4   ; 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
 L_22F7:
 	xor a			;22f7
 	ld (0c805h),a		;22f8
-	call 00f51h		;22fb   ; -> nucleo L_0F51
+	call 00f51h		;22fb   ; -> nucleo texto_cuadro
 	call L_230E		;22fe
 L_2301:
 	ld a,(0c805h)		;2301
@@ -357,7 +357,7 @@ L_2301:
 	jr z,L_22F7		;230b
 	ret			;230d
 L_230E:
-	ld a,(0c800h)		;230e
+	ld a,(0c800h)		;230e   ; A = 0xC800 estado (estado del titulo)
 	call 00333h		;2311   ; -> nucleo salta_tabla
 	ld c,b			;2314
 	inc hl			;2315
@@ -399,7 +399,7 @@ L_230E:
 	inc e			;2344
 	dec l			;2345
 	sbc a,02dh		;2346
-	ld a,(0c801h)		;2348
+	ld a,(0c801h)		;2348   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;234b   ; -> nucleo salta_tabla
 	ld d,d			;234e
 	inc hl			;234f

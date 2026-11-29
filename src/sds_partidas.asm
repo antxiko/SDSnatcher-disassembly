@@ -137,7 +137,7 @@ L_D0EE:
 	ld (hl),001h		;d0f7
 	call L_D14B		;d0f9
 	ex de,hl			;d0fc
-	ld hl,0dd11h		;d0fd
+	ld hl,0dd11h		;d0fd   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	ld bc,00007h		;d100
 	ldir		;d103
 	ld a,(0ce80h)		;d105
@@ -215,7 +215,7 @@ L_D16A:
 	call L_D479		;d199
 	ret			;d19c
 L_D19D:
-	ld hl,0d700h		;d19d
+	ld hl,0d700h		;d19d   ; HL apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld de,0d701h		;d1a0
 	ld bc,000ffh		;d1a3
 	ld (hl),000h		;d1a6
@@ -363,7 +363,7 @@ L_D284:
 	ret			;d2cf
 L_D2D0:
 	call L_D14B		;d2d0
-	ld de,0dd11h		;d2d3
+	ld de,0dd11h		;d2d3   ; DE apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	ld bc,00007h		;d2d6
 	ldir		;d2d9
 	call L_D159		;d2db
@@ -504,14 +504,14 @@ L_D3D2:
 L_D3DB:
 	ld a,001h		;d3db
 	ld bc,00000h		;d3dd
-	ld de,0d700h		;d3e0
+	ld de,0d700h		;d3e0   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	call L_D40B		;d3e3
 	call 00679h		;d3e6   ; -> motor L_0679
 	ret			;d3e9
 L_D3EA:
 	ld a,001h		;d3ea
 	ld bc,00000h		;d3ec
-	ld de,0d700h		;d3ef
+	ld de,0d700h		;d3ef   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	call L_D3F9		;d3f2
 	call 00679h		;d3f5   ; -> motor L_0679
 	ret			;d3f8

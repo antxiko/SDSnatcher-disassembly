@@ -29,7 +29,7 @@ L_2000:
 	xor a			;201d
 	ld (0c986h),a		;201e
 	ld (0c028h),a		;2021
-	ld (0c219h),a		;2024
+	ld (0c219h),a		;2024   ; 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
 	ld (0c94eh),a		;2027
 	di			;202a
 	ld hl,0208ch		;202b
@@ -113,13 +113,13 @@ DATA_208C:
 L_20EB:
 	xor a			;20eb
 	ld (0c817h),a		;20ec
-	ld (0c800h),a		;20ef
-	ld (0c801h),a		;20f2
-	ld (0ca10h),a		;20f5
+	ld (0c800h),a		;20ef   ; 0xC800 estado = A (estado del titulo)
+	ld (0c801h),a		;20f2   ; 0xC801 subestado = A (subestado del titulo)
+	ld (0ca10h),a		;20f5   ; 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
 L_20F8:
 	xor a			;20f8
 	ld (0c805h),a		;20f9
-	call 00f51h		;20fc   ; -> nucleo L_0F51
+	call 00f51h		;20fc   ; -> nucleo texto_cuadro
 	call L_210F		;20ff
 L_2102:
 	ld a,(0c805h)		;2102
@@ -130,7 +130,7 @@ L_2102:
 	jr z,L_20F8		;210c
 	ret			;210e
 L_210F:
-	ld a,(0c800h)		;210f
+	ld a,(0c800h)		;210f   ; A = 0xC800 estado (estado del titulo)
 	call 00333h		;2112   ; -> nucleo salta_tabla
 	daa			;2115
 	ld hl,0213ch		;2116

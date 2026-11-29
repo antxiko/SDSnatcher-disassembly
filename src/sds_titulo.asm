@@ -23,7 +23,7 @@ L_2000:
 	call L_20C4		;200c
 	call L_2112		;200f
 	call 00c6fh		;2012   ; -> nucleo busca_cartucho
-	ld a,(0dd00h)		;2015
+	ld a,(0dd00h)		;2015   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 	cp 0ffh		;2018
 	jr z,L_2054		;201a
 	call L_20D2		;201c
@@ -54,7 +54,7 @@ L_2054:
 	call L_2170		;205a
 	call 009d2h		;205d   ; -> nucleo espera_256_ganchos
 	call 01625h		;2060   ; -> nucleo L_1625
-	call 00eb0h		;2063   ; -> nucleo L_0EB0
+	call 00eb0h		;2063   ; -> nucleo paleta_eb7
 	ld hl,04c44h		;2066
 	ld bc,0681ch		;2069
 	ld de,00302h		;206c
@@ -152,7 +152,7 @@ L_2112:
 	xor a			;2112
 	ld (0f3dbh),a		;2113
 	ld (0c010h),a		;2116
-	ld (0faf6h),a		;2119
+	ld (0faf6h),a		;2119   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	xor a			;211c
 	ld (0f3ebh),a		;211d
 	ld a,0c9h		;2120
@@ -407,31 +407,31 @@ L_22A1:
 	call L_23D7		;22df
 	call L_23E9		;22e2
 	call 0160bh		;22e5   ; -> nucleo L_160B
-	ld de,0d700h		;22e8
+	ld de,0d700h		;22e8   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld c,01ah		;22eb
 	call 0f37dh		;22ed   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld hl,00100h		;22f0
 	ld de,0007fh		;22f3
 	ld c,02fh		;22f6
 	call 0f37dh		;22f8   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	ld hl,0d700h		;22fb
+	ld hl,0d700h		;22fb   ; HL apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld de,06a00h		;22fe
 	ld bc,00200h		;2301
 	xor a			;2304
-	ld (0faf6h),a		;2305
+	ld (0faf6h),a		;2305   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	call 003e1h		;2308   ; -> nucleo ram_a_vram
-	ld de,0d700h		;230b
+	ld de,0d700h		;230b   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld c,01ah		;230e
 	call 0f37dh		;2310   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld hl,00100h		;2313
 	ld de,0007eh		;2316
 	ld c,02fh		;2319
 	call 0f37dh		;231b   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	ld hl,0d700h		;231e
+	ld hl,0d700h		;231e   ; HL apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld de,0ea00h		;2321
 	ld bc,00200h		;2324
 	xor a			;2327
-	ld (0faf6h),a		;2328
+	ld (0faf6h),a		;2328   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	call 003e1h		;232b   ; -> nucleo ram_a_vram
 	ld de,08000h		;232e
 	ld c,01ah		;2331
@@ -447,7 +447,7 @@ L_22A1:
 	ld de,00005h		;234c
 	ld c,02fh		;234f
 	call 0f37dh		;2351   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	ld de,0d700h		;2354
+	ld de,0d700h		;2354   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld c,01ah		;2357
 	call 0f37dh		;2359   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld hl,00100h		;235c
@@ -534,13 +534,13 @@ L_23E9:
 	ld de,0f000h		;2402
 	ld bc,01000h		;2405
 	xor a			;2408
-	ld (0faf6h),a		;2409
+	ld (0faf6h),a		;2409   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	call 003e1h		;240c   ; -> nucleo ram_a_vram
 	ld hl,09000h		;240f
 	ld de,08000h		;2412
 	ld bc,02000h		;2415
 	ld a,002h		;2418
-	ld (0faf6h),a		;241a
+	ld (0faf6h),a		;241a   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	jp 003e1h		;241d   ; -> nucleo ram_a_vram
 L_2420:
 	ld hl,02426h		;2420
@@ -664,16 +664,16 @@ L_28E2:
 	call 00520h		;28ee   ; -> nucleo paleta_lista
 	ld a,00fh		;28f1
 	call 004a4h		;28f3   ; -> nucleo color_borde
-	call 00e74h		;28f6   ; -> nucleo L_0E74
+	call 00e74h		;28f6   ; -> nucleo copia_paleta_b
 	ld hl,029b7h		;28f9
-	call 00e88h		;28fc   ; -> nucleo L_0E88
+	call 00e88h		;28fc   ; -> nucleo copia_paleta_lista
 	ld hl,02840h		;28ff
 	ld bc,0a848h		;2902
 	xor a			;2905
 	ld d,001h		;2906
 	call 006c3h		;2908   ; -> nucleo rect_lleno
 	ld a,001h		;290b
-	ld (0faf6h),a		;290d
+	ld (0faf6h),a		;290d   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld hl,02a08h		;2910
 	ld de,00800h		;2913
 	ld bc,00d01h		;2916
@@ -696,7 +696,7 @@ L_28E2:
 	ld hl,0012ch		;2948
 	call 0023dh		;294b   ; -> nucleo espera_hl
 	ld a,006h		;294e
-	call 00d20h		;2950   ; -> nucleo L_0D20
+	call 00d20h		;2950   ; -> nucleo fundido_salida
 	call 00450h		;2953   ; -> nucleo limpia_pantalla
 	call 0045dh		;2956   ; -> nucleo limpia_pagina1
 	ret			;2959
@@ -834,7 +834,7 @@ L_2BF8:
 	xor a			;2bf8
 	ld (0c91fh),a		;2bf9
 	ld a,007h		;2bfc
-	call 00e96h		;2bfe   ; -> nucleo L_0E96
+	call 00e96h		;2bfe   ; -> nucleo paleta_gris
 	xor a			;2c01
 	call 004a4h		;2c02   ; -> nucleo color_borde
 	call L_2E9C		;2c05
@@ -846,9 +846,9 @@ L_2BF8:
 	ld a,002h		;2c17
 	call 006ffh		;2c19   ; -> nucleo copia_hmmm
 	ld hl,02f0eh		;2c1c
-	call 00e88h		;2c1f   ; -> nucleo L_0E88
+	call 00e88h		;2c1f   ; -> nucleo copia_paleta_lista
 	ld a,005h		;2c22
-	call 00d4bh		;2c24   ; -> nucleo L_0D4B
+	call 00d4bh		;2c24   ; -> nucleo fundido_desde_blanco
 	ld a,006h		;2c27
 	call 002f0h		;2c29   ; -> nucleo pide_sonido
 	xor a			;2c2c
@@ -1045,9 +1045,9 @@ L_2DA1:
 	dec (hl)			;2da4
 	ret nz			;2da5
 	ld hl,02f0eh		;2da6
-	call 00e88h		;2da9   ; -> nucleo L_0E88
+	call 00e88h		;2da9   ; -> nucleo copia_paleta_lista
 	ld a,005h		;2dac
-	call 00d20h		;2dae   ; -> nucleo L_0D20
+	call 00d20h		;2dae   ; -> nucleo fundido_salida
 	call 00450h		;2db1   ; -> nucleo limpia_pantalla
 	ld a,00ah		;2db4
 	ld (0c935h),a		;2db6
@@ -1193,7 +1193,7 @@ L_2F3F:
 	xor a			;2f45
 	call 004a4h		;2f46   ; -> nucleo color_borde
 	call 00c1ch		;2f49   ; -> nucleo paleta_negra
-	call 00e57h		;2f4c   ; -> nucleo L_0E57
+	call 00e57h		;2f4c   ; -> nucleo copia_paleta_negra
 	call 0059fh		;2f4f   ; -> nucleo espera_orden
 	ld hl,07008h		;2f52
 	ld de,02fc7h		;2f55
@@ -1213,25 +1213,25 @@ L_2F3F:
 	ld c,001h		;2f7d
 	ld de,07707h		;2f7f
 	ld a,006h		;2f82
-	call 00dc3h		;2f84   ; -> nucleo L_0DC3
+	call 00dc3h		;2f84   ; -> nucleo fundido_color
 	ld hl,000b4h		;2f87
 	call 0023dh		;2f8a   ; -> nucleo espera_hl
 	ld c,002h		;2f8d
 	ld de,07707h		;2f8f
 	ld a,006h		;2f92
-	call 00dc3h		;2f94   ; -> nucleo L_0DC3
+	call 00dc3h		;2f94   ; -> nucleo fundido_color
 	ld hl,000b4h		;2f97
 	call 0023dh		;2f9a   ; -> nucleo espera_hl
 	ld c,003h		;2f9d
 	ld de,07707h		;2f9f
 	ld a,006h		;2fa2
-	call 00dc3h		;2fa4   ; -> nucleo L_0DC3
+	call 00dc3h		;2fa4   ; -> nucleo fundido_color
 	ld hl,000b4h		;2fa7
 	call 0023dh		;2faa   ; -> nucleo espera_hl
 	ld hl,02fd7h		;2fad
-	call 00e88h		;2fb0   ; -> nucleo L_0E88
+	call 00e88h		;2fb0   ; -> nucleo copia_paleta_lista
 	ld a,006h		;2fb3
-	call 00d20h		;2fb5   ; -> nucleo L_0D20
+	call 00d20h		;2fb5   ; -> nucleo fundido_salida
 	call 00450h		;2fb8   ; -> nucleo limpia_pantalla
 	ld hl,02fc7h		;2fbb
 	ld de,07008h		;2fbe
@@ -1260,7 +1260,7 @@ L_3024:
 	ld (0c937h),a		;3027
 	xor a			;302a
 	ld (0c018h),a		;302b
-	ld (0c219h),a		;302e
+	ld (0c219h),a		;302e   ; 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
 	ld sp,0dd00h		;3031
 	ei			;3034
 	call 002d7h		;3035   ; -> nucleo sonido_f5_y_1
@@ -1272,7 +1272,7 @@ L_3024:
 	xor a			;3045
 	call 004a4h		;3046   ; -> nucleo color_borde
 	call L_28BC		;3049
-	call 00eb0h		;304c   ; -> nucleo L_0EB0
+	call 00eb0h		;304c   ; -> nucleo paleta_eb7
 	call L_30E6		;304f
 	call 00473h		;3052   ; -> nucleo pantalla_on
 	call 0035ch		;3055   ; -> nucleo lee_mandos
@@ -1282,7 +1282,7 @@ L_3058:
 	jr L_3058		;305e
 L_3060:
 	call 0035ch		;3060   ; -> nucleo lee_mandos
-	ld a,(0c01ah)		;3063
+	ld a,(0c01ah)		;3063   ; A = 0xC01A recien_pulsado (lo que se acaba de pulsar (lee_mandos))
 	rrca			;3066
 	jr c,L_3075		;3067
 	rrca			;3069
@@ -1337,14 +1337,14 @@ L_30B5:
 	jp L_22A1		;30c8
 L_30CB:
 	ld a,0ffh		;30cb
-	ld (0dd11h),a		;30cd
+	ld (0dd11h),a		;30cd   ; 0xDD11 nombre_jugador = A (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	jr L_30B5		;30d0
 L_30D2:
 	call 002d7h		;30d2   ; -> nucleo sonido_f5_y_1
 	xor a			;30d5
 	ld (0c018h),a		;30d6
-	ld (0c800h),a		;30d9
-	ld (0c801h),a		;30dc
+	ld (0c800h),a		;30d9   ; 0xC800 estado = A (estado del titulo)
+	ld (0c801h),a		;30dc   ; 0xC801 subestado = A (subestado del titulo)
 	call L_4DFB		;30df
 	call L_3479		;30e2
 	ret			;30e5
@@ -1406,13 +1406,13 @@ L_314F:
 L_3162:
 	call L_2420		;3162
 	xor a			;3165
-	ld (0c800h),a		;3166
-	ld (0c801h),a		;3169
+	ld (0c800h),a		;3166   ; 0xC800 estado = A (estado del titulo)
+	ld (0c801h),a		;3169   ; 0xC801 subestado = A (subestado del titulo)
 	ld (0c817h),a		;316c
 	ret			;316f
 L_3170:
-	call 00f51h		;3170   ; -> nucleo L_0F51
-	ld a,(0c800h)		;3173
+	call 00f51h		;3170   ; -> nucleo texto_cuadro
+	ld a,(0c800h)		;3173   ; A = 0xC800 estado (estado del titulo)
 	call 00333h		;3176   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1432,7 +1432,7 @@ L_318F:
 	xor a			;3195
 	call 004a4h		;3196   ; -> nucleo color_borde
 	call 004ech		;3199   ; -> nucleo paleta_b
-	call 00e74h		;319c   ; -> nucleo L_0E74
+	call 00e74h		;319c   ; -> nucleo copia_paleta_b
 	call 00473h		;319f   ; -> nucleo pantalla_on
 	call 00252h		;31a2   ; -> nucleo pon_cuenta_a_cero
 	jp 00c56h		;31a5   ; -> nucleo estado_a_cero
@@ -1443,7 +1443,7 @@ L_31AE:
 	call L_2F3F		;31ae
 	jp 00c5bh		;31b1   ; -> nucleo estado_siguiente
 L_31B4:
-	ld a,(0c801h)		;31b4
+	ld a,(0c801h)		;31b4   ; A = 0xC801 subestado (subestado del titulo)
 	dec a			;31b7
 	jr z,L_31E1		;31b8
 	dec a			;31ba
@@ -1454,15 +1454,15 @@ L_31B4:
 	call 00450h		;31c5   ; -> nucleo limpia_pantalla
 	xor a			;31c8
 	call 004a4h		;31c9   ; -> nucleo color_borde
-	call 00eb0h		;31cc   ; -> nucleo L_0EB0
-	call 00ea9h		;31cf   ; -> nucleo L_0EA9
+	call 00eb0h		;31cc   ; -> nucleo paleta_eb7
+	call 00ea9h		;31cf   ; -> nucleo copia_paleta_eb7
 	call 00473h		;31d2   ; -> nucleo pantalla_on
 	ld hl,05830h		;31d5
-	call 00edch		;31d8   ; -> nucleo L_0EDC
-	call 00f04h		;31db   ; -> nucleo L_0F04
+	call 00edch		;31d8   ; -> nucleo lee_ventana
+	call 00f04h		;31db   ; -> nucleo texto_empieza
 	jp 00c66h		;31de   ; -> nucleo subestado_siguiente
 L_31E1:
-	ld a,(0ca10h)		;31e1
+	ld a,(0ca10h)		;31e1   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;31e4
 	ret nz			;31e5
 	ld a,001h		;31e6
@@ -1473,11 +1473,11 @@ L_31EE:
 	dec (hl)			;31f1
 	ret nz			;31f2
 	ld a,006h		;31f3
-	call 00d20h		;31f5   ; -> nucleo L_0D20
+	call 00d20h		;31f5   ; -> nucleo fundido_salida
 	call 00450h		;31f8   ; -> nucleo limpia_pantalla
 	jp 00c5bh		;31fb   ; -> nucleo estado_siguiente
 L_31FE:
-	ld a,(0c801h)		;31fe
+	ld a,(0c801h)		;31fe   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;3201   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1500,12 +1500,12 @@ L_321C:
 	ld de,07707h		;3221
 	call 004adh		;3224   ; -> nucleo paleta_color
 	ld hl,0583ah		;3227
-	call 00edch		;322a   ; -> nucleo L_0EDC
-	call 00f04h		;322d   ; -> nucleo L_0F04
+	call 00edch		;322a   ; -> nucleo lee_ventana
+	call 00f04h		;322d   ; -> nucleo texto_empieza
 	call 00252h		;3230   ; -> nucleo pon_cuenta_a_cero
 	jp 00c66h		;3233   ; -> nucleo subestado_siguiente
 L_3236:
-	ld a,(0ca10h)		;3236
+	ld a,(0ca10h)		;3236   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	and a			;3239
 	jp nz,L_3AF3		;323a
 	ld a,001h		;323d
@@ -1525,14 +1525,14 @@ L_325B:
 	ld hl,0c807h		;325b
 	dec (hl)			;325e
 	ret nz			;325f
-	call 00eb0h		;3260   ; -> nucleo L_0EB0
-	call 00ea9h		;3263   ; -> nucleo L_0EA9
+	call 00eb0h		;3260   ; -> nucleo paleta_eb7
+	call 00ea9h		;3263   ; -> nucleo copia_paleta_eb7
 	ld hl,05844h		;3266
-	call 00edch		;3269   ; -> nucleo L_0EDC
-	call 00f04h		;326c   ; -> nucleo L_0F04
+	call 00edch		;3269   ; -> nucleo lee_ventana
+	call 00f04h		;326c   ; -> nucleo texto_empieza
 	jp 00c66h		;326f   ; -> nucleo subestado_siguiente
 L_3272:
-	ld a,(0ca10h)		;3272
+	ld a,(0ca10h)		;3272   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;3275
 	ret nz			;3276
 	ld a,0f5h		;3277
@@ -1545,7 +1545,7 @@ L_3284:
 	dec (hl)			;3287
 	ret nz			;3288
 	ld a,006h		;3289
-	call 00d20h		;328b   ; -> nucleo L_0D20
+	call 00d20h		;328b   ; -> nucleo fundido_salida
 	call 00450h		;328e   ; -> nucleo limpia_pantalla
 	ld a,078h		;3291
 	ld (0c807h),a		;3293
@@ -1557,7 +1557,7 @@ L_3299:
 	call 002e1h		;329e   ; -> nucleo sonido_1
 	jp 00c5bh		;32a1   ; -> nucleo estado_siguiente
 L_32A4:
-	ld a,(0c801h)		;32a4
+	ld a,(0c801h)		;32a4   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;32a7   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1578,17 +1578,17 @@ L_32B4:
 L_32BF:
 	call L_3F07		;32bf
 	ld hl,0584eh		;32c2
-	call 00edch		;32c5   ; -> nucleo L_0EDC
-	call 00f04h		;32c8   ; -> nucleo L_0F04
+	call 00edch		;32c5   ; -> nucleo lee_ventana
+	call 00f04h		;32c8   ; -> nucleo texto_empieza
 	jp 00c66h		;32cb   ; -> nucleo subestado_siguiente
 L_32CE:
 	call L_3F12		;32ce
-	ld a,(0c804h)		;32d1
+	ld a,(0c804h)		;32d1   ; A = 0xC804 paso_estado (contador del estado)
 	and a			;32d4
 	ret z			;32d5
 	jp 00c66h		;32d6   ; -> nucleo subestado_siguiente
 L_32D9:
-	ld a,(0ca10h)		;32d9
+	ld a,(0ca10h)		;32d9   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;32dc
 	ret nz			;32dd
 	ld a,001h		;32de
@@ -1600,7 +1600,7 @@ L_32E6:
 	ret nz			;32ea
 	jp 00c5bh		;32eb   ; -> nucleo estado_siguiente
 L_32EE:
-	ld a,(0c801h)		;32ee
+	ld a,(0c801h)		;32ee   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;32f1   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1616,14 +1616,14 @@ DATA_32F4:
 L_32FE:
 	call L_3B7E		;32fe
 	ld hl,05858h		;3301
-	call 00edch		;3304   ; -> nucleo L_0EDC
-	call 00f04h		;3307   ; -> nucleo L_0F04
+	call 00edch		;3304   ; -> nucleo lee_ventana
+	call 00f04h		;3307   ; -> nucleo texto_empieza
 	jp 00c66h		;330a   ; -> nucleo subestado_siguiente
 L_330D:
 	call L_3BB3		;330d
 	ld a,(0c952h)		;3310
 	ld b,a			;3313
-	ld a,(0ca10h)		;3314
+	ld a,(0ca10h)		;3314   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or b			;3317
 	ret nz			;3318
 	ld a,001h		;3319
@@ -1652,7 +1652,7 @@ L_3344:
 	ret nz			;3348
 	jp 00c5bh		;3349   ; -> nucleo estado_siguiente
 L_334C:
-	ld a,(0c801h)		;334c
+	ld a,(0c801h)		;334c   ; A = 0xC801 subestado (subestado del titulo)
 	dec a			;334f
 	jr z,L_3363		;3350
 	dec a			;3352
@@ -1665,7 +1665,7 @@ L_334C:
 	jp 00c66h		;3360   ; -> nucleo subestado_siguiente
 L_3363:
 	call L_3D00		;3363
-	ld a,(0c804h)		;3366
+	ld a,(0c804h)		;3366   ; A = 0xC804 paso_estado (contador del estado)
 	and a			;3369
 	ret z			;336a
 	xor a			;336b
@@ -1673,7 +1673,7 @@ L_3363:
 	jp 00c66h		;336f   ; -> nucleo subestado_siguiente
 L_3372:
 	call L_3D88		;3372
-	ld a,(0c804h)		;3375
+	ld a,(0c804h)		;3375   ; A = 0xC804 paso_estado (contador del estado)
 	and a			;3378
 	ret z			;3379
 	ld a,01eh		;337a
@@ -1685,7 +1685,7 @@ L_3382:
 	ret nz			;3386
 	jp 00c5bh		;3387   ; -> nucleo estado_siguiente
 L_338A:
-	ld a,(0c801h)		;338a
+	ld a,(0c801h)		;338a   ; A = 0xC801 subestado (subestado del titulo)
 	dec a			;338d
 	jr z,L_339C		;338e
 	ld a,001h		;3390
@@ -1700,7 +1700,7 @@ L_339C:
 	ret nz			;33a3
 	jp 00c5bh		;33a4   ; -> nucleo estado_siguiente
 L_33A7:
-	ld a,(0c801h)		;33a7
+	ld a,(0c801h)		;33a7   ; A = 0xC801 subestado (subestado del titulo)
 	dec a			;33aa
 	jr z,L_33B3		;33ab
 	call L_3F65		;33ad
@@ -1712,7 +1712,7 @@ L_33B3:
 	ret nz			;33ba
 	jp 00c5bh		;33bb   ; -> nucleo estado_siguiente
 L_33BE:
-	ld a,(0c801h)		;33be
+	ld a,(0c801h)		;33be   ; A = 0xC801 subestado (subestado del titulo)
 	call 00333h		;33c1   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1758,7 +1758,7 @@ L_33FE:
 	cp 008h		;340b
 	jr nc,L_341B		;340d
 	ld a,001h		;340f
-	ld (0c801h),a		;3411
+	ld (0c801h),a		;3411   ; 0xC801 subestado = A (subestado del titulo)
 	ld (0c984h),a		;3414
 	ld (0c985h),a		;3417
 	ret			;341a
@@ -1780,7 +1780,7 @@ L_3435:
 	dec (hl)			;3438
 	ret nz			;3439
 	ld a,008h		;343a
-	call 00d20h		;343c   ; -> nucleo L_0D20
+	call 00d20h		;343c   ; -> nucleo fundido_salida
 	call 00450h		;343f   ; -> nucleo limpia_pantalla
 	ld a,032h		;3442
 	call 00233h		;3444   ; -> nucleo espera_n
@@ -1802,10 +1802,10 @@ L_345D:
 	call L_26A6		;3465
 	call 009eeh		;3468   ; -> nucleo lee_470
 	xor a			;346b
-	ld (0c800h),a		;346c
-	ld (0c801h),a		;346f
+	ld (0c800h),a		;346c   ; 0xC800 estado = A (estado del titulo)
+	ld (0c801h),a		;346f   ; 0xC801 subestado = A (subestado del titulo)
 	ld (0c817h),a		;3472
-	ld (0ca10h),a		;3475
+	ld (0ca10h),a		;3475   ; 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
 	ret			;3478
 L_3479:
 	ld a,001h		;3479
@@ -1826,8 +1826,8 @@ L_348C:
 	jr z,L_3484		;3496
 	ret			;3498
 L_3499:
-	call 00f51h		;3499   ; -> nucleo L_0F51
-	ld a,(0c800h)		;349c
+	call 00f51h		;3499   ; -> nucleo texto_cuadro
+	ld a,(0c800h)		;349c   ; A = 0xC800 estado (estado del titulo)
 	call 00333h		;349f   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -1841,13 +1841,13 @@ DATA_34A2:
 
 
 L_34AA:
-	ld a,(0c801h)		;34aa
+	ld a,(0c801h)		;34aa   ; A = 0xC801 subestado (subestado del titulo)
 	dec a			;34ad
 	jr z,L_34BF		;34ae
 	call L_542D		;34b0
 	ld hl,0586ch		;34b3
-	call 00edch		;34b6   ; -> nucleo L_0EDC
-	call 00f04h		;34b9   ; -> nucleo L_0F04
+	call 00edch		;34b6   ; -> nucleo lee_ventana
+	call 00f04h		;34b9   ; -> nucleo texto_empieza
 	jp 00c66h		;34bc   ; -> nucleo subestado_siguiente
 L_34BF:
 	call L_5437		;34bf
@@ -1856,28 +1856,28 @@ L_34BF:
 	ret nz			;34c6
 	jp 00c5bh		;34c7   ; -> nucleo estado_siguiente
 L_34CA:
-	ld a,(0c801h)		;34ca
+	ld a,(0c801h)		;34ca   ; A = 0xC801 subestado (subestado del titulo)
 	dec a			;34cd
 	jr z,L_34EE		;34ce
 	call 0047fh		;34d0   ; -> nucleo pantalla_off
 	call 00450h		;34d3   ; -> nucleo limpia_pantalla
 	call 0059fh		;34d6   ; -> nucleo espera_orden
-	call 00eb0h		;34d9   ; -> nucleo L_0EB0
-	call 00ea9h		;34dc   ; -> nucleo L_0EA9
+	call 00eb0h		;34d9   ; -> nucleo paleta_eb7
+	call 00ea9h		;34dc   ; -> nucleo copia_paleta_eb7
 	call 00473h		;34df   ; -> nucleo pantalla_on
 	ld hl,05876h		;34e2
-	call 00edch		;34e5   ; -> nucleo L_0EDC
-	call 00f04h		;34e8   ; -> nucleo L_0F04
+	call 00edch		;34e5   ; -> nucleo lee_ventana
+	call 00f04h		;34e8   ; -> nucleo texto_empieza
 	jp 00c66h		;34eb   ; -> nucleo subestado_siguiente
 L_34EE:
-	ld a,(0ca10h)		;34ee
+	ld a,(0ca10h)		;34ee   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;34f1
 	ret nz			;34f2
 	ld a,005h		;34f3
-	call 00d20h		;34f5   ; -> nucleo L_0D20
+	call 00d20h		;34f5   ; -> nucleo fundido_salida
 	jp 00c5bh		;34f8   ; -> nucleo estado_siguiente
 L_34FB:
-	ld a,(0c801h)		;34fb
+	ld a,(0c801h)		;34fb   ; A = 0xC801 subestado (subestado del titulo)
 	dec a			;34fe
 	jr z,L_352F		;34ff
 	call 0047fh		;3501   ; -> nucleo pantalla_off
@@ -1886,7 +1886,7 @@ L_34FB:
 	push hl			;350a
 	call 00520h		;350b   ; -> nucleo paleta_lista
 	pop hl			;350e
-	call 00e88h		;350f   ; -> nucleo L_0E88
+	call 00e88h		;350f   ; -> nucleo copia_paleta_lista
 	ld hl,08000h		;3512
 	ld de,02030h		;3515
 	ld bc,03860h		;3518
@@ -1894,40 +1894,40 @@ L_34FB:
 	call 006ffh		;351d   ; -> nucleo copia_hmmm
 	call 00473h		;3520   ; -> nucleo pantalla_on
 	ld hl,05880h		;3523
-	call 00edch		;3526   ; -> nucleo L_0EDC
-	call 00f04h		;3529   ; -> nucleo L_0F04
+	call 00edch		;3526   ; -> nucleo lee_ventana
+	call 00f04h		;3529   ; -> nucleo texto_empieza
 	jp 00c66h		;352c   ; -> nucleo subestado_siguiente
 L_352F:
-	ld a,(0ca10h)		;352f
+	ld a,(0ca10h)		;352f   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	and a			;3532
 	ret nz			;3533
 	ld a,005h		;3534
-	call 00d20h		;3536   ; -> nucleo L_0D20
+	call 00d20h		;3536   ; -> nucleo fundido_salida
 	ld hl,00000h		;3539
 	ld (035fdh),hl		;353c
 	ld hl,00100h		;353f
 	ld (035ffh),hl		;3542
 	jp 00c5bh		;3545   ; -> nucleo estado_siguiente
 L_3548:
-	ld a,(0c801h)		;3548
+	ld a,(0c801h)		;3548   ; A = 0xC801 subestado (subestado del titulo)
 	dec a			;354b
 	jr z,L_3587		;354c
 	ld a,001h		;354e
-	ld (0c802h),a		;3550
+	ld (0c802h),a		;3550   ; 0xC802 hoja_bloques = A (que hoja de bloques de 8 x 8 (tabla 0x0BB9))
 	call 0047fh		;3553   ; -> nucleo pantalla_off
 	call 00450h		;3556   ; -> nucleo limpia_pantalla
 	ld hl,03882h		;3559
 	push hl			;355c
 	call 00520h		;355d   ; -> nucleo paleta_lista
 	pop hl			;3560
-	call 00e88h		;3561   ; -> nucleo L_0E88
+	call 00e88h		;3561   ; -> nucleo copia_paleta_lista
 	call L_37FC		;3564
 	call L_384B		;3567
 	call L_36DF		;356a
 	call 00473h		;356d   ; -> nucleo pantalla_on
 	call 00499h		;3570   ; -> nucleo sprites_on
 	xor a			;3573
-	ld (0c804h),a		;3574
+	ld (0c804h),a		;3574   ; 0xC804 paso_estado = A (contador del estado)
 	ld (0c940h),a		;3577
 	inc a			;357a
 	ld (0c941h),a		;357b
@@ -1942,12 +1942,12 @@ L_3587:
 	call L_3643		;3593
 	call L_360D		;3596
 	call L_3655		;3599
-	ld a,(0c804h)		;359c
+	ld a,(0c804h)		;359c   ; A = 0xC804 paso_estado (contador del estado)
 	and a			;359f
 	ret z			;35a0
 	call 0048eh		;35a1   ; -> nucleo sprites_off
 	ld a,005h		;35a4
-	call 00d20h		;35a6   ; -> nucleo L_0D20
+	call 00d20h		;35a6   ; -> nucleo fundido_salida
 	ld a,001h		;35a9
 	ld (0c817h),a		;35ab
 	ret			;35ae
@@ -1973,7 +1973,7 @@ L_35AF:
 	ret			;35de
 L_35DF:
 	ld a,001h		;35df
-	ld (0c804h),a		;35e1
+	ld (0c804h),a		;35e1   ; 0xC804 paso_estado = A (contador del estado)
 	ret			;35e4
 L_35E5:
 	ld hl,00400h		;35e5
@@ -2129,7 +2129,7 @@ DATA_36A3:
 
 L_36DF:
 	xor a			;36df
-	ld (0faf6h),a		;36e0
+	ld (0faf6h),a		;36e0   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld hl,038ech		;36e3
 	ld de,07800h		;36e6
 	ld bc,00140h		;36e9
@@ -2171,7 +2171,7 @@ DATA_3729:
 
 L_372A:
 	ld a,001h		;372a
-	ld (0d700h),a		;372c
+	ld (0d700h),a		;372c   ; 0xD700 bufer_sector = A (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld hl,04020h		;372f
 	ld (0d701h),hl		;3732
 	ld bc,00300h		;3735
@@ -2181,7 +2181,7 @@ L_372A:
 	ld hl,038ddh		;3741
 	call L_377E		;3744
 	ld a,005h		;3747
-	ld (0d700h),a		;3749
+	ld (0d700h),a		;3749   ; 0xD700 bufer_sector = A (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld hl,05038h		;374c
 	ld (0d701h),hl		;374f
 	ld bc,00418h		;3752
@@ -2237,7 +2237,7 @@ L_379B:
 	ld a,(0d702h)		;37a6
 	ld d,a			;37a9
 	ld bc,08008h		;37aa
-	ld a,(0d700h)		;37ad
+	ld a,(0d700h)		;37ad   ; A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	call 006ffh		;37b0   ; -> nucleo copia_hmmm
 	ret			;37b3
 L_37B4:
@@ -2257,7 +2257,7 @@ L_37B4:
 	push hl			;37c8
 	push de			;37c9
 	push bc			;37ca
-	ld a,(0d700h)		;37cb
+	ld a,(0d700h)		;37cb   ; A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	call 006ffh		;37ce   ; -> nucleo copia_hmmm
 	pop bc			;37d1
 	pop de			;37d2
@@ -2269,7 +2269,7 @@ L_37B4:
 	ld a,080h		;37db
 	sub b			;37dd
 	ld b,a			;37de
-	ld a,(0d700h)		;37df
+	ld a,(0d700h)		;37df   ; A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	call 006ffh		;37e2   ; -> nucleo copia_hmmm
 	ret			;37e5
 L_37E6:
@@ -2462,7 +2462,7 @@ L_3A8C:
 	ret			;3aac
 L_3AAD:
 	xor a			;3aad
-	ld (0faf6h),a		;3aae
+	ld (0faf6h),a		;3aae   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld hl,0621fh		;3ab1
 	ld de,07800h		;3ab4
 	ld bc,00120h		;3ab7
@@ -2473,7 +2473,7 @@ L_3ABE:
 	cp 002h		;3ac1
 	call z,L_6428		;3ac3
 	call 00c1ch		;3ac6   ; -> nucleo paleta_negra
-	call 00e57h		;3ac9   ; -> nucleo L_0E57
+	call 00e57h		;3ac9   ; -> nucleo copia_paleta_negra
 	ld hl,08000h		;3acc
 	ld de,04020h		;3acf
 	ld bc,08050h		;3ad2
@@ -2485,9 +2485,9 @@ L_3ABE:
 L_3AE0:
 	call 006ffh		;3ae0   ; -> nucleo copia_hmmm
 	ld hl,03b52h		;3ae3
-	call 00e88h		;3ae6   ; -> nucleo L_0E88
+	call 00e88h		;3ae6   ; -> nucleo copia_paleta_lista
 	ld a,006h		;3ae9
-	call 00d4fh		;3aeb   ; -> nucleo L_0D4F
+	call 00d4fh		;3aeb   ; -> nucleo fundido_entrada
 	xor a			;3aee
 	ld (0c91eh),a		;3aef
 	ret			;3af2
@@ -2535,12 +2535,12 @@ L_3B39:
 	push hl			;3b3c
 	call 00520h		;3b3d   ; -> nucleo paleta_lista
 	pop hl			;3b40
-	call 00e88h		;3b41   ; -> nucleo L_0E88
+	call 00e88h		;3b41   ; -> nucleo copia_paleta_lista
 	ld a,001h		;3b44
 	ld de,07707h		;3b46
-	call 00e65h		;3b49   ; -> nucleo L_0E65
+	call 00e65h		;3b49   ; -> nucleo copia_paleta_color
 	ld a,006h		;3b4c
-	call 00d20h		;3b4e   ; -> nucleo L_0D20
+	call 00d20h		;3b4e   ; -> nucleo fundido_salida
 	ret			;3b51
 
 ; ----------------------------------------------------------------------
@@ -2769,7 +2769,7 @@ L_3D18:
 	xor a			;3d29
 	ld (0c816h),a		;3d2a
 	inc a			;3d2d
-	ld (0c804h),a		;3d2e
+	ld (0c804h),a		;3d2e   ; 0xC804 paso_estado = A (contador del estado)
 	ret			;3d31
 L_3D32:
 	ld a,(0c815h)		;3d32
@@ -2903,7 +2903,7 @@ L_3E14:
 	call 004a4h		;3e16   ; -> nucleo color_borde
 	call 00450h		;3e19   ; -> nucleo limpia_pantalla
 	ld a,001h		;3e1c
-	ld (0c804h),a		;3e1e
+	ld (0c804h),a		;3e1e   ; 0xC804 paso_estado = A (contador del estado)
 	or a			;3e21
 	ret			;3e22
 
@@ -2937,15 +2937,15 @@ L_3EEA:
 	ld a,003h		;3ef6
 	call 006ffh		;3ef8   ; -> nucleo copia_hmmm
 	ld hl,03f37h		;3efb
-	call 00e88h		;3efe   ; -> nucleo L_0E88
+	call 00e88h		;3efe   ; -> nucleo copia_paleta_lista
 	ld a,010h		;3f01
-	call 00d4fh		;3f03   ; -> nucleo L_0D4F
+	call 00d4fh		;3f03   ; -> nucleo fundido_entrada
 	ret			;3f06
 L_3F07:
 	ld hl,0000ch		;3f07
 	ld (0c807h),hl		;3f0a
 	xor a			;3f0d
-	ld (0c804h),a		;3f0e
+	ld (0c804h),a		;3f0e   ; 0xC804 paso_estado = A (contador del estado)
 	ret			;3f11
 L_3F12:
 	ld hl,0c807h		;3f12
@@ -2967,7 +2967,7 @@ L_3F12:
 	ret			;3f30
 L_3F31:
 	ld a,001h		;3f31
-	ld (0c804h),a		;3f33
+	ld (0c804h),a		;3f33   ; 0xC804 paso_estado = A (contador del estado)
 	ret			;3f36
 
 ; ----------------------------------------------------------------------
@@ -3019,13 +3019,13 @@ L_3F93:
 L_3F9A:
 	call L_3FDF		;3f9a
 	ld hl,05862h		;3f9d
-	call 00edch		;3fa0   ; -> nucleo L_0EDC
-	call 00f04h		;3fa3   ; -> nucleo L_0F04
+	call 00edch		;3fa0   ; -> nucleo lee_ventana
+	call 00f04h		;3fa3   ; -> nucleo texto_empieza
 	jr L_3F8E		;3fa6
 L_3FA8:
 	call L_3FFB		;3fa8
 	call L_4041		;3fab
-	ld a,(0ca10h)		;3fae
+	ld a,(0ca10h)		;3fae   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;3fb1
 	ret nz			;3fb2
 	jr L_3F8E		;3fb3
@@ -3133,7 +3133,7 @@ L_4041:
 	call L_408B		;4087
 	ret			;408a
 L_408B:
-	ld (0d700h),a		;408b
+	ld (0d700h),a		;408b   ; 0xD700 bufer_sector = A (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld d,000h		;408e
 	cp 002h		;4090
 	jr nz,L_4096		;4092
@@ -3166,7 +3166,7 @@ L_40B5:
 	call L_40BB		;40b7
 	ret			;40ba
 L_40BB:
-	ld a,(0d700h)		;40bb
+	ld a,(0d700h)		;40bb   ; A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	dec a			;40be
 	jr z,L_40C9		;40bf
 	dec a			;40c1
@@ -3223,11 +3223,11 @@ L_4128:
 	call L_40D3		;4134
 	call L_40F0		;4137
 	call 00473h		;413a   ; -> nucleo pantalla_on
-	call 00e57h		;413d   ; -> nucleo L_0E57
+	call 00e57h		;413d   ; -> nucleo copia_paleta_negra
 	ld hl,04169h		;4140
-	call 00e88h		;4143   ; -> nucleo L_0E88
+	call 00e88h		;4143   ; -> nucleo copia_paleta_lista
 	ld a,005h		;4146
-	call 00d4fh		;4148   ; -> nucleo L_0D4F
+	call 00d4fh		;4148   ; -> nucleo fundido_entrada
 	ret			;414b
 L_414C:
 	call 00804h		;414c   ; -> nucleo cartucho_en_2
@@ -3266,13 +3266,13 @@ L_4197:
 	ret			;41ab
 L_41AC:
 	xor a			;41ac
-	ld (0c93dh),a		;41ad
+	ld (0c93dh),a		;41ad   ; 0xC93D cuadros_c = A (contador de cuadros del titulo)
 	call L_41C4		;41b0
 	call L_4446		;41b3
 	call L_44DB		;41b6
 	call L_4539		;41b9
 L_41BC:
-	ld a,(0c93dh)		;41bc
+	ld a,(0c93dh)		;41bc   ; A = 0xC93D cuadros_c (contador de cuadros del titulo)
 	cp 001h		;41bf
 	jr c,L_41BC		;41c1
 	ret			;41c3
@@ -3904,14 +3904,14 @@ DATA_45DE:
 
 L_4606:
 	xor a			;4606
-	ld (0faf6h),a		;4607
+	ld (0faf6h),a		;4607   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	xor a			;460a
 	ld hl,08000h		;460b
 	ld bc,08000h		;460e
 	call 00c33h		;4611   ; -> nucleo vram_relleno
 	ld hl,02030h		;4614
 	ld de,02018h		;4617
-	ld bc,0c016h		;461a
+	ld bc,0c016h		;461a   ; BC apunta a 0xC016 cuenta_hl (cuenta de cuadros que baja (espera_hl))
 	ld a,004h		;461d
 	call 006ffh		;461f   ; -> nucleo copia_hmmm
 	ld hl,02020h		;4622
@@ -4023,7 +4023,7 @@ DATA_46C2:
 L_46D4:
 	ld hl,02018h		;46d4
 	ld de,02000h		;46d7
-	ld bc,0c016h		;46da
+	ld bc,0c016h		;46da   ; BC apunta a 0xC016 cuenta_hl (cuenta de cuadros que baja (espera_hl))
 	ld a,005h		;46dd
 	jp 006ffh		;46df   ; -> nucleo copia_hmmm
 L_46E2:
@@ -4058,7 +4058,7 @@ L_471F:
 	ld l,(hl)			;472b
 	ld h,020h		;472c
 	ld de,02000h		;472e
-	ld bc,0c016h		;4731
+	ld bc,0c016h		;4731   ; BC apunta a 0xC016 cuenta_hl (cuenta de cuadros que baja (espera_hl))
 	ld a,058h		;4734
 	call 00743h		;4736   ; -> nucleo copia_lmmm
 	ret			;4739
@@ -4076,7 +4076,7 @@ DATA_473A:
 L_473E:
 	ld hl,02000h		;473e
 	ld de,02030h		;4741
-	ld bc,0c016h		;4744
+	ld bc,0c016h		;4744   ; BC apunta a 0xC016 cuenta_hl (cuenta de cuadros que baja (espera_hl))
 	ld a,001h		;4747
 	call 006ffh		;4749   ; -> nucleo copia_hmmm
 	ret			;474c
@@ -4411,7 +4411,7 @@ L_4E08:
 	ret nz			;4e12
 	jr L_4DFB		;4e13
 L_4E15:
-	ld a,(0c800h)		;4e15
+	ld a,(0c800h)		;4e15   ; A = 0xC800 estado (estado del titulo)
 	call 00333h		;4e18   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -4429,14 +4429,14 @@ L_4E25:
 	xor a			;4e28
 	call 004a4h		;4e29   ; -> nucleo color_borde
 	call 00450h		;4e2c   ; -> nucleo limpia_pantalla
-	call 00eb0h		;4e2f   ; -> nucleo L_0EB0
+	call 00eb0h		;4e2f   ; -> nucleo paleta_eb7
 	call 01631h		;4e32   ; -> nucleo L_1631
 	call L_5096		;4e35
 	call L_505F		;4e38
 	ld hl,050bdh		;4e3b
 	ld de,04858h		;4e3e
 	ld a,002h		;4e41
-	ld (0c802h),a		;4e43
+	ld (0c802h),a		;4e43   ; 0xC802 hoja_bloques = A (que hoja de bloques de 8 x 8 (tabla 0x0BB9))
 	call L_53ED		;4e46
 	ld hl,050e7h		;4e49
 	ld de,08858h		;4e4c
@@ -4445,12 +4445,12 @@ L_4E25:
 	ld de,08894h		;4e55
 	call L_53F1		;4e58
 	ld a,004h		;4e5b
-	ld (0c802h),a		;4e5d
+	ld (0c802h),a		;4e5d   ; 0xC802 hoja_bloques = A (que hoja de bloques de 8 x 8 (tabla 0x0BB9))
 	ld hl,05155h		;4e60
 	ld de,08838h		;4e63
 	call L_53F1		;4e66
 	ld a,004h		;4e69
-	ld (0c802h),a		;4e6b
+	ld (0c802h),a		;4e6b   ; 0xC802 hoja_bloques = A (que hoja de bloques de 8 x 8 (tabla 0x0BB9))
 	ld hl,0515fh		;4e6e
 	ld de,03c28h		;4e71
 	call L_53F1		;4e74
@@ -4461,7 +4461,7 @@ L_4E25:
 	ld h,a			;4e7f
 	ld (0c81ah),hl		;4e80
 	ld (0c81ch),a		;4e83
-	ld hl,0dd11h		;4e86
+	ld hl,0dd11h		;4e86   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	ld b,007h		;4e89
 	ld a,0ffh		;4e8b
 L_4E8D:
@@ -4499,7 +4499,7 @@ L_4EBC:
 	call L_4ED4		;4ece
 	jp 00c5bh		;4ed1   ; -> nucleo estado_siguiente
 L_4ED4:
-	ld hl,0dd11h		;4ed4
+	ld hl,0dd11h		;4ed4   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	ld de,0c820h		;4ed7
 	ld b,000h		;4eda
 L_4EDC:
@@ -4538,26 +4538,26 @@ DATA_4EFD:
 
 L_4F13:
 	xor a			;4f13
-	ld (0ca10h),a		;4f14
+	ld (0ca10h),a		;4f14   ; 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
 	ld a,004h		;4f17
 	call 01314h		;4f19   ; -> nucleo L_1314
 	call L_4F55		;4f1c
 	ld hl,04f78h		;4f1f
-	call 00edch		;4f22   ; -> nucleo L_0EDC
-	call 00f04h		;4f25   ; -> nucleo L_0F04
+	call 00edch		;4f22   ; -> nucleo lee_ventana
+	call 00f04h		;4f25   ; -> nucleo texto_empieza
 L_4F28:
-	call 00f51h		;4f28   ; -> nucleo L_0F51
+	call 00f51h		;4f28   ; -> nucleo texto_cuadro
 	call 00227h		;4f2b   ; -> nucleo espera_cuadro
-	ld a,(0ca10h)		;4f2e
+	ld a,(0ca10h)		;4f2e   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;4f31
 	jr nz,L_4F28		;4f32
 	ld hl,04f82h		;4f34
-	call 00edch		;4f37   ; -> nucleo L_0EDC
-	call 00f04h		;4f3a   ; -> nucleo L_0F04
+	call 00edch		;4f37   ; -> nucleo lee_ventana
+	call 00f04h		;4f3a   ; -> nucleo texto_empieza
 L_4F3D:
-	call 00f51h		;4f3d   ; -> nucleo L_0F51
+	call 00f51h		;4f3d   ; -> nucleo texto_cuadro
 	call 00227h		;4f40   ; -> nucleo espera_cuadro
-	ld a,(0ca10h)		;4f43
+	ld a,(0ca10h)		;4f43   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;4f46
 	jr nz,L_4F3D		;4f47
 	xor a			;4f49
@@ -4766,7 +4766,7 @@ L_507C:
 	ret			;5095
 L_5096:
 	xor a			;5096
-	ld (0faf6h),a		;5097
+	ld (0faf6h),a		;5097   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld hl,05171h		;509a
 	ld de,07800h		;509d
 	ld bc,00020h		;50a0
@@ -4805,7 +4805,7 @@ DATA_50BD:
 
 
 L_5191:
-	ld a,(0c01ah)		;5191
+	ld a,(0c01ah)		;5191   ; A = 0xC01A recien_pulsado (lo que se acaba de pulsar (lee_mandos))
 	bit 4,a		;5194
 	jr nz,L_51CA		;5196
 	bit 5,a		;5198
@@ -4826,7 +4826,7 @@ L_51B0:
 L_51B3:
 	ld a,(0c81ch)		;51b3
 	ld c,a			;51b6
-	ld hl,0dd11h		;51b7
+	ld hl,0dd11h		;51b7   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	call 00329h		;51ba   ; -> nucleo suma_a_hl
 	ld e,l			;51bd
 	ld d,h			;51be
@@ -4858,7 +4858,7 @@ L_51DF:
 	ld a,(0c819h)		;51df
 	call L_4FA5		;51e2
 	ld c,a			;51e5
-	ld hl,0dd11h		;51e6
+	ld hl,0dd11h		;51e6   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	ld de,0c81ch		;51e9
 	ld a,(de)			;51ec
 	call 00329h		;51ed   ; -> nucleo suma_a_hl
@@ -4886,7 +4886,7 @@ L_5203:
 L_520B:
 	ld a,078h		;520b
 	call 00233h		;520d   ; -> nucleo espera_n
-	ld de,0dd11h		;5210
+	ld de,0dd11h		;5210   ; DE apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	ld a,(de)			;5213
 	inc a			;5214
 	jp nz,00c5bh		;5215   ; -> nucleo estado_siguiente
@@ -4909,7 +4909,7 @@ DATA_5226:
 L_522C:
 	ret			;522c
 L_522D:
-	ld hl,0dd11h		;522d
+	ld hl,0dd11h		;522d   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	ld de,05838h		;5230
 	ld b,006h		;5233
 L_5235:
@@ -4967,7 +4967,7 @@ L_5282:
 	ld a,(0c81ch)		;5282
 	cp 005h		;5285
 	jr z,L_527F		;5287
-	ld hl,0dd11h		;5289
+	ld hl,0dd11h		;5289   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	call 00329h		;528c   ; -> nucleo suma_a_hl
 	ld a,(hl)			;528f
 	inc a			;5290
@@ -4985,7 +4985,7 @@ L_529E:
 	and a			;52a1
 	jr z,L_527F		;52a2
 	dec a			;52a4
-	ld hl,0dd11h		;52a5
+	ld hl,0dd11h		;52a5   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	call 00329h		;52a8   ; -> nucleo suma_a_hl
 	ld a,(hl)			;52ab
 	cp 0e1h		;52ac
@@ -5002,7 +5002,7 @@ L_52BA:
 	and a			;52bd
 	jr z,L_527F		;52be
 	dec a			;52c0
-	ld hl,0dd11h		;52c1
+	ld hl,0dd11h		;52c1   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	call 00329h		;52c4   ; -> nucleo suma_a_hl
 	ld c,(hl)			;52c7
 	call L_52CF		;52c8
@@ -5039,7 +5039,7 @@ L_52F5:
 	ret nz			;5300
 	jr L_52F5		;5301
 L_5303:
-	ld a,(0c01ah)		;5303
+	ld a,(0c01ah)		;5303   ; A = 0xC01A recien_pulsado (lo que se acaba de pulsar (lee_mandos))
 	ld c,a			;5306
 	bit 4,a		;5307
 	ret nz			;5309
@@ -5188,7 +5188,7 @@ L_53F1:
 L_53F2:
 	ld (0d702h),a		;53f2
 L_53F5:
-	ld (0d700h),de		;53f5
+	ld (0d700h),de		;53f5   ; 0xD700 bufer_sector = DE (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 L_53F9:
 	ld a,(hl)			;53f9
 	inc hl			;53fa
@@ -5212,8 +5212,8 @@ L_540F:
 	ld e,a			;5416
 	jr L_53F9		;5417
 L_5419:
-	ld de,(0d700h)		;5419
-	ld a,(0c802h)		;541d
+	ld de,(0d700h)		;5419   ; DE = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+	ld a,(0c802h)		;541d   ; A = 0xC802 hoja_bloques (que hoja de bloques de 8 x 8 (tabla 0x0BB9))
 	ld b,008h		;5420
 	cp 002h		;5422
 	jr nz,L_5428		;5424
@@ -5245,17 +5245,17 @@ DATA_543D:
 
 L_544D:
 	call 00450h		;544d   ; -> nucleo limpia_pantalla
-	call 00e57h		;5450   ; -> nucleo L_0E57
+	call 00e57h		;5450   ; -> nucleo copia_paleta_negra
 	call 00c1ch		;5453   ; -> nucleo paleta_negra
 	ld hl,0563dh		;5456
-	call 00e88h		;5459   ; -> nucleo L_0E88
+	call 00e88h		;5459   ; -> nucleo copia_paleta_lista
 	ld hl,00000h		;545c
 	ld de,04020h		;545f
 	ld bc,08050h		;5462
 	ld a,003h		;5465
 	call 006ffh		;5467   ; -> nucleo copia_hmmm
 	ld a,00ch		;546a
-	call 00d4fh		;546c   ; -> nucleo L_0D4F
+	call 00d4fh		;546c   ; -> nucleo fundido_entrada
 	ld a,03eh		;546f
 	call 002f0h		;5471   ; -> nucleo pide_sonido
 	ld a,0b4h		;5474
@@ -5269,9 +5269,9 @@ L_547E:
 	dec (hl)			;5481
 	ret nz			;5482
 	xor a			;5483
-	ld (0c902h),a		;5484
+	ld (0c902h),a		;5484   ; 0xC902 fundido_paso+1 = A (cuadros por paso (12) y paso del fundido de paleta_tope)
 	ld a,009h		;5487
-	ld (0c901h),a		;5489
+	ld (0c901h),a		;5489   ; 0xC901 fundido_paso = A (cuadros por paso (12) y paso del fundido de paleta_tope)
 	jp L_5479		;548c
 L_548F:
 	call L_550D		;548f
@@ -5281,9 +5281,9 @@ L_548F:
 	ld a,032h		;5499
 	ld (0c946h),a		;549b
 	xor a			;549e
-	ld (0c902h),a		;549f
+	ld (0c902h),a		;549f   ; 0xC902 fundido_paso+1 = A (cuadros por paso (12) y paso del fundido de paleta_tope)
 	ld a,009h		;54a2
-	ld (0c901h),a		;54a4
+	ld (0c901h),a		;54a4   ; 0xC901 fundido_paso = A (cuadros por paso (12) y paso del fundido de paleta_tope)
 	jp L_5479		;54a7
 L_54AA:
 	ld hl,0c946h		;54aa
@@ -5293,7 +5293,7 @@ L_54AA:
 	dec (hl)			;54b1
 	ret			;54b2
 L_54B3:
-	ld hl,0c901h		;54b3
+	ld hl,0c901h		;54b3   ; HL apunta a 0xC901 fundido_paso (cuadros por paso (12) y paso del fundido de paleta_tope)
 	dec (hl)			;54b6
 	ret nz			;54b7
 	ld (hl),009h		;54b8
@@ -5307,12 +5307,12 @@ L_54B3:
 	push hl			;54ca
 	call 00520h		;54cb   ; -> nucleo paleta_lista
 	pop hl			;54ce
-	call 00e88h		;54cf   ; -> nucleo L_0E88
+	call 00e88h		;54cf   ; -> nucleo copia_paleta_lista
 	ret			;54d2
 L_54D3:
 	jp L_5479		;54d3
 L_54D6:
-	ld a,(0ca10h)		;54d6
+	ld a,(0ca10h)		;54d6   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	or a			;54d9
 	jr z,L_54E0		;54da
 	call L_5676		;54dc
@@ -5331,7 +5331,7 @@ L_54F2:
 	jp L_5479		;54f2
 L_54F5:
 	ld a,005h		;54f5
-	call 00d20h		;54f7   ; -> nucleo L_0D20
+	call 00d20h		;54f7   ; -> nucleo fundido_salida
 	call 00450h		;54fa   ; -> nucleo limpia_pantalla
 	ld a,0d8h		;54fd
 	ld hl,06e00h		;54ff
@@ -5341,7 +5341,7 @@ L_54F5:
 	ld (0c92fh),a		;5509
 	ret			;550c
 L_550D:
-	ld hl,0c901h		;550d
+	ld hl,0c901h		;550d   ; HL apunta a 0xC901 fundido_paso (cuadros por paso (12) y paso del fundido de paleta_tope)
 	dec (hl)			;5510
 	ret nz			;5511
 	ld (hl),009h		;5512
@@ -5361,7 +5361,7 @@ L_550D:
 	push hl			;5526
 	call 00520h		;5527   ; -> nucleo paleta_lista
 	pop hl			;552a
-	call 00e88h		;552b   ; -> nucleo L_0E88
+	call 00e88h		;552b   ; -> nucleo copia_paleta_lista
 	and a			;552e
 	ret			;552f
 
@@ -5604,7 +5604,7 @@ L_57C7:
 	ret			;57d3
 L_57D4:
 	xor a			;57d4
-	ld (0faf6h),a		;57d5
+	ld (0faf6h),a		;57d5   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld hl,057f0h		;57d8
 	ld de,07800h		;57db
 	ld bc,00040h		;57de

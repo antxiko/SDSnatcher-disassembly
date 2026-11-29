@@ -34,11 +34,11 @@ L_0210:
 	or l			;0214
 	jr z,L_021B		;0215
 	dec hl			;0217
-	ld (0c016h),hl		;0218
+	ld (0c016h),hl		;0218   ; 0xC016 cuenta_hl = HL (cuenta de cuadros que baja (espera_hl))
 L_021B:
 	ld hl,(0c0d5h)		;021b   ; 0xC0D5: cuadros desde pon_cuenta_a_cero (16 bits)
 	inc hl			;021e
-	ld (0c0d5h),hl		;021f
+	ld (0c0d5h),hl		;021f   ; 0xC0D5 cuadros_contados = HL (cuadros desde pon_cuenta_a_cero)
 	ld hl,0c93dh		;0222   ; 0xC93D: otro contador de cuadros del titulo
 	inc (hl)			;0225
 	ret			;0226
@@ -61,27 +61,27 @@ L_0236:
 	jr nz,L_0236		;023a
 	ret			;023c
 espera_hl:		; Espera HL cuadros (0xC016, de 16 bits)
-	ld (0c016h),hl		;023d
+	ld (0c016h),hl		;023d   ; 0xC016 cuenta_hl = HL (cuenta de cuadros que baja (espera_hl))
 L_0240:
-	ld hl,(0c016h)		;0240
+	ld hl,(0c016h)		;0240   ; HL = 0xC016 cuenta_hl (cuenta de cuadros que baja (espera_hl))
 	ld a,h			;0243
 	or l			;0244
 	jr nz,L_0240		;0245
 	ret			;0247
 pon_cuenta_hl:		; 0xC016 = HL (sin esperar). Ningun call ni jp la nombra (buscado en todos los modulos)
-	ld (0c016h),hl		;0248
+	ld (0c016h),hl		;0248   ; 0xC016 cuenta_hl = HL (cuenta de cuadros que baja (espera_hl))
 	ret			;024b
 mira_cuenta_hl:		; Z si la cuenta 0xC016 llego a cero. Ningun call ni jp la nombra (buscado en todos los modulos)
-	ld hl,(0c016h)		;024c
+	ld hl,(0c016h)		;024c   ; HL = 0xC016 cuenta_hl (cuenta de cuadros que baja (espera_hl))
 	ld a,h			;024f
 	or l			;0250
 	ret			;0251
 pon_cuenta_a_cero:		; 0xC0D5 = 0: empieza a contar cuadros
 	ld hl,00000h		;0252
-	ld (0c0d5h),hl		;0255
+	ld (0c0d5h),hl		;0255   ; 0xC0D5 cuadros_contados = HL (cuadros desde pon_cuenta_a_cero)
 	ret			;0258
 compara_cuenta:		; Compara los cuadros contados (0xC0D5) con DE (acarreo: menos). Ningun call ni jp la nombra (buscado en todos los modulos)
-	ld hl,(0c0d5h)		;0259
+	ld hl,(0c0d5h)		;0259   ; HL = 0xC0D5 cuadros_contados (cuadros desde pon_cuenta_a_cero)
 	or a			;025c
 	sbc hl,de		;025d
 	ret			;025f
@@ -97,7 +97,7 @@ sonido_cuadro:		; Cada cuadro (desde la interrupcion): pone el cartucho con los 
 	or a			;0268
 	ret nz			;0269
 	ld a,001h		;026a   ; dentro
-	ld (0c019h),a		;026c
+	ld (0c019h),a		;026c   ; 0xC019 en_sonido = A (1 mientras sonido_cuadro esta dentro)
 	ld hl,(0dd02h)		;026f   ; 0xDD02/0xDD03: los slots de las paginas 1 y 2 de ahora
 	push hl			;0272
 	ld a,(0dd01h)		;0273   ; 0xDD01: el modo del cartucho de ahora
@@ -145,7 +145,7 @@ sonido_cuadro:		; Cada cuadro (desde la interrupcion): pone el cartucho con los 
 	ld a,h			;02c4
 	call slot_pagina2		;02c5
 	xor a			;02c8   ; fuera
-	ld (0c019h),a		;02c9
+	ld (0c019h),a		;02c9   ; 0xC019 en_sonido = A (1 mientras sonido_cuadro esta dentro)
 	ret			;02cc
 modo_scc_20:		; Registro de modo del cartucho (0xBFFE) = 0x20: SCC+, la RAM no se escribe
 	ld a,020h		;02cd
@@ -173,7 +173,7 @@ pide_sonido:		; Pide al controlador el sonido A (0x4403), con el cartucho puesto
 	di			;02f0
 	push af			;02f1
 	ld a,001h		;02f2   ; 0xC037 = 1: que sonido_cuadro no entre a la vez
-	ld (0c037h),a		;02f4
+	ld (0c037h),a		;02f4   ; 0xC037 pidiendo_sonido = A (1 mientras pide_sonido habla con el controlador)
 	pop af			;02f7
 	push af			;02f8
 	ex af,af'			;02f9
@@ -195,7 +195,7 @@ pide_sonido:		; Pide al controlador el sonido A (0x4403), con el cartucho puesto
 	call 04403h		;030f   ; -> sonido L_4403 | el controlador: A = el sonido
 	call ram_en_1_y_2		;0312   ; la RAM otra vez en las paginas 1 y 2
 	xor a			;0315   ; peticion acabada
-	ld (0c037h),a		;0316
+	ld (0c037h),a		;0316   ; 0xC037 pidiendo_sonido = A (1 mientras pide_sonido habla con el controlador)
 	pop iy		;0319
 	pop ix		;031b
 	pop hl			;031d
@@ -704,7 +704,7 @@ lee_estado:		; A = el registro de estado A del VDP (y deja puesto el S#0)
 	pop bc			;05c7
 	ret			;05c8
 linea_h_pagina:		; linea_h en la pagina A. Ningun call ni jp la nombra (buscado en todos los modulos)
-	ld (0c02bh),a		;05c9
+	ld (0c02bh),a		;05c9   ; 0xC02B pagina_linea = A (la pagina (y alto de Y) de las LINE)
 linea_h:		; LINE horizontal: desde (H, L) de la pagina 0xC02B, B puntos, color C
 	call espera_orden		;05cc
 	push bc			;05cf
@@ -743,7 +743,7 @@ L_05F2:
 	ei			;0604
 	ret			;0605
 linea_v_pagina:		; linea_v en la pagina A. Ningun call ni jp la nombra (buscado en todos los modulos)
-	ld (0c02bh),a		;0606
+	ld (0c02bh),a		;0606   ; 0xC02B pagina_linea = A (la pagina (y alto de Y) de las LINE)
 linea_v:		; LINE vertical: desde (H, L) de la pagina 0xC02B, B puntos, color C
 	call espera_orden		;0609
 	push bc			;060c
@@ -761,7 +761,7 @@ linea_v:		; LINE vertical: desde (H, L) de la pagina 0xC02B, B puntos, color C
 	xor a			;061f
 	out (c),a		;0620
 	out (c),l		;0622
-	ld a,(0c02bh)		;0624
+	ld a,(0c02bh)		;0624   ; A = 0xC02B pagina_linea (la pagina (y alto de Y) de las LINE)
 	out (c),a		;0627
 	pop hl			;0629
 	xor a			;062a
@@ -1088,7 +1088,7 @@ cartucho_12_13_p1:		; Bancos 12-13 del cartucho en la pagina 1; la pagina 2 vuel
 	jr slot_pagina2		;07f0   ; la pagina 2 como estaba
 cartucho_14_15_p1:		; Bancos 14-15 en la pagina 1; la pagina 2 vuelve a su slot. Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;07f2
-	ld a,(0dd03h)		;07f3
+	ld a,(0dd03h)		;07f3   ; A = 0xDD03 slot_pagina2 (el slot puesto en la pagina 2)
 	push af			;07f6
 	call cartucho_en_1_y_2		;07f7
 	call bancos_14_15		;07fa
@@ -1099,11 +1099,11 @@ cartucho_en_1_y_2:		; El slot del cartucho (0xDD00) en las paginas 1 y 2
 	call cartucho_en_1		;0801
 cartucho_en_2:		; El cartucho en la pagina 2
 	di			;0804
-	ld a,(0dd00h)		;0805
+	ld a,(0dd00h)		;0805   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 	jr slot_pagina2		;0808
 cartucho_en_1:		; El cartucho en la pagina 1
 	di			;080a
-	ld a,(0dd00h)		;080b
+	ld a,(0dd00h)		;080b   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 	jr slot_pagina1		;080e
 ram_en_1_y_2:		; La RAM (RAMAD1, RAMAD2) en las paginas 1 y 2
 	di			;0810
@@ -1111,14 +1111,14 @@ ram_en_1_y_2:		; La RAM (RAMAD1, RAMAD2) en las paginas 1 y 2
 	di			;0814
 	ld a,(0f343h)		;0815
 slot_pagina2:		; ENASLT de A en la pagina 2 (apuntado en 0xDD03)
-	ld (0dd03h),a		;0818
+	ld (0dd03h),a		;0818   ; 0xDD03 slot_pagina2 = A (el slot puesto en la pagina 2)
 	ld h,080h		;081b
 	jp 00024h		;081d   ; BIOS ENASLT - Switches to specified slot and page definitively
 ram_en_1:		; La RAM (RAMAD1) en la pagina 1
 	di			;0820
 	ld a,(0f342h)		;0821
 slot_pagina1:		; ENASLT de A en la pagina 1 (apuntado en 0xDD02)
-	ld (0dd02h),a		;0824
+	ld (0dd02h),a		;0824   ; 0xDD02 slot_pagina1 = A (el slot puesto en la pagina 1)
 	ld h,040h		;0827
 	jp 00024h		;0829   ; BIOS ENASLT - Switches to specified slot and page definitively
 bancos_12_15:		; Bancos 12-15 en las cuatro ventanas (bancos_8_11 desde 12). Ningun call ni jp la nombra (buscado en todos los modulos)
@@ -1133,16 +1133,16 @@ L_0834:
 	call modo_20		;0837   ; modo 0x20 para cambiar los bancos
 	ld a,000h		;083a
 	ld (05000h),a		;083c   ; 0x5000: el banco de 0x4000
-	ld (0dd04h),a		;083f
+	ld (0dd04h),a		;083f   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	inc a			;0842
 	ld (07000h),a		;0843   ; 0x7000: el de 0x6000
-	ld (0dd05h),a		;0846
+	ld (0dd05h),a		;0846   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
 	inc a			;0849
 	ld (09000h),a		;084a   ; 0x9000: el de 0x8000
-	ld (0dd06h),a		;084d
+	ld (0dd06h),a		;084d   ; 0xDD06 banco_8000 = A (el banco del cartucho en 0x8000)
 	inc a			;0850
 	ld (0b000h),a		;0851   ; 0xB000: el de 0xA000
-	ld (0dd07h),a		;0854
+	ld (0dd07h),a		;0854   ; 0xDD07 banco_a000 = A (el banco del cartucho en 0xA000)
 	jr modo_3f		;0857   ; y modo 0x3F
 bancos_12_13:		; Bancos 12 y 13 en 0x4000 y 0x6000. Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;0859
@@ -1156,10 +1156,10 @@ L_0861:
 	call modo_20		;0864
 	ld a,000h		;0867
 	ld (05000h),a		;0869
-	ld (0dd04h),a		;086c
+	ld (0dd04h),a		;086c   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	inc a			;086f
 	ld (07000h),a		;0870
-	ld (0dd05h),a		;0873
+	ld (0dd05h),a		;0873   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
 	jr modo_3f		;0876
 banco_4000:		; A = el banco de 0x4000
 	di			;0878
@@ -1167,7 +1167,7 @@ banco_4000:		; A = el banco de 0x4000
 	call modo_20		;087a
 	ex af,af'			;087d
 	ld (05000h),a		;087e
-	ld (0dd04h),a		;0881
+	ld (0dd04h),a		;0881   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	jr modo_3f		;0884
 banco_6000:		; A = el banco de 0x6000. Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;0886
@@ -1175,7 +1175,7 @@ banco_6000:		; A = el banco de 0x6000. Ningun call ni jp la nombra (buscado en t
 	call modo_20		;0888
 	ex af,af'			;088b
 	ld (07000h),a		;088c
-	ld (0dd05h),a		;088f
+	ld (0dd05h),a		;088f   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
 	jr modo_3f		;0892
 banco_8000:		; A = el banco de 0x8000
 	di			;0894
@@ -1183,7 +1183,7 @@ banco_8000:		; A = el banco de 0x8000
 	call modo_20		;0896
 	ex af,af'			;0899
 	ld (09000h),a		;089a
-	ld (0dd06h),a		;089d
+	ld (0dd06h),a		;089d   ; 0xDD06 banco_8000 = A (el banco del cartucho en 0x8000)
 	jr modo_3f		;08a0
 banco_a000:		; A = el banco de 0xA000
 	di			;08a2
@@ -1191,7 +1191,7 @@ banco_a000:		; A = el banco de 0xA000
 	call modo_20		;08a4
 	ex af,af'			;08a7
 	ld (0b000h),a		;08a8
-	ld (0dd07h),a		;08ab
+	ld (0dd07h),a		;08ab   ; 0xDD07 banco_a000 = A (el banco del cartucho en 0xA000)
 	jr modo_3f		;08ae
 modo_por_bit0:		; Bit 0 de A: 1 = modo 0x3F, 0 = modo 0x20. Ningun call ni jp la nombra (buscado en todos los modulos)
 	di			;08b0
@@ -1210,7 +1210,7 @@ modo_3f:		; Modo del cartucho 0x3F (toda la RAM se escribe); apuntado en 0xDD01
 	ld a,03fh		;08c1
 L_08C3:
 	ld (0bffeh),a		;08c3
-	ld (0dd01h),a		;08c6
+	ld (0dd01h),a		;08c6   ; 0xDD01 modo_cartucho = A (el ultimo valor puesto en el registro de modo 0xBFFE)
 	ret			;08c9
 
 ; ----------------------------------------------------------------------
@@ -1240,7 +1240,7 @@ lee_al_cartucho_trozo:		; Un trozo: los sectores que caben en lo que queda del b
 	ld h,a			;08f1
 	ld l,000h		;08f2
 	ld (0d680h),hl		;08f4   ; 0xD680: donde se lee
-	ld a,(0c035h)		;08f7
+	ld a,(0c035h)		;08f7   ; A = 0xC035 destino_virtual+1 (la direccion virtual en el cartucho (lee_al_cartucho))
 	rra			;08fa   ; sectores que caben hasta el final del banco: 16 - (bits 1-4)
 	and 00fh		;08fb
 	or 0f0h		;08fd
@@ -1269,25 +1269,25 @@ L_0909:
 L_092A:
 	ld (0cc88h),a		;092a   ; 0xCC88: el banco elegido
 	call banco_8000		;092d   ; en 0x8000
-	ld a,(0d682h)		;0930
-	ld de,(0d680h)		;0933
-	ld bc,(0c031h)		;0937
+	ld a,(0d682h)		;0930   ; A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
+	ld de,(0d680h)		;0933   ; DE = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld bc,(0c031h)		;0937   ; BC = 0xC031 sector_leyendo (el sector siguiente (lee_al_cartucho))
 	call lee_sectores		;093b   ; lee el trozo
-	ld a,(0d682h)		;093e
+	ld a,(0d682h)		;093e   ; A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	ld b,a			;0941
 	ld a,(0c033h)		;0942   ; quedan menos
 	sub b			;0945
-	ld (0c033h),a		;0946
+	ld (0c033h),a		;0946   ; 0xC033 sectores_quedan = A (los sectores que quedan (lee_al_cartucho))
 	ret z			;0949   ; acabado
 	ld hl,(0c031h)		;094a   ; el sector siguiente
 	ld a,b			;094d
 	call suma_a_hl		;094e
-	ld (0c031h),hl		;0951
+	ld (0c031h),hl		;0951   ; 0xC031 sector_leyendo = HL (el sector siguiente (lee_al_cartucho))
 	sla b		;0954   ; la direccion virtual + 512 por sector
 	ld c,000h		;0956
-	ld hl,(0c034h)		;0958
+	ld hl,(0c034h)		;0958   ; HL = 0xC034 destino_virtual (la direccion virtual en el cartucho (lee_al_cartucho))
 	add hl,bc			;095b
-	ld (0c034h),hl		;095c
+	ld (0c034h),hl		;095c   ; 0xC034 destino_virtual = HL (la direccion virtual en el cartucho (lee_al_cartucho))
 	jp lee_al_cartucho_trozo		;095f
 pide_disco:		; Espera a que este metido el disco A: lee el sector 0 y compara su "NO.n" (byte 0x1D); si no, pide el cambio
 	ld hl,0d680h		;0962   ; 0xD680: el disco que se quiere
@@ -1450,7 +1450,7 @@ lee_cabecera:		; DE = el destino (D = x, E = y), 0xFAF6 = la media VRAM (bit 16)
 	ld d,(hl)			;0a85
 	inc hl			;0a86
 	ld a,(hl)			;0a87   ; el bit 16 de la VRAM
-	ld (0faf6h),a		;0a88
+	ld (0faf6h),a		;0a88   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	inc hl			;0a8b
 	inc hl			;0a8c
 	ld a,(hl)			;0a8d   ; el modo
@@ -1459,7 +1459,7 @@ lee_cabecera:		; DE = el destino (D = x, E = y), 0xFAF6 = la media VRAM (bit 16)
 	ret			;0a90
 vram_baja:		; 0xFAF6 = 0: los primeros 64 KB de la VRAM
 	xor a			;0a91
-	ld (0faf6h),a		;0a92
+	ld (0faf6h),a		;0a92   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ret			;0a95
 punto_a_vram:		; HL = la direccion de SCREEN 5/7 del punto (x = D, y = E, 0xFAF6 = bit 8 de y): (y * 256 + x) / 2
 	push af			;0a96
@@ -1467,7 +1467,7 @@ punto_a_vram:		; HL = la direccion de SCREEN 5/7 del punto (x = D, y = E, 0xFAF6
 	ld b,l			;0a98
 	ld l,h			;0a99
 	ld h,b			;0a9a
-	ld a,(0faf6h)		;0a9b
+	ld a,(0faf6h)		;0a9b   ; A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	rra			;0a9e
 	rr h		;0a9f
 	rr l		;0aa1
@@ -1666,11 +1666,11 @@ DATA_0BB9:
 
 fundido_empieza:		; 0xC901 = 12 cuadros por paso, paso 0
 	ld hl,0000ch		;0bc3
-	ld (0c901h),hl		;0bc6
+	ld (0c901h),hl		;0bc6   ; 0xC901 fundido_paso = HL (cuadros por paso (12) y paso del fundido de paleta_tope)
 	ret			;0bc9
 fundido_a_negro:		; Cada 12 llamadas un paso: la paleta HL con cada componente como mucho 7 - paso
 	ex de,hl			;0bca
-	ld hl,0c901h		;0bcb
+	ld hl,0c901h		;0bcb   ; HL apunta a 0xC901 fundido_paso (cuadros por paso (12) y paso del fundido de paleta_tope)
 	dec (hl)			;0bce   ; cuenta de 12
 	ret nz			;0bcf
 	ld (hl),00ch		;0bd0
@@ -1684,7 +1684,7 @@ fundido_a_negro:		; Cada 12 llamadas un paso: la paleta HL con cada componente c
 	jr paleta_tope		;0bdc
 fundido_desde_negro:		; Cada 12 llamadas un paso: la paleta HL con cada componente como mucho el paso
 	ex de,hl			;0bde
-	ld hl,0c901h		;0bdf
+	ld hl,0c901h		;0bdf   ; HL apunta a 0xC901 fundido_paso (cuadros por paso (12) y paso del fundido de paleta_tope)
 	dec (hl)			;0be2
 	ret nz			;0be3
 	ld (hl),00ch		;0be4
@@ -1784,26 +1784,26 @@ DATA_0C4C:
 	defb 02ah,007h,0c8h,02bh,022h,007h,0c8h,07dh,0b4h,0c9h	; 0c4c  *..+"..}..
 
 ; ======================================================================
-; CODIGO 0x0c56..0x0d1c  (198 bytes)
+; CODIGO 0x0c56..0x0eb7  (609 bytes)
 ; ======================================================================
 
 
 estado_a_cero:		; Estado del titulo (0xC800) a 1 y subestado (0xC801) a 0
 	ld a,000h		;0c56
-	ld (0c800h),a		;0c58
+	ld (0c800h),a		;0c58   ; 0xC800 estado = A (estado del titulo)
 estado_siguiente:		; 0xC800 + 1, subestado 0xC801 = 0 y 0xC804 = 0
-	ld hl,0c800h		;0c5b
+	ld hl,0c800h		;0c5b   ; HL apunta a 0xC800 estado (estado del titulo)
 	inc (hl)			;0c5e
 	inc l			;0c5f
 	xor a			;0c60
 	ld (hl),a			;0c61
-	ld (0c804h),a		;0c62
+	ld (0c804h),a		;0c62   ; 0xC804 paso_estado = A (contador del estado)
 	ret			;0c65
 subestado_siguiente:		; 0xC801 + 1 y 0xC804 = 0
-	ld hl,0c801h		;0c66
+	ld hl,0c801h		;0c66   ; HL apunta a 0xC801 subestado (subestado del titulo)
 	inc (hl)			;0c69
 	xor a			;0c6a
-	ld (0c804h),a		;0c6b
+	ld (0c804h),a		;0c6b   ; 0xC804 paso_estado = A (contador del estado)
 	ret			;0c6e
 
 ; ----------------------------------------------------------------------
@@ -1831,7 +1831,7 @@ L_0C85:
 	inc c			;0c89
 	djnz L_0C75		;0c8a
 	ld a,0ffh		;0c8c   ; ninguno: 0xDD00 = 0xFF
-	ld (0dd00h),a		;0c8e
+	ld (0dd00h),a		;0c8e   ; 0xDD00 slot_cartucho = A (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 	ret			;0c91
 prueba_subslots:		; Prueba los 4 subslots del slot C (0x80 + slot + 4 * subslot)
 	and 080h		;0c92
@@ -1846,7 +1846,7 @@ L_0C97:
 	djnz L_0C97		;0c9f
 	ret			;0ca1
 prueba_slot:		; Pone el slot A en la pagina 2 y mira si es el cartucho; acarreo = si; deja la RAM otra vez
-	ld (0dd00h),a		;0ca2
+	ld (0dd00h),a		;0ca2   ; 0xDD00 slot_cartucho = A (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 	call prueba_ram		;0ca5
 	push af			;0ca8
 	ld a,(0f342h)		;0ca9   ; la RAM otra vez en la pagina 2
@@ -1854,11 +1854,11 @@ prueba_slot:		; Pone el slot A en la pagina 2 y mira si es el cartucho; acarreo 
 	call 00024h		;0cae   ; BIOS ENASLT - Switches to specified slot and page definitively
 	pop af			;0cb1
 	jr nc,L_0CB9		;0cb2
-	ld a,(0dd00h)		;0cb4
+	ld a,(0dd00h)		;0cb4   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 	scf			;0cb7
 	ret			;0cb8
 L_0CB9:
-	ld a,(0dd00h)		;0cb9
+	ld a,(0dd00h)		;0cb9   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 	and a			;0cbc
 	ret			;0cbd
 prueba_ram:		; Escribe una marca en los bancos 8-15 y mira si se lee (acarreo = RAM en los 8)
@@ -1900,7 +1900,7 @@ pon_marcas:		; Escribe en 0x9000-0x9003 de cada banco 8-15 su propio numero
 	ld bc,00808h		;0cf4
 L_0CF7:
 	push bc			;0cf7
-	call L_0D0D		;0cf8
+	call banco_c_en_8000		;0cf8
 	ld l,c			;0cfb
 	ld h,c			;0cfc
 	ld (09000h),hl		;0cfd
@@ -1908,10 +1908,10 @@ L_0CF7:
 	pop bc			;0d03
 	inc c			;0d04
 	djnz L_0CF7		;0d05
-	ld a,020h		;0d07
+	ld a,020h		;0d07   ; al acabar, modo 0x20
 	ld (0bffeh),a		;0d09
 	ret			;0d0c
-L_0D0D:
+banco_c_en_8000:		; El banco C en 0x8000 (modo 0x20 para cambiarlo) y la RAM escribible (0x3F)
 	ld a,020h		;0d0d
 	ld (0bffeh),a		;0d0f
 	ld a,c			;0d12
@@ -1919,197 +1919,209 @@ L_0D0D:
 	ld a,03fh		;0d16
 	ld (0bffeh),a		;0d18
 	ret			;0d1b
+fundido_a_blanco:		; fundido_salida con 0xC219 = 2: hacia blanco. Ningun call ni jp la nombra (buscado en todos los modulos)
+	ld b,002h		;0d1c
+	jr L_0D22		;0d1e
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0d1c..0x0d20  (4 bytes)
-DATA_0D1C:
-	defb 006h,002h,018h,002h	; 0d1c
-
-; ======================================================================
-; CODIGO 0x0d20..0x0dbf  (159 bytes)
-; ======================================================================
-
-
-L_0D20:
+; =====  Fundidos sobre la copia de la paleta (0xC343, 16 colores x 2 bytes)  =====
+; ----------------------------------------------------------------------
+fundido_salida:		; Oscurece la copia de la paleta en 8 pasos de A cuadros (0xC219 = 1: restar)
 	ld b,001h		;0d20
+L_0D22:
 	ld c,a			;0d22
-	ld a,(0c219h)		;0d23
+	ld a,(0c219h)		;0d23   ; 0xC219: un fundido en marcha
 	and a			;0d26
 	ret nz			;0d27
 	ld a,b			;0d28
-	ld (0c219h),a		;0d29
+	ld (0c219h),a		;0d29   ; 1: oscurecer
 	ld a,c			;0d2c
-	ld (0c90fh),a		;0d2d
-	ld hl,0c343h		;0d30
+	ld (0c90fh),a		;0d2d   ; 0xC90F: cuadros por paso
+	ld hl,0c343h		;0d30   ; la copia de la paleta
 	xor a			;0d33
 L_0D34:
 	push af			;0d34
 	push hl			;0d35
-	call L_0D7B		;0d36
-	ld a,(0c90fh)		;0d39
+	call aplica_fundido		;0d36   ; aplica el paso A
+	ld a,(0c90fh)		;0d39   ; A = 0xC90F fundido_cuadros (cuadros por paso del fundido)
 	call espera_n		;0d3c
 	pop hl			;0d3f
 	pop af			;0d40
 	inc a			;0d41
-	cp 008h		;0d42
+	cp 008h		;0d42   ; 8 pasos
 	jr c,L_0D34		;0d44
-L_0D46:
+fundido_acaba:		; 0xC219 = 0: sin fundido
 	xor a			;0d46
-	ld (0c219h),a		;0d47
+	ld (0c219h),a		;0d47   ; 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
 	ret			;0d4a
-L_0D4B:
+fundido_desde_blanco:		; Desde blanco a la paleta en 8 pasos de A cuadros (0xC219 = 2: sumar)
 	ld b,002h		;0d4b
 	jr L_0D51		;0d4d
-L_0D4F:
+fundido_entrada:		; Desde negro a la paleta en 8 pasos de A cuadros (0xC219 = 1)
 	ld b,001h		;0d4f
 L_0D51:
 	ld c,a			;0d51
-	ld a,(0c219h)		;0d52
+	ld a,(0c219h)		;0d52   ; A = 0xC219 fundido (0 sin fundido, 1 oscurecer, 2 aclarar)
 	and a			;0d55
 	ret nz			;0d56
 	ld a,b			;0d57
-	ld (0c219h),a		;0d58
+	ld (0c219h),a		;0d58   ; 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
 	ld a,c			;0d5b
-	ld (0c90fh),a		;0d5c
-	ld hl,0c343h		;0d5f
+	ld (0c90fh),a		;0d5c   ; 0xC90F fundido_cuadros = A (cuadros por paso del fundido)
+	ld hl,0c343h		;0d5f   ; HL apunta a 0xC343 copia_paleta (copia de la paleta (16 colores x 2 bytes) que usan los fundidos)
 	xor a			;0d62
 L_0D63:
 	push af			;0d63
 	push hl			;0d64
-	sub 007h		;0d65
+	sub 007h		;0d65   ; paso 7 - n: cada vez menos
 	neg		;0d67
-	call L_0D7B		;0d69
-	ld a,(0c90fh)		;0d6c
+	call aplica_fundido		;0d69
+	ld a,(0c90fh)		;0d6c   ; A = 0xC90F fundido_cuadros (cuadros por paso del fundido)
 	call espera_n		;0d6f
 	pop hl			;0d72
 	pop af			;0d73
 	inc a			;0d74
 	cp 008h		;0d75
 	jr c,L_0D63		;0d77
-	jr L_0D46		;0d79
-L_0D7B:
-	ld de,0d680h		;0d7b
+	jr fundido_acaba		;0d79
+aplica_fundido:		; Copia los 32 bytes de la paleta HL a 0xD680, aplica el paso A a cada componente y la pone
+	ld de,0d680h		;0d7b   ; DE apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld bc,00020h		;0d7e
 	ldir		;0d81
-	ld d,a			;0d83
-	ld hl,0d680h		;0d84
+	ld d,a			;0d83   ; D = el paso
+	ld hl,0d680h		;0d84   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld b,020h		;0d87
 L_0D89:
-	call L_0D95		;0d89
+	call fundido_byte		;0d89   ; los dos nibbles de cada byte
 	inc hl			;0d8c
 	djnz L_0D89		;0d8d
-	ld hl,0d680h		;0d8f
-	jp paleta_16		;0d92
-L_0D95:
+	ld hl,0d680h		;0d8f   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	jp paleta_16		;0d92   ; a la paleta del VDP
+fundido_byte:		; Aplica el paso D a los dos nibbles del byte (HL)
 	ld a,(hl)			;0d95
 	rra			;0d96
 	rra			;0d97
 	rra			;0d98
 	rra			;0d99
-	call L_0DA9		;0d9a
+	call fundido_nibble		;0d9a
 	add a,a			;0d9d
 	add a,a			;0d9e
 	add a,a			;0d9f
 	add a,a			;0da0
 	ld c,a			;0da1
 	ld a,(hl)			;0da2
-	call L_0DA9		;0da3
+	call fundido_nibble		;0da3
 	or c			;0da6
 	ld (hl),a			;0da7
 	ret			;0da8
-L_0DA9:
+fundido_nibble:		; 0xC219 = 1: A - D (no baja de 0); 2: A + D (no pasa de 7)
 	ex af,af'			;0da9
-	ld e,007h		;0daa
-	ld a,(0c219h)		;0dac
+	ld e,007h		;0daa   ; 7: el maximo de una componente
+	ld a,(0c219h)		;0dac   ; A = 0xC219 fundido (0 sin fundido, 1 oscurecer, 2 aclarar)
 	dec a			;0daf
 	jr nz,L_0DB8		;0db0
 	ex af,af'			;0db2
 	and e			;0db3
-	sub d			;0db4
+	sub d			;0db4   ; restar
 	ret nc			;0db5
 	xor a			;0db6
 	ret			;0db7
 L_0DB8:
 	ex af,af'			;0db8
 	and e			;0db9
-	add a,d			;0dba
+	add a,d			;0dba   ; sumar
 	cp e			;0dbb
 	ret c			;0dbc
 	ld a,e			;0dbd
 	ret			;0dbe
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0dbf..0x0dc3  (4 bytes)
-DATA_0DBF:
-	defb 006h,002h,018h,002h	; 0dbf
-
-; ======================================================================
-; CODIGO 0x0dc3..0x0e0d  (74 bytes)
-; ======================================================================
-
-
-L_0DC3:
+fundido_color_blanco:		; fundido_color con 0xC219 = 2 (desde blanco). Ningun call ni jp la nombra (buscado en todos los modulos)
+	ld b,002h		;0dbf
+	jr L_0DC5		;0dc1
+fundido_color:		; Desde negro al color C = DE en 8 pasos de A cuadros
 	ld b,001h		;0dc3
+L_0DC5:
 	ld h,a			;0dc5
-	ld a,(0c219h)		;0dc6
+	ld a,(0c219h)		;0dc6   ; A = 0xC219 fundido (0 sin fundido, 1 oscurecer, 2 aclarar)
 	and a			;0dc9
 	ret nz			;0dca
 	ld a,b			;0dcb
-	ld (0c219h),a		;0dcc
+	ld (0c219h),a		;0dcc   ; 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
 	ld a,h			;0dcf
-	ld (0c90fh),a		;0dd0
+	ld (0c90fh),a		;0dd0   ; cuadros por paso
 	ld a,c			;0dd3
-	ld (0c91ah),a		;0dd4
-	ld (0c91bh),de		;0dd7
+	ld (0c91ah),a		;0dd4   ; 0xC91A: el color
+	ld (0c91bh),de		;0dd7   ; 0xC91B: su valor
 	xor a			;0ddb
 L_0DDC:
 	push af			;0ddc
 	sub 007h		;0ddd
 	neg		;0ddf
 	ld d,a			;0de1
-	ld hl,(0c91bh)		;0de2
-	ld (0d680h),hl		;0de5
-	ld hl,0d680h		;0de8
-	call L_0D95		;0deb
+	ld hl,(0c91bh)		;0de2   ; HL = 0xC91B fundido_color_v (el valor de ese color)
+	ld (0d680h),hl		;0de5   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,0d680h		;0de8   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	call fundido_byte		;0deb   ; rojo y azul
 	ld hl,0d681h		;0dee
-	call L_0D95		;0df1
-	ld a,(0c91ah)		;0df4
-	ld de,(0d680h)		;0df7
-	call paleta_color		;0dfb
-	ld a,(0c90fh)		;0dfe
+	call fundido_byte		;0df1   ; verde
+	ld a,(0c91ah)		;0df4   ; A = 0xC91A fundido_color_n (el color del fundido de un color)
+	ld de,(0d680h)		;0df7   ; DE = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	call paleta_color		;0dfb   ; al VDP
+	ld a,(0c90fh)		;0dfe   ; A = 0xC90F fundido_cuadros (cuadros por paso del fundido)
 	call espera_n		;0e01
 	pop af			;0e04
 	inc a			;0e05
 	cp 008h		;0e06
 	jr c,L_0DDC		;0e08
-	jp L_0D46		;0e0a
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0e0d..0x0e57  (74 bytes)
-DATA_0E0D:
-	defb 006h,002h,018h,002h,006h,001h,067h,03ah,019h,0c2h,0a7h,0c0h,078h,032h,019h,0c2h	; 0e0d  ......g:....x2..
-	defb 07ch,032h,00fh,0c9h,079h,032h,01ah,0c9h,0edh,053h,01bh,0c9h,0afh,0f5h,057h,02ah	; 0e1d  |2..y2...S....W*
-	defb 01bh,0c9h,022h,080h,0d6h,021h,080h,0d6h,0cdh,095h,00dh,021h,081h,0d6h,0cdh,095h	; 0e2d  .."..!.....!....
-	defb 00dh,03ah,01ah,0c9h,0edh,05bh,080h,0d6h,0cdh,0adh,004h,03ah,00fh,0c9h,0cdh,033h	; 0e3d  .:...[.....:...3
-	defb 002h,0f1h,03ch,0feh,008h,038h,0d6h,0c3h,046h,00dh	; 0e4d  ..<..8..F.
-
-; ======================================================================
-; CODIGO 0x0e57..0x0eb7  (96 bytes)
-; ======================================================================
-
-
-L_0E57:
-	ld hl,0c343h		;0e57
+	jp fundido_acaba		;0e0a
+L_0E0D:
+	ld b,002h		;0e0d
+	jr L_0E13		;0e0f
+L_0E11:
+	ld b,001h		;0e11
+L_0E13:
+	ld h,a			;0e13
+	ld a,(0c219h)		;0e14   ; A = 0xC219 fundido (0 sin fundido, 1 oscurecer, 2 aclarar)
+	and a			;0e17
+	ret nz			;0e18
+	ld a,b			;0e19
+	ld (0c219h),a		;0e1a   ; 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
+	ld a,h			;0e1d
+	ld (0c90fh),a		;0e1e   ; 0xC90F fundido_cuadros = A (cuadros por paso del fundido)
+	ld a,c			;0e21
+	ld (0c91ah),a		;0e22   ; 0xC91A fundido_color_n = A (el color del fundido de un color)
+	ld (0c91bh),de		;0e25   ; 0xC91B fundido_color_v = DE (el valor de ese color)
+	xor a			;0e29
+L_0E2A:
+	push af			;0e2a
+	ld d,a			;0e2b
+	ld hl,(0c91bh)		;0e2c   ; HL = 0xC91B fundido_color_v (el valor de ese color)
+	ld (0d680h),hl		;0e2f   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,0d680h		;0e32   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	call fundido_byte		;0e35
+	ld hl,0d681h		;0e38
+	call fundido_byte		;0e3b
+	ld a,(0c91ah)		;0e3e   ; A = 0xC91A fundido_color_n (el color del fundido de un color)
+	ld de,(0d680h)		;0e41   ; DE = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	call paleta_color		;0e45
+	ld a,(0c90fh)		;0e48   ; A = 0xC90F fundido_cuadros (cuadros por paso del fundido)
+	call espera_n		;0e4b
+	pop af			;0e4e
+	inc a			;0e4f
+	cp 008h		;0e50
+	jr c,L_0E2A		;0e52
+	jp fundido_acaba		;0e54
+copia_paleta_negra:		; La copia de la paleta (0xC343, 32 bytes) a cero
+	ld hl,0c343h		;0e57   ; HL apunta a 0xC343 copia_paleta (copia de la paleta (16 colores x 2 bytes) que usan los fundidos)
 	ld de,0c344h		;0e5a
 	ld bc,0001fh		;0e5d
 	ld (hl),000h		;0e60
 	ldir		;0e62
 	ret			;0e64
-L_0E65:
+copia_paleta_color:		; En la copia de la paleta: color A = D (RB), E (G)
 	push af			;0e65
 	push hl			;0e66
 	add a,a			;0e67
-	ld hl,0c343h		;0e68
+	ld hl,0c343h		;0e68   ; HL apunta a 0xC343 copia_paleta (copia de la paleta (16 colores x 2 bytes) que usan los fundidos)
 	call suma_a_hl		;0e6b
 	ld (hl),d			;0e6e
 	inc hl			;0e6f
@@ -2117,7 +2129,7 @@ L_0E65:
 	pop hl			;0e71
 	pop af			;0e72
 	ret			;0e73
-L_0E74:
+copia_paleta_b:		; La paleta de 0x0500 a la copia
 	ld hl,00500h		;0e74
 	ld b,010h		;0e77
 	ld a,000h		;0e79
@@ -2127,12 +2139,12 @@ L_0E7B:
 	ld e,(hl)			;0e7d
 	inc hl			;0e7e
 	push af			;0e7f
-	call L_0E65		;0e80
+	call copia_paleta_color		;0e80
 	pop af			;0e83
 	inc a			;0e84
 	djnz L_0E7B		;0e85
 	ret			;0e87
-L_0E88:
+copia_paleta_lista:		; Lista de colores (numero, RB, G hasta 0xFF) a la copia
 	ld a,(hl)			;0e88
 	inc hl			;0e89
 	inc a			;0e8a
@@ -2142,12 +2154,12 @@ L_0E88:
 	inc hl			;0e8e
 	ld e,(hl)			;0e8f
 	inc hl			;0e90
-	call L_0E65		;0e91
-	jr L_0E88		;0e94
-L_0E96:
+	call copia_paleta_color		;0e91
+	jr copia_paleta_lista		;0e94
+paleta_gris:		; Los 16 colores con las tres componentes = A
 	ld e,a			;0e96
 	ld d,a			;0e97
-	rlca			;0e98
+	rlca			;0e98   ; A en los dos nibbles: rojo y azul
 	rlca			;0e99
 	rlca			;0e9a
 	rlca			;0e9b
@@ -2160,11 +2172,11 @@ L_0EA1:
 	inc c			;0ea5
 	djnz L_0EA1		;0ea6
 	ret			;0ea8
-L_0EA9:
+copia_paleta_eb7:		; La lista de colores de 0x0EB7 a la copia
 	ld hl,00eb7h		;0ea9
-	call L_0E88		;0eac
+	call copia_paleta_lista		;0eac
 	ret			;0eaf
-L_0EB0:
+paleta_eb7:		; La lista de colores de 0x0EB7 al VDP
 	ld hl,00eb7h		;0eb0
 	call paleta_lista		;0eb3
 	ret			;0eb6
@@ -2177,11 +2189,11 @@ DATA_0EB7:
 	defb 001h,00fh,000h,000h,0ffh	; 0ed7
 
 ; ======================================================================
-; CODIGO 0x0edc..0x0efd  (33 bytes)
+; CODIGO 0x0edc..0x0faa  (206 bytes)
 ; ======================================================================
 
 
-L_0EDC:
+lee_ventana:		; Lee 11 bytes de HL: DE, BC, los L, H, C, B alternos y HL (los parametros de una ventana de texto)
 	ld e,(hl)			;0edc
 	inc hl			;0edd
 	ld d,(hl)			;0ede
@@ -2215,97 +2227,90 @@ L_0EDC:
 	ld h,(hl)			;0efa
 	ld l,a			;0efb
 	ret			;0efc
+texto_cambia:		; Sigue con otro texto (HL) en la misma ventana. Ningun call ni jp la nombra (buscado en todos los modulos)
+	ld (0c0a2h),hl		;0efd   ; 0xC0A2 texto_ptr = HL (por donde va el texto que se escribe)
+	call L_0F2E		;0f00
+	ret			;0f03
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0efd..0x0f04  (7 bytes)
-DATA_0EFD:
-	defb 022h,0a2h,0c0h,0cdh,02eh,00fh,0c9h	; 0efd
-
-; ======================================================================
-; CODIGO 0x0f04..0x0f47  (67 bytes)
-; ======================================================================
-
-
-L_0F04:
-	ld (0c0a2h),hl		;0f04
-	ld a,c			;0f07
-	ld (0c0b5h),a		;0f08
-	ld a,b			;0f0b
+; =====  Texto: motor de ordenes, letra a letra  =====
+; ----------------------------------------------------------------------
+texto_empieza:		; Empieza un texto: HL el texto, DE la posicion, C y B colores, y los alternos (L, H, C, B) la ventana
+	ld (0c0a2h),hl		;0f04   ; 0xC0A2: por donde va
+	ld a,c			;0f07   ; 0xC0B5
+	ld (0c0b5h),a		;0f08   ; 0xC0B5 texto_fondo = A (color (y operacion) del fondo de la ventana)
+	ld a,b			;0f0b   ; 0xC0C8
 	ld (0c0c8h),a		;0f0c
-	ld (0c0a6h),de		;0f0f
+	ld (0c0a6h),de		;0f0f   ; 0xC0A6: la posicion
 	ld e,000h		;0f13
-	ld (0c0a4h),de		;0f15
+	ld (0c0a4h),de		;0f15   ; 0xC0A4
 	exx			;0f19
 	ld a,l			;0f1a
-	ld (0c0a8h),a		;0f1b
-	ld a,(0c0a7h)		;0f1e
+	ld (0c0a8h),a		;0f1b   ; 0xC0A8
+	ld a,(0c0a7h)		;0f1e   ; A = 0xC0A7 ventana_xy+1 (la esquina de la ventana de texto (x, y))
 	add a,h			;0f21
-	ld (0c0a9h),a		;0f22
+	ld (0c0a9h),a		;0f22   ; 0xC0A9
 	ld a,b			;0f25
-	ld (0c0ceh),a		;0f26
+	ld (0c0ceh),a		;0f26   ; 0xC0CE
 	ld a,c			;0f29
-	ld (0c0b2h),a		;0f2a
+	ld (0c0b2h),a		;0f2a   ; 0xC0B2
 	exx			;0f2d
-	call L_1151		;0f2e
-	call L_113D		;0f31
+L_0F2E:
+	call orden_0f		;0f2e
+	call ventana_sin_desplazar		;0f31
 	xor a			;0f34
 	ld (0c0b0h),a		;0f35
-	ld (0c0b7h),a		;0f38
-	ld (0c91dh),a		;0f3b
-	ld a,001h		;0f3e
-	ld (0ca10h),a		;0f40
-	ld (0c0b4h),a		;0f43
+	ld (0c0b7h),a		;0f38   ; 0xC0B7 texto_pagina = A (la pagina de la VRAM donde se escribe)
+	ld (0c91dh),a		;0f3b   ; 0xC91D repite_orden = A (1: la orden de texto se repite el cuadro siguiente)
+	ld a,001h		;0f3e   ; 0xCA10 = 1: texto en marcha (estado 1)
+	ld (0ca10h),a		;0f40   ; 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
+	ld (0c0b4h),a		;0f43   ; 0xC0B4 texto_espera = A (cuadros que quedan hasta la letra siguiente)
 	ret			;0f46
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0f47..0x0f51  (10 bytes)
-DATA_0F47:
-	defb 0cdh,051h,00fh,03ah,010h,0cah,0b7h,020h,0f7h,0c9h	; 0f47  .Q.:... ..
-
-; ======================================================================
-; CODIGO 0x0f51..0x0faa  (89 bytes)
-; ======================================================================
-
-
-L_0F51:
-	ld a,(0ca10h)		;0f51
+texto_entero:		; Escribe el texto entero sin volver: texto_cuadro hasta que 0xCA10 sea 0. Ningun call ni jp la nombra (buscado en todos los modulos)
+	call texto_cuadro		;0f47
+	ld a,(0ca10h)		;0f4a   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
+	or a			;0f4d
+	jr nz,texto_entero		;0f4e
+	ret			;0f50
+texto_cuadro:		; Cada cuadro: segun 0xCA10, nada (0), preparar (1, 0x1176) o la orden siguiente (2)
+	ld a,(0ca10h)		;0f51   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 	and a			;0f54
 	ret z			;0f55
 	dec a			;0f56
-	jp z,L_1176		;0f57
+	jp z,texto_letra		;0f57
 	dec a			;0f5a
-	jp z,L_0F64		;0f5b
+	jp z,texto_orden		;0f5b
 	ret			;0f5e
-L_0F5F:
+texto_sigue:		; 0xCA10 = 2 y la orden siguiente
 	ld a,002h		;0f5f
-	ld (0ca10h),a		;0f61
-L_0F64:
-	ld hl,(0c0a2h)		;0f64
-	ld (0c0d3h),hl		;0f67
+	ld (0ca10h),a		;0f61   ; 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
+texto_orden:		; Lee la orden del texto y llama a su rutina (tabla de 0x0FAA, escrita en el call de 0x0F7F); 0xC91D puesto = repetirla el cuadro siguiente
+	ld hl,(0c0a2h)		;0f64   ; 0xC0D3: el principio de la orden
+	ld (0c0d3h),hl		;0f67   ; 0xC0D3 orden_inicio = HL (donde empezo la orden de texto (para repetirla))
 	inc hl			;0f6a
-	ld a,(hl)			;0f6b
-	ld (0c0afh),a		;0f6c
+	ld a,(hl)			;0f6b   ; el byte de la orden
+	ld (0c0afh),a		;0f6c   ; 0xC0AF orden_texto = A (la orden de texto que se ejecuta)
 	inc hl			;0f6f
-	ld (0c0a2h),hl		;0f70
-	ld hl,00faah		;0f73
+	ld (0c0a2h),hl		;0f70   ; 0xC0A2 texto_ptr = HL (por donde va el texto que se escribe)
+	ld hl,00faah		;0f73   ; la tabla de rutinas
 	call palabra_de_tabla_de		;0f76
-	ld (00f80h),hl		;0f79
-	ld hl,(0c0a2h)		;0f7c
-	call 00000h		;0f7f   ; BIOS CHKRAM - Tests RAM and sets RAM slot for the system  [alias: STARTUP, RESET, BOOT]
-	ld a,(0c91dh)		;0f82
+	ld (00f80h),hl		;0f79   ; la rutina, en el call de abajo
+	ld hl,(0c0a2h)		;0f7c   ; HL = 0xC0A2 texto_ptr (por donde va el texto que se escribe)
+	call 00000h		;0f7f   ; BIOS CHKRAM - Tests RAM and sets RAM slot for the system  [alias: STARTUP, RESET, BOOT] | (call cambiado por 0x0F79)
+	ld a,(0c91dh)		;0f82   ; la orden pide repetirse...
 	or a			;0f85
 	jr z,L_0F8F		;0f86
-	ld hl,(0c0d3h)		;0f88
-	ld (0c0a2h),hl		;0f8b
+	ld hl,(0c0d3h)		;0f88   ; ...otra vez desde su principio
+	ld (0c0a2h),hl		;0f8b   ; 0xC0A2 texto_ptr = HL (por donde va el texto que se escribe)
 	ret			;0f8e
 L_0F8F:
-	ld a,(0c0afh)		;0f8f
+	ld a,(0c0afh)		;0f8f   ; lo que ocupa la orden (tabla de 0x0FF9)...
 	ld hl,00ff9h		;0f92
 	call byte_de_tabla		;0f95
-	ld hl,(0c0a2h)		;0f98
+	ld hl,(0c0a2h)		;0f98   ; ...se salta en el texto
 	call suma_a_hl		;0f9b
-	ld (0c0a2h),hl		;0f9e
-	ld hl,0ca10h		;0fa1
+	ld (0c0a2h),hl		;0f9e   ; 0xC0A2 texto_ptr = HL (por donde va el texto que se escribe)
+	ld hl,0ca10h		;0fa1   ; si el texto sigue en marcha, al estado 1
 	ld a,(hl)			;0fa4
 	or a			;0fa5
 	ret z			;0fa6
@@ -2313,45 +2318,63 @@ L_0F8F:
 	ret			;0fa9
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0faa..0x1020  (118 bytes)
-DATA_0FAA:
-	defb 020h,010h,025h,010h,057h,011h,073h,011h,0deh,011h,05fh,010h,0f8h,00fh,055h,010h	; 0faa   .%.W.s..._...U.
-	defb 05fh,010h,060h,010h,037h,011h,03ch,011h,03dh,011h,049h,011h,04dh,011h,051h,011h	; 0fba  _.`.7.<.=.I.M.Q.
-	defb 05fh,010h,0f8h,00fh,0f8h,00fh,0f8h,00fh,0f8h,00fh,0f8h,00fh,0f8h,00fh,0f8h,00fh	; 0fca  _...............
-	defb 0f8h,00fh,0f8h,00fh,0f8h,00fh,0f8h,00fh,0f8h,00fh,0f8h,00fh,025h,010h,013h,013h	; 0fda  ............%...
-	defb 05ah,010h,0f8h,00fh,0f8h,00fh,05fh,010h,05fh,010h,0f8h,00fh,0f8h,00fh,0c9h,000h	; 0fea  Z....._._.......
-	defb 000h,001h,000h,000h,001h,000h,001h,004h,000h,002h,002h,000h,000h,000h,000h,004h	; 0ffa  ................
-	defb 002h,002h,002h,002h,002h,002h,002h,002h,002h,002h,002h,002h,000h,000h,001h,001h	; 100a  ................
-	defb 000h,002h,000h,000h,000h,000h	; 101a
+; DATOS ordenes_texto: Rutina de cada orden de texto 0x00-0x26 (39 palabras);
+;   0x0FF8 = ninguna (un ret)
+;   0x0faa..0x0ff8  (78 bytes)
+DATA_ordenes_texto:
+	defw 01020h,01025h,01157h,01173h,011deh,0105fh,00ff8h,01055h	; 0faa
+	defw 0105fh,01060h,01137h,0113ch,0113dh,01149h,0114dh,01151h	; 0fba
+	defw 0105fh,00ff8h,00ff8h,00ff8h,00ff8h,00ff8h,00ff8h,00ff8h	; 0fca
+	defw 00ff8h,00ff8h,00ff8h,00ff8h,00ff8h,00ff8h,01025h,01313h	; 0fda
+	defw 0105ah,00ff8h,00ff8h,0105fh,0105fh,00ff8h,00ff8h	; 0fea
+
+; ======================================================================
+; CODIGO 0x0ff8..0x0ff9  (1 bytes)
+; ======================================================================
+
+
+orden_nada:		; Orden sin efecto (ret)
+	ret			;0ff8
+
+; ----------------------------------------------------------------------
+; DATOS largo_ordenes: Bytes que ocupa cada orden de texto 0x00-0x26 tras el
+;   0xFF, sin contar la orden
+;   0x0ff9..0x1020  (39 bytes)
+DATA_largo_ordenes:
+	defb 000h,000h,001h,000h,000h,001h,000h,001h,004h,000h,002h,002h,000h	; 0ff9  .............
+	defb 000h,000h,000h,004h,002h,002h,002h,002h,002h,002h,002h,002h,002h	; 1006  .............
+	defb 002h,002h,002h,000h,000h,001h,001h,000h,002h,000h,000h,000h,000h	; 1013  .............
 
 ; ======================================================================
 ; CODIGO 0x1020..0x1048  (40 bytes)
 ; ======================================================================
 
 
+orden_fin:		; Orden 0x00: fin del texto (0xCA10 = 0)
 	xor a			;1020
-	ld (0ca10h),a		;1021
+	ld (0ca10h),a		;1021   ; 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
 	ret			;1024
-	ld a,(0c0ach)		;1025
+orden_linea:		; Orden 0x01 (y 0x1E): salto de linea; al pasar de la ultima, sube el texto (0x1091)
+	ld a,(0c0ach)		;1025   ; 0xC0AC: linea fija
 	or a			;1028
 	jr nz,L_103D		;1029
-	ld a,(0c0a8h)		;102b
+	ld a,(0c0a8h)		;102b   ; 0xC0A8: lineas de la ventana
 	ld b,a			;102e
 L_102F:
-	ld a,(0c0a4h)		;102f
+	ld a,(0c0a4h)		;102f   ; la linea siguiente
 	inc a			;1032
 	cp b			;1033
-	jr nc,L_1041		;1034
-	ld (0c0a4h),a		;1036
-	call L_1049		;1039
+	jr nc,L_1041		;1034   ; ya era la ultima: desplazar
+	ld (0c0a4h),a		;1036   ; 0xC0A4 texto_cursor = A (donde va la letra siguiente (x, y en puntos))
+	call y_de_linea		;1039   ; la y de la linea
 	ret			;103c
 L_103D:
 	ld b,a			;103d
 	inc b			;103e
 	jr L_102F		;103f
 L_1041:
-	call L_1091		;1041
-	call L_1049		;1044
+	call sube_texto		;1041
+	call y_de_linea		;1044
 	ret			;1047
 
 ; ----------------------------------------------------------------------
@@ -2360,70 +2383,67 @@ DATA_1048:
 	defb 0c9h	; 1048
 
 ; ======================================================================
-; CODIGO 0x1049..0x105a  (17 bytes)
+; CODIGO 0x1049..0x1174  (299 bytes)
 ; ======================================================================
 
 
-L_1049:
-	ld a,(0c0a7h)		;1049
+y_de_linea:		; 0xC0A5 = 0xC0A7 (arriba de la ventana) + 0xC0AB
+	ld a,(0c0a7h)		;1049   ; A = 0xC0A7 ventana_xy+1 (la esquina de la ventana de texto (x, y))
 	ld b,a			;104c
-	ld a,(0c0abh)		;104d
+	ld a,(0c0abh)		;104d   ; A = 0xC0AB ventana_desp+1 (columna y linea de la ventana en uso)
 	add a,b			;1050
-	ld (0c0a5h),a		;1051
+	ld (0c0a5h),a		;1051   ; 0xC0A5 texto_cursor+1 = A (donde va la letra siguiente (x, y en puntos))
 	ret			;1054
+orden_espera:		; Orden 0x07: 0xC0B2 = cuadros entre letras
 	ld a,(hl)			;1055
-	ld (0c0b2h),a		;1056
+	ld (0c0b2h),a		;1056   ; 0xC0B2 texto_pausa = A (cuadros entre letras)
 	ret			;1059
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x105a..0x1060  (6 bytes)
-DATA_105A:
-	defb 07eh,032h,0c8h,0c0h,0c9h,0c9h	; 105a
-
-; ======================================================================
-; CODIGO 0x1060..0x1137  (215 bytes)
-; ======================================================================
-
-
-	call L_10DF		;1060
-	call L_10FD		;1063
-	call L_107E		;1066
-	call L_106D		;1069
+orden_borra_ventana:		; Orden 0x20: borra la ventana y vuelve al principio
+	ld a,(hl)			;105a
+	ld (0c0c8h),a		;105b
+	ret			;105e
+orden_nada_2:		; Orden 0x05, 0x08, 0x10, 0x23, 0x24: nada (ret)
+	ret			;105f
+orden_borra:		; Orden 0x09: borra la ventana (rectangulo con el color de fondo) y el cursor arriba a la izquierda
+	call esquina_ventana		;1060
+	call otra_esquina		;1063
+	call borra_rect		;1066
+	call cursor_al_principio		;1069
 	ret			;106c
-L_106D:
-	ld a,(0c0abh)		;106d
+cursor_al_principio:		; 0xC0A4 = (0xC0AA, 0xC0A7 + 0xC0AB)
+	ld a,(0c0abh)		;106d   ; A = 0xC0AB ventana_desp+1 (columna y linea de la ventana en uso)
 	ld h,a			;1070
-	ld a,(0c0a7h)		;1071
+	ld a,(0c0a7h)		;1071   ; A = 0xC0A7 ventana_xy+1 (la esquina de la ventana de texto (x, y))
 	add a,h			;1074
 	ld h,a			;1075
-	ld a,(0c0aah)		;1076
+	ld a,(0c0aah)		;1076   ; A = 0xC0AA ventana_desp (columna y linea de la ventana en uso)
 	ld l,a			;1079
-	ld (0c0a4h),hl		;107a
+	ld (0c0a4h),hl		;107a   ; 0xC0A4 texto_cursor = HL (donde va la letra siguiente (x, y en puntos))
 	ret			;107d
-L_107E:
+borra_rect:		; Rectangulo de (H, L) a (D, E) con el color 0xC0B5 en la pagina 0xC0B7 (LMMV)
 	ld a,d			;107e
 	sub h			;107f
 	ld b,a			;1080
 	ld a,e			;1081
 	sub l			;1082
 	ld c,a			;1083
-	ld a,(0c0b7h)		;1084
+	ld a,(0c0b7h)		;1084   ; A = 0xC0B7 texto_pagina (la pagina de la VRAM donde se escribe)
 	and 001h		;1087
 	ld d,a			;1089
-	ld a,(0c0b5h)		;108a
+	ld a,(0c0b5h)		;108a   ; A = 0xC0B5 texto_fondo (color (y operacion) del fondo de la ventana)
 	call rect_logico		;108d
 	ret			;1090
-L_1091:
-	call L_10DF		;1091
-	call L_10FD		;1094
+sube_texto:		; Sube el texto una linea (LMMM) y borra la de abajo
+	call esquina_ventana		;1091
+	call otra_esquina		;1094
 	call L_109B		;1097
 	ret			;109a
 L_109B:
 	push hl			;109b
 	push de			;109c
-	ld a,(0c0ceh)		;109d
+	ld a,(0c0ceh)		;109d   ; A = 0xC0CE texto_separa (puntos de mas entre letras)
 	ld c,a			;10a0
-	ld a,e			;10a1
+	ld a,e			;10a1   ; alto que se mueve: todo menos una linea
 	sub l			;10a2
 	sub 008h		;10a3
 	sub c			;10a5
@@ -2433,12 +2453,12 @@ L_109B:
 	add a,008h		;10a9
 	ld b,a			;10ab
 	push hl			;10ac
-	ld a,(0c0ceh)		;10ad
+	ld a,(0c0ceh)		;10ad   ; A = 0xC0CE texto_separa (puntos de mas entre letras)
 	add a,l			;10b0
 	add a,008h		;10b1
 	ld l,a			;10b3
 	push hl			;10b4
-	ld a,(0c0b7h)		;10b5
+	ld a,(0c0b7h)		;10b5   ; la pagina, en los dos nibbles (fuente y destino)
 	and 003h		;10b8
 	rrca			;10ba
 	rrca			;10bb
@@ -2449,7 +2469,7 @@ L_109B:
 	and 0f0h		;10c0
 	pop hl			;10c2
 	pop de			;10c3
-	call copia_lmmm		;10c4
+	call copia_lmmm		;10c4   ; copia una linea mas arriba
 	pop de			;10c7
 	pop hl			;10c8
 	ld a,e			;10c9
@@ -2459,21 +2479,21 @@ L_109B:
 	sub h			;10ce
 	add a,008h		;10cf
 	ld b,a			;10d1
-	ld c,008h		;10d2
-	ld a,(0c0b7h)		;10d4
+	ld c,008h		;10d2   ; y la ultima linea (8 puntos)...
+	ld a,(0c0b7h)		;10d4   ; A = 0xC0B7 texto_pagina (la pagina de la VRAM donde se escribe)
 	ld d,a			;10d7
-	ld a,(0c0b5h)		;10d8
-	call rect_logico		;10db
+	ld a,(0c0b5h)		;10d8   ; A = 0xC0B5 texto_fondo (color (y operacion) del fondo de la ventana)
+	call rect_logico		;10db   ; ...con el fondo
 	ret			;10de
-L_10DF:
+esquina_ventana:		; HL = la esquina de la ventana (0xC0A6) + columnas (0xC0AA * (8 + 0xC0CE))
 	push bc			;10df
-	ld hl,(0c0a6h)		;10e0
-	ld de,(0c0aah)		;10e3
+	ld hl,(0c0a6h)		;10e0   ; HL = 0xC0A6 ventana_xy (la esquina de la ventana de texto (x, y))
+	ld de,(0c0aah)		;10e3   ; DE = 0xC0AA ventana_desp (columna y linea de la ventana en uso)
 	ld a,e			;10e7
 	or a			;10e8
 	jr z,L_10F6		;10e9
 	ld b,a			;10eb
-	ld a,(0c0ceh)		;10ec
+	ld a,(0c0ceh)		;10ec   ; A = 0xC0CE texto_separa (puntos de mas entre letras)
 	add a,008h		;10ef
 	ld c,a			;10f1
 	xor a			;10f2
@@ -2488,34 +2508,34 @@ L_10F6:
 	ld h,a			;10fa
 	pop bc			;10fb
 	ret			;10fc
-L_10FD:
+otra_esquina:		; DE = la esquina de abajo a la derecha de la ventana
 	push bc			;10fd
-	ld a,(0c0ach)		;10fe
+	ld a,(0c0ach)		;10fe   ; A = 0xC0AC linea_fija (si no es 0, las lineas no avanzan de una en una)
 	or a			;1101
 	jr nz,L_1108		;1102
-	ld a,(0c0a8h)		;1104
+	ld a,(0c0a8h)		;1104   ; A = 0xC0A8 ventana_lineas (lineas de la ventana de texto)
 	dec a			;1107
 L_1108:
-	call L_1120		;1108
-	ld a,(0c0adh)		;110b
+	call ancho_en_puntos		;1108
+	ld a,(0c0adh)		;110b   ; A = 0xC0AD ventana_alto (alto fijo de la ventana (0: el de 0xC0A9))
 	or a			;110e
 	jr z,L_1118		;110f
 	ld d,a			;1111
-	ld a,(0c0a7h)		;1112
+	ld a,(0c0a7h)		;1112   ; A = 0xC0A7 ventana_xy+1 (la esquina de la ventana de texto (x, y))
 	add a,d			;1115
 	jr L_111B		;1116
 L_1118:
-	ld a,(0c0a9h)		;1118
+	ld a,(0c0a9h)		;1118   ; A = 0xC0A9 ventana_abajo (la y de abajo de la ventana)
 L_111B:
 	add a,004h		;111b
 	ld d,a			;111d
 	pop bc			;111e
 	ret			;111f
-L_1120:
+ancho_en_puntos:		; A = A * (8 + 0xC0CE) + 8 + 0xC0A6
 	or a			;1120
 	jr z,L_112E		;1121
 	ld b,a			;1123
-	ld a,(0c0ceh)		;1124
+	ld a,(0c0ceh)		;1124   ; A = 0xC0CE texto_separa (puntos de mas entre letras)
 	add a,008h		;1127
 	ld c,a			;1129
 	xor a			;112a
@@ -2525,183 +2545,178 @@ L_112B:
 L_112E:
 	add a,008h		;112e
 	ld e,a			;1130
-	ld a,(0c0a6h)		;1131
+	ld a,(0c0a6h)		;1131   ; A = 0xC0A6 ventana_xy (la esquina de la ventana de texto (x, y))
 	add a,e			;1134
 	ld e,a			;1135
 	ret			;1136
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x1137..0x113d  (6 bytes)
-DATA_1137:
-	defb 07eh,032h,04eh,0c9h,0c9h,0c9h	; 1137
-
-; ======================================================================
-; CODIGO 0x113d..0x1149  (12 bytes)
-; ======================================================================
-
-
-L_113D:
+orden_0a:		; Orden 0x0A
+	ld a,(hl)			;1137
+	ld (0c94eh),a		;1138
+	ret			;113b
+orden_0b:		; Orden 0x0B
+	ret			;113c
+ventana_sin_desplazar:		; 0xC0AA-0xC0AD = 0
 	ld de,00000h		;113d
-	ld (0c0aah),de		;1140
-	ld (0c0ach),de		;1144
+	ld (0c0aah),de		;1140   ; 0xC0AA ventana_desp = DE (columna y linea de la ventana en uso)
+	ld (0c0ach),de		;1144   ; 0xC0AC linea_fija = DE (si no es 0, las lineas no avanzan de una en una)
 	ret			;1148
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x1149..0x1151  (8 bytes)
-DATA_1149:
-	defb 03eh,002h,018h,006h,03eh,001h,018h,002h	; 1149  >...>...
-
-; ======================================================================
-; CODIGO 0x1151..0x1173  (34 bytes)
-; ======================================================================
-
-
-L_1151:
+orden_0d:		; Orden 0x0D
+	ld a,002h		;1149
+	jr L_1153		;114b
+orden_0e:		; Orden 0x0E
+	ld a,001h		;114d
+	jr L_1153		;114f
+orden_0f:		; Orden 0x0F: 0xC0B1 = 0 (letra a letra)
 	ld a,000h		;1151
-	ld (0c0b1h),a		;1153
+L_1153:
+	ld (0c0b1h),a		;1153   ; 0xC0B1 texto_modo = A (0 letra a letra; 1 y 2 todo seguido)
 	ret			;1156
-	ld a,(0c91dh)		;1157
+orden_pausa:		; Orden 0x02: espera los cuadros del byte siguiente (0xC0B4) y sigue
+	ld a,(0c91dh)		;1157   ; A = 0xC91D repite_orden (1: la orden de texto se repite el cuadro siguiente)
 	dec a			;115a
 	jr z,L_1169		;115b
 	ld a,(hl)			;115d
-	ld (0c0b4h),a		;115e
+	ld (0c0b4h),a		;115e   ; 0xC0B4 texto_espera = A (cuadros que quedan hasta la letra siguiente)
 	or a			;1161
 	ret z			;1162
 	ld a,001h		;1163
-	ld (0c91dh),a		;1165
+	ld (0c91dh),a		;1165   ; 0xC91D repite_orden = A (1: la orden de texto se repite el cuadro siguiente)
 	ret			;1168
 L_1169:
-	ld hl,0c0b4h		;1169
+	ld hl,0c0b4h		;1169   ; HL apunta a 0xC0B4 texto_espera (cuadros que quedan hasta la letra siguiente)
 	dec (hl)			;116c
 	ret nz			;116d
 	xor a			;116e
-	ld (0c91dh),a		;116f
+	ld (0c91dh),a		;116f   ; 0xC91D repite_orden = A (1: la orden de texto se repite el cuadro siguiente)
 	ret			;1172
+orden_03:		; Orden 0x03
+	ret			;1173
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x1173..0x1176  (3 bytes)
-DATA_1173:
-	defb 0c9h,0c9h,0c9h	; 1173
+; DATOS sin identificar  0x1174..0x1176  (2 bytes)
+DATA_1174:
+	defb 0c9h,0c9h	; 1174
 
 ; ======================================================================
-; CODIGO 0x1176..0x1313  (413 bytes)
+; CODIGO 0x1176..0x1352  (476 bytes)
 ; ======================================================================
 
 
-L_1176:
-	ld hl,0c0b4h		;1176
+texto_letra:		; Estado 1: cuando acaba la espera (0xC0B4), escribe la letra siguiente (o todas, segun 0xC0B1)
+	ld hl,0c0b4h		;1176   ; HL apunta a 0xC0B4 texto_espera (cuadros que quedan hasta la letra siguiente)
 	ld a,(hl)			;1179
 	or a			;117a
 	jr z,L_117F		;117b
 	dec (hl)			;117d
 	ret nz			;117e
 L_117F:
-	ld hl,(0c0a2h)		;117f
+	ld hl,(0c0a2h)		;117f   ; la siguiente
 	ld a,(hl)			;1182
-	cp 0ffh		;1183
-	jp z,L_0F5F		;1185
-	ld a,(0c0b1h)		;1188
+	cp 0ffh		;1183   ; 0xFF: una orden
+	jp z,texto_sigue		;1185
+	ld a,(0c0b1h)		;1188   ; 0xC0B1: 0 letra a letra, 1 o 2 todo seguido
 	or a			;118b
 	jr z,L_1196		;118c
 	dec a			;118e
-	jr z,L_11C4		;118f
+	jr z,texto_seguido		;118f
 	dec a			;1191
-	jp z,L_11C4		;1192
+	jp z,texto_seguido		;1192
 	ret			;1195
 L_1196:
-	ld hl,(0c0a2h)		;1196
+	ld hl,(0c0a2h)		;1196   ; la letra
 	ld a,(hl)			;1199
-	ld (0c0aeh),a		;119a
+	ld (0c0aeh),a		;119a   ; 0xC0AE letra = A (la letra que se pone)
 	inc hl			;119d
-	ld (0c0a2h),hl		;119e
-	call L_12B0		;11a1
-	call L_1240		;11a4
+	ld (0c0a2h),hl		;119e   ; 0xC0A2 texto_ptr = HL (por donde va el texto que se escribe)
+	call L_12B0		;11a1   ; la busca en la fuente
+	call pon_letra_texto		;11a4   ; la pone
 	call L_1318		;11a7
 	call L_135C		;11aa
-	ld hl,(0c0a2h)		;11ad
+	ld hl,(0c0a2h)		;11ad   ; HL = 0xC0A2 texto_ptr (por donde va el texto que se escribe)
 	ld a,(hl)			;11b0
-	cp 0fch		;11b1
+	cp 0fch		;11b1   ; 0xFC y 0xFD (marcas de sonido) y 0xE4 no esperan
 	jr z,L_1196		;11b3
 	cp 0fdh		;11b5
 	jr z,L_1196		;11b7
 	cp 0e4h		;11b9
 	jr z,L_1196		;11bb
-	ld a,(0c0b2h)		;11bd
-	ld (0c0b4h),a		;11c0
+	ld a,(0c0b2h)		;11bd   ; la espera hasta la siguiente
+	ld (0c0b4h),a		;11c0   ; 0xC0B4 texto_espera = A (cuadros que quedan hasta la letra siguiente)
 	ret			;11c3
-L_11C4:
-	ld hl,(0c0a2h)		;11c4
+texto_seguido:		; Todas las letras hasta la orden siguiente, sin esperar
+	ld hl,(0c0a2h)		;11c4   ; HL = 0xC0A2 texto_ptr (por donde va el texto que se escribe)
 	ld a,(hl)			;11c7
-	ld (0c0aeh),a		;11c8
+	ld (0c0aeh),a		;11c8   ; 0xC0AE letra = A (la letra que se pone)
 	inc hl			;11cb
-	ld (0c0a2h),hl		;11cc
+	ld (0c0a2h),hl		;11cc   ; 0xC0A2 texto_ptr = HL (por donde va el texto que se escribe)
 	call L_12B0		;11cf
-	call L_1240		;11d2
-	ld hl,(0c0a2h)		;11d5
+	call pon_letra_texto		;11d2
+	ld hl,(0c0a2h)		;11d5   ; HL = 0xC0A2 texto_ptr (por donde va el texto que se escribe)
 	ld a,(hl)			;11d8
 	cp 0ffh		;11d9
-	jr nz,L_11C4		;11db
+	jr nz,texto_seguido		;11db
 	ret			;11dd
-	ld a,(0c91dh)		;11de
+orden_04:		; Orden 0x04: escribe el texto de 0xDD11 (el nombre del jugador) dentro del texto
+	ld a,(0c91dh)		;11de   ; A = 0xC91D repite_orden (1: la orden de texto se repite el cuadro siguiente)
 	dec a			;11e1
 	jr z,L_11EF		;11e2
-	ld hl,0dd11h		;11e4
-	ld (0c98ah),hl		;11e7
+	ld hl,0dd11h		;11e4   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
+	ld (0c98ah),hl		;11e7   ; 0xC98A nombre_ptr = HL (por donde va el nombre (orden 0x04))
 	ld a,001h		;11ea
-	ld (0c91dh),a		;11ec
+	ld (0c91dh),a		;11ec   ; 0xC91D repite_orden = A (1: la orden de texto se repite el cuadro siguiente)
 L_11EF:
-	ld hl,0c0b4h		;11ef
+	ld hl,0c0b4h		;11ef   ; HL apunta a 0xC0B4 texto_espera (cuadros que quedan hasta la letra siguiente)
 	ld a,(hl)			;11f2
 	or a			;11f3
 	jr z,L_11F8		;11f4
 	dec (hl)			;11f6
 	ret nz			;11f7
 L_11F8:
-	ld hl,(0c0a2h)		;11f8
+	ld hl,(0c0a2h)		;11f8   ; HL = 0xC0A2 texto_ptr (por donde va el texto que se escribe)
 	push hl			;11fb
-	ld hl,(0c98ah)		;11fc
-	ld (0c0a2h),hl		;11ff
-	call L_1210		;1202
-	ld hl,(0c0a2h)		;1205
-	ld (0c98ah),hl		;1208
+	ld hl,(0c98ah)		;11fc   ; HL = 0xC98A nombre_ptr (por donde va el nombre (orden 0x04))
+	ld (0c0a2h),hl		;11ff   ; 0xC0A2 texto_ptr = HL (por donde va el texto que se escribe)
+	call letra_nombre		;1202
+	ld hl,(0c0a2h)		;1205   ; HL = 0xC0A2 texto_ptr (por donde va el texto que se escribe)
+	ld (0c98ah),hl		;1208   ; 0xC98A nombre_ptr = HL (por donde va el nombre (orden 0x04))
 	pop hl			;120b
-	ld (0c0a2h),hl		;120c
+	ld (0c0a2h),hl		;120c   ; 0xC0A2 texto_ptr = HL (por donde va el texto que se escribe)
 	ret			;120f
-L_1210:
+letra_nombre:		; Una letra del nombre (o fin con 0xFF)
 	ld a,(hl)			;1210
 	cp 0ffh		;1211
 	jr z,L_123B		;1213
-	ld (0c0aeh),a		;1215
+	ld (0c0aeh),a		;1215   ; 0xC0AE letra = A (la letra que se pone)
 	inc hl			;1218
-	ld (0c0a2h),hl		;1219
+	ld (0c0a2h),hl		;1219   ; 0xC0A2 texto_ptr = HL (por donde va el texto que se escribe)
 	call L_12B0		;121c
-	call L_1240		;121f
+	call pon_letra_texto		;121f
 	call L_1318		;1222
 	call L_135C		;1225
-	ld hl,(0c0a2h)		;1228
+	ld hl,(0c0a2h)		;1228   ; HL = 0xC0A2 texto_ptr (por donde va el texto que se escribe)
 	ld a,(hl)			;122b
 	cp 0fch		;122c
-	jr z,L_1210		;122e
+	jr z,letra_nombre		;122e
 	cp 0fdh		;1230
-	jr z,L_1210		;1232
-	ld a,(0c0b2h)		;1234
-	ld (0c0b4h),a		;1237
+	jr z,letra_nombre		;1232
+	ld a,(0c0b2h)		;1234   ; A = 0xC0B2 texto_pausa (cuadros entre letras)
+	ld (0c0b4h),a		;1237   ; 0xC0B4 texto_espera = A (cuadros que quedan hasta la letra siguiente)
 	ret			;123a
 L_123B:
 	xor a			;123b
-	ld (0c91dh),a		;123c
+	ld (0c91dh),a		;123c   ; 0xC91D repite_orden = A (1: la orden de texto se repite el cuadro siguiente)
 	ret			;123f
-L_1240:
+pon_letra_texto:		; Pone la letra 0xC0AE en el cursor
 	xor a			;1240
 	ld (0c0b8h),a		;1241
-	ld hl,(0c0a2h)		;1244
+	ld hl,(0c0a2h)		;1244   ; HL = 0xC0A2 texto_ptr (por donde va el texto que se escribe)
 	ld a,(hl)			;1247
 	call L_1296		;1248
 	jr nz,L_1258		;124b
 	call L_12A2		;124d
-	ld a,(0c0a5h)		;1250
+	ld a,(0c0a5h)		;1250   ; A = 0xC0A5 texto_cursor+1 (donde va la letra siguiente (x, y en puntos))
 	add a,c			;1253
-	ld (0c0a5h),a		;1254
+	ld (0c0a5h),a		;1254   ; 0xC0A5 texto_cursor+1 = A (donde va la letra siguiente (x, y en puntos))
 	ret			;1257
 L_1258:
 	inc hl			;1258
@@ -2723,22 +2738,22 @@ L_1258:
 L_1274:
 	call L_12A2		;1274
 	call L_127E		;1277
-	ld (0c0a5h),a		;127a
+	ld (0c0a5h),a		;127a   ; 0xC0A5 texto_cursor+1 = A (donde va la letra siguiente (x, y en puntos))
 	ret			;127d
 L_127E:
-	ld a,(0c0adh)		;127e
+	ld a,(0c0adh)		;127e   ; A = 0xC0AD ventana_alto (alto fijo de la ventana (0: el de 0xC0A9))
 	or a			;1281
 	jr z,L_128C		;1282
 	ld b,a			;1284
-	ld a,(0c0a7h)		;1285
+	ld a,(0c0a7h)		;1285   ; A = 0xC0A7 ventana_xy+1 (la esquina de la ventana de texto (x, y))
 	add a,b			;1288
 	ld b,a			;1289
 	jr L_1290		;128a
 L_128C:
-	ld a,(0c0a9h)		;128c
+	ld a,(0c0a9h)		;128c   ; A = 0xC0A9 ventana_abajo (la y de abajo de la ventana)
 	ld b,a			;128f
 L_1290:
-	ld a,(0c0a5h)		;1290
+	ld a,(0c0a5h)		;1290   ; A = 0xC0A5 texto_cursor+1 (donde va la letra siguiente (x, y en puntos))
 	add a,c			;1293
 	cp b			;1294
 	ret			;1295
@@ -2753,7 +2768,7 @@ L_1296:
 	ret			;12a1
 L_12A2:
 	ld c,004h		;12a2
-	ld a,(0c0aeh)		;12a4
+	ld a,(0c0aeh)		;12a4   ; A = 0xC0AE letra (la letra que se pone)
 	cp 0fch		;12a7
 	ret z			;12a9
 	cp 0fdh		;12aa
@@ -2765,12 +2780,12 @@ L_12B0:
 	call L_12D1		;12b3
 	ld hl,0f8e8h		;12b6
 	ld bc,00408h		;12b9
-	ld a,(0c0aeh)		;12bc
+	ld a,(0c0aeh)		;12bc   ; A = 0xC0AE letra (la letra que se pone)
 	call L_1296		;12bf
 	jr z,L_12C6		;12c2
 	ld b,008h		;12c4
 L_12C6:
-	ld a,(0c0b7h)		;12c6
+	ld a,(0c0b7h)		;12c6   ; A = 0xC0B7 texto_pagina (la pagina de la VRAM donde se escribe)
 	rlca			;12c9
 	rlca			;12ca
 	rlca			;12cb
@@ -2780,11 +2795,11 @@ L_12C6:
 L_12D1:
 	push bc			;12d1
 	ld c,000h		;12d2
-	ld a,(0c0a4h)		;12d4
+	ld a,(0c0a4h)		;12d4   ; A = 0xC0A4 texto_cursor (donde va la letra siguiente (x, y en puntos))
 	or a			;12d7
 	jr z,L_12E4		;12d8
 	ld b,a			;12da
-	ld a,(0c0ceh)		;12db
+	ld a,(0c0ceh)		;12db   ; A = 0xC0CE texto_separa (puntos de mas entre letras)
 	ld c,a			;12de
 	xor a			;12df
 L_12E0:
@@ -2792,13 +2807,13 @@ L_12E0:
 	djnz L_12E0		;12e1
 	ld c,a			;12e3
 L_12E4:
-	ld de,(0c0a4h)		;12e4
+	ld de,(0c0a4h)		;12e4   ; DE = 0xC0A4 texto_cursor (donde va la letra siguiente (x, y en puntos))
 	ld a,e			;12e8
 	add a,a			;12e9
 	add a,a			;12ea
 	add a,a			;12eb
 	ld e,a			;12ec
-	ld a,(0c0a6h)		;12ed
+	ld a,(0c0a6h)		;12ed   ; A = 0xC0A6 ventana_xy (la esquina de la ventana de texto (x, y))
 	add a,e			;12f0
 	add a,c			;12f1
 	ld e,a			;12f2
@@ -2807,10 +2822,10 @@ L_12E4:
 L_12F5:
 	ld de,0f8e8h		;12f5
 	ld b,000h		;12f8
-	ld a,(0c0b5h)		;12fa
+	ld a,(0c0b5h)		;12fa   ; A = 0xC0B5 texto_fondo (color (y operacion) del fondo de la ventana)
 	ld c,a			;12fd
 	call L_130E		;12fe
-	ld a,(0c0aeh)		;1301
+	ld a,(0c0aeh)		;1301   ; A = 0xC0AE letra (la letra que se pone)
 	cp 0e4h		;1304
 	jr nz,L_130A		;1306
 	ld a,0feh		;1308
@@ -2821,17 +2836,8 @@ L_130E:
 	ld a,(0c0c8h)		;130e
 	ld h,a			;1311
 	ret			;1312
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x1313..0x1314  (1 bytes)
-DATA_1313:
-	defb 07eh	; 1313
-
-; ======================================================================
-; CODIGO 0x1314..0x1352  (62 bytes)
-; ======================================================================
-
-
+L_1313:
+	ld a,(hl)			;1313
 L_1314:
 	ld (0c0c5h),a		;1314
 	ret			;1317
@@ -2841,7 +2847,7 @@ L_1318:
 	ret z			;131c
 	ld hl,0c0c6h		;131d
 	inc (hl)			;1320
-	ld a,(0c0aeh)		;1321
+	ld a,(0c0aeh)		;1321   ; A = 0xC0AE letra (la letra que se pone)
 	cp 0e2h		;1324
 	ret nc			;1326
 	ld a,(hl)			;1327
@@ -2886,7 +2892,7 @@ L_135C:
 	ld a,(0c94eh)		;135c
 	or a			;135f
 	ret z			;1360
-	ld a,(0c0aeh)		;1361
+	ld a,(0c0aeh)		;1361   ; A = 0xC0AE letra (la letra que se pone)
 	cp 0e2h		;1364
 	ld b,000h		;1366
 	jr nc,L_1372		;1368
@@ -3038,7 +3044,7 @@ L_1453:
 	push hl			;1455
 	call L_146C		;1456
 	ld a,b			;1459
-	ld (0faf6h),a		;145a
+	ld (0faf6h),a		;145a   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld a,c			;145d
 	exx			;145e
 	ld c,a			;145f
@@ -3289,7 +3295,7 @@ DATA_1591:
 
 L_160B:
 	ld a,003h		;160b
-	ld (0faf6h),a		;160d
+	ld (0faf6h),a		;160d   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld hl,0165bh		;1610
 	ld de,0fa80h		;1613
 	ld bc,00580h		;1616
@@ -3307,7 +3313,7 @@ L_1625:
 	ret			;1630
 L_1631:
 	ld a,003h		;1631
-	ld (0faf6h),a		;1633
+	ld (0faf6h),a		;1633   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld bc,0b02fh		;1636
 	ld de,080d0h		;1639
 	ld hl,0165bh		;163c

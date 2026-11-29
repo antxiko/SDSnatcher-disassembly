@@ -1,1 +1,8 @@
 # notas de partidas
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+C 0xD0FD HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
+C 0xD19D HL apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+C 0xD2D3 DE apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
+C 0xD3E0 DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+C 0xD3EF DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+# --- fin de variables.py ---

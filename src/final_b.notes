@@ -1,1 +1,8 @@
 # notas de final_b
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+C 0x2024 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
+C 0x20EF 0xC800 estado = A (estado del titulo)
+C 0x20F2 0xC801 subestado = A (subestado del titulo)
+C 0x20F5 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
+C 0x210F A = 0xC800 estado (estado del titulo)
+# --- fin de variables.py ---

@@ -1,0 +1,65 @@
+# Variables de RAM con nombre: lo que hace cada una, medido en el codigo que la usa (tools/variables.py).
+# direccion  bytes  nombre  que es
+
+[todos]
+0xDD00 1 slot_cartucho  slot del cartucho de sonido (busca_cartucho; 0xFF si no hay)
+0xDD01 1 modo_cartucho  el ultimo valor puesto en el registro de modo 0xBFFE
+0xDD02 1 slot_pagina1  el slot puesto en la pagina 1
+0xDD03 1 slot_pagina2  el slot puesto en la pagina 2
+0xDD04 1 banco_4000  el banco del cartucho en 0x4000
+0xDD05 1 banco_6000  el banco del cartucho en 0x6000
+0xDD06 1 banco_8000  el banco del cartucho en 0x8000
+0xDD07 1 banco_a000  el banco del cartucho en 0xA000
+0xDD11 8 nombre_jugador  el nombre del jugador (orden de texto 0x04), acabado en 0xFF
+0xDD1F 2 salto_dos  lo que el MSX-DOS tenia en 0x0039 (el destino de su interrupcion)
+0xFAF6 1 vram_banco  bit 16 de la direccion de la VRAM para las rutinas de copia
+0xD680 2 tmp_d680  trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido
+0xD682 1 sectores_trozo  sectores del trozo que se lee (lee_al_cartucho)
+0xD700 1 bufer_sector  el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A)
+
+[titulo]
+0xC014 1 cuadros_b  contador de cuadros (sube en cada interrupcion)
+0xC016 2 cuenta_hl  cuenta de cuadros que baja (espera_hl)
+0xC019 1 en_sonido  1 mientras sonido_cuadro esta dentro
+0xC01A 1 recien_pulsado  lo que se acaba de pulsar (lee_mandos)
+0xC01B 1 pulsado  lo pulsado en este cuadro (lee_mandos)
+0xC02B 1 pagina_linea  la pagina (y alto de Y) de las LINE
+0xC031 2 sector_leyendo  el sector siguiente (lee_al_cartucho)
+0xC033 1 sectores_quedan  los sectores que quedan (lee_al_cartucho)
+0xC034 2 destino_virtual  la direccion virtual en el cartucho (lee_al_cartucho)
+0xC037 1 pidiendo_sonido  1 mientras pide_sonido habla con el controlador
+0xC03C 1 cuadro  sube en cada interrupcion (espera_cuadro)
+0xC042 1 cuenta_n  cuenta de cuadros que baja (espera_n)
+0xC0A2 2 texto_ptr  por donde va el texto que se escribe
+0xC0A4 2 texto_cursor  donde va la letra siguiente (x, y en puntos)
+0xC0A6 2 ventana_xy  la esquina de la ventana de texto (x, y)
+0xC0A8 1 ventana_lineas  lineas de la ventana de texto
+0xC0A9 1 ventana_abajo  la y de abajo de la ventana
+0xC0AA 2 ventana_desp  columna y linea de la ventana en uso
+0xC0AC 1 linea_fija  si no es 0, las lineas no avanzan de una en una
+0xC0AD 1 ventana_alto  alto fijo de la ventana (0: el de 0xC0A9)
+0xC0AE 1 letra  la letra que se pone
+0xC0AF 1 orden_texto  la orden de texto que se ejecuta
+0xC0B1 1 texto_modo  0 letra a letra; 1 y 2 todo seguido
+0xC0B2 1 texto_pausa  cuadros entre letras
+0xC0B4 1 texto_espera  cuadros que quedan hasta la letra siguiente
+0xC0B5 1 texto_fondo  color (y operacion) del fondo de la ventana
+0xC0B7 1 texto_pagina  la pagina de la VRAM donde se escribe
+0xC0CE 1 texto_separa  puntos de mas entre letras
+0xC0D3 2 orden_inicio  donde empezo la orden de texto (para repetirla)
+0xC0D5 2 cuadros_contados  cuadros desde pon_cuenta_a_cero
+0xC219 1 fundido  0 sin fundido, 1 oscurecer, 2 aclarar
+0xC343 32 copia_paleta  copia de la paleta (16 colores x 2 bytes) que usan los fundidos
+0xC800 1 estado  estado del titulo
+0xC801 1 subestado  subestado del titulo
+0xC802 1 hoja_bloques  que hoja de bloques de 8 x 8 (tabla 0x0BB9)
+0xC804 1 paso_estado  contador del estado
+0xC901 2 fundido_paso  cuadros por paso (12) y paso del fundido de paleta_tope
+0xC90F 1 fundido_cuadros  cuadros por paso del fundido
+0xC91A 1 fundido_color_n  el color del fundido de un color
+0xC91B 2 fundido_color_v  el valor de ese color
+0xC91D 1 repite_orden  1: la orden de texto se repite el cuadro siguiente
+0xC93D 1 cuadros_c  contador de cuadros del titulo
+0xC98A 2 nombre_ptr  por donde va el nombre (orden 0x04)
+0xCA10 1 texto_estado  0 sin texto, 1 escribiendo, 2 orden
+0xCC88 1 banco_leyendo  el banco del cartucho donde se lee (lee_al_cartucho)

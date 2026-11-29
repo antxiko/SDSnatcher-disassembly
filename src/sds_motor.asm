@@ -327,13 +327,13 @@ L_046A:
 	ret nz			;0473
 	ld a,001h		;0474
 	ld (0c019h),a		;0476
-	ld hl,(0dd02h)		;0479
+	ld hl,(0dd02h)		;0479   ; HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
 	push hl			;047c
-	ld a,(0dd01h)		;047d
+	ld a,(0dd01h)		;047d   ; A = 0xDD01 modo_cartucho (el ultimo valor puesto en el registro de modo 0xBFFE)
 	push af			;0480
-	ld hl,(0dd04h)		;0481
+	ld hl,(0dd04h)		;0481   ; HL = 0xDD04 banco_4000 (el banco del cartucho en 0x4000)
 	push hl			;0484
-	ld hl,(0dd06h)		;0485
+	ld hl,(0dd06h)		;0485   ; HL = 0xDD06 banco_8000 (el banco del cartucho en 0x8000)
 	push hl			;0488
 	call L_04D7		;0489
 	call L_04EA		;048c
@@ -377,9 +377,9 @@ L_046A:
 	ld (0c019h),a		;04d3
 	ret			;04d6
 L_04D7:
-	ld a,(0dd00h)		;04d7
+	ld a,(0dd00h)		;04d7   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 	call L_04E5		;04da
-	ld a,(0dd00h)		;04dd
+	ld a,(0dd00h)		;04dd   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 L_04E0:
 	ld h,080h		;04e0
 	jp 00024h		;04e2   ; BIOS ENASLT - Switches to specified slot and page definitively
@@ -558,13 +558,13 @@ L_05D8:
 	ld a,0c9h		;05d9
 	ld (00038h),a		;05db
 	ld (0c040h),hl		;05de
-	ld hl,(0dd02h)		;05e1
+	ld hl,(0dd02h)		;05e1   ; HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
 	push hl			;05e4
-	ld a,(0dd01h)		;05e5
+	ld a,(0dd01h)		;05e5   ; A = 0xDD01 modo_cartucho (el ultimo valor puesto en el registro de modo 0xBFFE)
 	push af			;05e8
-	ld hl,(0dd04h)		;05e9
+	ld hl,(0dd04h)		;05e9   ; HL = 0xDD04 banco_4000 (el banco del cartucho en 0x4000)
 	push hl			;05ec
-	ld hl,(0dd06h)		;05ed
+	ld hl,(0dd06h)		;05ed   ; HL = 0xDD06 banco_8000 (el banco del cartucho en 0x8000)
 	push hl			;05f0
 	call L_0630		;05f1
 	call L_0923		;05f4
@@ -572,17 +572,17 @@ L_05D8:
 	pop hl			;05fa
 	ld a,h			;05fb
 	ld (0b000h),a		;05fc
-	ld (0dd07h),a		;05ff
+	ld (0dd07h),a		;05ff   ; 0xDD07 banco_a000 = A (el banco del cartucho en 0xA000)
 	ld a,l			;0602
 	ld (09000h),a		;0603
-	ld (0dd06h),a		;0606
+	ld (0dd06h),a		;0606   ; 0xDD06 banco_8000 = A (el banco del cartucho en 0x8000)
 	pop hl			;0609
 	ld a,h			;060a
 	ld (07000h),a		;060b
-	ld (0dd05h),a		;060e
+	ld (0dd05h),a		;060e   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
 	ld a,l			;0611
 	ld (05000h),a		;0612
-	ld (0dd04h),a		;0615
+	ld (0dd04h),a		;0615   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	pop af			;0618
 	call L_09D3		;0619
 	pop hl			;061c
@@ -621,7 +621,7 @@ L_064E:
 	cp 003h		;0656
 	ret c			;0658
 	push hl			;0659
-	ld hl,0d680h		;065a
+	ld hl,0d680h		;065a   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld (hl),001h		;065d
 	call L_076A		;065f
 	pop hl			;0662
@@ -630,7 +630,7 @@ L_0665:
 	push hl			;0665
 	ld bc,00000h		;0666
 	ld a,001h		;0669
-	ld de,0d700h		;066b
+	ld de,0d700h		;066b   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	call L_081B		;066e
 	call L_0679		;0671
 	pop hl			;0674
@@ -679,7 +679,7 @@ L_06A8:
 	jr L_06A8		;06b6
 L_06B8:
 	call L_0A33		;06b8
-	ld de,0d700h		;06bb
+	ld de,0d700h		;06bb   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	add hl,de			;06be
 	push hl			;06bf
 	pop ix		;06c0
@@ -741,7 +741,7 @@ L_072B:
 	ld c,a			;0736
 	ld b,000h		;0737
 	ld a,001h		;0739
-	ld de,0d700h		;073b
+	ld de,0d700h		;073b   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	jp L_081B		;073e
 L_0741:
 	jp L_081B		;0741
@@ -894,7 +894,7 @@ L_083B:
 	or 080h		;0840
 	ld h,a			;0842
 	ld l,000h		;0843
-	ld (0d680h),hl		;0845
+	ld (0d680h),hl		;0845   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld a,(0c035h)		;0848
 	rra			;084b
 	and 00fh		;084c
@@ -906,7 +906,7 @@ L_083B:
 	jr c,L_085A		;0857
 	ld a,b			;0859
 L_085A:
-	ld (0d682h),a		;085a
+	ld (0d682h),a		;085a   ; 0xD682 sectores_trozo = A (sectores del trozo que se lee (lee_al_cartucho))
 	ld a,(0c035h)		;085d
 	and 0e0h		;0860
 	sub 040h		;0862
@@ -924,11 +924,11 @@ L_085A:
 L_087B:
 	ld (0cc88h),a		;087b
 	call L_09B7		;087e
-	ld a,(0d682h)		;0881
-	ld de,(0d680h)		;0884
+	ld a,(0d682h)		;0881   ; A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
+	ld de,(0d680h)		;0884   ; DE = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld bc,(0c031h)		;0888
 	call L_081B		;088c
-	ld a,(0d682h)		;088f
+	ld a,(0d682h)		;088f   ; A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	ld b,a			;0892
 	ld a,(0c033h)		;0893
 	sub b			;0896
@@ -956,7 +956,7 @@ L_08C4:
 	ret			;08c4
 L_08C5:
 	ld a,003h		;08c5
-	ld (0faf6h),a		;08c7
+	ld (0faf6h),a		;08c7   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld hl,08000h		;08ca
 	ld de,09e00h		;08cd
 	ld bc,00a00h		;08d0
@@ -1012,7 +1012,7 @@ L_0906:
 	ret			;0906
 L_0907:
 	di			;0907
-	ld a,(0dd03h)		;0908
+	ld a,(0dd03h)		;0908   ; A = 0xDD03 slot_pagina2 (el slot puesto en la pagina 2)
 	push af			;090b
 	call L_0923		;090c
 	call L_097C		;090f
@@ -1020,7 +1020,7 @@ L_0907:
 	jr L_093B		;0913
 L_0915:
 	di			;0915
-	ld a,(0dd03h)		;0916
+	ld a,(0dd03h)		;0916   ; A = 0xDD03 slot_pagina2 (el slot puesto en la pagina 2)
 	push af			;0919
 	call L_0923		;091a
 	call L_0981		;091d
@@ -1030,11 +1030,11 @@ L_0923:
 	di			;0923
 	call L_092D		;0924
 	di			;0927
-	ld a,(0dd00h)		;0928
+	ld a,(0dd00h)		;0928   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 	jr L_093B		;092b
 L_092D:
 	di			;092d
-	ld a,(0dd00h)		;092e
+	ld a,(0dd00h)		;092e   ; A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
 	jr L_0947		;0931
 L_0933:
 	di			;0933
@@ -1043,14 +1043,14 @@ L_0937:
 	di			;0937
 	ld a,(0f343h)		;0938
 L_093B:
-	ld (0dd03h),a		;093b
+	ld (0dd03h),a		;093b   ; 0xDD03 slot_pagina2 = A (el slot puesto en la pagina 2)
 	ld h,080h		;093e
 	jp 00024h		;0940   ; BIOS ENASLT - Switches to specified slot and page definitively
 L_0943:
 	di			;0943
 	ld a,(0f342h)		;0944
 L_0947:
-	ld (0dd02h),a		;0947
+	ld (0dd02h),a		;0947   ; 0xDD02 slot_pagina1 = A (el slot puesto en la pagina 1)
 	ld h,040h		;094a
 	jp 00024h		;094c   ; BIOS ENASLT - Switches to specified slot and page definitively
 L_094F:
@@ -1065,16 +1065,16 @@ L_0957:
 	call L_09DE		;095a
 	ld a,000h		;095d
 	ld (05000h),a		;095f
-	ld (0dd04h),a		;0962
+	ld (0dd04h),a		;0962   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	inc a			;0965
 	ld (07000h),a		;0966
-	ld (0dd05h),a		;0969
+	ld (0dd05h),a		;0969   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
 	inc a			;096c
 	ld (09000h),a		;096d
-	ld (0dd06h),a		;0970
+	ld (0dd06h),a		;0970   ; 0xDD06 banco_8000 = A (el banco del cartucho en 0x8000)
 	inc a			;0973
 	ld (0b000h),a		;0974
-	ld (0dd07h),a		;0977
+	ld (0dd07h),a		;0977   ; 0xDD07 banco_a000 = A (el banco del cartucho en 0xA000)
 	jr L_09E3		;097a
 L_097C:
 	di			;097c
@@ -1088,10 +1088,10 @@ L_0984:
 	call L_09DE		;0987
 	ld a,000h		;098a
 	ld (05000h),a		;098c
-	ld (0dd04h),a		;098f
+	ld (0dd04h),a		;098f   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	inc a			;0992
 	ld (07000h),a		;0993
-	ld (0dd05h),a		;0996
+	ld (0dd05h),a		;0996   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
 	jr L_09E3		;0999
 L_099B:
 	di			;099b
@@ -1099,7 +1099,7 @@ L_099B:
 	call L_09DE		;099d
 	ex af,af'			;09a0
 	ld (05000h),a		;09a1
-	ld (0dd04h),a		;09a4
+	ld (0dd04h),a		;09a4   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	jr L_09E3		;09a7
 L_09A9:
 	di			;09a9
@@ -1107,7 +1107,7 @@ L_09A9:
 	call L_09DE		;09ab
 	ex af,af'			;09ae
 	ld (07000h),a		;09af
-	ld (0dd05h),a		;09b2
+	ld (0dd05h),a		;09b2   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
 	jr L_09E3		;09b5
 L_09B7:
 	di			;09b7
@@ -1115,7 +1115,7 @@ L_09B7:
 	call L_09DE		;09b9
 	ex af,af'			;09bc
 	ld (09000h),a		;09bd
-	ld (0dd06h),a		;09c0
+	ld (0dd06h),a		;09c0   ; 0xDD06 banco_8000 = A (el banco del cartucho en 0x8000)
 	jr L_09E3		;09c3
 L_09C5:
 	di			;09c5
@@ -1123,7 +1123,7 @@ L_09C5:
 	call L_09DE		;09c7
 	ex af,af'			;09ca
 	ld (0b000h),a		;09cb
-	ld (0dd07h),a		;09ce
+	ld (0dd07h),a		;09ce   ; 0xDD07 banco_a000 = A (el banco del cartucho en 0xA000)
 	jr L_09E3		;09d1
 L_09D3:
 	di			;09d3
@@ -1142,7 +1142,7 @@ L_09E3:
 	ld a,03fh		;09e4
 L_09E6:
 	ld (0bffeh),a		;09e6
-	ld (0dd01h),a		;09e9
+	ld (0dd01h),a		;09e9   ; 0xDD01 modo_cartucho = A (el ultimo valor puesto en el registro de modo 0xBFFE)
 	ret			;09ec
 
 ; ----------------------------------------------------------------------
@@ -1484,7 +1484,7 @@ DATA_0C2A:
 
 L_0C38:
 	push bc			;0c38
-	ld a,(0faf6h)		;0c39
+	ld a,(0faf6h)		;0c39   ; A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	add a,a			;0c3c
 	ld b,a			;0c3d
 	ld a,(00007h)		;0c3e
@@ -1511,7 +1511,7 @@ L_0C38:
 	ret			;0c5e
 L_0C5F:
 	push bc			;0c5f
-	ld a,(0faf6h)		;0c60
+	ld a,(0faf6h)		;0c60   ; A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	add a,a			;0c63
 	ld b,a			;0c64
 	ld a,(00007h)		;0c65
@@ -2171,12 +2171,12 @@ L_100C:
 	ret			;1023
 L_1024:
 	xor a			;1024
-	ld (0faf6h),a		;1025
+	ld (0faf6h),a		;1025   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld de,0f000h		;1028
 	ld b,020h		;102b
 	call L_103A		;102d
 	ld a,002h		;1030
-	ld (0faf6h),a		;1032
+	ld (0faf6h),a		;1032   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld de,08000h		;1035
 	ld b,050h		;1038
 L_103A:
@@ -2192,7 +2192,7 @@ L_103E:
 	ret			;1045
 L_1046:
 	push hl			;1046
-	ld de,0d680h		;1047
+	ld de,0d680h		;1047   ; DE apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld bc,00080h		;104a
 	ldir		;104d
 	exx			;104f
@@ -2203,7 +2203,7 @@ L_1046:
 	ex de,hl			;1058
 	pop de			;1059
 	push hl			;105a
-	ld hl,0d680h		;105b
+	ld hl,0d680h		;105b   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld bc,00080h		;105e
 	call L_0C17		;1061
 	ex de,hl			;1064
@@ -2240,7 +2240,7 @@ L_1080:
 	ld a,(00007h)		;1089
 	ld c,a			;108c
 	xor a			;108d
-	ld (0faf6h),a		;108e
+	ld (0faf6h),a		;108e   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld hl,(0c024h)		;1091
 	call L_0C38		;1094
 	ld a,(0c020h)		;1097
@@ -2284,12 +2284,12 @@ L_10C5:
 	jr nz,L_10B5		;10d0
 	ret			;10d2
 L_10D3:
-	ld a,(0dd18h)		;10d3
+	ld a,(0dd18h)		;10d3   ; A = 0xDD18 nombre_jugador+7 (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	cp 0ffh		;10d6
 	ret z			;10d8
 	ld (0c04dh),a		;10d9
 	ld a,0ffh		;10dc
-	ld (0dd18h),a		;10de
+	ld (0dd18h),a		;10de   ; 0xDD18 nombre_jugador+7 = A (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	ret			;10e1
 L_10E2:
 	ld hl,0dd18h		;10e2
@@ -2359,13 +2359,13 @@ L_1121:
 	push ix		;1139
 	push iy		;113b
 	push af			;113d
-	ld hl,(0dd02h)		;113e
+	ld hl,(0dd02h)		;113e   ; HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
 	ld (0dd0ah),hl		;1141
-	ld hl,(0dd04h)		;1144
+	ld hl,(0dd04h)		;1144   ; HL = 0xDD04 banco_4000 (el banco del cartucho en 0x4000)
 	ld (0dd0ch),hl		;1147
-	ld hl,(0dd06h)		;114a
+	ld hl,(0dd06h)		;114a   ; HL = 0xDD06 banco_8000 (el banco del cartucho en 0x8000)
 	ld (0dd0eh),hl		;114d
-	ld a,(0dd01h)		;1150
+	ld a,(0dd01h)		;1150   ; A = 0xDD01 modo_cartucho (el ultimo valor puesto en el registro de modo 0xBFFE)
 	ld (0dd09h),a		;1153
 	call L_08F8		;1156
 	pop af			;1159
@@ -2444,13 +2444,13 @@ L_11BD:
 	push hl			;11d8
 	push ix		;11d9
 	push iy		;11db
-	ld hl,(0dd02h)		;11dd
+	ld hl,(0dd02h)		;11dd   ; HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
 	push hl			;11e0
-	ld a,(0dd01h)		;11e1
+	ld a,(0dd01h)		;11e1   ; A = 0xDD01 modo_cartucho (el ultimo valor puesto en el registro de modo 0xBFFE)
 	push af			;11e4
-	ld hl,(0dd04h)		;11e5
+	ld hl,(0dd04h)		;11e5   ; HL = 0xDD04 banco_4000 (el banco del cartucho en 0x4000)
 	push hl			;11e8
-	ld hl,(0dd06h)		;11e9
+	ld hl,(0dd06h)		;11e9   ; HL = 0xDD06 banco_8000 (el banco del cartucho en 0x8000)
 	push hl			;11ec
 	call L_0907		;11ed
 	ei			;11f0
@@ -2479,17 +2479,17 @@ L_1204:
 	pop hl			;121d
 	ld a,h			;121e
 	ld (0b000h),a		;121f
-	ld (0dd07h),a		;1222
+	ld (0dd07h),a		;1222   ; 0xDD07 banco_a000 = A (el banco del cartucho en 0xA000)
 	ld a,l			;1225
 	ld (09000h),a		;1226
-	ld (0dd06h),a		;1229
+	ld (0dd06h),a		;1229   ; 0xDD06 banco_8000 = A (el banco del cartucho en 0x8000)
 	pop hl			;122c
 	ld a,h			;122d
 	ld (07000h),a		;122e
-	ld (0dd05h),a		;1231
+	ld (0dd05h),a		;1231   ; 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
 	ld a,l			;1234
 	ld (05000h),a		;1235
-	ld (0dd04h),a		;1238
+	ld (0dd04h),a		;1238   ; 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 	pop af			;123b
 	call L_09D3		;123c
 	pop hl			;123f
@@ -3190,7 +3190,7 @@ L_197E:
 	ld (00038h),a		;1985
 	pop af			;1988
 	ld bc,00006h		;1989
-	ld de,0d700h		;198c
+	ld de,0d700h		;198c   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld a,001h		;198f
 	call L_081B		;1991
 	ld a,(0c0c2h)		;1994
@@ -3199,7 +3199,7 @@ L_197E:
 	add hl,hl			;199a
 	add hl,hl			;199b
 	add hl,hl			;199c
-	ld de,0d700h		;199d
+	ld de,0d700h		;199d   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	add hl,de			;19a0
 	ld de,0c100h		;19a1
 	ld bc,00008h		;19a4
@@ -3258,7 +3258,7 @@ L_1A0B:
 	jp L_11B5		;1a26
 L_1A29:
 	ld a,003h		;1a29
-	ld (0faf6h),a		;1a2b
+	ld (0faf6h),a		;1a2b   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld a,(0c0c2h)		;1a2e
 	cp 03fh		;1a31
 	ld hl,04000h		;1a33
@@ -4550,7 +4550,7 @@ L_260F:
 	ld d,(hl)			;2611
 	inc hl			;2612
 	ld a,(hl)			;2613
-	ld (0faf6h),a		;2614
+	ld (0faf6h),a		;2614   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	inc hl			;2617
 	inc hl			;2618
 	ld a,(hl)			;2619
@@ -4559,7 +4559,7 @@ L_260F:
 	ret			;261c
 L_261D:
 	xor a			;261d
-	ld (0faf6h),a		;261e
+	ld (0faf6h),a		;261e   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ret			;2621
 L_2622:
 	push af			;2622
@@ -4567,7 +4567,7 @@ L_2622:
 	ld b,l			;2624
 	ld l,h			;2625
 	ld h,b			;2626
-	ld a,(0faf6h)		;2627
+	ld a,(0faf6h)		;2627   ; A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	rra			;262a
 	rr h		;262b
 	rr l		;262d
@@ -4918,7 +4918,7 @@ L_2819:
 	ret			;2824
 L_2825:
 	xor a			;2825
-	ld (0d680h),a		;2826
+	ld (0d680h),a		;2826   ; 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld a,(0ce81h)		;2829
 	call L_2841		;282c
 	ret			;282f
@@ -4928,7 +4928,7 @@ L_2830:
 	call L_2839		;2835
 	ret			;2838
 L_2839:
-	ld (0d680h),a		;2839
+	ld (0d680h),a		;2839   ; 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	push bc			;283c
 	call L_2887		;283d
 	pop af			;2840
@@ -4940,7 +4940,7 @@ L_2841:
 	ld b,a			;2848
 	ld c,005h		;2849
 	ld hl,050beh		;284b
-	ld a,(0d680h)		;284e
+	ld a,(0d680h)		;284e   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	or a			;2851
 	jr z,L_2856		;2852
 	ld l,0a6h		;2854
@@ -4950,7 +4950,7 @@ L_2856:
 L_285B:
 	call L_34C4		;285b
 	ld c,a			;285e
-	ld a,(0d680h)		;285f
+	ld a,(0d680h)		;285f   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	or a			;2862
 	jr z,L_2868		;2863
 	ld c,(ix+028h)		;2865
@@ -4964,7 +4964,7 @@ L_2868:
 	ld b,a			;2870
 	ld c,005h		;2871
 	ld hl,050beh		;2873
-	ld a,(0d680h)		;2876
+	ld a,(0d680h)		;2876   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	or a			;2879
 	jr z,L_287E		;287a
 	ld l,0a6h		;287c
@@ -4976,7 +4976,7 @@ L_287E:
 	call L_0DEB		;2883
 	ret			;2886
 L_2887:
-	ld a,(0d680h)		;2887
+	ld a,(0d680h)		;2887   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	or a			;288a
 	ld hl,050beh		;288b
 	ld bc,08008h		;288e
@@ -4986,7 +4986,7 @@ L_2887:
 L_2897:
 	ld a,0ffh		;2897
 	call L_0DFB		;2899
-	ld a,(0d680h)		;289c
+	ld a,(0d680h)		;289c   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	or a			;289f
 	ld hl,04fbdh		;28a0
 	ld de,0820ah		;28a3
@@ -4996,7 +4996,7 @@ L_2897:
 L_28AC:
 	ld c,003h		;28ac
 	call L_0E18		;28ae
-	ld a,(0d680h)		;28b1
+	ld a,(0d680h)		;28b1   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	or a			;28b4
 	ret nz			;28b5
 	ld hl,050c3h		;28b6
@@ -5727,7 +5727,7 @@ L_2EB3:
 	ld de,0111ch		;2eb6
 	call L_18C4		;2eb9
 	or a			;2ebc
-	ld hl,0dd11h		;2ebd
+	ld hl,0dd11h		;2ebd   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	jr z,L_2EC5		;2ec0
 	ld hl,02f36h		;2ec2
 L_2EC5:
@@ -6024,11 +6024,11 @@ L_305A:
 	ld (hl),000h		;306d
 	ret			;306f
 L_3070:
-	ld de,0d680h		;3070
+	ld de,0d680h		;3070   ; DE apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld bc,00020h		;3073
 	ldir		;3076
 	ld d,a			;3078
-	ld hl,0d680h		;3079
+	ld hl,0d680h		;3079   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld b,020h		;307c
 L_307E:
 	ld a,(hl)			;307e
@@ -6048,7 +6048,7 @@ L_307E:
 	ld (hl),a			;3090
 	inc hl			;3091
 	djnz L_307E		;3092
-	ld hl,0d680h		;3094
+	ld hl,0d680h		;3094   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	call L_0D2F		;3097
 	jp L_05BD		;309a
 L_309D:
@@ -6665,7 +6665,7 @@ L_34B1:
 	call L_0257		;34b3
 	ld a,001h		;34b6
 	ld bc,00000h		;34b8
-	ld de,0d700h		;34bb
+	ld de,0d700h		;34bb   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	call L_0744		;34be
 	jp L_0679		;34c1
 L_34C4:
@@ -6729,7 +6729,7 @@ L_351B:
 	push hl			;351e
 	call L_3589		;351f
 	pop hl			;3522
-	ld de,0d700h		;3523
+	ld de,0d700h		;3523   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	add hl,de			;3526
 	ld de,0c000h		;3527
 	or a			;352a
@@ -6769,7 +6769,7 @@ L_3573:
 	push hl			;3576
 	call L_358E		;3577
 	pop hl			;357a
-	ld de,0d700h		;357b
+	ld de,0d700h		;357b   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	add hl,de			;357e
 	ld de,0c000h		;357f
 	or a			;3582
@@ -6785,8 +6785,8 @@ L_358E:
 	ld hl,06a00h		;358e
 L_3591:
 	xor a			;3591
-	ld (0faf6h),a		;3592
-	ld de,0d700h		;3595
+	ld (0faf6h),a		;3592   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld de,0d700h		;3595   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	ld bc,00200h		;3598
 	jp L_0BFC		;359b
 L_359E:
@@ -7052,7 +7052,7 @@ L_378A:
 	push de			;378d
 	push bc			;378e
 	call L_37B6		;378f
-	ld (0faf6h),a		;3792
+	ld (0faf6h),a		;3792   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld de,0ccd0h		;3795
 	ld bc,00008h		;3798
 	call L_0BFC		;379b
@@ -7060,7 +7060,7 @@ L_378A:
 	pop bc			;37a1
 	pop de			;37a2
 	ld a,b			;37a3
-	ld (0faf6h),a		;37a4
+	ld (0faf6h),a		;37a4   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld a,c			;37a7
 	exx			;37a8
 	ld c,a			;37a9

@@ -635,7 +635,7 @@ L_4874:
 	call L_4B7F		;4877
 	call L_4909		;487a
 	ld (0d683h),hl		;487d
-	ld (0d682h),a		;4880
+	ld (0d682h),a		;4880   ; 0xD682 sectores_trozo = A (sectores del trozo que se lee (lee_al_cartucho))
 	call L_4289		;4883
 	push hl			;4886
 	ld de,0d6a0h		;4887
@@ -793,13 +793,13 @@ L_4972:
 	call L_4874		;497a
 	call L_4A06		;497d
 	ld hl,(0d688h)		;4980
-	ld (0d680h),hl		;4983
+	ld (0d680h),hl		;4983   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	call L_499F		;4986
 	call L_49AE		;4989
 	call L_49BC		;498c
 	call L_49E5		;498f
 	ld hl,(0d686h)		;4992
-	ld (0d680h),hl		;4995
+	ld (0d680h),hl		;4995   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	call L_49F3		;4998
 	pop bc			;499b
 	pop de			;499c
@@ -1167,7 +1167,7 @@ DATA_4B9D:
 
 
 L_4CEE:
-	ld hl,(0d680h)		;4cee
+	ld hl,(0d680h)		;4cee   ; HL = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld a,(0d6b0h)		;4cf1
 	bit 7,a		;4cf4
 	jr nz,L_4D30		;4cf6
@@ -1351,15 +1351,15 @@ L_4E21:
 L_4E35:
 	ld a,b			;4e35
 	ld hl,00078h		;4e36
-	ld (0d680h),hl		;4e39
-	ld hl,0d682h		;4e3c
+	ld (0d680h),hl		;4e39   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,0d682h		;4e3c   ; HL apunta a 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	ld de,0d683h		;4e3f
 	ld bc,0001fh		;4e42
 	ld (hl),a			;4e45
 	ldir		;4e46
 	ld a,000h		;4e48
 	ld (de),a			;4e4a
-	ld hl,0d680h		;4e4b
+	ld hl,0d680h		;4e4b   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	jp 02f50h		;4e4e   ; -> motor L_2F50
 L_4E51:
 	ld de,00078h		;4e51
@@ -1667,7 +1667,7 @@ L_5099:
 	call 009f5h		;50a9   ; -> motor L_09F5
 	call L_512C		;50ac
 	ld bc,00808h		;50af
-	ld a,(0d681h)		;50b2
+	ld a,(0d681h)		;50b2   ; A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	and 0fch		;50b5
 	jp 00f0ch		;50b7   ; -> motor L_0F0C
 L_50BA:
@@ -1687,7 +1687,7 @@ L_50CA:
 	ld h,a			;50cc
 	call L_5106		;50cd
 	ld b,a			;50d0
-	ld a,(0d681h)		;50d1
+	ld a,(0d681h)		;50d1   ; A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	and 0fch		;50d4
 	or b			;50d6
 	ld bc,00808h		;50d7
@@ -1701,7 +1701,7 @@ L_50DD:
 	call 009f5h		;50e5   ; -> motor L_09F5
 	call L_512C		;50e8
 	ld bc,00808h		;50eb
-	ld a,(0d680h)		;50ee
+	ld a,(0d680h)		;50ee   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	and 03fh		;50f1
 	jp 00f92h		;50f3   ; -> motor L_0F92
 L_50F6:
@@ -1711,7 +1711,7 @@ L_50F6:
 	jr z,L_5102		;50fd
 	ld hl,00288h		;50ff
 L_5102:
-	ld (0d680h),hl		;5102
+	ld (0d680h),hl		;5102   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ret			;5105
 L_5106:
 	push de			;5106

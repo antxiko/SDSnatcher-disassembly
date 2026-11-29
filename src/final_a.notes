@@ -1,1 +1,18 @@
 # notas de final_a
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+C 0x202A 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
+C 0x2168 DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+C 0x217B HL apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+C 0x2185 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x218B DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+C 0x219E HL apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+C 0x21A8 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x21D4 DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+C 0x2289 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x229A 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x22EE 0xC800 estado = A (estado del titulo)
+C 0x22F1 0xC801 subestado = A (subestado del titulo)
+C 0x22F4 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
+C 0x230E A = 0xC800 estado (estado del titulo)
+C 0x2348 A = 0xC801 subestado (subestado del titulo)
+# --- fin de variables.py ---

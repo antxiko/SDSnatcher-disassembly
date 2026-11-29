@@ -96,7 +96,7 @@ L_4495:
 	cp (hl)			;4499
 	ret c			;449a
 	ld a,(04261h)		;449b
-	ld (0dd18h),a		;449e
+	ld (0dd18h),a		;449e   ; 0xDD18 nombre_jugador+7 = A (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	call L_4527		;44a1
 	ld a,b			;44a4
 	cp 0cfh		;44a5
@@ -1421,7 +1421,7 @@ L_4F77:
 	cp 040h		;4f7a
 	jp nz,L_4F84		;4f7c
 	ld a,001h		;4f7f
-	ld (0dd18h),a		;4f81
+	ld (0dd18h),a		;4f81   ; 0xDD18 nombre_jugador+7 = A (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 L_4F84:
 	xor a			;4f84
 	ld (ix+000h),a		;4f85
