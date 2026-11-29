@@ -16,6 +16,36 @@ D 0x6902 0x6914 saltos_6902  Tabla de saltos (9 destinos de codigo), tras el cal
 F 0x6902 w8
 D 0x6C98 0x6C9E saltos_6C98  Tabla de saltos (3 destinos de codigo), tras el call de 0x6C95
 F 0x6C98 w3
+D 0x7E51 0x7E53 arg_7E51  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x7E51 2
+D 0x7E60 0x7E61 arg_7E60  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x7E60 1
+D 0x7E64 0x7E66 arg_7E64  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x7E64 2
+D 0x7E69 0x7E6B arg_7E69  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x7E69 2
+D 0x7E71 0x7E73 arg_7E71  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x7E71 2
+D 0x7E76 0x7E77 arg_7E76  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x7E76 1
+D 0x7E8C 0x7E8E arg_7E8C  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x7E8C 2
+D 0x7E91 0x7E92 arg_7E91  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x7E91 1
+D 0x7EA6 0x7EA8 arg_7EA6  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x7EA6 2
+D 0x7EAB 0x7EAC arg_7EAB  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x7EAB 1
+D 0x7EBA 0x7EBC arg_7EBA  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x7EBA 2
+D 0x7EBF 0x7EC0 arg_7EBF  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x7EBF 1
+D 0x7ED1 0x7ED2 arg_7ED1  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x7ED1 1
+D 0x7ED8 0x7ED9 arg_7ED8  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x7ED8 1
+D 0x7EDC 0x7EDE arg_7EDC  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x7EDC 2
 # --- fin de tablas_notas.py ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---

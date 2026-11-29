@@ -1,4 +1,212 @@
 # notas de combate
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0x878A 0x878B arg_878A  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x878A 1
+D 0x878E 0x8790 arg_878E  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x878E 2
+D 0x8796 0x8797 arg_8796  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x8796 1
+D 0x879A 0x879C arg_879A  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x879A 2
+D 0x879F 0x87A0 arg_879F  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x879F 1
+D 0x8868 0x8869 arg_8868  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8868 1
+D 0x8870 0x8871 arg_8870  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8870 1
+D 0x8874 0x8876 arg_8874  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8874 2
+D 0x8879 0x887B arg_8879  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8879 2
+D 0x8881 0x8882 arg_8881  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8881 1
+D 0x8885 0x8887 arg_8885  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8885 2
+D 0x88B2 0x88B3 arg_88B2  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x88B2 1
+D 0x88B6 0x88B8 arg_88B6  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x88B6 2
+D 0x88BB 0x88BC arg_88BB  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x88BB 1
+D 0x88C5 0x88C6 arg_88C5  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x88C5 1
+D 0x88ED 0x88EE arg_88ED  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x88ED 1
+D 0x88F1 0x88F3 arg_88F1  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x88F1 2
+D 0x88F8 0x88F9 arg_88F8  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x88F8 1
+D 0x88FC 0x88FE arg_88FC  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x88FC 2
+D 0x8901 0x8902 arg_8901  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x8901 1
+D 0x891C 0x891E arg_891C  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x891C 2
+D 0x8924 0x8926 arg_8924  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8924 2
+D 0x8938 0x8939 arg_8938  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8938 1
+D 0x893D 0x893E arg_893D  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x893D 1
+D 0x8941 0x8943 arg_8941  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8941 2
+D 0x8946 0x8948 arg_8946  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8946 2
+D 0x894B 0x894D arg_894B  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x894B 2
+D 0x8950 0x8951 arg_8950  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x8950 1
+D 0x895B 0x895C arg_895B  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x895B 1
+D 0x8963 0x8965 arg_8963  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8963 2
+D 0x8968 0x896A arg_8968  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8968 2
+D 0x8970 0x8971 arg_8970  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8970 1
+D 0x8974 0x8976 arg_8974  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8974 2
+D 0x897C 0x897D arg_897C  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x897C 1
+D 0x89B1 0x89B2 arg_89B1  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x89B1 1
+D 0x89B8 0x89B9 arg_89B8  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x89B8 1
+D 0x89BF 0x89C0 arg_89BF  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x89BF 1
+D 0x89C3 0x89C5 arg_89C3  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x89C3 2
+D 0x8BA5 0x8BA6 arg_8BA5  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8BA5 1
+D 0x8BAC 0x8BAD arg_8BAC  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8BAC 1
+D 0x8BB0 0x8BB2 arg_8BB0  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8BB0 2
+D 0x8BB5 0x8BB7 arg_8BB5  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8BB5 2
+D 0x8BBA 0x8BBC arg_8BBA  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8BBA 2
+D 0x8BC2 0x8BC4 arg_8BC2  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8BC2 2
+D 0x8BC7 0x8BC8 arg_8BC7  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x8BC7 1
+D 0x8DBB 0x8DBC arg_8DBB  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8DBB 1
+D 0x8DC2 0x8DC3 arg_8DC2  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8DC2 1
+D 0x8DC6 0x8DC8 arg_8DC6  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8DC6 2
+D 0x8DCB 0x8DCD arg_8DCB  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8DCB 2
+D 0x8DFE 0x8DFF arg_8DFE  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8DFE 1
+D 0x8E02 0x8E04 arg_8E02  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8E02 2
+D 0x8E0A 0x8E0C arg_8E0A  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8E0A 2
+D 0x8E0F 0x8E10 arg_8E0F  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x8E0F 1
+D 0x8E17 0x8E18 arg_8E17  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x8E17 1
+D 0x8EE4 0x8EE5 arg_8EE4  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8EE4 1
+D 0x8EEB 0x8EEC arg_8EEB  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8EEB 1
+D 0x8EF2 0x8EF3 arg_8EF2  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8EF2 1
+D 0x8EF6 0x8EF8 arg_8EF6  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8EF6 2
+D 0x8EFE 0x8EFF arg_8EFE  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x8EFE 1
+D 0x8F02 0x8F04 arg_8F02  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8F02 2
+D 0x8F0D 0x8F0E arg_8F0D  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x8F0D 1
+D 0x8F11 0x8F13 arg_8F11  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8F11 2
+D 0x8F3A 0x8F3B arg_8F3A  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8F3A 1
+D 0x8F3E 0x8F40 arg_8F3E  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8F3E 2
+D 0x8F43 0x8F45 arg_8F43  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8F43 2
+D 0x8F4E 0x8F4F arg_8F4E  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x8F4E 1
+D 0x8F52 0x8F54 arg_8F52  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8F52 2
+D 0x8F73 0x8F74 arg_8F73  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8F73 1
+D 0x8FA0 0x8FA1 arg_8FA0  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x8FA0 1
+D 0x8FA4 0x8FA6 arg_8FA4  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8FA4 2
+D 0x8FA9 0x8FAB arg_8FA9  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8FA9 2
+D 0x8FB4 0x8FB5 arg_8FB4  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x8FB4 1
+D 0x8FB8 0x8FBA arg_8FB8  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x8FB8 2
+D 0x9093 0x9094 arg_9093  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x9093 1
+D 0x90B8 0x90B9 arg_90B8  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x90B8 1
+D 0x90C5 0x90C6 arg_90C5  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x90C5 1
+D 0x90C9 0x90CB arg_90C9  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x90C9 2
+D 0x90CE 0x90D0 arg_90CE  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x90CE 2
+D 0x90D5 0x90D6 arg_90D5  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x90D5 1
+D 0x90F7 0x90F8 arg_90F7  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x90F7 1
+D 0x90FE 0x9100 arg_90FE  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x90FE 2
+D 0x9103 0x9105 arg_9103  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x9103 2
+D 0x9108 0x9109 arg_9108  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x9108 1
+D 0x92FC 0x92FD arg_92FC  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x92FC 1
+D 0x9302 0x9303 arg_9302  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x9302 1
+D 0x9319 0x931A arg_9319  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x9319 1
+D 0x931F 0x9320 arg_931F  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x931F 1
+D 0x9326 0x9327 arg_9326  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x9326 1
+D 0x932A 0x932C arg_932A  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x932A 2
+D 0x932F 0x9331 arg_932F  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x932F 2
+D 0x9346 0x9347 arg_9346  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x9346 1
+D 0x934A 0x934C arg_934A  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x934A 2
+D 0x934F 0x9351 arg_934F  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x934F 2
+D 0x935A 0x935B arg_935A  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x935A 1
+D 0x935E 0x9360 arg_935E  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x935E 2
+D 0x93A9 0x93AA arg_93A9  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x93A9 1
+D 0x93B2 0x93B3 arg_93B2  Argumento en linea (1 bytes) de la llamada a 0x95A3
+F 0x93B2 1
+D 0x93B6 0x93B8 arg_93B6  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x93B6 2
+D 0x93BB 0x93BD arg_93BB  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x93BB 2
+D 0x93C0 0x93C2 arg_93C0  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x93C0 2
+D 0x93C8 0x93CA arg_93C8  Argumento en linea (2 bytes) de la llamada a 0x9475
+F 0x93C8 2
+D 0x93CD 0x93CE arg_93CD  Argumento en linea (1 bytes) de la llamada a 0x95AF
+F 0x93CD 1
+D 0x9441 0x9442 arg_9441  Argumento en linea (1 bytes) de la llamada a 0x95BF
+F 0x9441 1
+# --- fin de tablas_notas.py ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---

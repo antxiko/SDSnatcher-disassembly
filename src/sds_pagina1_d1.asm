@@ -7833,7 +7833,7 @@ L_7D15:
 	jp 00a10h		;7d18   ; -> motor palabra_de_tabla_m
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7d1b..0x7e02  (231 bytes)
+; DATOS sin identificar  0x7d1b..0x7e35  (282 bytes)
 DATA_7D1B:
 	defb 03dh,07dh,044h,07dh,04eh,07dh,05bh,07dh,068h,07dh,075h,07dh,088h,07dh,098h,07dh	; 7d1b  =}D}N}[}h}u}.}.}
 	defb 0a5h,07dh,0b2h,07dh,0c5h,07dh,0d8h,07dh,0ebh,07dh,0f8h,07dh,002h,07eh,00fh,07eh	; 7d2b  .}.}.}.}.}.}.~.~
@@ -7849,55 +7849,13 @@ DATA_7D1B:
 	defb 030h,0f8h,0f4h,034h,0f7h,00eh,03ch,0f4h,008h,028h,0f0h,0feh,03ch,006h,000h,0fdh	; 7dcb  0..4..<..(..<...
 	defb 0feh,0ffh,0f1h,0f2h,0fah,00ch,00dh,0f7h,00eh,0f4h,0f3h,0f0h,010h,0f2h,006h,002h	; 7ddb  ................
 	defb 004h,000h,0f4h,004h,0fch,000h,0f9h,0f8h,008h,006h,0f4h,010h,0fdh,003h,000h,000h	; 7deb  ................
-	defb 00ah,0fch,00eh,010h,0f8h,010h,004h	; 7dfb
+	defb 00ah,0fch,00eh,010h,0f8h,010h,004h,004h,000h,0feh,0feh,0fbh,003h,006h,0f7h,0f6h	; 7dfb  ................
+	defb 004h,0f5h,008h,0fbh,004h,000h,000h,002h,0fdh,0f4h,008h,0f8h,0f9h,0ffh,0f5h,0f0h	; 7e0b  ................
+	defb 0fch,008h,000h,008h,000h,0feh,018h,0e8h,0fbh,0fch,015h,0f7h,014h,0fch,0f3h,0e2h	; 7e1b  ................
+	defb 0fah,0f1h,0f4h,0ebh,0ech,0e8h,01ah,0e9h,010h,00ch	; 7e2b  ..........
 
 ; ======================================================================
-; CODIGO 0x7e02..0x7e33  (49 bytes)
-; ======================================================================
-
-
-L_7E02:
-	inc b			;7e02
-	nop			;7e03
-	cp 0feh		;7e04
-	ei			;7e06
-	inc bc			;7e07
-	ld b,0f7h		;7e08
-	or 004h		;7e0a
-	push af			;7e0c
-	ex af,af'			;7e0d
-	ei			;7e0e
-	inc b			;7e0f
-	nop			;7e10
-	nop			;7e11
-	ld (bc),a			;7e12
-	defb 0fdh,0f4h,008h	;illegal sequence		;7e13
-	ret m			;7e16
-	ld sp,hl			;7e17
-	rst 38h			;7e18
-	push af			;7e19
-	ret p			;7e1a
-	call m,00008h		;7e1b   ; BIOS SYNCHR - tests whether the character of [HL] is the specified character
-	ex af,af'			;7e1e
-	nop			;7e1f
-	cp 018h		;7e20
-	ret pe			;7e22
-	ei			;7e23
-	call m,0f715h		;7e24
-	inc d			;7e27
-	call m,0e2f3h		;7e28
-	jp m,0f4f1h		;7e2b
-	ex de,hl			;7e2e
-	call pe,01ae8h		;7e2f   ; -> motor L_1AE8
-	jp (hl)			;7e32
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7e33..0x7e35  (2 bytes)
-DATA_7E33:
-	defb 010h,00ch	; 7e33
-
-; ======================================================================
-; CODIGO 0x7e35..0x7e8f  (90 bytes)
+; CODIGO 0x7e35..0x7e51  (28 bytes)
 ; ======================================================================
 
 
@@ -7915,25 +7873,89 @@ L_7E45:
 	call L_7EC4		;7e4a
 	ret c			;7e4d
 	call 09475h		;7e4e   ; -> combate L_9475
-	out (052h),a		;7e51
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E51: Argumento en linea (2 bytes) de la llamada a 0x9475
+;   0x7e51..0x7e53  (2 bytes)
+DATA_arg_7E51:
+	defb 0d3h,052h	; 7e51
+
+; ======================================================================
+; CODIGO 0x7e53..0x7e60  (13 bytes)
+; ======================================================================
+
+
 	ld a,(ix+001h)		;7e53
 	ld c,002h		;7e56
 	call 08320h		;7e58   ; -> combate L_8320
 	ret c			;7e5b
 	ld a,(hl)			;7e5c
 	call 095a3h		;7e5d   ; -> combate L_95A3
-	nop			;7e60
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E60: Argumento en linea (1 bytes) de la llamada a 0x95A3
+;   0x7e60..0x7e61  (1 bytes)
+DATA_arg_7E60:
+	defb 000h	; 7e60
+
+; ======================================================================
+; CODIGO 0x7e61..0x7e64  (3 bytes)
+; ======================================================================
+
+
 	call 09475h		;7e61   ; -> combate L_9475
-	ld bc,0cd51h		;7e64
-	ld (hl),l			;7e67
-	sub h			;7e68
-	ld (0cd01h),a		;7e69
-	jr c,$-106		;7e6c
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E64: Argumento en linea (2 bytes) de la llamada a 0x9475
+;   0x7e64..0x7e66  (2 bytes)
+DATA_arg_7E64:
+	defb 001h,051h	; 7e64
+
+; ======================================================================
+; CODIGO 0x7e66..0x7e69  (3 bytes)
+; ======================================================================
+
+
+	call 09475h		;7e66   ; -> combate L_9475
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E69: Argumento en linea (2 bytes) de la llamada a 0x9475
+;   0x7e69..0x7e6b  (2 bytes)
+DATA_arg_7E69:
+	defb 032h,001h	; 7e69
+
+; ======================================================================
+; CODIGO 0x7e6b..0x7e71  (6 bytes)
+; ======================================================================
+
+
+	call 09438h		;7e6b   ; -> combate L_9438
 	call 09475h		;7e6e   ; -> combate L_9475
-	add a,h			;7e71
-	ld (bc),a			;7e72
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E71: Argumento en linea (2 bytes) de la llamada a 0x9475
+;   0x7e71..0x7e73  (2 bytes)
+DATA_arg_7E71:
+	defb 084h,002h	; 7e71
+
+; ======================================================================
+; CODIGO 0x7e73..0x7e76  (3 bytes)
+; ======================================================================
+
+
 	call 095afh		;7e73   ; -> combate L_95AF
-	inc b			;7e76
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E76: Argumento en linea (1 bytes) de la llamada a 0x95AF
+;   0x7e76..0x7e77  (1 bytes)
+DATA_arg_7E76:
+	defb 004h	; 7e76
+
+; ======================================================================
+; CODIGO 0x7e77..0x7e8c  (21 bytes)
+; ======================================================================
+
+
 	cp 007h		;7e77
 	call nc,L_7E80		;7e79
 	ld (ix+017h),a		;7e7c
@@ -7946,18 +7968,33 @@ L_7E82:
 	call L_7EC4		;7e85
 	ret c			;7e88
 	call 09475h		;7e89   ; -> combate L_9475
-	jp 0cd52h		;7e8c
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7e8f..0x7e96  (7 bytes)
-DATA_7E8F:
-	defb 0afh,095h,003h,032h,067h,0c7h,0c9h	; 7e8f
+; DATOS arg_7E8C: Argumento en linea (2 bytes) de la llamada a 0x9475
+;   0x7e8c..0x7e8e  (2 bytes)
+DATA_arg_7E8C:
+	defb 0c3h,052h	; 7e8c
 
 ; ======================================================================
-; CODIGO 0x7e96..0x7ea9  (19 bytes)
+; CODIGO 0x7e8e..0x7e91  (3 bytes)
 ; ======================================================================
 
 
+	call 095afh		;7e8e   ; -> combate L_95AF
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E91: Argumento en linea (1 bytes) de la llamada a 0x95AF
+;   0x7e91..0x7e92  (1 bytes)
+DATA_arg_7E91:
+	defb 003h	; 7e91
+
+; ======================================================================
+; CODIGO 0x7e92..0x7ea6  (20 bytes)
+; ======================================================================
+
+
+	ld (0c767h),a		;7e92
+	ret			;7e95
 L_7E96:
 	ld a,001h		;7e96
 	ld (0c218h),a		;7e98
@@ -7967,35 +8004,65 @@ L_7E9C:
 	call L_7EC4		;7e9f
 	ret c			;7ea2
 	call 09475h		;7ea3   ; -> combate L_9475
-	jp 0cd52h		;7ea6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7ea9..0x7eb0  (7 bytes)
-DATA_7EA9:
-	defb 0afh,095h,003h,032h,065h,0c7h,0c9h	; 7ea9
+; DATOS arg_7EA6: Argumento en linea (2 bytes) de la llamada a 0x9475
+;   0x7ea6..0x7ea8  (2 bytes)
+DATA_arg_7EA6:
+	defb 0c3h,052h	; 7ea6
 
 ; ======================================================================
-; CODIGO 0x7eb0..0x7ebd  (13 bytes)
+; CODIGO 0x7ea8..0x7eab  (3 bytes)
 ; ======================================================================
 
 
+	call 095afh		;7ea8   ; -> combate L_95AF
+
+; ----------------------------------------------------------------------
+; DATOS arg_7EAB: Argumento en linea (1 bytes) de la llamada a 0x95AF
+;   0x7eab..0x7eac  (1 bytes)
+DATA_arg_7EAB:
+	defb 003h	; 7eab
+
+; ======================================================================
+; CODIGO 0x7eac..0x7eba  (14 bytes)
+; ======================================================================
+
+
+	ld (0c765h),a		;7eac
+	ret			;7eaf
 L_7EB0:
 	call 09245h		;7eb0   ; -> combate L_9245
 	call L_7EC4		;7eb3
 	ret c			;7eb6
 	call 09475h		;7eb7   ; -> combate L_9475
-	jp 0cd52h		;7eba
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7ebd..0x7ec4  (7 bytes)
-DATA_7EBD:
-	defb 0afh,095h,003h,032h,066h,0c7h,0c9h	; 7ebd
+; DATOS arg_7EBA: Argumento en linea (2 bytes) de la llamada a 0x9475
+;   0x7eba..0x7ebc  (2 bytes)
+DATA_arg_7EBA:
+	defb 0c3h,052h	; 7eba
 
 ; ======================================================================
-; CODIGO 0x7ec4..0x8000  (316 bytes)
+; CODIGO 0x7ebc..0x7ebf  (3 bytes)
 ; ======================================================================
 
 
+	call 095afh		;7ebc   ; -> combate L_95AF
+
+; ----------------------------------------------------------------------
+; DATOS arg_7EBF: Argumento en linea (1 bytes) de la llamada a 0x95AF
+;   0x7ebf..0x7ec0  (1 bytes)
+DATA_arg_7EBF:
+	defb 003h	; 7ebf
+
+; ======================================================================
+; CODIGO 0x7ec0..0x7ed1  (17 bytes)
+; ======================================================================
+
+
+	ld (0c766h),a		;7ec0
+	ret			;7ec3
 L_7EC4:
 	ld a,(ix+001h)		;7ec4
 	ld c,002h		;7ec7
@@ -8003,13 +8070,47 @@ L_7EC4:
 	ret c			;7ecc
 	ld a,(hl)			;7ecd
 	call 095a3h		;7ece   ; -> combate L_95A3
-	nop			;7ed1
+
+; ----------------------------------------------------------------------
+; DATOS arg_7ED1: Argumento en linea (1 bytes) de la llamada a 0x95A3
+;   0x7ed1..0x7ed2  (1 bytes)
+DATA_arg_7ED1:
+	defb 000h	; 7ed1
+
+; ======================================================================
+; CODIGO 0x7ed2..0x7ed8  (6 bytes)
+; ======================================================================
+
+
 	ld a,(0ce80h)		;7ed2
 	call 095a3h		;7ed5   ; -> combate L_95A3
-	ld bc,075cdh		;7ed8
-	sub h			;7edb
-	ld (bc),a			;7edc
-	ld de,0c9b7h		;7edd
+
+; ----------------------------------------------------------------------
+; DATOS arg_7ED8: Argumento en linea (1 bytes) de la llamada a 0x95A3
+;   0x7ed8..0x7ed9  (1 bytes)
+DATA_arg_7ED8:
+	defb 001h	; 7ed8
+
+; ======================================================================
+; CODIGO 0x7ed9..0x7edc  (3 bytes)
+; ======================================================================
+
+
+	call 09475h		;7ed9   ; -> combate L_9475
+
+; ----------------------------------------------------------------------
+; DATOS arg_7EDC: Argumento en linea (2 bytes) de la llamada a 0x9475
+;   0x7edc..0x7ede  (2 bytes)
+DATA_arg_7EDC:
+	defb 002h,011h	; 7edc
+
+; ======================================================================
+; CODIGO 0x7ede..0x8000  (290 bytes)
+; ======================================================================
+
+
+	or a			;7ede
+	ret			;7edf
 L_7EE0:
 	call L_7EF4		;7ee0
 	call L_504F		;7ee3
