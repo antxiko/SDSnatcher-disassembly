@@ -5,6 +5,1137 @@ F 0x6059 w8
 D 0x69CC 0x69D4 saltos_69CC  Tabla de saltos (4 destinos de codigo), tras el call de 0x69C9
 F 0x69CC w4
 # --- fin de tablas_notas.py ---
+B 0x6000 =====  Acontecimiento 0x92: la tienda: curar, comprar drogas, balas y objetos con el dinero (0xCE8D); hasta tres menus segun la variable 0x2039  =====
+L 0x6000 ev92_entra  Va a 0x6003
+L 0x6003 ev92_tienda  Borra 0xC800-0xC8FF, 0x32AA, los menus que hay (0x640A), la ventana y el texto de abajo; luego el menu (0x6019)
+C 0x6004 0xC800-0xC8FF a 0
+C 0x6007 0x32AA
+C 0x600A los menus
+C 0x600D la pagina que se ve
+C 0x6010 la de las cifras
+C 0x6013 la ventana
+C 0x6016 el texto de abajo
+L 0x6019 ev92_menu  El saludo (0x6443), el dinero y el menu que toca (0x6340, 0x6682); salta por la tabla 0x6059 con el menu x 5 + lo elegido (12 o mas: el 11)
+C 0x6019 la ventana
+C 0x601C el saludo
+C 0x601F se escribe
+C 0x6022 el dinero
+C 0x6025 el menu que toca
+C 0x6028 2
+C 0x602A 0xC0D2
+C 0x602D 0xC0CD
+C 0x6030 se elige
+C 0x6033 0
+C 0x6034 0xC0D2
+C 0x6037 0xC0CD
+C 0x603A la ventana
+C 0x6040 el menu
+C 0x6043 B
+C 0x6044 x 4...
+C 0x6046 ...+ 1: x 5
+C 0x6047 B
+C 0x6048 lo elegido
+C 0x604B + B
+C 0x604C 13?
+C 0x604E menos
+C 0x6050 el 11
+C 0x6052 la tabla
+C 0x6055 se salta
+C 0x6058 vuelve
+L 0x6073 ev92_curar  CURAR: lo que falta de vida (la mitad con la variable 0x1125) a la variable 0x209C; la pregunta (0x64D5, 0x20F1); si y con dinero: se paga, 0x20DD y la vida hasta el maximo (0x26EB)
+C 0x6073 la vida maxima
+C 0x6076 B
+C 0x6077 la vida
+C 0x607A llena?
+C 0x607B si: no hace falta
+C 0x607D - el maximo
+C 0x607E lo que falta
+C 0x6080 0: no hace falta
+C 0x6082 B
+C 0x6086 se lee
+C 0x6089 0?
+C 0x608A si
+C 0x608C la mitad
+C 0x6092 se pone
+C 0x6095 la pregunta
+C 0x6098 se escribe
+C 0x609B si o no
+C 0x60A1 se lee
+C 0x60A4 no?
+C 0x60A5 si: al menu
+C 0x60AB se lee
+C 0x60AE E
+C 0x60AF D = 0
+C 0x60B1 el dinero
+C 0x60B4 contra el precio
+C 0x60B7 no llega
+C 0x60BA el precio
+C 0x60BE HL
+C 0x60C1 se paga
+C 0x60C4 el texto 0x20E9
+C 0x60C7 0
+C 0x60C8 la vida hasta el maximo
+C 0x60CB el texto de abajo
+C 0x60CE la que se ve
+C 0x60D1 la de las cifras
+C 0x60D4 al menu
+C 0x60D7 el sonido 0x92
+C 0x60D9 se pide
+C 0x60DC a 0x60E6
+C 0x60DE sin dinero
+C 0x60E1 a 0x60E6
+D 0x60E3 0x60E6 ev92_sin_trazar_60E3  3 bytes de codigo que el trazado no alcanza (los dos jr de antes lo saltan): call 0x62DA
+C 0x60E6 al menu
+L 0x60E9 ev92_drogas  Las drogas (0x6752); la ventana, el texto de abajo y al menu
+C 0x60E9 la lista
+C 0x60EC la ventana
+C 0x60EF el texto de abajo
+C 0x60F2 al menu
+L 0x60F5 ev92_balas  Las balas (0x6A2C), la pantalla de antes y al menu
+C 0x60F5 las balas
+C 0x60F8 la pantalla de antes
+C 0x60FB al menu
+L 0x60FE ev92_menu2_1  La variable 0x11F9 = 1 y el texto 0x6523
+C 0x6103 se pone
+C 0x6106 el texto
+C 0x6109 se escribe
+C 0x610C al menu
+L 0x610F ev92_objeto_1a  Con la variable 0x1106, el objeto 0x1A por 300 (0x627F) y la bandera 0x141A; sin ella, el texto 0x65F3
+C 0x6112 se lee
+C 0x6115 0?
+C 0x6116 si: el texto
+C 0x6118 el objeto 0x1A
+C 0x611A 0xC0C9
+C 0x611D su figura
+C 0x6120 su ficha
+C 0x6123 300
+C 0x6126 se compra
+C 0x6129 no: al menu
+C 0x6131 se pone
+C 0x6134 al menu
+C 0x6137 el texto
+C 0x613A se escribe
+C 0x613D al menu
+L 0x6140 ev92_objeto_1c  El objeto 0x1C por 70 y la bandera 0x141C
+C 0x6140 el objeto 0x1C
+C 0x6142 0xC0C9
+C 0x6145 su figura
+C 0x6148 su ficha
+C 0x614B 70
+C 0x614E se compra
+C 0x6151 no: al menu
+C 0x6159 se pone
+C 0x615C al menu
+L 0x615F ev92_opcion_15  La opcion 0x15 por 30: con la variable 0x1043, el texto 0x6575; sin dinero, 0x6501; si no la tiene, en una ranura libre de 0xC155 (0x61A0); si la tiene (estado 1), una mas
+C 0x615F la opcion 0x15
+C 0x6161 0xC0C9
+C 0x6167 se lee
+C 0x616A 0?
+C 0x616B no: el texto
+C 0x616D hay 30?
+C 0x6170 el objeto
+C 0x6173 su entrada
+C 0x6176 el estado
+C 0x6177 0?
+C 0x6178 si: nueva
+C 0x617A 1?
+C 0x617B si: una mas
+C 0x617D si no: el texto
+C 0x617F ranura libre?
+C 0x6182 no: el texto
+C 0x6184 se compra
+C 0x6187 no: al menu
+C 0x6189 el objeto
+C 0x618C su entrada
+C 0x618F puesta
+C 0x6191 la ranura
+C 0x6194 el objeto
+C 0x6197 a la ranura
+C 0x6198 al menu
+C 0x619B se compra
+C 0x619E al menu
+L 0x61A0 ev92_ranura_libre  HL = la primera ranura de opciones (0xC155-0xC157) a 0xFF; acarreo si no hay
+C 0x61A0 las ranuras - 1
+C 0x61A3 3
+C 0x61A5 la siguiente
+C 0x61A6 0xFF
+C 0x61A8 libre?
+C 0x61A9 si: vuelve
+C 0x61AA otra
+C 0x61AC acarreo
+C 0x61AD vuelve
+L 0x61AE ev92_hay_30  Si el dinero es menor que 30, sale (quita la vuelta) al texto 0x6501
+C 0x61AE el dinero
+C 0x61B1 30
+C 0x61B4 comparados
+C 0x61B7 hay: vuelve
+C 0x61B8 fuera la vuelta
+C 0x61B9 el texto
+C 0x61BB el texto 0x6575
+C 0x61BE y sigue
+C 0x61C0 el texto 0x6501
+C 0x61C3 se escribe
+C 0x61C6 al menu
+D 0x61C9 0x61CF ev92_texto_61c9  Ordenes del texto que pone 0x61CF
+L 0x61CF ev92_compra_30  Comprar por 30 el objeto 0xC0C9: figura, ficha, el precio a las variables 0x20A1/0x20A2, la pregunta (0x65BB); con si y sin pasar el maximo (0x3549), se paga y una mas; acarreo si no
+C 0x61CF su figura
+C 0x61D2 su ficha
+C 0x61D5 el texto
+C 0x61D8 se escribe
+C 0x61DB 30
+C 0x61DE el precio
+C 0x61E7 se pone
+C 0x61ED 0x20A2
+C 0x61EE se pone
+C 0x61F1 la pregunta
+C 0x61F4 se escribe
+C 0x61F7 si o no
+C 0x61FD se lee
+C 0x6200 0?
+C 0x6201 no: acarreo
+C 0x6203 el objeto
+C 0x6206 su entrada
+C 0x6209 +1
+C 0x620A la cuenta...
+C 0x620D ...+ 1
+C 0x620E el objeto
+C 0x6211 su maximo
+C 0x6214 contra la cuenta
+C 0x6217 pasa: lleno
+C 0x621A el precio
+C 0x621D se paga
+C 0x6220 el objeto
+C 0x6223 su entrada
+C 0x6226 +1
+C 0x6227 una mas
+C 0x6228 el texto de abajo
+C 0x622B sin acarreo
+C 0x622C vuelve
+C 0x622D el texto de abajo
+C 0x6230 acarreo
+C 0x6231 vuelve
+L 0x6232 ev92_otro_menu_3  0xC800 = 3 y, desde 0x6237, con 0xC8A0 se cambia de menu (0xC8A2); sin el, el texto 0x6456
+C 0x6232 3
+C 0x6234 lo elegido
+C 0x6237 0xC8A0
+C 0x623A 0?
+C 0x623B si: el texto
+C 0x623E 0xC8A2
+C 0x6241 cambia
+C 0x6243 guardado
+C 0x6246 al menu
+C 0x6249 el texto
+C 0x624C se escribe
+C 0x624F al menu
+L 0x6252 ev92_sale  Con la variable 0x1043, el texto 0x6277; si no, 0x20DD; el dinero a las variables 0x208D y 0x208E
+C 0x6255 se lee
+C 0x6258 0?
+C 0x6259 si
+C 0x625B el texto
+C 0x625E se escribe
+C 0x6261 y sigue
+C 0x6263 el texto 0x20E9
+C 0x6266 el dinero
+C 0x626D se pone
+C 0x6270 el alto
+C 0x6271 0x208E
+C 0x6273 se pone
+C 0x6276 vuelve
+D 0x6277 0x627F ev92_texto_6277  Ordenes del texto de salir con la variable 0x1043
+L 0x627F ev92_compra  Comprar el objeto 0xC0C9 por HL: el precio a las variables 0x20A1/0x20A2, la pregunta; con si, 0x6DA5: sin dinero (0x62C9), lleno (0x62DA) o se paga, estado 1 y una mas; acarreo si no se compra
+C 0x627F el precio
+C 0x6288 se pone
+C 0x628E 0x20A2
+C 0x628F se pone
+C 0x6292 la pregunta
+C 0x6295 se escribe
+C 0x6298 si o no
+C 0x629E se lee
+C 0x62A1 0?
+C 0x62A2 no: acarreo
+C 0x62A4 el precio
+C 0x62A8 se puede?
+C 0x62AB 0xC810
+C 0x62AE 1?
+C 0x62AF sin dinero
+C 0x62B1 2?
+C 0x62B2 lleno
+C 0x62B4 el precio
+C 0x62B7 se paga
+C 0x62BA el objeto
+C 0x62BD su entrada
+C 0x62C0 lo tiene
+C 0x62C2 +1
+C 0x62C3 una mas
+C 0x62C4 el texto de abajo
+C 0x62C7 sin acarreo
+C 0x62C8 vuelve
+L 0x62C9 ev92_sin_dinero  El texto de no llegar: 0x663E, o 0x65D6 con la variable 0x1043
+C 0x62CC se lee
+C 0x62CF 0?
+C 0x62D0 0x663E
+C 0x62D3 si
+C 0x62D5 0x65D6
+C 0x62D8 y sigue
+L 0x62DA ev92_lleno  El texto de no caber: 0x6654, o 0x662B en las pruebas (0x19 o mas); la ventana, el sonido 0x92 y el texto; acarreo
+C 0x62DA 0x6654
+C 0x62DD el objeto
+C 0x62E0 una prueba?
+C 0x62E2 no
+C 0x62E4 0x662B
+C 0x62E7 se guarda
+C 0x62E8 la ventana
+C 0x62EB el sonido 0x92
+C 0x62ED se pide
+C 0x62F0 el texto
+C 0x62F1 se escribe
+C 0x62F4 el texto de abajo
+C 0x62F7 acarreo
+C 0x62F8 vuelve
+L 0x62F9 ev92_texto_abajo  El texto 0x6D8A
+C 0x62F9 el texto
+C 0x62FC se escribe
+C 0x62FF vuelve
+L 0x6300 ev92_figura  El texto 0x6333 y la figura del objeto 0xC0C9 (16 x 16) en (0x11, 0xB3) con su marco de color 5
+C 0x6300 el texto
+C 0x6303 se escribe
+C 0x6306 el objeto
+C 0x6309 de donde
+C 0x630C (0x11, 0xB3)
+C 0x630F 16 x 16
+C 0x6312 la que se ve
+C 0x6315 x 16
+C 0x6319 bits 4-5
+C 0x631D se guardan
+C 0x631F se copia
+C 0x6322 el tamano
+C 0x6323 el sitio
+C 0x6324 + 2...
+C 0x6326 ...de tamano
+C 0x6328 - 1...
+C 0x6329 ...de sitio
+C 0x632F el marco
+C 0x6332 vuelve
+D 0x6333 0x6339 ev92_texto_6333  Ordenes del texto de la figura
+L 0x6339 ev92_ficha  La ficha del objeto 0xC0C9 (0x6D77)
+C 0x6339 el objeto
+C 0x633C la ficha
+C 0x633F vuelve
+L 0x6340 ev92_menu_que_toca  0xC8A3 = el menu: 0; 1 con 0xC8A0 y 0xC8A2; 2 si ademas 0xC8A1 (y lo elegido a 0); DE, BC y HL de su entrada de 0x637A
+C 0x6340 0
+C 0x6341 el menu 0
+C 0x6344 0xC8A0
+C 0x6347 0?
+C 0x6348 si
+C 0x634A 0xC8A2
+C 0x634D 0?
+C 0x634E si
+C 0x6350 1
+C 0x6352 el menu 1
+C 0x6355 0xC8A1
+C 0x6358 0?
+C 0x6359 si
+C 0x635B 2
+C 0x635D el menu 2
+C 0x6360 0
+C 0x6361 lo elegido
+C 0x636A HL = el suyo
+C 0x636D el sitio
+C 0x6371 cuantos y ancho
+C 0x6375 los textos
+C 0x6379 vuelve
+D 0x637A 0x640A ev92_menus  Los 3 menus: palabras 0x6380, 0x6386, 0x638C con 6 bytes (sitio, cuantos x ancho, la tabla de textos) y detras las tablas y los textos de las opciones
+L 0x640A ev92_menus_hay  La variable 0x2039 escoge en 0x641F: 0xC8A0 (el byte bajo) y 0xC8A1 (el alto)
+C 0x640D se lee
+C 0x6413 su palabra
+C 0x6416 el bajo
+C 0x6417 0xC8A0
+C 0x641A el alto
+C 0x641B 0xC8A1
+C 0x641E vuelve
+D 0x641F 0x6429 ev92_menus_tabla  5 palabras (por el valor de 0x2039): bajo 0xC8A0, alto 0xC8A1
+L 0x6429 ev92_restaura  HMMM de 240 x 144 en (8, 8) de la otra pagina a la que se ve
+C 0x6429 la que se ve
+C 0x642C 0 o 1
+C 0x642E se guarda
+C 0x642F la otra
+C 0x6431 B: fuente
+C 0x6432 la que se ve
+C 0x6433 x 4...
+C 0x6434 ...destino
+C 0x643F HMMM
+C 0x6442 vuelve
+D 0x6443 0x6674 ev92_textos  Los textos de la tienda (ordenes del texto del motor): 0x6443 el saludo, 0x6456, 0x6495, 0x64B6, 0x64D5 curar, 0x6501, 0x6523, 0x6575, 0x65BB la pregunta, 0x65D6, 0x65F3, 0x662B, 0x663E, 0x6654, 0x6672
+L 0x6674 ev92_borra_c800  0xC800-0xC8FF a 0
+C 0x6674 0
+C 0x6675 0xC800
+C 0x6678 a 0
+C 0x6679 DE = HL + 1
+C 0x667C 255 mas
+C 0x667F borrado
+C 0x6681 vuelve
+L 0x6682 ev92_menu_elige  Un menu: 0xC802 = los textos (HL), 0xC804 = el sitio (DE), 0xC806 = cuantos (B), 0xC807 = el ancho (C); se pinta (0x6698) y se elige (0x66D9)
+C 0x6682 los textos
+C 0x6685 el sitio
+C 0x6689 cuantos
+C 0x668A 0xC806
+C 0x668D el ancho
+C 0x668E 0xC807
+C 0x6691 se pinta
+C 0x6694 se elige
+C 0x6697 vuelve
+L 0x6698 ev92_menu_pinta  En la pagina 3 borra (0, 0x50) 256 x 16, copia (0xC8, 0xE0) 40 x 16 a (0xD8, 0x50) y escribe los textos 8 a la derecha cada uno; luego a la pantalla (0x6724)
+C 0x66A2 se rellena
+C 0x66B0 se copia
+C 0x66B3 (0, 0x50)
+C 0x66B6 cuantos
+C 0x66B9 B
+C 0x66BA C
+C 0x66BB se guarda
+C 0x66BC C...
+C 0x66C1 HL = el texto
+C 0x66C4 los 2 bytes...
+C 0x66C5 ...de sitio, fuera
+C 0x66C6 tipo 3
+C 0x66C8 fuente 0x0F, colores 2
+C 0x66CB se escribe
+C 0x66CE D...
+C 0x66CF ...+ 8
+C 0x66D1 D
+C 0x66D2 BC
+C 0x66D3 otro
+C 0x66D5 a la pantalla
+C 0x66D8 vuelve
+L 0x66D9 ev92_menu_mandos  Izquierda o derecha mueven 0xC800 con vuelta; el disparo elige (sonido 0x65, sin acarreo); GRAPH: el ultimo y acarreo
+C 0x66D9 los mandos
+C 0x66DC lo elegido
+C 0x66DF lo recien pulsado
+C 0x66E2 los bits...
+C 0x66E4 ...de las flechas
+C 0x66E5 izquierda
+C 0x66E7 derecha?
+C 0x66E8 si
+C 0x66EA el disparo?
+C 0x66EB si
+C 0x66ED GRAPH?
+C 0x66EE si
+C 0x66F0 un cuadro
+C 0x66F3 otra
+C 0x66F5 el elegido
+C 0x66F6 0?
+C 0x66F7 no
+C 0x66F9 cuantos
+C 0x66FC a 0xC800
+C 0x66FD - 1
+C 0x66FE y sigue
+C 0x6700 cuantos...
+C 0x6703 ...- 1
+C 0x6704 B
+C 0x6705 el elegido
+C 0x6706 menos?
+C 0x6707 si
+C 0x6709 0xFF
+C 0x670B + 1
+C 0x670C el sonido 0x64
+C 0x670E se pide
+C 0x6711 a la pantalla
+C 0x6714 otra
+C 0x6716 el sonido 0x65
+C 0x6718 se pide
+C 0x671B sin acarreo
+C 0x671C vuelve
+C 0x671D cuantos...
+C 0x6720 ...- 1
+C 0x6721 el ultimo
+C 0x6722 acarreo
+C 0x6723 vuelve
+L 0x6724 ev92_menu_a_pantalla  La franja del menu de la pagina 3 a su sitio (0xC804) en la que se ve; espera al VDP; el elegido otra vez con color 0x0102
+C 0x6724 el ancho
+C 0x6727 B
+C 0x6728 8 de alto
+C 0x672A (0, 0x50)
+C 0x6731 la que se ve
+C 0x6734 x 16
+C 0x6738 bits 4-5
+C 0x673C se copia
+C 0x673F espera al VDP
+C 0x6748 HL = el suyo
+C 0x674B colores
+C 0x674E se escribe
+C 0x6751 vuelve
+L 0x6752 ev92_lista_drogas  La lista 0x676C (las drogas 0x16-0x18) en (0x70, 0x70) (0x6770) y el dinero a las variables 0x208D y 0x208E
+C 0x6752 la lista
+C 0x6755 (0x70, 0x70)
+C 0x6758 se compra
+C 0x675B el dinero
+C 0x6762 se pone
+C 0x6765 el alto
+C 0x6766 0x208E
+C 0x6768 se pone
+C 0x676B vuelve
+D 0x676C 0x6770 ev92_drogas  Las drogas que se venden: 0x16, 0x17, 0x18 y el final
+L 0x6770 ev92_lista  Una lista de compra: 0xC884 = los objetos (HL), 0xC886 = el sitio de la ventana (DE); 0xC893 = la variable 0x11A0; en la pagina 3 las figuras, END y el marco, copia de respaldo; la ventana, el cursor, el precio y la ficha; izquierda/derecha (4 casillas), el disparo compra o, en END, sale
+C 0x6770 interrupciones
+C 0x6771 se guardan
+C 0x6773 0xC880-0xC89F a 0
+C 0x6776 se recuperan
+C 0x6778 los objetos
+C 0x677B el sitio
+C 0x677F la que se ve
+C 0x6782 0 o 1
+C 0x6784 la de las cifras
+C 0x6787 la ventana
+C 0x678D se lee
+C 0x6790 0xC893
+C 0x679D se rellena
+C 0x67A0 las figuras
+C 0x67A3 END
+C 0x67A6 (0x50, 0x60)
+C 0x67A9 pagina 3
+C 0x67AB se escribe
+C 0x67AE el texto de abajo
+C 0x67B1 se escribe
+C 0x67B4 (0, 0x50)
+C 0x67B7 112 x 32
+C 0x67BE el marco
+C 0x67CC el respaldo
+C 0x67CF el cursor
+C 0x67D2 la ventana se abre
+C 0x67D5 el precio
+C 0x67D8 la ficha
+C 0x67DB un cuadro
+C 0x67DE los mandos
+C 0x67E1 el cursor
+C 0x67E4 lo recien pulsado
+C 0x67E7 bits 2-5
+C 0x67E9 los bits...
+C 0x67EB ...de las flechas
+C 0x67EC izquierda: 0x6800
+C 0x67EE derecha?
+C 0x67EF si: 0x680E
+C 0x67F1 el disparo?
+C 0x67F2 si: 0x682C
+C 0x67F4 GRAPH?
+C 0x67F5 si: sale (0x6841)
+C 0x67F7 un cuadro
+C 0x67FA otra
+D 0x67FC 0x6800 ev92_end  END en la letra del juego y el final
+L 0x6800 ev92_lista_izquierda  El cursor - 1 (de 0 al 3), el sonido 0x64 y se repinta
+C 0x6800 el cursor
+C 0x6801 0?
+C 0x6802 no
+C 0x6804 4
+C 0x6806 - 1
+C 0x6807 el sonido 0x64
+C 0x6809 se pide
+C 0x680C se repinta
+L 0x680E ev92_lista_derecha  El cursor + 1 (del 3 al 0), el sonido 0x64; la ventana, el cursor, el precio, la ventana a la pantalla y la ficha
+C 0x680E el cursor
+C 0x680F 3?
+C 0x6811 menos
+C 0x6813 0xFF
+C 0x6815 + 1
+C 0x6816 el sonido 0x64
+C 0x6818 se pide
+C 0x681B la ventana
+C 0x681E el cursor
+C 0x6821 el precio
+C 0x6824 a la pantalla
+C 0x6827 la ficha
+C 0x682A a los mandos
+L 0x682C ev92_lista_disparo  El sonido 0x65; en END sale (0x6841); si no, el cursor, a la pantalla y se compra (0x6917)
+C 0x682C el sonido 0x65
+C 0x682E se pide
+C 0x6831 el cursor
+C 0x6832 END?
+C 0x6834 si: sale
+C 0x6836 el cursor
+C 0x6839 a la pantalla
+C 0x683C se compra
+C 0x683F a los mandos
+L 0x6841 ev92_lista_sale  El texto 0x6D94, la ventana se cierra y un cuadro
+C 0x6841 el texto
+C 0x6844 se escribe
+C 0x6847 la ventana se cierra
+C 0x684A un cuadro
+L 0x684D ev92_cursor  El respaldo a su sitio (0x68C7) y, desde 0x6850, 0xC0C9 = el objeto del cursor y su marco de color 5 en la pagina 3 (20 x 20; en END 26 x 11)
+C 0x684D el respaldo
+C 0x6856 el suyo
+C 0x6859 0xC0C9
+C 0x685C 20 x 20
+C 0x685F el cursor
+C 0x6862 END?
+C 0x6864 no
+C 0x6866 26 x 11
+C 0x686C HL = el suyo
+C 0x6873 el marco
+D 0x6876 0x687E ev92_cursor_sitios  Los sitios (x, y) del cursor en la pagina 3: los tres objetos y END
+L 0x687E ev92_ventana_abre  La ventana de la lista (de (0x70, 0x50) de la pagina 3, 112 x 32) se abre en 0xC886 (0x28EE)
+C 0x687E la que se ve
+C 0x6881 L
+C 0x6882 H = 3
+C 0x6884 C = 3
+C 0x6886 los alternos
+C 0x6887 (0x70, 0x50)
+C 0x688A a su sitio
+C 0x688E 112 x 32
+C 0x6891 0x20
+C 0x6893 se abre
+C 0x6896 vuelve
+L 0x6897 ev92_ventana_cierra  La ventana se cierra con la otra pagina (0x2907)
+C 0x6897 la que se ve
+C 0x689A L
+C 0x689B la otra
+C 0x689D H
+C 0x689E C = 3
+C 0x68A0 los alternos
+C 0x68A1 su sitio
+C 0x68A4 su sitio
+C 0x68A8 112 x 32
+C 0x68AB 0x20
+C 0x68AD se cierra
+C 0x68B0 vuelve
+L 0x68B1 ev92_a_pantalla  HMMM de (0x70, 0x50) de la pagina 3, 112 x 32, a la ventana (0xC886) en la que se ve
+C 0x68BB la que se ve
+C 0x68BE x 4
+C 0x68C0 destino
+C 0x68C4 HMMM
+L 0x68C7 ev92_respaldo  HMMM de (0, 0x50) a (0x70, 0x50) en la pagina 3, 112 x 32
+C 0x68D2 HMMM
+L 0x68D5 ev92_figuras  Las figuras de los 3 objetos de la lista (16 x 16) en la pagina 3 desde (0x08, 0x58), 24 a la derecha cada una
+C 0x68D5 3
+C 0x68D7 (0x08, 0x58)
+C 0x68DA se guardan
+C 0x68DC la casilla...
+C 0x68E2 el suyo
+C 0x68E5 0?
+C 0x68E6 si: la siguiente
+C 0x68E8 se guarda
+C 0x68E9 de donde
+C 0x68EC el sitio
+C 0x68F2 se copia
+C 0x68F5 DE
+C 0x68F6 x...
+C 0x68F7 ...+ 24
+C 0x68F9 D
+C 0x68FA BC
+C 0x68FB otra
+C 0x68FD vuelve
+L 0x68FE ev92_compara  HL contra DE: Z si son iguales, acarreo si HL es menor
+C 0x68FE H
+C 0x68FF contra D
+C 0x6900 distintos: vuelve
+C 0x6901 L
+C 0x6902 contra E
+C 0x6903 vuelve
+D 0x6904 0x6917 ev92_sin_trazar_6904  19 bytes de codigo que nadie llama (ninguna direccion 0x6904 en los ficheros): A con los nibbles cambiados
+L 0x6917 ev92_compra_lista  Comprar el objeto del cursor: lleno (0x6965), sin dinero (0x696D) o se paga (0x69AA) y se suma (0x69B7); la ventana y la ficha
+C 0x6917 cabe?
+C 0x691A no: lleno
+C 0x691C hay dinero?
+C 0x691F no
+C 0x6921 se paga
+C 0x6924 se suma
+C 0x6927 la ventana
+C 0x692A la ficha
+L 0x692D ev92_precio  DE = el precio del objeto (tabla 0xC052, con 0x694B); el dinero contra el
+C 0x692D el objeto
+C 0x6930 su precio
+C 0x6933 el ajuste
+C 0x6936 E
+C 0x6937 D
+C 0x6938 el dinero
+C 0x693B comparados
+L 0x693E ev92_objeto  0xC0C9 = el objeto del cursor
+C 0x6944 el suyo
+C 0x6947 0xC0C9
+C 0x694A vuelve
+L 0x694B ev92_ajuste  Con 0xC893 (la variable 0x11A0): sin la variable 0x1125, el precio + 20; con ella, 25
+C 0x694B 0xC893
+C 0x694E 0?
+C 0x694F si: vuelve
+C 0x6950 se guarda
+C 0x6954 se lee
+C 0x6957 DE
+C 0x6958 0?
+C 0x6959 no: 25
+C 0x695D + 20
+C 0x6960 vuelve
+C 0x6961 25
+C 0x6964 vuelve
+L 0x6965 ev92_lista_lleno  La ventana y el texto 0x6654
+C 0x6965 la ventana
+C 0x6968 el texto
+C 0x696B y sigue
+L 0x696D ev92_lista_sin_dinero  La ventana y el texto 0x663E (0x65D6 con la variable 0x1043); el cursor, a la pantalla, un cuadro, el sonido 0x92, el texto y la ficha (0x6A0C)
+C 0x696D la ventana
+C 0x6973 se lee
+C 0x6976 0?
+C 0x6977 0x663E
+C 0x697A si
+C 0x697C 0x65D6
+C 0x697F se guarda
+C 0x6980 el cursor
+C 0x6983 a la pantalla
+C 0x6986 un cuadro
+C 0x6989 el sonido 0x92
+C 0x698B se pide
+C 0x698E el texto
+C 0x698F se escribe
+C 0x6992 la ficha (0x6A0C)
+L 0x6994 ev92_cabe  BC = +1 de su entrada; HL = la cuenta, DE = el maximo (0xC0B0): acarreo si cabe
+C 0x6994 el objeto
+C 0x6997 se guarda
+C 0x6998 su entrada
+C 0x699B +1
+C 0x699C C
+C 0x699D B
+C 0x699E la cuenta
+C 0x69A1 el objeto
+C 0x69A2 su maximo
+C 0x69A5 HL = la cuenta
+C 0x69A6 comparados
+C 0x69A9 vuelve
+L 0x69AA ev92_paga  El dinero - DE, se pinta y un cuadro
+C 0x69AA sin acarreo
+C 0x69AB - el precio
+C 0x69AD guardado
+C 0x69B0 se pinta
+C 0x69B3 un cuadro
+C 0x69B6 vuelve
+L 0x69B7 ev92_suma  Salta por el estado del objeto (bits 0-1, tabla 0x69CC): 0 o 1 se queda en 1 y una mas, con la bandera 0x1400 + objeto; 2 se queda en 2 y una mas; 3 nada
+C 0x69BD el suyo
+C 0x69C0 0xC0C9
+C 0x69C3 su entrada
+C 0x69C6 el estado
+C 0x69C9 se salta
+C 0x69D4 el objeto
+C 0x69D7 su entrada
+C 0x69DA lo tiene
+C 0x69DC +1
+C 0x69DD la cuenta
+C 0x69E0 + 1
+C 0x69E1 guardada
+C 0x69E4 0x1400...
+C 0x69E7 ...+ el objeto
+C 0x69EA la bandera
+C 0x69EF se pone
+C 0x69F2 vuelve
+C 0x69F3 el objeto
+C 0x69F6 su entrada
+C 0x69F9 sin poner
+C 0x69FB a la cuenta
+C 0x69FD vuelve
+D 0x69FE 0x6A0C ev92_sin_trazar_69FE  14 bytes de codigo que nadie llama: HL = la primera ranura de opciones libre (como 0x61A0)
+L 0x6A0C ev92_ficha_lista  La ficha del objeto del cursor (texto de 0x721E) si no es 0xFF
+C 0x6A0C el objeto
+C 0x6A0F 0xFF?
+C 0x6A11 si: vuelve
+C 0x6A13 las fichas
+C 0x6A16 DE = la suya
+C 0x6A19 se escribe
+C 0x6A1C vuelve
+L 0x6A1E ev92_borra_c880  0xC880-0xC89F a 0
+C 0x6A1E 0
+C 0x6A1F 0xC880
+C 0x6A22 a 0
+C 0x6A23 DE = HL + 1
+C 0x6A26 31 mas
+C 0x6A29 borrado
+C 0x6A2B vuelve
+L 0x6A2C ev92_balas_pantalla  Las balas: 0xC8C3 = la variable 0x11A0; las tres armas puestas (0x6A5F), el dinero y el texto; el cursor en la primera; el disparo compra (0x6C19), GRAPH sale
+C 0x6A2F se lee
+C 0x6A32 0xC8C3
+C 0x6A35 la que se ve
+C 0x6A38 la de las cifras
+C 0x6A3B las armas
+C 0x6A3E el dinero
+C 0x6A41 el texto
+C 0x6A44 0
+C 0x6A45 el cursor
+C 0x6A48 0xC810
+C 0x6A4B se pinta
+C 0x6A4E los mandos
+C 0x6A51 0xC810
+C 0x6A54 0?
+C 0x6A55 si: sale
+C 0x6A56 1?
+C 0x6A57 si: compra
+C 0x6A5A un cuadro
+C 0x6A5D otra
+L 0x6A5F ev92_armas  El fondo; por cada ranura de arma (0xC150-0xC152): su figura, sus balas y su precio
+C 0x6A5F el fondo
+C 0x6A62 3
+C 0x6A65 se guarda
+C 0x6A66 la casilla...
+C 0x6A68 0xC8C0
+C 0x6A6E el arma
+C 0x6A71 0xC0C9
+C 0x6A74 la figura
+C 0x6A77 las balas
+C 0x6A7A el precio
+C 0x6A7D BC
+C 0x6A7E otra
+C 0x6A80 vuelve
+L 0x6A81 ev92_balas_fondo  Rellena (0x20, 0x30) 192 x 64 con 0x22, el marco de color 3 y el texto 0x6B5B
+C 0x6A87 la que se ve
+C 0x6A8A 0 o 1
+C 0x6A8F se rellena
+C 0x6A92 (0x20, 0x30)
+C 0x6A95 192 x 64
+C 0x6A98 la que se ve
+C 0x6A9F el marco
+C 0x6AA2 el texto
+C 0x6AA5 se escribe
+C 0x6AA8 vuelve
+L 0x6AA9 ev92_arma_figura  La figura del arma 0xC0C9 (o el hueco de (0xD8, 0x50) si no hay) en su casilla, 24 x 16
+C 0x6AA9 el arma
+C 0x6AAC ninguna?
+C 0x6AAE el hueco
+C 0x6AB1 si
+C 0x6AB3 de donde
+C 0x6AB6 el sitio
+C 0x6AB9 la que se ve
+C 0x6ABC 0-3
+C 0x6ABE x 16
+C 0x6AC7 se copia
+C 0x6ACA vuelve
+L 0x6ACB ev92_arma_balas  Las balas del arma (+1/+2, 0 sin arma) en 3 cifras en la casilla + (0x18, 0x08)
+C 0x6ACB el arma
+C 0x6ACE ninguna?
+C 0x6AD0 0
+C 0x6AD3 si
+C 0x6AD5 su entrada
+C 0x6AD8 +1
+C 0x6AD9 el bajo
+C 0x6ADA +2
+C 0x6ADB el alto
+C 0x6ADC en decimal
+C 0x6ADF E
+C 0x6AE0 0xC808
+C 0x6AE3 D
+C 0x6AE4 0xC809
+C 0x6AE7 el sitio
+C 0x6AEA (0x18, 0x08)...
+C 0x6AED ...+ el sitio
+C 0x6AEE DE
+C 0x6AEF las cifras
+C 0x6AF2 3 cifras
+C 0x6AF5 vuelve
+L 0x6AF6 ev92_arma_precio  El precio de las balas (tabla 0xC098; doble con 0xC8C3 y sin la variable 0x1125) con los textos 0x6B66 y 0x6B6A y 3 cifras en la casilla + (0x18, 0x18)
+C 0x6AF6 el arma
+C 0x6AF9 ninguna?
+C 0x6AFB si: vuelve
+C 0x6AFC su precio
+C 0x6AFF 0xC8C3
+C 0x6B02 0?
+C 0x6B03 si
+C 0x6B08 se lee
+C 0x6B0B 0?
+C 0x6B0C no
+C 0x6B0E el doble
+C 0x6B0F a DE
+C 0x6B10 en decimal
+C 0x6B13 E
+C 0x6B14 0xC808
+C 0x6B17 D
+C 0x6B18 0xC809
+C 0x6B1B el sitio
+C 0x6B1E (0, 0x10)...
+C 0x6B21 ...+ el sitio
+C 0x6B22 DE
+C 0x6B23 el texto
+C 0x6B26 2
+C 0x6B28 0xC0D2
+C 0x6B2B 0xC0CD
+C 0x6B2E se escribe
+C 0x6B31 0
+C 0x6B32 0xC0D2
+C 0x6B35 0xC0CD
+C 0x6B38 el sitio
+C 0x6B3B (0x10, 0x18)...
+C 0x6B3E ...+ el sitio
+C 0x6B3F DE
+C 0x6B40 el texto
+C 0x6B43 se escribe
+C 0x6B46 el sitio
+C 0x6B49 (0x18, 0x18)...
+C 0x6B4C ...+ el sitio
+C 0x6B4D DE
+C 0x6B4E las cifras
+C 0x6B51 3 cifras
+C 0x6B54 vuelve
+D 0x6B55 0x6B6C ev92_balas_datos  Los sitios (x, y) de las 3 casillas: (0x30, 0x48), (0x68, 0x48), (0xA0, 0x48); los textos 0x6B5B, 0x6B66 y 0x6B6A
+L 0x6B6C ev92_casilla  DE = el sitio de la casilla 0xC8C0 (0x6B55)
+C 0x6B6C se guarda
+C 0x6B6D la casilla
+C 0x6B70 los sitios
+C 0x6B73 DE = el suyo
+C 0x6B76 HL
+C 0x6B77 vuelve
+L 0x6B78 ev92_balas_mandos  Izquierda o derecha mueven el cursor (0xC8C1, 0-2) con el sonido 0x64; el disparo: 0xC810 = 1; GRAPH: 0xC810 = 0
+C 0x6B78 los mandos
+C 0x6B7B el cursor
+C 0x6B7E 0xC810
+C 0x6B81 lo recien pulsado
+C 0x6B84 los bits...
+C 0x6B86 ...de las flechas
+C 0x6B87 izquierda
+C 0x6B89 derecha?
+C 0x6B8A si
+C 0x6B8C el disparo?
+C 0x6B8D si
+C 0x6B8F GRAPH?
+C 0x6B90 si
+C 0x6B92 un cuadro
+C 0x6B95 otra
+C 0x6B97 0: sale
+C 0x6B98 0xC810
+C 0x6B99 vuelve
+C 0x6B9A 1: compra
+C 0x6B9C 0xC810
+C 0x6B9D vuelve
+C 0x6B9E se borra
+C 0x6BA1 el cursor
+C 0x6BA2 2?
+C 0x6BA4 menos
+C 0x6BA6 0xFF
+C 0x6BA8 + 1
+C 0x6BA9 y sigue
+C 0x6BAB se borra
+C 0x6BAE el cursor
+C 0x6BAF 0?
+C 0x6BB0 no
+C 0x6BB2 3
+C 0x6BB4 - 1
+C 0x6BB5 el sonido 0x64
+C 0x6BB7 se pide
+C 0x6BBA el cursor
+C 0x6BBD el dinero
+C 0x6BC0 un cuadro
+C 0x6BC3 otra
+L 0x6BC5 ev92_cursor_borra  Lo de debajo del cursor (guardado en (0, 0x58) de la pagina 3, 28 x 16) a su casilla
+C 0x6BC5 se guarda
+C 0x6BC6 el cursor
+C 0x6BC9 los sitios
+C 0x6BCC DE = el suyo
+C 0x6BCF x...
+C 0x6BD0 ...- 2
+C 0x6BD2 D
+C 0x6BD3 desde (0, 0x58)
+C 0x6BD9 la que se ve
+C 0x6BDC a los bits 4-5
+C 0x6BE0 destino
+C 0x6BE4 se copia
+C 0x6BE7 HL
+C 0x6BE8 vuelve
+L 0x6BE9 ev92_cursor_pinta  Lo de debajo del cursor a (0, 0x58) de la pagina 3 y el marco de color 5
+C 0x6BEF HL = el suyo
+C 0x6BF2 x...
+C 0x6BF3 ...- 2
+C 0x6BF5 H
+C 0x6BF6 a (0, 0x58)
+C 0x6BFC la que se ve
+C 0x6BFF fuente
+C 0x6C01 bits 6-7
+C 0x6C05 se guardan
+C 0x6C07 se copia
+C 0x6C0A el tamano
+C 0x6C0B el sitio
+C 0x6C11 el marco
+L 0x6C14 ev92_no  El sonido 0x92
+C 0x6C14 el sonido 0x92
+C 0x6C16 se pide
+L 0x6C19 ev92_compra_balas  El arma del cursor (sin arma: el sonido 0x92); sin dinero (0x6CAB) o llena (0x6CD1); si no, se paga y 10 balas mas (sin pasar el maximo); se repinta y el sonido 0x65
+C 0x6C1F el arma
+C 0x6C22 0xC0C9
+C 0x6C25 ninguna?
+C 0x6C27 si: el sonido
+C 0x6C29 su precio
+C 0x6C2C 0xC8C3
+C 0x6C2F 0?
+C 0x6C30 si
+C 0x6C35 se lee
+C 0x6C38 0?
+C 0x6C39 no
+C 0x6C3B el doble
+C 0x6C3C DE = el precio
+C 0x6C3D el dinero
+C 0x6C40 comparados
+C 0x6C43 no llega
+C 0x6C45 el arma
+C 0x6C48 su entrada
+C 0x6C4B +1
+C 0x6C4C las balas
+C 0x6C4F el arma
+C 0x6C52 su maximo
+C 0x6C55 HL = las balas
+C 0x6C56 comparadas
+C 0x6C59 llena
+C 0x6C5B el arma
+C 0x6C5E su precio
+C 0x6C61 0xC8C3
+C 0x6C64 0?
+C 0x6C65 si
+C 0x6C6A se lee
+C 0x6C6D 0?
+C 0x6C6E no
+C 0x6C70 el doble
+C 0x6C71 se paga
+C 0x6C74 el arma
+C 0x6C77 su entrada
+C 0x6C7A +1
+C 0x6C7B las balas
+C 0x6C7E se guarda
+C 0x6C7F el arma
+C 0x6C82 su maximo
+C 0x6C85 HL = las balas
+C 0x6C88 + 10
+C 0x6C8B contra el maximo
+C 0x6C8E menos: se quedan
+C 0x6C90 el maximo
+C 0x6C92 a DE
+C 0x6C93 HL
+C 0x6C94 guardadas
+C 0x6C97 el cursor
+C 0x6C9A la casilla
+C 0x6C9D se borra
+C 0x6CA0 las balas
+C 0x6CA3 el cursor
+C 0x6CA6 el sonido 0x65
+C 0x6CA8 se pide
+L 0x6CAB ev92_balas_sin_dinero  El texto 0x6672 (con 0xC8C3: 0x663E, o 0x65D6 con la variable 0x1043; la prueba de 0xC816 da el mismo en las dos ramas)
+C 0x6CAB la ventana
+C 0x6CAE 0x6672
+C 0x6CB1 0xC816
+C 0x6CB4 0?
+C 0x6CB5 si
+C 0x6CB7 0x6672 (el mismo)
+C 0x6CBA 0xC8C3
+C 0x6CBD 0?
+C 0x6CBE si
+C 0x6CC3 se lee
+C 0x6CC6 0?
+C 0x6CC7 0x663E
+C 0x6CCA si
+C 0x6CCC 0x65D6
+C 0x6CCF y sigue
+L 0x6CD1 ev92_balas_llena  El texto 0x6672 (con 0xC8C3, 0x64B6); el sonido 0x92, el texto con 0xC0D2/0xC0CD a 2 y el de las balas (0x6D03)
+C 0x6CD1 la ventana
+C 0x6CD4 0x6672
+C 0x6CD7 0xC816
+C 0x6CDA 0?
+C 0x6CDB si
+C 0x6CDD 0x6672 (el mismo)
+C 0x6CE0 0xC8C3
+C 0x6CE3 0?
+C 0x6CE4 si
+C 0x6CE6 0x64B6
+C 0x6CE9 el sonido 0x92
+C 0x6CEC 2
+C 0x6CEE 0xC0D2
+C 0x6CF1 0xC0CD
+C 0x6CF4 se escribe
+C 0x6CF7 0
+C 0x6CF8 0xC0D2
+C 0x6CFB 0xC0CD
+C 0x6CFE y sigue
+L 0x6D00 ev92_balas_texto  La ventana y el texto 0x6672 (con 0xC8C3, 0x6495)
+C 0x6D00 la ventana
+C 0x6D03 0x6672
+C 0x6D06 0xC816
+C 0x6D09 0?
+C 0x6D0A si
+C 0x6D0C 0x6672 (el mismo)
+C 0x6D0F 0xC8C3
+C 0x6D12 0?
+C 0x6D13 si
+C 0x6D15 0x6495
+C 0x6D18 se escribe
+L 0x6D1B ev92_precio_pinta  El precio del objeto 0xC0C9 (0xC052 con el ajuste) en (0x10, 0xA8) o, sin objeto, la franja borrada; luego el dinero
+C 0x6D1B el objeto
+C 0x6D1E (0x10, 0xA8)
+C 0x6D21 ninguno?
+C 0x6D23 si: borra
+C 0x6D25 su precio
+C 0x6D28 el ajuste
+C 0x6D2B se pinta
+L 0x6D2E ev92_dinero  El dinero en (0xB8, 0xA8); desde 0x6D34, HL en decimal detras de la letra 0xE2 en DE (5 cifras)
+C 0x6D2E el dinero
+C 0x6D31 (0xB8, 0xA8)
+C 0x6D34 se guarda
+C 0x6D35 a DE
+C 0x6D36 en decimal
+C 0x6D39 E
+C 0x6D3A 0xC808
+C 0x6D3D D
+C 0x6D3E 0xC809
+C 0x6D41 C
+C 0x6D42 0xC80A
+C 0x6D45 el sitio
+C 0x6D46 la letra 0xE2
+C 0x6D49 las cifras
+C 0x6D4C 5 cifras
+C 0x6D4F vuelve
+C 0x6D50 la ventana
+C 0x6D59 la que se ve
+C 0x6D5F se rellena
+C 0x6D62 el dinero
+L 0x6D64 ev92_letra_e2  Espera al VDP; la letra 0xE2 con color 2 en DE y D + 8
+C 0x6D64 espera al VDP
+C 0x6D67 la que se ve
+C 0x6D6A B
+C 0x6D6B la letra 0xE2
+C 0x6D6D color 2
+C 0x6D6F se pinta
+C 0x6D72 D...
+C 0x6D73 ...+ 8
+C 0x6D75 D
+C 0x6D76 vuelve
+L 0x6D77 ev92_ficha_de  La ventana y la ficha del objeto 0xC0C9 (texto de 0x721E) si no es 0xFF
+C 0x6D77 la ventana
+C 0x6D7A el objeto
+C 0x6D7D 0xFF?
+C 0x6D7F si: vuelve
+C 0x6D80 las fichas
+C 0x6D83 DE = la suya
+C 0x6D86 se escribe
+C 0x6D89 vuelve
+D 0x6D8A 0x6DA5 ev92_textos_abajo  Los textos 0x6D8A (el de abajo) y 0x6D94 (al salir de la lista)
+L 0x6DA5 ev92_se_puede  0xC810 = 1 si el dinero es menor que DE; 2 si la cuenta (+1/+2) llega al maximo (0xC0B0); 0 si se puede
+C 0x6DA5 el dinero
+C 0x6DA8 contra el precio
+C 0x6DAB 1
+C 0x6DAD sin dinero
+C 0x6DB0 menos: vuelve
+C 0x6DB1 el objeto
+C 0x6DB4 su maximo
+C 0x6DB7 a DE
+C 0x6DB8 el objeto
+C 0x6DBB su entrada
+C 0x6DBE +1
+C 0x6DBF el bajo
+C 0x6DC0 +2
+C 0x6DC1 el alto
+C 0x6DC2 L
+C 0x6DC3 contra el maximo
+C 0x6DC6 2
+C 0x6DC8 lleno
+C 0x6DCB llega: vuelve
+C 0x6DCC 0
+C 0x6DCD se puede
+C 0x6DD0 vuelve
+D 0x6DD1 0x6DF5 ev92_sin_trazar_6DD1  36 bytes de codigo que nadie llama (ninguna direccion 0x6DD1 en los ficheros): mira el estado y el maximo del objeto 0xC0C9 a 0xC810
+L 0x6DF5 ev92_cobra  El dinero - DE, se pinta y un cuadro
+C 0x6DF5 el precio
+C 0x6DF6 el dinero
+C 0x6DF9 sin acarreo
+C 0x6DFA - el precio
+C 0x6DFC guardado
+C 0x6DFF se pinta
+C 0x6E02 un cuadro
+C 0x6E05 vuelve
+D 0x6E06 0x7000 ev92_ceros  El resto del fichero a cero
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x6083 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 C 0x608E A = el valor (pon_variable)
@@ -131,41 +1262,5 @@ C 0x6D5D A = el byte de color (dos puntos) (rellena)
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
 # --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
-C 0x600D A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6010 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
-C 0x6077 A = 0xCE81 vida (la vida que le queda (LIFE))
-C 0x60B1 HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x60CE A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x60D1 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
-C 0x61AE HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x6266 BC apunta a 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x6312 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6429 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x66DF A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
-C 0x6731 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x675B BC apunta a 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x677F A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6784 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
-C 0x67E4 A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
-C 0x687E A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6897 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x68BB A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6938 HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x69AD 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
-C 0x6A35 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6A38 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
-C 0x6A87 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6A95 DE apunta a 0xC040 grupo_ptr (el grupo de carga)
-C 0x6A98 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6AB9 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6B81 A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
-C 0x6BD9 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6BFC A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6C3D HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x6D2E HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x6D59 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6D67 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6DA5 HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x6DF6 HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x6DFC 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
+
 # --- fin de variables.py ---
