@@ -74,6 +74,8 @@ JEKYLL ?= C:/msys64/mingw64/bin/ruby C:/msys64/mingw64/bin/jekyll
 
 web:
 	$(PY) tools/musica_web.py
+	$(PY) tools/mapas_web.py
+	$(PY) tools/mapas_pagina.py
 	$(PY) tools/jekyll.py docs
 	$(PY) tools/make_web.py docs/imagenes docs/index.html en
 	$(PY) tools/make_web.py docs/imagenes docs/es/index.html es
