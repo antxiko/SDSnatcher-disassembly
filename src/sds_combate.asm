@@ -91,7 +91,7 @@ gemelo_sigue:		; Con dos iguales: si 0x45D8 da acarreo se acaban (0x8053); si no
 	ld a,(0c766h)		;8091   ; dos iguales?
 	or a			;8094   ; 0?
 	ret z			;8095   ; no
-	call 045d8h		;8096   ; -> pagina1_d1 L_45D8 | 0x45D8
+	call 045d8h		;8096   ; -> pagina1_d1 enemigos_acabados | 0x45D8
 	jr c,gemelo_fin		;8099   ; acarreo: se acaban
 gemelo_de_primero:		; Con dos iguales: +0E/+0F del segundo = los del primero, +1C a 0 y las partes del segundo a cero (0x80B0)
 	ld a,(0c766h)		;809b   ; dos iguales?

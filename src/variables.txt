@@ -343,3 +343,16 @@
 0xC271 1 azar_cuenta  la cuenta que se mezcla en el azar
 0xC272 1 azar_ultimo  el ultimo numero al azar
 
+[m:pagina1_d1]
+# en el combate 0xD680-0xD6FF es trabajo (dibujo de los enemigos, el interprete de 0x8000, ventanas)
+0xD680 2 tc_d680  trabajo del combate (un sitio o un puntero)
+0xD682 1 tc_d682  trabajo del combate
+0xD683 2 tc_d683  trabajo del combate
+0xD685 1 tc_d685  trabajo del combate
+0xD686 2 tc_d686  trabajo del combate
+0xD688 2 tc_d688  trabajo del combate
+0xD68E 1 tc_d68e  trabajo del combate
+0xD68F 1 tc_d68f  trabajo del combate
+0xD6A0 16 tc_ficha  trabajo: 10 bytes de la ficha del enemigo
+0xD6B0 16 tc_d6b0  trabajo del combate (la paleta del combate o un byte de lista)
+

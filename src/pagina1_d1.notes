@@ -508,6 +508,366 @@ C 0x44A6 ld c,c
 C 0x44A7 acarreo
 C 0x44AA ld c,c
 C 0x44AB se mueven
+C 0x44E9 ld c,c: una marca que no hace nada
+C 0x44EA 0x7B0B
+C 0x44F3 puesta?
+C 0x44F4 si: vuelve
+C 0x44F5 C = 2
+C 0x44F7 0x7F5D
+C 0x44FA ld c,c
+C 0x44FB 0x46FD
+C 0x44FE ld c,c
+C 0x44FF acarreo: 0x470D
+C 0x4502 ld c,c
+C 0x4503 0x4587
+C 0x4506 ld c,c
+C 0x4507 0x4F98
+C 0x450A ld c,c
+C 0x450B lo elegido
+C 0x450E - 0x12
+C 0x4510 0x12-0x15?
+C 0x4512 si
+C 0x4514 la accion
+C 0x4517 2?
+L 0x4539 cuenta_turnos  0xC2F5 + 1; al llegar a 0x400 (bits 10-15), la accion pasa a la opcion 0x0E (0xC2AA = 3, 0xC2A5 = 0x0E) y 0xC2C8 = 0
+C 0x4539 la cuenta
+C 0x453C + 1
+C 0x453D guardada
+C 0x4540 el alto
+C 0x4541 0x400 o mas?
+C 0x4543 no: vuelve
+C 0x4544 3: opcion
+C 0x4546 0xC2AA
+C 0x4549 0x0E
+C 0x454B 0xC2A5
+C 0x454E 0
+C 0x454F 0xC2C8
+C 0x4552 vuelve
+L 0x4587 opcion_aviso  Con la accion 3 (opcion): la 0x14 a 0x45B3; la 0x12 y la 0x13 a 0x45B8
+C 0x4587 la accion
+C 0x458A 3?
+C 0x458C no: vuelve
+C 0x458D la opcion
+C 0x4590 0x14?
+C 0x4592 si
+C 0x4594 0x12?
+C 0x4596 si
+C 0x4598 0x13?
+C 0x459A si
+C 0x459C vuelve
+L 0x459D medicina_aviso  Con la accion 2 (medicina): la 0x18, la 0x17 y la 0x16 a lo suyo
+C 0x459D la accion
+C 0x45A0 2?
+C 0x45A2 no: vuelve
+C 0x45A3 la medicina
+C 0x45A6 0x18?
+C 0x45A8 si
+C 0x45AA 0x17?
+C 0x45AC si
+C 0x45AE 0x16?
+C 0x45B0 si
+C 0x45B2 vuelve
+L 0x45D8 enemigos_acabados  Sin 0xC771: acarreo si el primero y (si no son iguales) el segundo estan acabados (0x45EF)
+C 0x45D8 0xC771
+C 0x45DB 0?
+C 0x45DC no: vuelve
+C 0x45DD el primero
+C 0x45E1 acabado?
+C 0x45E4 no: vuelve
+C 0x45E5 dos iguales?
+C 0x45E8 0?
+C 0x45E9 acarreo
+C 0x45EA si: vuelve
+C 0x45EB el segundo
+L 0x45EF enemigo_acabado  Acarreo si el enemigo IX no existe o tiene el bit 6 de +1C; el 0x45 nunca (Z)
+C 0x45EF el enemigo
+C 0x45F2 0x45?
+C 0x45F4 si: vuelve
+C 0x45F5 0?
+C 0x45F6 acarreo
+C 0x45F7 no existe: vuelve
+C 0x45F8 +1C
+C 0x45FB el bit 6
+C 0x45FD puesto?
+C 0x45FF acarreo
+C 0x4600 si: vuelve
+C 0x4601 sin acarreo
+C 0x4602 vuelve
+L 0x4603 accion_huye  Acarreo si la accion es 4
+C 0x4603 la accion
+C 0x4606 4?
+C 0x4608 acarreo
+C 0x4609 si: vuelve
+C 0x460A sin acarreo
+C 0x460B vuelve
+L 0x4637 opcion_15  0x4655 y, con la opcion 0x15, el aviso 0x20 y 0xC2BB = 1 (se acaba el combate)
+C 0x4637 0x4655
+C 0x463A la opcion
+C 0x463D 0x15?
+C 0x463F no: vuelve
+C 0x4640 el aviso 0x20
+C 0x4642 se ensena
+C 0x4645 1
+C 0x4647 0xC2BB = 1
+C 0x464A vuelve
+L 0x466A sin_armas  Con 0xC2EE y enemigos: si 0xC306 los tiene a todos, sin acarreo; si no, acarreo si las armas (0xC150) y las opciones (0xC155) no tienen nada (0x468D)
+C 0x466A 0xC2EE
+C 0x466D 0?
+C 0x466E si: vuelve
+C 0x466F cuales hay
+C 0x4672 cuantos
+C 0x4673 0?
+C 0x4674 si: vuelve
+C 0x4675 0xC306
+C 0x4678 con los que hay
+C 0x4679 todos?
+C 0x467A acarreo...
+C 0x467B ...al reves
+C 0x467C no: vuelve
+C 0x467D las armas
+C 0x4680 tienen algo?
+C 0x4683 si: vuelve
+C 0x4684 las opciones
+C 0x4687 tienen algo?
+C 0x468A si: vuelve
+C 0x468B acarreo
+C 0x468C vuelve
+C 0x469B HL
+C 0x469C BC
+C 0x469D 0?
+C 0x469E no: vuelve
+C 0x469F la siguiente
+C 0x46A0 quedan
+C 0x46A2 acarreo: ninguna
+C 0x46A3 vuelve
+L 0x47B3 c306_marca  0xC306 con el bit del enemigo que ataca (0xC762 + 1), si es el primero o el segundo
+C 0x47B3 cual
+C 0x47B6 2 o mas?
+C 0x47B8 si: vuelve
+C 0x47B9 + 1
+C 0x47BA 0xC306
+C 0x47BD con el bit
+C 0x47BE guardado
+C 0x47BF vuelve
+L 0x47F3 aviso_1c  0x5907, 0x7E96 y el aviso 0x1C
+C 0x47F3 ld c,c
+C 0x47F4 0x5907
+C 0x47F7 ld c,c
+C 0x47F8 0x7E96
+C 0x47FB ld c,c
+C 0x47FC el aviso 0x1C
+C 0x47FE se ensena
+C 0x4801 vuelve
+L 0x4802 aviso_1d  0x5907, 0x7E9C y el aviso 0x1D
+C 0x4802 ld c,c
+C 0x4803 0x5907
+C 0x4806 ld c,c
+C 0x4807 0x7E9C
+C 0x480A ld c,c
+C 0x480B el aviso 0x1D
+C 0x480D se ensena
+C 0x4810 vuelve
+L 0x4811 aviso_2d  0x5907, 0x7EB0 y el aviso 0x2D
+C 0x4811 ld c,c
+C 0x4812 0x5907
+C 0x4815 ld c,c
+C 0x4816 0x7EB0
+C 0x4819 ld c,c
+C 0x481A el aviso 0x2D
+C 0x481C se ensena
+L 0x481F aviso_1b  0x5907, 0x7E82 y el aviso 0x1B
+C 0x481F ld c,c
+C 0x4820 0x5907
+C 0x4823 ld c,c
+C 0x4824 0x7E82
+C 0x4827 ld c,c
+C 0x4828 el aviso 0x1B
+C 0x482A se ensena
+C 0x482D vuelve
+L 0x4857 c218_pon  Si 0x4861 da Z: 0xC218 = A'
+C 0x4857 A'
+C 0x4858 0x4861
+C 0x485B NZ: vuelve
+C 0x485C A
+C 0x485D 0xC218
+C 0x4860 vuelve
+L 0x4874 enemigo_dibujo_prepara  Prepara el dibujo del enemigo IX: 0x4B46, 0x4B7F, 0x4909 a 0xD682/0xD683, 10 bytes de su ficha a 0xD6A0, 0x4930 a 0xD68E, el byte siguiente a 0xD68F/0xD685/0xD6B9, 0x4A8D...
+C 0x4874 0x4B46
+C 0x4877 0x4B7F
+C 0x487A 0x4909
+C 0x487D 0xD683
+C 0x4880 0xD682
+C 0x4883 la ficha
+C 0x4886 se guarda
+C 0x4887 a 0xD6A0
+C 0x488A 10 bytes
+C 0x488D copia
+C 0x488F la ficha
+C 0x4890 0x4930
+C 0x4893 0xD68E
+C 0x4896 siguiente
+C 0x4897 el byte
+C 0x4898 0xD68F
+C 0x489B 0xD685
+C 0x489E 0xD6B9
+C 0x48A1 0x4A8D
+C 0x48A4 0x4909
+C 0x48A7 L
+C 0x48A8 H = 0
+C 0x48AA se guarda
+L 0x48D2 cuenta_lista  B bytes A, A + 1... en HL y 0xFF al final
+C 0x48D2 A
+C 0x48D3 siguiente
+C 0x48D4 + 1
+C 0x48D5 quedan
+C 0x48D7 0xFF
+C 0x48D9 vuelve
+L 0x48E1 lista_cada  Cada byte de HL hasta 0xFF: si 0x4B71 da Z, 0x48EE
+C 0x48E1 el byte
+C 0x48E2 0xFF?
+C 0x48E4 el final
+C 0x48E5 0x4B71
+C 0x48E8 Z: 0x48EE
+C 0x48EB siguiente
+C 0x48EC otro
+L 0x4922 ficha_mas  HL = la ficha del enemigo IX + HL + 0x1C
+C 0x4922 0x1C
+C 0x4925 sumado
+C 0x4926 se guarda
+C 0x4927 la ficha
+C 0x492A DE
+C 0x492B sumado
+C 0x492C vuelve
+L 0x4942 enemigos_dibujan  0xC2D3 + 1; salvo en el fondo 1 (0xC2A9): sin 0xC2F7, el primero y el segundo se dibujan (0x4972)
+C 0x4942 0xC2D3
+C 0x4945 + 1
+C 0x4946 el fondo
+C 0x4949 sin el bit 7
+C 0x494B 1?
+C 0x494D si: vuelve
+C 0x494E 0xC2F7
+C 0x4951 0?
+C 0x4952 no
+C 0x4954 el primero
+C 0x4958 se dibuja
+C 0x495B el segundo
+C 0x495F se dibuja
+C 0x4962 vuelve
+L 0x4972 enemigo_dibuja  Si existe: prepara (0x4874), 0x4A06, y sus trozos 0x499F, 0x49AE, 0x49BC, 0x49E5, 0x49F3 con 0xD680 = 0xD688 y luego 0xD686
+C 0x4972 existe?
+C 0x4975 0?
+C 0x4976 no: vuelve
+C 0x4977 se guardan
+C 0x497A prepara
+C 0x497D 0x4A06
+C 0x4980 0xD688
+C 0x4983 0xD680 = 0xD688
+C 0x4986 0x499F
+C 0x4989 0x49AE
+C 0x498C 0x49BC
+C 0x498F 0x49E5
+C 0x4992 0xD686
+C 0x4995 0xD680 = 0xD686
+C 0x4998 0x49F3
+C 0x499B se recuperan
+C 0x499E vuelve
+L 0x49C6 trozo_4abe  0x4B96 a DE y 0x4ABE con A = 0
+C 0x49C6 se guarda
+C 0x49C7 0x4B96
+C 0x49CA DE
+C 0x49CB HL
+C 0x49CC 0
+C 0x49CD 0x4ABE
+L 0x49E5 trozo_0c  0x4A71; con +0C del enemigo: 0x49C3 con +0C - 1 y 0xD6A6
+C 0x49E5 0x4A71
+C 0x49E8 +0C
+C 0x49EB 0?
+C 0x49EC si: vuelve
+C 0x49ED - 1
+C 0x49EE 0xD6A6
+C 0x49F1 0x49C3
+L 0x49F3 trozo_0d  0x4A75; si 0xD68E no es 2, solo con +0D
+C 0x49F3 0x4A75
+C 0x49F6 0xD68E
+C 0x49F9 2?
+C 0x49FB si
+C 0x49FD con +0D
+C 0x4A00 0: vuelve
+L 0x4A06 bloques_enemigo  Con 0x4A77 (B = 5 y 1): rellena la tabla de bloques (0xC318) con dos bytes (C, B) repetidos; con C = 1, 0x4A2A
+C 0x4A06 5
+C 0x4A08 0x4A77
+C 0x4A0B acarreo: vuelve
+C 0x4A0C se guarda
+C 0x4A0D 1
+C 0x4A0F 0x4A77
+C 0x4A12 B
+C 0x4A13 A
+C 0x4A14 C
+C 0x4A15 1
+C 0x4A17 C?
+C 0x4A18 si
+C 0x4A1A la tabla de bloques
+C 0x4A1D se guarda
+C 0x4A1E C
+C 0x4A1F siguiente
+C 0x4A20 B
+C 0x4A21 siguiente
+C 0x4A22 DE
+C 0x4A23 HL = la tabla
+C 0x4A24 0x37E mas
+C 0x4A27 repetidos
+C 0x4A29 vuelve
+C 0x4A2A se guardan
+C 0x4A2C la tabla
+C 0x4A2F se guarda
+C 0x4A30 C
+C 0x4A31 siguiente
+C 0x4A32 B
+C 0x4A33 siguiente
+C 0x4A34 DE
+C 0x4A35 HL
+C 0x4A36 0x2FE mas
+C 0x4A39 repetidos
+C 0x4A3B +2
+C 0x4A3D +2
+C 0x4A3F BC
+C 0x4A40 0x5E
+C 0x4A42 siguiente
+C 0x4A43 B
+C 0x4A44 HL
+C 0x4A45 0x3E mas
+C 0x4A48 repetidos
+L 0x4A5A trozo_0  0x4A77 con B = 0 (acarreo: vuelve); 0x4A69 y 0xD685 = A
+C 0x4A5A B = 0
+C 0x4A5C 0x4A77
+C 0x4A5F acarreo: vuelve
+C 0x4A60 se guarda
+C 0x4A61 0x4A69
+C 0x4A64 A
+C 0x4A65 0xD685
+C 0x4A68 vuelve
+L 0x4A8D enemigo_especial_dibujo  HL = la lista de los enemigos 0x45 (0x4AAC), 0x46 (0x4AB2) o 0x47 (0x4AB8); 0 los demas
+C 0x4A8D el enemigo
+C 0x4A90 la del 0x45
+C 0x4A93 0x45?
+C 0x4A95 si
+C 0x4A97 la del 0x46
+C 0x4A9A 0x46?
+C 0x4A9C si
+C 0x4A9E la del 0x47
+C 0x4AA1 0x47?
+C 0x4AA3 si
+C 0x4AA5 ninguna
+L 0x4AC5 lista_4cee  Cada byte de HL hasta 0xFF a 0xD6B0 y 0x4CEE
+C 0x4AC5 el byte
+C 0x4AC6 0xFF?
+C 0x4AC8 el final
+C 0x4AC9 se guarda
+C 0x4ACA 0xD6B0
+C 0x4ACD 0x4CEE
+C 0x4AD0 HL
+C 0x4AD1 siguiente
+C 0x4AD2 otro
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x4051 A = el valor (pon_variable)
 C 0x4052 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -621,23 +981,60 @@ C 0x7F53 BC = ancho x alto (copia_hmmm)
 # --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x4705 A = 0xCE81 vida (la vida que le queda (LIFE))
-C 0x4880 0xD682 sectores_trozo = A (sectores del trozo que se lee (lee_al_cartucho))
+C 0x48AE 0xD688 tc_d688 = HL (trabajo del combate)
+C 0x48B6 0xD686 tc_d686 = HL (trabajo del combate)
 C 0x48B9 HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
-C 0x4983 0xD680 disco_pedido_m = HL (el disco que se pide)
-C 0x4995 0xD680 disco_pedido_m = HL (el disco que se pide)
-C 0x4A1A HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
-C 0x4A2C HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
+C 0x49A2 DE = 0xD6A2 tc_ficha+2 (trabajo: 10 bytes de la ficha del enemigo)
+C 0x49B1 DE = 0xD6A0 tc_ficha (trabajo: 10 bytes de la ficha del enemigo)
+C 0x49D0 HL = 0xD6A4 tc_ficha+4 (trabajo: 10 bytes de la ficha del enemigo)
+C 0x4A01 HL = 0xD6A8 tc_ficha+8 (trabajo: 10 bytes de la ficha del enemigo)
+C 0x4A77 HL = 0xD6B7 tc_d6b0+7 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4A83 0xD685 tc_d685 = A (trabajo del combate)
+C 0x4A86 0xD6B9 tc_d6b0+9 = A (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4AA8 0xD6B7 tc_d6b0+7 = HL (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4ABE 0xD6B6 tc_d6b0+6 = A (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4AC1 0xD6B2 tc_d6b0+2 = DE (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4AD5 A = 0xD6B6 tc_d6b0+6 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4AEB A = 0xD6B9 tc_d6b0+9 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4AF0 A = 0xD685 tc_d685 (trabajo del combate)
+C 0x4AF4 0xD6B4 tc_d6b0+4 = A (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4AF9 A = 0xD685 tc_d685 (trabajo del combate)
+C 0x4AFC 0xD6B4 tc_d6b0+4 = A (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4B1D A = 0xD6B4 tc_d6b0+4 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4B22 A = 0xD6B4 tc_d6b0+4 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4B2D 0xD6B4 tc_d6b0+4 = A (trabajo del combate (la paleta del combate o un byte de lista))
 C 0x4B34 HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
 C 0x4B4F DE = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
-C 0x4CEE HL = 0xD680 disco_pedido_m (el disco que se pide)
+C 0x4CEE HL = 0xD680 tc_d680 (trabajo del combate (un sitio o un puntero))
+C 0x4CF1 A = 0xD6B0 tc_d6b0 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4CF8 A = 0xD6B6 tc_d6b0+6 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4CFE A = 0xD6B0 tc_d6b0 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D08 BC = 0xD683 tc_d683 (trabajo del combate)
+C 0x4D0F A = 0xD6B0 tc_d6b0 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D14 BC = 0xD683 tc_d683 (trabajo del combate)
+C 0x4D23 HL = 0xD6B2 tc_d6b0+2 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D30 BC = 0xD683 tc_d683 (trabajo del combate)
+C 0x4D37 A = 0xD6B0 tc_d6b0 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D3C BC = 0xD683 tc_d683 (trabajo del combate)
+C 0x4D4A HL = 0xD6B2 tc_d6b0+2 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D51 0xD6B2 tc_d6b0+2 = HL (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D56 0xD6BA tc_d6b0+10 = HL (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D59 0xD6BC tc_d6b0+12 = BC (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D5F HL = 0xD6BA tc_d6b0+10 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D67 A = 0xD6BC tc_d6b0+12 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D6F A = 0xD6BD tc_d6b0+13 (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D89 0xD6BC tc_d6b0+12 = BC (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D90 0xD6BC tc_d6b0+12 = DE (trabajo del combate (la paleta del combate o un byte de lista))
+C 0x4D96 0xD6BA tc_d6b0+10 = HL (trabajo del combate (la paleta del combate o un byte de lista))
 C 0x4DBA 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 C 0x4DC2 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 C 0x4DD7 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x4DDC 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 C 0x4E21 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
-C 0x4E39 0xD680 disco_pedido_m = HL (el disco que se pide)
-C 0x4E3C HL apunta a 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-C 0x4E4B HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
+C 0x4E39 0xD680 tc_d680 = HL (trabajo del combate (un sitio o un puntero))
+C 0x4E3C HL apunta a 0xD682 tc_d682 (trabajo del combate)
+C 0x4E3F DE apunta a 0xD683 tc_d683 (trabajo del combate)
+C 0x4E4B HL apunta a 0xD680 tc_d680 (trabajo del combate (un sitio o un puntero))
 C 0x4E5E A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 C 0x4ECB 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x4EDE 0xC0B9 cifras = DE (el numero en decimal que se escribe)
@@ -652,11 +1049,11 @@ C 0x4F67 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x503A A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x505E HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
 C 0x5061 DE = 0xC31C bloques_pagina (la tabla de bloques que hay pintada en la pagina que se pinta ahora (la de hace dos cuadros))
-C 0x50B2 A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0x50D1 A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0x50EE A = 0xD680 disco_pedido_m (el disco que se pide)
+C 0x50B2 A = 0xD681 tc_d680+1 (trabajo del combate (un sitio o un puntero))
+C 0x50D1 A = 0xD681 tc_d680+1 (trabajo del combate (un sitio o un puntero))
+C 0x50EE A = 0xD680 tc_d680 (trabajo del combate (un sitio o un puntero))
 C 0x50F6 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x5102 0xD680 disco_pedido_m = HL (el disco que se pide)
+C 0x5102 0xD680 tc_d680 = HL (trabajo del combate (un sitio o un puntero))
 C 0x5139 DE = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
 C 0x515F HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
 C 0x516F HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
@@ -694,21 +1091,35 @@ C 0x5AE6 0xC0E1 destello_cuenta = A (cuadros que quedan de destello)
 C 0x5AEB 0xCE81 vida = A (la vida que le queda (LIFE))
 C 0x5B1D A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x5B22 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x5B68 0xD680 disco_pedido_m = HL (el disco que se pide)
-C 0x5B6E 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
-C 0x5B89 HL = 0xD680 disco_pedido_m (el disco que se pide)
-C 0x5B8D 0xD680 disco_pedido_m = HL (el disco que se pide)
-C 0x5B90 HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-C 0x5B94 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
-C 0x5B98 DE = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-C 0x5BA4 DE = 0xD680 disco_pedido_m (el disco que se pide)
-C 0x5BA8 0xD682 sectores_trozo = DE (sectores del trozo que se lee (lee_al_cartucho))
-C 0x5BB0 0xD682 sectores_trozo = DE (sectores del trozo que se lee (lee_al_cartucho))
-C 0x5BB4 HL = 0xD680 disco_pedido_m (el disco que se pide)
+C 0x5B68 0xD680 tc_d680 = HL (trabajo del combate (un sitio o un puntero))
+C 0x5B6E 0xD682 tc_d682 = HL (trabajo del combate)
+C 0x5B89 HL = 0xD680 tc_d680 (trabajo del combate (un sitio o un puntero))
+C 0x5B8D 0xD680 tc_d680 = HL (trabajo del combate (un sitio o un puntero))
+C 0x5B90 HL = 0xD682 tc_d682 (trabajo del combate)
+C 0x5B94 0xD682 tc_d682 = HL (trabajo del combate)
+C 0x5B98 DE = 0xD682 tc_d682 (trabajo del combate)
+C 0x5B9E 0xD688 tc_d688 = A (trabajo del combate)
+C 0x5BA4 DE = 0xD680 tc_d680 (trabajo del combate (un sitio o un puntero))
+C 0x5BA8 0xD682 tc_d682 = DE (trabajo del combate)
+C 0x5BB0 0xD682 tc_d682 = DE (trabajo del combate)
+C 0x5BB4 HL = 0xD680 tc_d680 (trabajo del combate (un sitio o un puntero))
+C 0x5BB9 0xD688 tc_d688 = A (trabajo del combate)
+C 0x5BC0 0xD684 tc_d683+1 = HL (trabajo del combate)
+C 0x5BCF HL = 0xD686 tc_d686 (trabajo del combate)
+C 0x5BD3 0xD684 tc_d683+1 = HL (trabajo del combate)
+C 0x5BD8 HL = 0xD684 tc_d683+1 (trabajo del combate)
+C 0x5BE1 HL = 0xD686 tc_d686 (trabajo del combate)
 C 0x5BFE A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x5C95 HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-C 0x5C9F HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-C 0x5CA3 HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
+C 0x5C1B A = 0xD688 tc_d688 (trabajo del combate)
+C 0x5C43 HL = 0xD684 tc_d683+1 (trabajo del combate)
+C 0x5C4B 0xD684 tc_d683+1 = HL (trabajo del combate)
+C 0x5C6D HL = 0xD684 tc_d683+1 (trabajo del combate)
+C 0x5C74 0xD686 tc_d686 = HL (trabajo del combate)
+C 0x5C95 HL = 0xD682 tc_d682 (trabajo del combate)
+C 0x5C9F HL = 0xD682 tc_d682 (trabajo del combate)
+C 0x5CA3 HL = 0xD682 tc_d682 (trabajo del combate)
+C 0x5CE1 0xD6A4 tc_ficha+4 = A (trabajo: 10 bytes de la ficha del enemigo)
+C 0x5CE8 0xD6A0 tc_ficha = A (trabajo: 10 bytes de la ficha del enemigo)
 C 0x6BBA A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 C 0x6BE7 A = 0xC01B pulsado_m (lo pulsado en este cuadro)
 C 0x7ED2 A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
