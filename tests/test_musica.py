@@ -33,8 +33,8 @@ class ElCasado(unittest.TestCase):
 
     def test_todas_casadas(self):
         self.assertEqual(len(self.c), 99)
-        self.assertEqual(sum(1 for v in self.c.values() if v is None), 19)    # bancos 9-10
-        self.assertEqual(sorted(s for s, v in self.c.items() if v == ""), [0x16, 0x1E])   # silencios
+        self.assertEqual(sum(1 for v in self.c.values() if v is None), 17)    # bancos 9-10
+        self.assertEqual(sorted(s for s, v in self.c.items() if v == ""), [0x01, 0x02, 0x16, 0x1E])   # silencios
 
     def test_conocidas(self):
         for s, f in ((0x0A, "d1:6A"), (0x04, "d1:s480"), (0x3F, "d1:s480"), (0x27, "d3:87"), (0x28, "d3:84"),

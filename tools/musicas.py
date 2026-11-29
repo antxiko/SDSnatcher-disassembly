@@ -14,7 +14,7 @@ Lo que se usa del listado de sonido (src/sonido.notes):
   los tres que lee el nucleo por constantes (sectores 0x480 lee_480 0x09DC, 0x470 0x09F7, 0x130 0x0A0D).
   CASADO (casado()): en el fichero bueno TODOS los canales empiezan con una orden (byte >= 0xE0: FE, F9, E9...)
   y los que se repiten acaban en FD + su propio comienzo; con eso cada musica tiene un solo candidato (las de
-  todos los canales en el mismo sitio, 0x16 y 0x1E, son silencios). El criterio viejo (casa(): cuanto avanzan
+  todos los canales en el mismo sitio, 0x01, 0x02, 0x16 y 0x1E, son silencios: paran la musica). El criterio viejo (casa(): cuanto avanzan
   los punteros) se equivocaba en una de cada tres.
 - Escribe en el PSG por los puertos 0xA0/0xA1 (0x5716) y en el SCC+ en 0xB800-0xB8AF con el banco 0x80
   (0x571F): 5 ondas de 32 bytes, periodos (0xB8A0), volumenes (0xB8AA) y canales (0xB8AF).
@@ -157,6 +157,8 @@ def toca(numero, banco11=None, maximo=60 * 300, siembra=None):
     llama(s, 0x4403, numero)
     cuadros, vistos, tramos, pisadas = [], {}, {}, set()
     toca.pasos = 0
+    toca.ciclos = {}                              # {canal: (cuadro, periodo)} la primera vez que repite SU estado
+    por_canal = {}
     for n in range(maximo):
         k = len(s.sonido)
         llama(s, 0x4406)
@@ -164,6 +166,14 @@ def toca(numero, banco11=None, maximo=60 * 300, siembra=None):
         cuadros.append(escrituras(s, k))
         estado = bytes(s.mem[CANALES:CANALES + 8 * LARGO_CANAL])
         en_marcha = [c for c in range(8) if estado[c * LARGO_CANAL]]        # +0: el sonido (0x46CD)
+        for c in en_marcha:
+            if c not in toca.ciclos:
+                e = estado[c * LARGO_CANAL:(c + 1) * LARGO_CANAL]
+                v = por_canal.setdefault(c, {})
+                if e in v:
+                    toca.ciclos[c] = (v[e], n + 1 - v[e])
+                else:
+                    v[e] = n + 1
         for c in en_marcha:
             p = estado[c * LARGO_CANAL + 2] | estado[c * LARGO_CANAL + 3] << 8
             lo, hi = tramos.get(c, (p, p))
@@ -208,18 +218,23 @@ def casa(numeros=None, cuadros=200, parte=0, de=1):
     return out
 
 
-def graba(numero, banco11, ruta, fundido_s=8.0, maximo=60 * 300):
-    """El MP3 de la musica: hasta que se calla, o hasta la vuelta mas fundido_s segundos de lo que se repite, o
-    maximo cuadros con un fundido. Devuelve (cuadros, vuelta, acaba)."""
+def graba(numero, banco11, ruta, fundido_s=8.0, tope_s=180):
+    """El MP3 de la musica: hasta que se calla, o hasta la vuelta mas fundido_s segundos de lo que se repite. Si el
+    estado entero no se repite (canales con periodos distintos: 0x28 1650 y 1680 cuadros), hasta que el canal mas
+    largo acaba su primer ciclo, y si alguno no repite, tope_s; en los dos casos con fundido_s de mas.
+    Devuelve (cuadros, vuelta, acaba)."""
     import sintesis
-    cuadros, vuelta, acaba, tramos = toca(numero, banco11, maximo)
-    k = 0
+    k = int(fundido_s * 60)
+    cuadros, vuelta, acaba, tramos = toca(numero, banco11, tope_s * 60 + k)
     if vuelta is not None:
-        k = int(fundido_s * 60)
         bucle = cuadros[vuelta:]
         cuadros = cuadros + (bucle * (k // len(bucle) + 1))[:k]
-    elif not acaba:
-        k = int(fundido_s * 60)
+    elif acaba:
+        k = 0
+    else:
+        ciclos = toca.ciclos
+        largo = max(a + b for a, b in ciclos.values()) if len(ciclos) == len(tramos) else tope_s * 60
+        cuadros = cuadros[:min(largo, tope_s * 60) + k]
     sintesis.a_mp3(sintesis.sintetiza(cuadros), ruta, k)
     return len(cuadros), vuelta, acaba
 
@@ -240,10 +255,10 @@ def casado():
     fs = ficheros_musica()
     out = {}
     for s, (t, pr, canales) in sorted(musicas().items()):
-        if not any(c >= 0xA000 for c in canales):
-            out[s] = None
-        elif len(set(canales)) == 1:
+        if len(set(canales)) == 1:
             out[s] = ""
+        elif not any(c >= 0xA000 for c in canales):
+            out[s] = None
         else:
             r = sorted(((lazos(s, b), ns[0]) for b, ns in fs.items() if empieza_bien(s, b)), reverse=True)
             if len(r) > 1 and r[0][0] == r[1][0]:
