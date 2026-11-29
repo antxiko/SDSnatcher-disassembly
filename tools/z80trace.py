@@ -156,10 +156,12 @@ class Tracer:
             return 1 + BASE_LEN[op2] + (1 if op2 in IDX_DISP else 0)
         return BASE_LEN[op]
 
-    def trace(self, entry_list):
+    def trace(self, entry_list, semillas=()):
+        """entry_list: entradas con etiqueta; semillas: direcciones que se sabe que son codigo (se
+        ejecutaron) pero que no son destino de nada: se trazan sin ponerles etiqueta."""
         buenas = [a for a in entry_list if not self.es_datos(a)]
         self.rechazados = [a for a in entry_list if self.es_datos(a)]
-        work = list(buenas)
+        work = list(buenas) + [a for a in semillas if not self.es_datos(a)]
         self.entries.update(a for a in buenas if self.inside(a))
         while work:
             pc = work.pop()
@@ -283,6 +285,7 @@ def main():
     org = int(org, 0)
     data = open(binpath, "rb").read()
     entries = []
+    semillas = []
     saltos = {}
     ajenos = set()
     tablas = set()
@@ -309,6 +312,10 @@ def main():
             # !ajeno 0xA123 -> el call/jp de 0xA123 va a otro banco
             ajenos.add(int(ln.split()[1], 0))
             continue
+        if ln.startswith("~"):
+            # ~0x1234 -> se ejecuto (tools/sds_run.py): codigo, pero sin etiqueta
+            semillas.append(int(ln[1:].split()[0], 0))
+            continue
         entries.append(int(ln.split()[0], 0))
 
     nocode = []
@@ -324,7 +331,7 @@ def main():
         print(f"zonas declaradas como datos: {len(nocode)} (de {ncpath})")
 
     t = Tracer(data, org, nocode=nocode, saltos=saltos, ajenos=ajenos, tablas=tablas, tabla_n=tabla_n)
-    t.trace(entries)
+    t.trace(entries, semillas)
     blocks = t.blocks()
     if t.params:
         print(f"parametros en linea saltados tras CALL: {len(t.params)} sitios, "

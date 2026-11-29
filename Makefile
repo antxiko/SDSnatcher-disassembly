@@ -1,0 +1,62 @@
+# SD Snatcher (Konami, 1990, MSX2 + cartucho de sonido) - desensamblado de los tres discos
+#
+# Los volcados (disk/*.dmk y disk/sdsave.dsk) no se distribuyen; `make comprueba` verifica su sha1.
+# Orden: sacar los sectores de los .dmk (tools/dmk.py) -> cortar los modulos de codigo
+# (tools/modulos.py) -> trazar todos a la vez (tools/cruce.py) -> listado de cada modulo
+# (tools/mkasm.py) -> cada listado reensambla a sus bytes (make verify).
+
+PY       = python
+SRC      = src
+WORK     = work
+TITULO   = SD SNATCHER - Konami (1990) - MSX2 + cartucho de sonido - tres discos de 720 KB
+
+MODULOS  = arranque proteccion nucleo titulo sonido motor partida
+
+all: listado verify test
+
+comprueba:
+	@cd disk && sha1sum -c SHA1SUMS
+
+discos: $(WORK)/sds1.dsk $(WORK)/sds2.dsk $(WORK)/sds3.dsk
+$(WORK)/sds%.dsk: disk/sds%.dmk tools/dmk.py
+	@mkdir -p $(WORK)
+	$(PY) tools/dmk.py $< --dsk $@
+
+trace: $(WORK)/.trazado
+$(WORK)/.trazado: discos tools/cruce.py tools/modulos.py tools/z80trace.py \
+                  $(wildcard $(SRC)/*.nocode) $(wildcard $(SRC)/*.entries) $(wildcard $(SRC)/*.vistas)
+	$(PY) tools/cruce.py
+	@touch $@
+$(foreach m,$(MODULOS),$(WORK)/$(m).trace.json $(WORK)/$(m).bin): $(WORK)/.trazado ;
+
+define REGLA_LISTADO
+$(SRC)/sds_$(1).asm: $(WORK)/$(1).trace.json $(SRC)/$(1).notes tools/mkasm.py
+	$(PY) tools/mkasm.py $(WORK)/$(1).bin `$(PY) tools/modulos.py org $(1)` $(WORK)/$(1).trace.json \
+	        $(SRC)/$(1).notes tools/msx.sym $(SRC)/sds_$(1).asm \
+	        "$(TITULO) - $(1) (se ejecuta en `$(PY) tools/modulos.py org $(1)`)"
+endef
+$(foreach m,$(MODULOS),$(eval $(call REGLA_LISTADO,$(m))))
+
+listado: $(foreach m,$(MODULOS),$(SRC)/sds_$(m).asm)
+
+# Cada modulo reensambla a sus bytes exactos.
+verify: listado
+	@for m in $(MODULOS); do \
+	  sh tools/verify_build.sh $(SRC)/sds_$$m.asm $(WORK)/$$m.bin \
+	     `$(PY) tools/modulos.py org $$m` $(WORK)/$$m.out.bin > $(WORK)/verify_$$m.log 2>&1 \
+	     || { cat $(WORK)/verify_$$m.log; exit 1; }; \
+	done
+	@echo "OK: los $(words $(MODULOS)) modulos reensamblan byte a byte"
+
+densidad:
+	@for m in $(MODULOS); do \
+	  echo "-- $$m"; $(PY) tools/densidad.py $(SRC)/sds_$$m.asm | tail -2; \
+	done
+
+test:
+	@$(PY) -m unittest discover -s tests -v
+
+clean:
+	rm -f $(WORK)/.trazado $(WORK)/*.trace.json $(WORK)/*.blocks $(WORK)/*.out.bin $(WORK)/verify_*.log
+
+.PHONY: all comprueba discos trace listado verify densidad test clean

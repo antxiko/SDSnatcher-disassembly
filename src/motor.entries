@@ -1,0 +1,1 @@
+!tabla 0x09FF   # despachador: tabla de palabras tras el call (0x09FF pop hl / add a,a / jp (hl))
