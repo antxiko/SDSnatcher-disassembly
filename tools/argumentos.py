@@ -2,7 +2,7 @@
 """Comenta los argumentos que se cargan antes de llamar a una rutina de biblioteca (src/argumentos.txt).
 
 src/argumentos.txt, una rutina por linea (lo que hace cada registro de entrada, leido en la rutina):
-    [titulo]                                   # grupo de modulos donde vale la direccion
+    [titulo]                                   # grupo de modulos donde vale la direccion ([m:modulo]: solo ese)
     0x0D20 fundido_salida  A=cuadros por paso
     0x06FF copia_hmmm  HL=desde (x, y) | DE=a (x, y) | BC=ancho x alto | A=paginas (bits 0-1 fuente, 2-3 destino)
 Para cada call/jp a una de ellas, mira hacia atras (hasta 8 instrucciones, sin pasar de una etiqueta ni de otro
@@ -59,6 +59,7 @@ def main():
     for m in (sys.argv[1:] or list(MODULOS)):
         tab = dict(t.get("todos", {}))
         tab.update(t.get(grupo(m), {}))
+        tab.update(t.get("m:" + m, {}))        # las rutinas propias de un solo modulo
         p = os.path.join(RAIZ, "src", m + ".notes")
         txt = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
         auto_v = ""

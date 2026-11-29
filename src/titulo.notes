@@ -459,16 +459,121 @@ C 0x371B los 32 sprites con y = 0xE0: escondidos
 D 0x3729 0x372A byte_3729  Un byte suelto entre dos rutinas (0x00)
 L 0x372A pinta_fondo  Monta el fondo de la escena con piezas (0x377E) desde las tablas 0x38B3, 0x38DD y 0x38C5, y lo copia con LMMM/HMMM segun la posicion
 L 0x377E pon_piezas  Pone las piezas de la lista HL (pares de coordenadas) en la pagina 0xD700, B por C
+C 0x21BD AF...
+C 0x21BE ...y su alterno
+C 0x21C0 BC, DE, HL
+C 0x21C3 los alternos
+C 0x21C7 IX, IY
+C 0x21CB lo de cada cuadro
+C 0x21CE todo como estaba
+C 0x21DC interrupciones otra vez
+C 0x3A2C la paleta de 0x621F a la VRAM 0x7800
+C 0x3A2F 23 sectores desde 0x4E0...
+C 0x3A34 ...al banco y descomprimidos a la VRAM
+C 0x3A37 16 desde 0x4F8
+C 0x3A3F 0x80 en 0x8002: la cabecera dice "tipo 0x80"
+C 0x3A47 descomprime
+C 0x3A4A 15 desde 0x4D0
+C 0x3A52 el cartucho en la pagina 2
+C 0x3A5F modo 0x3F
+C 0x3A62 25 desde 0x4B6 (a los bancos 14-15)
+C 0x3A77 28 desde 0x51A (a los bancos 12-13)
+C 0x3A7F la RAM otra vez
+L 0x3A2C carga_escenas  Lee los graficos de la presentacion: 0x4E0 x23 y 0x4F8 x16 descomprimidos a la VRAM, 0x4D0 x15, 0x4B6 x25 a los bancos 14-15 y 0x51A x28 a los 12-13
+L 0x3A83 lee_y_descomprime  Lee H sectores desde DE en 0x8000 y los descomprime a la VRAM
+L 0x3A8C lee_8000  Lee H sectores desde DE en 0x8000 con la interrupcion parada (0x38 = ret)
+C 0x3A8E 0x38 = ret
+C 0x3A93 DTA = 0x8000
+C 0x3A9D L = 0: la unidad
+C 0x3AA4 256 cuadros de H.TIMI
+C 0x3AA7 0x38 = jp otra vez
+L 0x3AAD paleta_vram  0xFAF6 = 0 y 0x120 bytes de 0x621F a la VRAM 0x7800
+C 0x5303 lo recien pulsado
+C 0x5307 disparo A: fuera (lo mira quien llama)
+C 0x530A disparo B: fuera
+C 0x530D una direccion...
+C 0x530F ...suena el 0x64
+C 0x5314 arriba
+C 0x5319 abajo
+C 0x531E izquierda
+C 0x5323 derecha
+C 0x5328 la casilla (columna, fila)
+C 0x532C fila 6?
+C 0x5330 columna...
+C 0x5335 6-7: END (0x41), 8: flecha (0x42), 9: la otra (0x43)
+L 0x5303 nombre_mueve  Mueve el cursor de la rejilla de letras con las direcciones (sonido 0x64); en la fila 6, columnas 6-9 son END y las flechas
+C 0x569B 1
+C 0x569E C = 0 para los campos a cero
+C 0x56A5 0x20
+C 0x56AA un numero al azar (registro R)...
+C 0x56AE ...entre 0x40 y 0xBF
+C 0x56BA otro bit al azar (0 o 4)
+C 0x56C0 1
+L 0x569B pieza_azar  Rellena una pieza (11 bytes en HL): campos fijos, una posicion al azar (R) entre 0x40 y 0xBF y un sentido al azar
+C 0x4041 la x de la capa 1
+C 0x4045 y = 0x28
+C 0x4047 128 de ancho...
+C 0x4049 ...32 de alto
+C 0x404B capa 0
+C 0x404F la x de la capa 2
+C 0x4053 y = 0x48
+C 0x4059 capa 1
+C 0x405E capa 1 otra vez
+C 0x4062 y = 0
+C 0x4064 24 de ancho, 40 de alto
+C 0x4068 capa 2
+C 0x407B la capa 2
+C 0x407F y = 0x68
+C 0x4081 96 x 24
+L 0x4041 capas  Pinta las capas del fondo, cada una desplazada su x (0xC80C, 0xC80A): desplazamiento a varias velocidades
+C 0x37B4 H = x de la fuente
+C 0x37B7 la x del destino + la posicion
+C 0x37BC la y del destino
+C 0x37C0 lo que cabe hasta el borde
+C 0x37CE la parte de la derecha
+C 0x37D6 lo que queda...
+C 0x37DB ...desde x = 0
+C 0x37E2 la parte de la izquierda
+L 0x37B4 copia_ciclica  Copia una tira de 8 lineas que da la vuelta en x (dos HMMM: hasta el borde y el resto desde 0)
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+C 0x20F4 D = la pagina (borra_pagina)
+C 0x20F9 D = la pagina (borra_pagina)
+C 0x20FE D = la pagina (borra_pagina)
+C 0x2103 D = la pagina (borra_pagina)
 C 0x210A H = x (rect_lleno)
 C 0x210B L = y (rect_lleno)
 C 0x210C B = ancho (rect_lleno)
 C 0x210D C = alto (rect_lleno)
+C 0x2258 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2263 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x226D DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x2270 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2278 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x227B C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2285 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x2288 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2290 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x2293 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x22BC A = el color del borde (color_borde)
+C 0x22EB C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x22F6 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x22FE DE = a (VRAM) (ram_a_vram)
 C 0x2301 BC = cuantos bytes (ram_a_vram)
+C 0x230E C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2313 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x2319 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x2321 DE = a (VRAM) (ram_a_vram)
 C 0x2324 BC = cuantos bytes (ram_a_vram)
+C 0x2331 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x233C C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2344 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2349 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x234F C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2357 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x235C HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x2362 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x23EF C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x23FA C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x2405 BC = cuantos bytes (ram_a_vram)
 C 0x2415 BC = cuantos bytes (ram_a_vram)
 C 0x2420 HL = las 80 letras que van delante (fuente_a_ram)
@@ -480,11 +585,18 @@ C 0x2906 D = pagina (rect_lleno)
 C 0x291F DE = donde (y, x) (letras)
 C 0x292B DE = donde (y, x) (letras)
 C 0x296D DE = a (x, y) (copia_hmmm)
+C 0x298C A = el bloque (pon_bloque)
 C 0x2BCC A = la entrada de la tabla (salta_tabla)
 C 0x2C01 A = el color del borde (color_borde)
 C 0x2C11 DE = a (x, y) (copia_hmmm)
 C 0x2C17 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 C 0x2C5C HL = la lista de colores (paleta_lista)
+C 0x2C6A HL = la posicion (x, y) (figura_en)
+C 0x2C76 DE = la secuencia (siguiente_cuadro)
+C 0x2C8F HL = la posicion (x, y) (figura_en)
+C 0x2C9B DE = la secuencia (siguiente_cuadro)
+C 0x2CB4 HL = la posicion (x, y) (figura_en)
+C 0x2CC0 DE = la secuencia (siguiente_cuadro)
 C 0x2D83 A = la entrada (byte_de_tabla)
 C 0x2D85 HL = la tabla de bytes (byte_de_tabla)
 C 0x2DA6 HL = la lista de colores (copia_paleta_lista)
@@ -557,6 +669,12 @@ C 0x370B A = el byte (vram_relleno)
 C 0x3710 HL = desde (vram_relleno)
 C 0x3713 BC = cuantos (vram_relleno)
 C 0x3716 A = el byte (vram_relleno)
+C 0x3735 BC = tamano (pon_piezas)
+C 0x3738 HL = la lista de piezas (pon_piezas)
+C 0x373E BC = tamano (pon_piezas)
+C 0x3741 HL = la lista de piezas (pon_piezas)
+C 0x3752 BC = tamano (pon_piezas)
+C 0x3755 HL = la lista de piezas (pon_piezas)
 C 0x3762 DE = a (x, y) (copia_lmmm)
 C 0x3764 HL = desde (x, y) (copia_lmmm)
 C 0x3767 BC = ancho x alto (copia_lmmm)
@@ -576,12 +694,19 @@ C 0x37DA DE = a (x, y) (copia_hmmm)
 C 0x37DE BC = ancho x alto (copia_hmmm)
 C 0x37DF A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 C 0x3828 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x3A32 H = cuantos sectores (lee_y_descomprime)
+C 0x3A3A H = cuantos sectores (lee_8000)
 C 0x3A44 HL = los graficos comprimidos (descomprime_vram)
+C 0x3A4D H = cuantos sectores (lee_8000)
 C 0x3A55 A = el banco del cartucho (banco_8000)
 C 0x3A5A A = el banco del cartucho (banco_a000)
+C 0x3A65 H = cuantos sectores (lee_8000)
 C 0x3A6A A = el banco del cartucho (banco_8000)
 C 0x3A6F A = el banco del cartucho (banco_a000)
+C 0x3A7A H = cuantos sectores (lee_8000)
 C 0x3A86 HL = los graficos comprimidos (descomprime_vram)
+C 0x3A96 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x3A9F C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x3AB1 HL = desde (RAM) (ram_a_vram)
 C 0x3AB4 DE = a (VRAM) (ram_a_vram)
 C 0x3AB7 BC = cuantos bytes (ram_a_vram)
@@ -821,6 +946,1105 @@ C 0x57E4 HL = desde (vram_relleno)
 C 0x57E7 A = el byte (vram_relleno)
 C 0x57E9 BC = cuantos (vram_relleno)
 # --- fin de argumentos.py ---
+C 0x22A1 sin interrupciones
+C 0x22B0 Z si es partida nueva
+C 0x22B1 se guarda
+C 0x22C3 Z: nueva
+C 0x22CA a cero:
+C 0x22CB 0xC1A0
+C 0x22CE 0xC1B6
+C 0x22D1 0xC1A1
+C 0x22D4 0xC0D8
+C 0x22D7 la pila otra vez arriba
+B 0x4E25 =====  El nombre del jugador: rejilla de letras  =====
+L 0x4E25 nombre_prepara  Pantalla del nombre: fuente pintada en tres colores, los dos marcos (0x5096, 0x505F), los textos de la cabecera y de la rejilla, cursor a 0 y el nombre vacio (0xDD11 = 7 x 0xFF... )
+C 0x4E25 pantalla apagada
+C 0x4E2C la pagina 0 a negro
+C 0x4E2F paleta
+C 0x4E32 la fuente pintada en la VRAM en tres colores
+C 0x4E35 un marco
+C 0x4E38 el otro
+C 0x4E3B "ENTRY YOUR NAME"...
+C 0x4E3E ...en (0x58, 0x48)
+C 0x4E46 escrito con letras pintadas
+C 0x4E49 la rejilla de letras...
+C 0x4E4C ...en (0x58, 0x88)
+C 0x4E52 la fila de END y las flechas
+C 0x4E55 en (0x94, 0x88)
+C 0x4E60 la otra parte
+C 0x4E6E el nombre que trae por defecto...
+C 0x4E71 ...en (0x28, 0x3C)
+C 0x4E77 cursor a la casilla 0
+C 0x4E7E fila y columna a 0
+C 0x4E89 7 letras...
+C 0x4E8B ...de 0xFF: el nombre vacio
+C 0x377E el tamano se guarda
+C 0x377F la x de una pieza (par)...
+C 0x3783 ...y la de la siguiente
+C 0x3788 distintas: hay que copiar
+C 0x378B copia
+C 0x3790 8 lineas mas abajo
+C 0x3794 la pieza siguiente (4 bytes)
+C 0x3798 B piezas
+C 0x4096 la x
+C 0x4098 menos de 0x41: cabe entera
+C 0x409C lo que falta hasta el borde
+C 0x40A2 la parte de la derecha
+C 0x40A8 x del destino + lo copiado
+C 0x40AB el resto...
+C 0x40AF ...desde x = 0
+C 0x40B1 la parte de la izquierda
+L 0x4096 copia_vuelta  Copia una franja que da la vuelta por el borde (dos copias)
+C 0x46E2 prepara
+C 0x46E5 desde 0x9800
+C 0x46EB 2 veces
+C 0x46F0 desde 0xA400
+C 0x46F6 0x0204
+C 0x4701 desde 0xB000
+C 0x4718 desde 0xBC00
+L 0x46E2 monta_escena_t  Monta las cuatro partes de la escena desde 0x9800, 0xA400, 0xB000 y 0xBC00 (en el cartucho)
+C 0x4FFC decenas: B + 1 por cada 10
+C 0x5001 C = las unidades
+C 0x5004 B * 10...
+C 0x500A ...+ 0x4E: la y en la pantalla
+C 0x500D las unidades * 10
+C 0x5013 a partir de la 5...
+C 0x5017 ...14 puntos mas (el hueco entre las dos mitades)
+L 0x4FFC casilla_xy  De la casilla A (fila * 10 + columna) a la posicion del cursor en la pantalla
+C 0x2F3F pantalla apagada
+C 0x2F42 limpia
+C 0x2F49 paleta negra
+C 0x2F4C la copia tambien
+C 0x2F4F que acabe la orden
+C 0x2F58 8 bytes
+C 0x2F7A pantalla encendida
+C 0x569D el siguiente campo
+C 0x56A3 0
+C 0x56A8 0
+C 0x56B0 la posicion al azar
+C 0x56B2 cuatro campos a 0
+C 0x56BE el sentido al azar
+C 0x56C2 1: la pieza en marcha
+C 0x2130 BC y HL se guardan
+C 0x2132 los puertos del VDP de la BIOS...
+C 0x2135 ...+ 1: H = el de control
+C 0x2138 R#15 = A
+C 0x213E el de datos/estado
+C 0x213F se lee el estado
+C 0x2142 R#15 = 0 otra vez
+L 0x550D destello  Cada 9 llamadas un paso (hasta 5): la paleta del paso (7 bytes cada una desde 0x5530) al VDP y a la copia; acarreo al acabar
+C 0x5510 cuenta de 9
+C 0x5514 el paso
+C 0x5516 5 pasos
+C 0x5519 acabado: acarreo
+C 0x551B paso * 7
+C 0x5520 la tabla de paletas
+C 0x5527 al VDP
+C 0x552B a la copia
+L 0x5738 mueve_pieza  Pieza IX: si esta en marcha, x += velocidad x; si no pasa de 0x68, y += velocidad y
+C 0x5738 la pieza en marcha?
+C 0x573D la x (8.8)
+C 0x5743 + su velocidad
+C 0x574A guardada
+C 0x5750 0x68 o mas: no se mueve en y
+C 0x5755 la y
+C 0x575B + su velocidad
+C 0x5762 guardada
+L 0x4556 pinta_pieza_t  Pieza IX: si esta en marcha y su x pasa de 0xE0 se pinta con el cuadro de la tabla 0x45DE recortado por la izquierda
+C 0x4556 en marcha?
+C 0x455B la x
+C 0x4561 negativa: entera
+C 0x4565 * 2
+C 0x4567 todavia no entra
+C 0x456A lo que se ve
+C 0x4576 recorta
+L 0x501D letra_ancha  Algunas letras (0x5E) se pintan con tres piezas: la letra, 0x67 y 0x5D, 8 puntos mas abajo cada una
+C 0x501D la letra 0x5E
+C 0x5023 su primera pieza
+C 0x5028 8 lineas mas abajo
+C 0x502C la pieza 0x67
+C 0x5035 8 mas
+C 0x5039 la pieza 0x5D
+L 0x56DA anima_pieza  Pieza IX en marcha: se mueve y, al acabar su cuenta, nueva cuenta (16-31) y nueva velocidad al azar
+C 0x56DF se mueve
+C 0x56E2 la cuenta
+C 0x56E6 al azar...
+C 0x56EA ...entre 16 y 31
+C 0x56EF la velocidad x
+C 0x56F7 al azar entre 4 y 19
+C 0x56FD impar: hacia la izquierda
+C 0x21BC sin interrupciones
+C 0x21D5 los alternos
+C 0x21D6 los normales
+C 0x21DA AF alterno
+L 0x524F letra_especial  Las letras que se pintan distinto: 0x5E (tres piezas), 0xF8, 0xF9, 0xFD, 0xFC (marcas de sonoridad), 0xE1, 0xEC y 0xD9-0xE0; A = 0 para las normales
+C 0x524F 0x5E
+C 0x5253 0xF8
+C 0x5257 0xF9
+C 0x525B 0xFD: marca
+C 0x525F 0xFC: marca
+C 0x5263 0xE1
+C 0x5267 0xEC
+C 0x526B 0xD9-0xE0
+C 0x5271 una normal: A = 0
+L 0x47FA pon_letra_sprite  Una letra (8 x 8) de la tabla de 0x4927 en el patron DE + BC; la letra 0 (o negativa) no se pone
+C 0x47FB DE + BC: el sitio
+C 0x47FE la letra
+C 0x4801 0: nada
+C 0x4805 (letra - 1) * 8
+C 0x480B en la tabla de 0x4927
+C 0x4810 8 bytes
+L 0x503B letra_pintada  HL = la letra A en la fuente pintada (x = (A y 0x1F) * 8; y = (A y 0xE0) / 4 + 0xC0, 0x90 o 0x60 segun el color C)
+C 0x503C columna
+C 0x5041 H = x
+C 0x5043 fila
+C 0x5047 L = y dentro de la fuente
+C 0x5048 color 1: la de y = 0xC0
+C 0x504D color 2: y = 0x90
+C 0x5052 color 3: y = 0x60
+C 0x5306 C = lo pulsado
+C 0x5333 columnas 0-5 de la fila 6: letras
+C 0x5337 0x41: END
+C 0x533B 0x42: la flecha izquierda
+C 0x533F 0x43: la derecha
+C 0x214E L = el registro
+C 0x214F el puerto de control
+C 0x2154 el valor
+C 0x2156 bit 7: es un registro
+C 0x215A H = 0
+C 0x215F del 32 en adelante no hay copia
+C 0x2162 menos de 8: RG0SAV
+C 0x216A si no, RG8SAV - 8
+C 0x21A6 B = el color
+C 0x21A7 el puerto de control
+C 0x21AC R#16 = el color
+C 0x21B2 el puerto de la paleta
+C 0x21B3 rojo y azul
+C 0x21B5 pausa
+C 0x21B7 verde
+C 0x28E5 limpia
+C 0x28EE al VDP
+C 0x28F3 el borde
+C 0x28FC a la copia
+C 0x2908 a cero
+C 0x2919 a la VRAM
+C 0x2925 a la VRAM
+C 0x2931 a la VRAM
+C 0x37B5 L = y de la fuente
+C 0x37B6 C = x
+C 0x37BA + la x de la ventana
+C 0x37BF D = la y de destino
+C 0x37C1 lo que queda hasta el borde
+C 0x37C6 paginas
+C 0x37C8 se guardan
+C 0x37D9 + lo copiado
+C 0x37DD 128 - lo copiado
+L 0x380F pon_tira  Pone una tira de bloques: B bloques de la lista HL en la fila C (a 0xC000 + 0x20 + C * 8)
+C 0x380F cuantos
+C 0x3811 el primero, al B alterno
+C 0x3815 la fila * 8...
+C 0x381A ...+ 0x20
+C 0x381D en 0xC000
+C 0x3821 8 lineas
+C 0x3B8C las cuatro partes a 0:
+C 0x3B99 la parte 1: paso 2
+C 0x3B9E la 2: paso 3
+C 0x3BA3 la 3: paso 1
+C 0x3BA8 0xC952 = 1: en marcha
+C 0x3BAD 0xC951 = 0x80
+L 0x3B7E prepara_escena_b  Copia el fondo (0x40, 0x20) de la pagina 0 a la 1 y pone en marcha las cuatro partes de la escena (0xC953-0xC959)
+C 0x44EA la x (8.8)...
+C 0x44ED ...+ la velocidad
+C 0x44F3 parte alta con el acarreo
+C 0x44FC cada 4 cuadros...
+C 0x4503 ...el cuadro siguiente
+C 0x450B de la tabla de 0x4535
+C 0x4512 hacia la izquierda...
+C 0x4518 ...los cuadros de 3 en adelante
+L 0x44EA mueve_y_anima  Pieza IX: x += velocidad; cada 4 cuadros el cuadro siguiente de la tabla 0x4535 (3 mas si va hacia la izquierda)
+C 0x223A el cartucho en las paginas 1 y 2
+C 0x2240 modo 0x3F
+C 0x2246 0x4000-0x43FF...
+C 0x2249 ...a cero
+C 0x2252 en 0x8000
+C 0x226A en 0x8000
+C 0x2282 en 0x8000
+C 0x2D76 la y de la figura...
+C 0x2D7A ...6 lineas arriba
+C 0x2D7D se guarda
+C 0x2D81 el paso de la animacion
+C 0x2D88 el cuadro de la secuencia de 0x2BC1
+C 0x2D8F por encima de 0xD0...
+C 0x2D91 ...ya salio
+C 0x2D94 sin cuadro
+C 0x2D99 10 cuadros
+C 0x3780 sin el bit 0
+C 0x3786 sin el bit 0
+C 0x3789 se guarda
+C 0x378E de vuelta
+C 0x3791 8 lineas mas abajo
+L 0x3DBE borra_parte  La parte 0xC816 (1-22) de la escena: borra su rectangulo (LMMM con la operacion 0x40) de su tabla (0x3DAE)
+C 0x3DBE la parte
+C 0x3DC1 de 23 en adelante: nada
+C 0x3DC4 la 0: nada
+C 0x3DC6 su entrada en la tabla
+C 0x3DC9 tamano...
+C 0x3DCF ...y sitio
+L 0x3DDB pon_parte  La parte 0xC816 de la escena copiada (LMMM, operacion 0x10) desde su sitio a (0, 0)
+C 0x3DDB la parte
+C 0x3DDE de 23 en adelante: nada
+C 0x3DE1 su entrada
+C 0x3DE6 tamano
+C 0x3DEA sitio
+C 0x3DED HL = desde
+C 0x4044 H = la x
+C 0x4052 H = la x
+C 0x4057 32 de alto
+C 0x4061 H = la x
+C 0x4066 40 de alto
+C 0x407E H = la x
+C 0x4083 24 de alto
+C 0x4085 capa 2
+C 0x46E8 una parte
+C 0x46ED pausa
+C 0x46F3 otra parte
+C 0x46F9 piezas
+C 0x46FE pausa
+C 0x4704 otra parte
+C 0x470A piezas
+C 0x4710 piezas
+C 0x4715 pausa
+C 0x471B la ultima
+C 0x4FFD menos 10...
+C 0x4FFF ...hasta pasarse
+C 0x5003 C = la columna
+C 0x5006 fila * 2...
+C 0x5009 ...* 5 = * 10
+C 0x500C E = la y
+C 0x500F columna * 2
+C 0x5012 * 10
+C 0x5015 primera mitad
+L 0x5235 cadena_ancha  B letras de HL con letra_ancha, en color 2, una debajo de otra (8 lineas)
+C 0x5235 la letra
+C 0x5237 color 2
+C 0x523C la pinta
+C 0x5242 8 lineas mas abajo
+C 0x5246 B letras
+C 0x2136 + 1: L = el de estado
+C 0x2137 C = el de control
+C 0x2141 se guarda
+C 0x2143 C = el de control
+C 0x2146 R#15...
+C 0x214A el estado leido
+C 0x354B subestado 1: la escena en marcha
+C 0x3553 pantalla apagada
+C 0x3556 limpia
+C 0x355D al VDP
+C 0x3561 a la copia
+C 0x3567 mas fondos
+C 0x356D pantalla encendida
+C 0x357A 1
+C 0x3584 al subestado 1
+C 0x3668 0xC0 - la posicion...
+C 0x366B ...+ 0x1A
+C 0x366D 0xC943: la y de los sprites
+C 0x3673 por encima de 0x40...
+C 0x3677 ...o por debajo de 0xB8: escondidos
+C 0x3681 cuadro * 12
+C 0x22B5 0xDD1E otra vez
+C 0x2F46 borde negro
+C 0x2F5B 8 bytes
+C 0x2F60 a 0x7008
+C 0x2F66 de 0x2FCF
+C 0x56A0 1
+C 0x56A2 el campo siguiente
+C 0x56B4 0
+C 0x21C4 BC'
+C 0x21C9 IY
+C 0x21D0 IX
+C 0x21D7 DE
+C 0x21DB AF
+C 0x21DD fuera
+C 0x372A las piezas, en la pagina 1...
+C 0x372F ...desde (0x20, 0x40)
+C 0x373B una tira de piezas
+C 0x3744 otra
+C 0x3747 en la pagina 5 (0x05: de la 1 a la 1)
+C 0x374C desde (0x38, 0x50)
+C 0x3758 otra tira
+C 0x375B la posicion del desplazamiento...
+C 0x3760 ...da la y
+L 0x37EB suma_velocidades  B piezas de 6 bytes: a la posicion (palabra +2) le suma la velocidad (palabra +0)
+C 0x37EB la velocidad
+C 0x37EF + la posicion baja
+C 0x37F3 + la alta con el acarreo
+C 0x37F6 la pieza siguiente
+C 0x37F9 B piezas
+L 0x3BB3 anima_partes  Las cinco partes de la escena (0x3BD6-0x3C16); cuando 0xC951 baja de 9, 0xC952 = 0 (acabo)
+C 0x3BB3 0xC950 = 0
+C 0x3BB7 parte 1
+C 0x3BBA parte 2
+C 0x3BBD parte 3
+C 0x3BC0 parte 4
+C 0x3BC3 parte 5
+C 0x3BC6 en marcha?
+C 0x3BCB la cuenta
+C 0x3BD1 acabo
+L 0x47C3 letras_sprite  Lista de letras (0xFF fin): cada una (menos 4) en 4 patrones de sprite de 0xA300 (arriba izquierda, derecha, abajo...)
+C 0x47C3 la letra
+C 0x47C6 0xFF: fin
+C 0x47C7 - 4
+C 0x47CA los patrones de 0xA300...
+C 0x47CD ...+ la letra
+C 0x47D0 arriba a la izquierda
+C 0x47D6 arriba a la derecha
+C 0x47DC abajo a la izquierda
+C 0x47E2 abajo a la derecha
+L 0x484C rotulo  Borra la franja del rotulo y escribe el de la parte 0xC93A (cadena de la tabla 0x48A6, x de 0x491F) con barrido
+C 0x484C prepara
+C 0x4866 a cero
+C 0x486F la x del rotulo
+C 0x4873 y = 0x98
+C 0x487B la cadena
+C 0x4883 escrita
+L 0x577A sprite_de_pieza  Pieza IX en marcha y con la y entre 0x40 y 0xB8: su sprite (y, x, patron) en HL
+C 0x577A en marcha?
+C 0x5780 la y
+C 0x5783 por encima: fuera
+C 0x5787 por debajo: fuera
+C 0x578C la x
+C 0x578F al sprite
+C 0x5793 el patron
+C 0x368F al sprite
+C 0x3692 la y de los sprites
+C 0x3696 al sprite
+C 0x369A al sprite
+C 0x369E al sprite
+C 0x36A0 4 sprites
+L 0x3824 tira_bloques  B bloques (HMMM con paginas 7) uno al lado de otro
+C 0x3825 se guardan
+C 0x382A el bloque
+C 0x3830 x + ancho
+C 0x3834 B bloques
+L 0x3FFB desplaza_capas  Una cuenta menos (0xC965), mueve si toca (0x401D) y suma las velocidades de las capas: 0xC809 += 0xC811, 0xC80B += 0xC813
+C 0x3FFB la cuenta
+C 0x3FFF toca mover?
+C 0x4006 la capa 1...
+C 0x4009 ...+ su velocidad
+C 0x4011 la capa 2
+C 0x4014 + su velocidad
+L 0x44B1 anima_pieza_b  Cada 4 cuadros el cuadro siguiente (alterna dos desde C); al acabar su cuenta (+8) se para
+C 0x44B1 cuenta de cuadros
+C 0x44B7 4
+C 0x44BE alterna...
+C 0x44C6 ...dos cuadros desde C
+C 0x44CA la cuenta de vida
+C 0x44CE se para
+L 0x47A3 pon_pares  Escribe por el puerto C bytes hechos de dos nibbles de HL (alto, bajo), DE veces
+C 0x47A3 el nibble alto
+C 0x47A9 con el bajo
+C 0x47AB al VDP
+C 0x47AD DE veces
+C 0x2224 R15
+C 0x2226 al PSG
+C 0x222E B = el mando
+C 0x31B7 subestado 1: esperar el texto
+C 0x31BA subestado 2: fundir
+C 0x31C2 pantalla apagada
+C 0x31C5 limpia
+C 0x31CC paleta de 0x0EB7
+C 0x31CF y su copia
+C 0x31D2 pantalla encendida
+C 0x31D8 la ventana
+C 0x31DE al subestado 1
+C 0x33FE la pieza siguiente
+C 0x3401 acabo?
+C 0x3406 una vuelta mas
+C 0x340B 8 vueltas
+C 0x340F otra vez al subestado 1
+C 0x341B 60 cuadros
+C 0x34FE subestado 1: esperar el texto
+C 0x3501 pantalla apagada
+C 0x3504 limpia
+C 0x350B al VDP
+C 0x350F a la copia
+C 0x3520 pantalla encendida
+C 0x3526 la ventana
+C 0x352C al subestado 1
+L 0x3DF7 parte_siguiente  0xC816 + 1: hasta la 0x17 copia los 6 bytes de 0x3E23 a su entrada; despues, otra cosa
+C 0x3DF7 la parte
+C 0x3DFC de 26 en adelante
+C 0x3E00 24 y 25
+C 0x3E04 su entrada
+C 0x3E07 6 bytes de 0x3E23
+L 0x451E pieza_sale  Pieza IX: si su x pasa de 0x10 y no llega a 0xD0, sigue; si no, se apaga
+C 0x451E la x
+C 0x4524 * 2
+C 0x4527 menos de 0x10: fuera
+C 0x452A 0xD0 o mas: fuera
+C 0x452D se apaga
+C 0x5021 se guardan
+C 0x5026 de vuelta
+C 0x5029 8 lineas mas abajo
+C 0x5030 la segunda
+C 0x5036 8 mas
+L 0x54B3 destello_b  Cada 9 llamadas un paso (hasta 6) con las paletas de 0x5553; al acabar, 0x5479
+C 0x54B6 cuenta de 9
+C 0x54B8 otra vez 9
+C 0x54BD el paso
+C 0x54C3 el siguiente
+C 0x54C7 su paleta
+C 0x54CB al VDP
+C 0x54CF a la copia
+C 0x56DD en marcha?
+C 0x56F5 H = 0
+C 0x56F9 0-15...
+C 0x5701 negativa
+C 0x5703 H = 0xFF
+C 0x573B en marcha?
+C 0x5749 + la velocidad
+C 0x5751 0x68
+C 0x5761 + la velocidad
+C 0x4560 negativa
+C 0x4579 la x recortada
+C 0x457B D = 0
+C 0x23BC los que quedan
+C 0x23C4 8 KB...
+C 0x23CA ...a cero
+C 0x23CF el banco siguiente
+C 0x23D1 8 bancos
+C 0x23D3 la RAM otra vez
+C 0x2979 el siguiente
+C 0x297A C = el byte
+C 0x297E 0xFE?
+C 0x2981 la x del principio de fila
+C 0x2984 + el desplazamiento
+C 0x2988 y la y + 8
+C 0x2E4B la y de abajo de la figura
+C 0x2E4C por encima de 0xE0: nada
+C 0x2E4F lo que sobra...
+C 0x2E52 ...se quita del alto...
+C 0x2E53 ...y se suma a la y de la fuente
+C 0x2E55 D = 0
+C 0x34CD subestado 1
+C 0x34D0 pantalla apagada
+C 0x34D3 limpia
+C 0x34D6 que acabe la orden
+C 0x34D9 paleta de 0x0EB7
+C 0x34DC y su copia
+C 0x34DF pantalla encendida
+C 0x34E5 la ventana
+C 0x34EB al subestado 1
+C 0x35B9 iguales?
+C 0x35BC parar
+C 0x35C1 iguales?
+C 0x35C9 iguales?
+C 0x35CC 0x400 por cuadro
+C 0x35D1 iguales?
+C 0x35D9 iguales?
+L 0x3ABE prepara_fondo_t  En la parte 2 (0xC93E) el fondo de la escena extra (0x6428); paletas a negro y copia el fondo (0x20, 0x40) de 0x80 x 0x50 desde la pagina 1 o 3
+C 0x3AC1 parte 2?
+C 0x3AC6 paleta negra
+C 0x3AC9 y su copia
+C 0x3ACC desde (0, 0x80)...
+C 0x3ACF ...a (0x20, 0x40)...
+C 0x3AD2 ...0x80 x 0x50
+C 0x3AD8 parte 2: de la pagina 1; si no, de la 3
+L 0x3BD6 parte_1_anima  Si la escena esta en marcha, cada 3 cuadros 0xC951 baja uno
+C 0x3BD6 en marcha?
+C 0x3BDB 0xC953: cuenta de cuadros
+C 0x3BE0 3
+C 0x3BE3 otra vez 0
+C 0x3BE5 la cuenta grande
+L 0x3FDF capas_empiezan  Capas del fondo: 0xC809 = 0, 0xC80B = 0x3300, velocidades 0xFD00 y 0xFF00 (hacia la izquierda, a distinta velocidad)
+C 0x3FE0 0xC965 = 0
+C 0x3FE6 capa 1 en 0
+C 0x3FE9 capa 2 en 0x33
+C 0x3FEE velocidad de la capa 1: -3
+C 0x3FF4 velocidad de la capa 2: -1
+L 0x4128 prepara_capas  Pantalla limpia, piezas (0x414C), paleta negra, capas (0x40D3, 0x40F0), y fundido desde negro (5 cuadros) con la paleta de 0x4169
+C 0x4128 pantalla apagada
+C 0x412B limpia
+C 0x412E las piezas
+C 0x4131 paleta negra
+C 0x4134 una capa
+C 0x4137 la otra
+C 0x413A pantalla encendida
+C 0x413D la copia a negro
+C 0x4143 la paleta de destino
+C 0x4148 desde negro
+L 0x420F figura_estado_a  Segun 0xC930 (1-4) una de cuatro rutinas; si no, 0x43E5 y 0x43A9
+C 0x420F el estado
+L 0x42AA figura_estado_b  Igual que figura_estado_a con otras cuatro rutinas
+C 0x42AA el estado
+L 0x433B figura_estado_c  Igual que figura_estado_a con otras cuatro rutinas
+C 0x433B el estado
+C 0x53D2 la fila
+C 0x53D6 la columna
+C 0x53D9 fila 6?
+C 0x53DD la columna
+C 0x53DE menos de 5: letra
+C 0x53E2 la 8
+C 0x53E6 6-7
+L 0x571D cuenta_pieza  Al acabar la cuenta (+0x0B) otra al azar (2-5); el cuadro +0x0C pasa a 1 o a 0x0D
+C 0x571D la cuenta
+C 0x5721 al azar...
+C 0x5725 ...2-5
+C 0x572A el cuadro
+C 0x572E 1...
+C 0x5732 ...o 0x0D
+C 0x20D9 los que quedan
+C 0x20E1 8 KB...
+C 0x20E7 ...a cero
+C 0x20ED de vuelta
+C 0x20EE 8 bancos
+C 0x2177 rojo y azul
+C 0x2179 verde
+C 0x217B se guarda
+C 0x217C al VDP
+C 0x2180 el siguiente
+C 0x2181 16 colores
+C 0x3622 el paso
+C 0x3627 3: acabo
+C 0x362B el cuadro del paso...
+C 0x3631 ...a 0xC944
+L 0x3802 tiras  B tiras de bloques (pon_tira), una por fila
+C 0x3802 se guardan
+C 0x3804 una tira
+C 0x3809 la siguiente lista
+C 0x380B la fila siguiente
+C 0x380C B tiras
+L 0x3850 piezas_quietas  B piezas de 6 bytes: velocidad 0x8080 (parada)
+C 0x3850 0x80
+C 0x3853 0x80
+C 0x3856 la siguiente
+C 0x385A B piezas
+C 0x4232 el estado de la figura...
+C 0x4235 * 2: bit 7 al acarreo
+C 0x4236 negativo: nada
+C 0x4237 0x40 o mas: nada
+C 0x423C con el cuadro 3
+C 0x423F en (0x40, 0xFE)
+C 0x4245 y se pinta
+C 0x46A0 el paso
+C 0x46A5 9: acabo
+C 0x46B0 0xC93B
+C 0x46B4 0xC80F
+C 0x3B8D parte 0: cuentas a 0
+C 0x3B9B 0xC954 = 2
+C 0x3BA0 0xC956 = 3
+C 0x3BA5 0xC958 = 1
+C 0x5042 el bloque otra vez
+C 0x5045 / 4: la y
+C 0x504E color 2
+C 0x21A4 se guardan
+C 0x21AE R#16 con...
+C 0x21B6 pausa para el VDP
+C 0x21BA de vuelta
+C 0x220C ya no
+C 0x2210 la fila
+C 0x221A la fila
+C 0x222B leido
+C 0x3782 B = la primera
+C 0x3784 la de la siguiente pieza
+C 0x378A A = la primera
+C 0x3826 HL, DE
+C 0x382D de vuelta
+C 0x3831 + el ancho
+C 0x3833 los normales
+C 0x4212 1
+C 0x4215 2
+C 0x4218 3
+C 0x421B 4
+C 0x421E otro: el comun
+C 0x42AD 1
+C 0x42B0 2
+C 0x42B3 3
+C 0x42B6 4
+C 0x433E 1
+C 0x4341 2
+C 0x4344 3
+C 0x4347 4
+C 0x47A4 * 16
+C 0x47A8 el siguiente
+C 0x47AE DE a cero?
+C 0x485D la franja...
+C 0x4860 ...0xC0 x 8...
+C 0x4872 D = la x
+L 0x4E9D nombre_cuadro  Un cuadro de la pantalla del nombre: mueve el cursor (0x52F5) y, si cambio de casilla, lo redibuja (0x4F97, 0x4FD6)
+C 0x4EA0 un cuadro mas
+C 0x4EA1 la casilla de antes
+C 0x4EA5 mueve
+C 0x4EA9 la de ahora
+C 0x4EAD la misma: nada
+C 0x4EAF borra el cursor viejo
+C 0x4EB2 pone el nuevo
+L 0x4FE8 sitio_especial  La posicion de END (0x41), de la flecha izquierda (0x42) o de la derecha (0x43) en la pantalla
+C 0x4FE8 la y
+C 0x4FEA una letra: casilla_xy
+C 0x4FEE END en (0x94, 0x88)
+C 0x4FF4 la flecha izquierda: x = 0xA6
+C 0x4FF7 la derecha: x = 0xB0
+C 0x5236 la siguiente
+C 0x5239 se guardan
+C 0x523F de vuelta
+C 0x5243 8 lineas mas abajo
+C 0x5251 tres piezas
+C 0x5255 una pieza
+C 0x5259 una pieza
+C 0x525D marca
+C 0x5261 marca
+C 0x5265 una pieza
+C 0x5269 una pieza
+L 0x5391 cursor_abajo  Una fila mas abajo; de la ultima a la primera; en la fila 6 salta a END
+C 0x5391 la fila
+C 0x5395 menos de 5: baja
+C 0x5397 la 5: a la 6
+C 0x539B la 6: a la 0
+C 0x539D la columna
+L 0x53B6 cursor_derecha  Una columna a la derecha; en la fila 6 salta de END a las flechas
+C 0x53B6 la columna
+C 0x53BA la fila
+C 0x53BD fila 6?
+C 0x53C2 columna 4
+C 0x53C6 columna 6
+L 0x5704 velocidad_azar  La velocidad x nueva y una velocidad y al azar (0x60 + 0-15)
+C 0x5705 + la de antes
+C 0x5706 la velocidad x
+C 0x570C al azar
+C 0x5710 0x60 +
+C 0x5716 la velocidad y
+L 0x57C3 sprites_de_piezas  Escribe en el VDP B grupos de 4 bytes desde HL (atributos de sprites)
+C 0x57C7 el byte
+C 0x57C9 pausa
+C 0x57CA los del grupo
+C 0x57CC el siguiente grupo
+C 0x57D1 B grupos
+C 0x2BF8 0
+C 0x2CE5 la y
+C 0x2CE6 + 16
+C 0x2CE9 0x98: abajo del todo
+C 0x2CEC se queda en 0x98
+C 0x2CEE cuadro 7
+C 0x2CF3 5 cuadros
+C 0x2D06 la y
+C 0x2D07 - 4
+C 0x2D0A se guarda
+C 0x2D0E alterna 7 y 8
+C 0x2D54 la y
+C 0x2D55 + 16
+C 0x2D58 0x98
+C 0x2D5B se queda
+C 0x2D5D cuadro 4
+C 0x2D62 5 cuadros
+C 0x3024 sin interrupciones
+C 0x3031 la pila arriba
+C 0x3034 interrupciones
+C 0x303F pantalla apagada
+C 0x3042 limpia
+C 0x3060 lee el mando
+C 0x306D bit 4 al acarreo
+C 0x3071 bit 5
+C 0x334F subestado 1
+C 0x3352 2
+C 0x3355 3
+C 0x335D la escena
+C 0x3360 al siguiente
+C 0x379B 0x82 o mas: da la vuelta
+C 0x379F H = x de la fuente
+C 0x37A4 + la x de la ventana
+C 0x37A6 la y
+C 0x37B0 copia
+C 0x3A8C se guardan
+C 0x3A9B de vuelta
+C 0x3D8B un cuadro mas
+C 0x3D8C uno si y otro no
+C 0x3D8F borra la parte de antes
+C 0x3D92 pone la nueva
+C 0x3D95 la siguiente
+C 0x3D99 acabo
+L 0x4197 figuras_empiezan  0xC90B = 8; estados y piezas (0xC930, 0xC910, 0xC920) a 0; 0xC985 = 1
+L 0x425E figura_estado_d  Segun 0xC930 (1-3) una de tres rutinas; si no, 0x4430 y 0x43A9
+C 0x425E el estado
+L 0x4539 pinta_piezas  Pinta las dos piezas (0xC910 y 0xC920) y sus sombras (0x459E)
+C 0x4539 la pieza 1
+C 0x4540 la pieza 2
+C 0x4547 la sombra de la 1
+C 0x454E la de la 2
+L 0x459E sombra_pieza  Pieza IX en marcha: segun su sentido, su posicion menos 0x1400 o mas...
+C 0x45A1 en marcha?
+C 0x45A3 la x
+C 0x45A9 el sentido
+C 0x45AF hacia la derecha: - 0x1400
+L 0x4753 recorre_tabla  BC bytes desde HL: los que no son 0 pasan por 0x475F
+C 0x4753 el byte
+C 0x4755 no es 0: se trata
+C 0x4759 BC - 1
+C 0x475C hasta el final
+C 0x29AA la columna
+C 0x29AE * 8: la x
+C 0x29B1 la fila
+C 0x29B5 L = la y
+C 0x360D la cuenta
+C 0x3612 otra vez 2
+C 0x3614 el modo
+C 0x3617 modo 1: los cuadros de 0x3640
+C 0x361A modo 2: alterna...
+C 0x361E ...0 y 1
+C 0x3648 la posicion nueva
+C 0x364C sobre la vieja
+C 0x3650 la pieza siguiente
+C 0x3652 B piezas
+L 0x3D00 parte_tiempo  Cada 16 cuadros un paso (0xC815): en el 1 prepara (0x3D4A) y en todos pinta (0x3D32); al 2, acaba
+C 0x3D03 la cuenta
+C 0x3D05 otra vez 16
+C 0x3D07 el paso
+C 0x3D0C 2: acaba
+C 0x3D11 el 1: prepara
+C 0x3D14 pinta
+L 0x3DAE entrada_parte  HL = 0x3E29 + A * 6: la entrada de la parte A
+C 0x3DB4 * 2
+C 0x3DB7 * 4...
+C 0x3DB8 ...+ * 2 = * 6
+C 0x3DB9 la tabla
+L 0x4468 anima_figura_a  Pieza IX: al acabar su cuenta cambia de cuadro (6 -> 7, con 48 cuadros de espera)
+C 0x4468 la cuenta
+C 0x446C el cuadro
+C 0x446F 7: otra cosa
+C 0x4473 6?
+C 0x447A el cuadro nuevo
+C 0x447D 48 cuadros
+C 0x45B3 hacia la izquierda: + 0x1000
+C 0x45B7 * 2
+C 0x45BA la x
+C 0x45BB menos de 0xF9: nada
+C 0x45BE lo que se ve
+C 0x45C2 D = 0
+L 0x4675 rotulo_paso  0xC80E + 1; si la palabra de 0x47EA no acabo, 0xC80D = 1 y 0xC810 = 0
+C 0x4675 un paso mas
+C 0x4679 la palabra
+C 0x467D acabo?
+C 0x4681 0xC80D = 1
+C 0x4686 0xC810 = 0
+L 0x534D cursor_arriba  Una fila mas arriba; de la primera a la ultima; desde las flechas a END
+C 0x534D la fila
+C 0x5351 la 6: otra cosa
+C 0x5355 la 0: a la 6
+C 0x5358 la columna
+C 0x535D menos de 5
+C 0x5361 5-7
+C 0x5363 8
+L 0x53F9 escribe_pintada  Cadena (0xFF fin; 0xF4 = otra cosa) con letras pintadas (copia_bloque); el ancho es 8 o 10 segun 0xD702
+C 0x53F9 la letra
+C 0x53FB 0xFF: fin
+C 0x53FE 0xF4
+C 0x5402 copia la letra
+C 0x5405 la separacion
+C 0x5408 8...
+C 0x540D ...o 10
+C 0x4197 8
+C 0x419C a cero:
+C 0x419D el estado
+C 0x41A0 la pieza 1
+C 0x41A3 la pieza 2
+C 0x41A6 1
+C 0x41A8 0xC985 = 1
+L 0x4F5A ancho_cadena  Recorre la cadena (0xFF fin): 4 puntos por marca (0xFC/0xFD) y 8 por letra
+C 0x4F5A la letra
+C 0x4F5C fin
+C 0x4F60 marca?
+C 0x4F64 4
+C 0x4F68 8
+L 0x519E salta_especiales  Avanza el nombre (0x51B3) mientras la letra sea de 4 (marca)
+C 0x519E la siguiente
+C 0x51A1 que clase
+C 0x51A4 4: otra
+C 0x51A8 0xC81C...
+C 0x51AF ...uno menos
+L 0x52CF busca_letra  Busca C en la lista DE (0 fin): Z si esta, acarreo si no
+C 0x52CF el siguiente
+C 0x52D1 0: no esta
+C 0x52D4 es la C?
+C 0x52D7 si: Z
+L 0x3FC2 capas_cuadro  Mueve y pinta las capas; en el estado 2 (0xC961), 30 cuadros y 0x3F8E
+C 0x3FC2 mueve
+C 0x3FC5 pinta
+C 0x3FC8 el estado
+C 0x3FCE 30 cuadros
+L 0x41DE cuenta_figuras  0xC93C + 1 y 0xC90B baja hasta 0
+C 0x41DE un cuadro
+C 0x41E2 la cuenta
+C 0x41E8 uno menos
+L 0x4270 figura_d1  Si la pieza (0xC914) llego a 0x80: el cuadro 6 (0x43C6) y se pinta
+C 0x4270 la x
+C 0x4273 * 2
+C 0x4275 0x80?
+C 0x4278 cuadro 6
+C 0x427D se pinta
+L 0x4307 figura_b2  Igual: desde 0x80, cuadro 6
+L 0x435E figura_c2  Antes de 0x90: el cuadro 6 (0x43D4)
+L 0x43D4 figura_cuadro  0xC918 = A * 2, 0xC911 = 5, 0xC912 y 0xC919 a 0
+C 0x43D4 * 2
+C 0x43D8 5
+C 0x43DD a cero
+L 0x457F recorta_izquierda  Pieza que entra por la izquierda: lo que se ve de ella (B) y su x
+C 0x457F * 2
+C 0x4582 32 de ancho
+C 0x4584 por debajo de 0xE0
+C 0x4588 lo que se ve
+L 0x4EDC copia_hasta_ff  Copia de HL a DE hasta 0xFF (B = cuantos)
+C 0x4EDC el byte
+C 0x4EDF fin
+C 0x4EE1 se copia
+C 0x4EE4 uno mas
+L 0x540F siguiente_letra_p  x + ancho; si se pasa, y + ancho
+C 0x5410 + el ancho
+C 0x5414 la y
+C 0x5415 + el ancho
+L 0x5683 bajan_piezas  Cada 8 cuadros (0xC945) recorre las 32 piezas de 0xD800
+C 0x5683 un cuadro
+C 0x5688 cada 8
+C 0x568B las piezas
+C 0x568E 16 bytes cada una
+C 0x5691 32
+L 0x56CA anima_piezas  B piezas desde IX: anima y mueve cada una (16 bytes)
+C 0x56CB anima
+C 0x56CE mueve
+C 0x56D2 16 bytes
+C 0x56D7 B piezas
+C 0x23A4 la RAM en las paginas 1 y 2
+C 0x23A7 0xC000...
+C 0x23AD ...0x1AFF bytes...
+C 0x23B0 ...a cero
+L 0x3BEF parte_2_anima  Cada 2 cuadros el paso siguiente de la parte 2
+C 0x3BEF la cuenta
+C 0x3BF4 otra vez 2
+C 0x3BF6 el paso
+L 0x3BFC parte_3_anima  Cada 3 cuadros el paso siguiente de la parte 3
+C 0x3BFC la cuenta
+C 0x3C01 otra vez 3
+C 0x3C03 el paso
+L 0x3C09 parte_4_anima  Cada cuadro el paso siguiente de la parte 4
+C 0x3C09 la cuenta
+C 0x3C0E otra vez 1
+C 0x3C10 el paso
+L 0x3C16 parte_5_anima  Las seis piezas de la parte 5
+C 0x3C16 una
+C 0x3C19 otra
+C 0x3C1C otra
+C 0x3C1F otra
+C 0x3C22 otra
+C 0x3C25 la ultima
+L 0x402B frena_capa  Capa 2 con velocidad HL; la de la capa 1 sube 12 hasta pasar de cero
+C 0x402B la velocidad de la capa 2
+C 0x402E la de la capa 1
+C 0x4031 + 12
+C 0x4035 paso de 0: parada
+L 0x41EA figura_estado_e  Segun 0xC930 (1-2); si no, 0x43ED y se pinta
+C 0x41EA el estado
+L 0x41F9 figura_e1  Si la pieza 2 (0xC924) llego a 0x60: 0x4420
+C 0x41F9 la x
+L 0x4224 figura_a1  Antes de 0xC0: 0x4410
+C 0x4224 la x
+L 0x42BF figura_b1  Antes de 0xC0: 0x4418
+C 0x42BF la x
+L 0x42CD figura_b2b  Antes de 0x80: 0x43BB
+C 0x42CD la x
+L 0x4325 figura_b3  Desde 0x98: 0x43F5
+C 0x4325 la x
+L 0x4350 figura_c1  Antes de 0xC0: 0x4410
+C 0x4350 la x
+L 0x4384 figura_estado_f  Segun 0xC930 (1-2); si no, 0x43ED
+C 0x4384 el estado
+L 0x4393 figura_f1  Desde 0x90: 0x4430
+C 0x4393 la x
+L 0x448F anima_figura_b  Cada 16 cuadros alterna los cuadros 0x12 y 0x13
+C 0x448F la cuenta
+C 0x4493 16
+C 0x4497 0x12...
+L 0x44DB mueve_pieza_2  La pieza 2 (0xC920), si esta en marcha, se mueve y anima desde el cuadro 12
+C 0x44DB en marcha?
+C 0x44E0 la pieza 2
+C 0x44E4 cuadros desde el 12
+L 0x45C6 recorta_derecha  Pieza que sale por la derecha: lo que se ve de ella
+C 0x45C6 la x
+C 0x45C8 8 de ancho
+C 0x45CA por debajo de 0xF8
+C 0x45CE lo que se ve
+L 0x475F cambia_byte  Si (HL) es E no hace nada; si el siguiente es 0 lo pone a E
+C 0x475F igual: nada
+C 0x4762 el siguiente
+C 0x4766 0: E
+L 0x481A siguiente_patron  HL a la fila siguiente del patron (8 atras y...)
+C 0x481B B veces
+C 0x481D - 8
+L 0x4E8D rellena_y_empieza  Rellena B bytes con A; pone el cursor; con sprites, pantalla encendida y al estado siguiente
+C 0x4E8D el byte
+C 0x4E8F B veces
+C 0x4E91 el cursor
+C 0x4E94 con sprites
+C 0x4E97 pantalla encendida
+C 0x4E9A al estado siguiente
+L 0x4EE7 nombre_por_defecto  Si el nombre quedo vacio (B = 0), se pone el de 0x4F02 (17 bytes)
+C 0x4EE7 cuantas letras
+C 0x4EEB el de por defecto
+C 0x4EEE 17 bytes
+L 0x4F97 cursor_borra  La casilla A sin el cursor (colores 1)
+C 0x4F98 donde esta
+C 0x4F9C que letra es
+C 0x4F9F colores 1
+C 0x4FA1 pintada
+L 0x4FD6 cursor_pon  La casilla 0xC819 con el cursor (colores 2)
+C 0x4FD6 la casilla
+C 0x4FD9 donde esta
+C 0x4FDF que letra es
+C 0x4FE2 colores 2
+C 0x4FE4 pintada
+L 0x5342 casilla_de  A = fila * 10 + columna
+C 0x5343 * 8...
+C 0x5346 ...+ 2 = * 10
+C 0x5348 + la columna
+C 0x4307 la x de la pieza
+C 0x430A * 2
+C 0x430C 0x80?
+C 0x430F cuadro 6
+C 0x4314 se pinta
+C 0x435E la x
+C 0x4361 * 2
+C 0x4363 0x90?
+C 0x4366 cuadro 6
+C 0x436B se pinta
+L 0x53A5 cursor_abajo_fila6  Bajar desde la fila 5: segun la columna, a una letra, a END o a las flechas
+C 0x53A5 la columna
+C 0x53A8 menos de 5
+C 0x53AC 5-7
+C 0x53B0 8
+L 0x5665 piezas_borra  Las 32 piezas de 0xD800 (512 bytes) a cero y sus sprites (0x57D4)
+C 0x5665 0xD800...
+C 0x566D ...512 bytes a cero
+C 0x5672 los sprites
+C 0x5797 el byte siguiente
+C 0x5798 el color
+C 0x579D la pieza siguiente
+C 0x579F B piezas
+C 0x20C4 0xC000...
+C 0x20C7 ...arrastrando el cero...
+C 0x20CA ...0x1AFF bytes
+C 0x20CD el primero a cero
+C 0x33D2 0
+C 0x33D3 parte 0
+C 0x33D6 vuelta 0
+C 0x33D9 prepara
+C 0x33DC las figuras
+C 0x33DF al subestado 1
+C 0x3601 0
+C 0x3602 paso 0
+C 0x3606 modo 1
+C 0x3609 cada cuadro
+L 0x3AF3 anima_texto  Segun 0xC91E (1-2) una animacion mientras se escribe; si no, 0x3B25
+C 0x3AF3 el paso
+C 0x3AF6 1
+C 0x3AF9 2
+C 0x3AFC el resto
+L 0x3B2F cuenta_92b  Baja la palabra 0xC92B; Z al llegar a cero
+C 0x3B2F la cuenta
+C 0x3B32 uno menos
+C 0x3B36 cero?
+L 0x3F65 capas_prepara  0xC962 y 0xC964 a 0, 0xC961 = 1
+C 0x3F65 0
+C 0x3F66 0xC962
+C 0x3F69 0xC964
+C 0x3F6E 0xC961 = 1
+L 0x3FD5 capas_espera  Baja 0xC963; al acabar, 0xC961 = 0
+C 0x3FD5 la cuenta
+C 0x3FDA acabo:
+C 0x3FDB 0xC961 = 0
+L 0x401D capa_2_frena  La velocidad de la capa 2 sube 3 hasta llegar a 0
+C 0x401D la velocidad
+C 0x4020 + 3
+C 0x4024 aun negativa: sigue
+C 0x4028 parada
+L 0x4248 figura_a3  Si la pieza no esta en marcha (0xC911), arranca a -0x1C0
+C 0x4248 en marcha?
+C 0x424D velocidad -0x1C0
+C 0x4250 arranca
+C 0x4253 se pinta
+L 0x4280 figura_d2  Si no esta en marcha, arranca a +0x1C0
+C 0x4280 en marcha?
+C 0x4285 velocidad +0x1C0
+C 0x4288 arranca
+L 0x42DB figura_b3b  Si no esta en marcha, arranca a -0x1C0
+C 0x42DB en marcha?
+C 0x42E0 -0x1C0
+C 0x42E3 arranca
+L 0x4317 figura_b4  Si no esta en marcha, arranca a +0xE0
+C 0x4317 en marcha?
+C 0x431C +0xE0
+C 0x431F arranca
+L 0x436E figura_c3  Si no esta en marcha, arranca a -0x1C0
+C 0x436E en marcha?
+C 0x4373 -0x1C0
+C 0x4376 arranca
+L 0x43C6 figura_cuadro_b  0xC918 = A, 0xC911 = 3, 0xC912 = 1
+C 0x43C6 el cuadro
+C 0x43C9 3
+C 0x43CE 1
+L 0x4663 rotulo_cuadro  Un cuadro del rotulo: si toca (0x4696), prepara y pinta las tres partes
+C 0x4663 toca?
+C 0x4668 prepara
+C 0x466B una parte
+C 0x466E otra
+L 0x4696 rotulo_espera  0xC80F: si no es 0 baja; al llegar a 0, paso siguiente
+C 0x4696 la espera
+C 0x469D uno menos
+L 0x4767 cambia_byte_arriba  Si el byte 2 posiciones atras es 0, lo pone a E
+C 0x4767 dos atras
+C 0x4769 0?
+C 0x476D E
+L 0x4780 cambia_byte_abajo  Si el byte 512 posiciones adelante es 0, lo pone a E
+C 0x4780 512 adelante
+C 0x4782 0?
+C 0x4786 E
+L 0x47B3 borra_patrones  0xA000-0xB5FF a cero y la palabra de 0x47EA
+C 0x47B3 0xA000...
+C 0x47BB ...0x1600 bytes a cero
+C 0x47C0 la palabra
+C 0x4836 el siguiente
+C 0x4837 uno menos
+C 0x483A hasta el final
+L 0x4F6E centra  0x4F79 = 0x80 - ancho / 2 (la x para que la cadena quede centrada)
+C 0x4F6E el ancho
+C 0x4F6F / 2
+C 0x4F70 - 0x80...
+C 0x4F72 ...en positivo
+C 0x4F74 escrito en el codigo de 0x4F78
+L 0x51FA nombre_mas  0xC81C + 1 hasta 5
+C 0x51FA la posicion
+C 0x51FE 5: no mas
+C 0x5201 una mas
+L 0x5203 nombre_menos  0xC81C - 1 hasta 0
+C 0x5203 la posicion
+C 0x5207 0: no menos
+C 0x5209 una menos
+L 0x52F5 cursor_mueve  Mueve el cursor y repite mientras caiga en una casilla vacia (0xFE)
+C 0x52F5 mueve
+C 0x52F8 la casilla
+C 0x52FB su letra
+C 0x52FE vacia?
+C 0x5301 otra vez
+L 0x53CA columna_mas  Columna + 1; de la 9 a la 0
+C 0x53CA una mas
+C 0x53CC 10
+C 0x53CF a la 0
+L 0x54AA destello_espera  Baja 0xC946; al llegar a 0, destello_b
+C 0x54AA la espera
+C 0x54AF 0: destello
+C 0x54B1 uno menos
+L 0x5693 pieza_libre  Busca una pieza libre (byte 0) entre B y la pone en marcha al azar
+C 0x5693 en marcha?
+C 0x5695 libre: al azar
+C 0x5697 la siguiente
+C 0x5698 B piezas
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x2043 0xC93E escena = A (escena del titulo)
 C 0x2046 0xC90C c90c = A (a 0 al empezar)
@@ -1012,7 +2236,6 @@ C 0x522D HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de text
 C 0x5289 HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 C 0x52A5 HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 C 0x52C1 HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
-C 0x5303 A = 0xC01A recien_pulsado (lo que se acaba de pulsar (lee_mandos))
 C 0x53F5 0xD700 bufer_sector = DE (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 C 0x5419 DE = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 C 0x541D A = 0xC802 hoja_bloques (que hoja de bloques de 8 x 8 (tabla 0x0BB9))

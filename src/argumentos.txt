@@ -1,6 +1,9 @@
 # Argumentos de las rutinas de biblioteca: que es cada registro de entrada (leido en la rutina).
 # tools/argumentos.py los comenta en las cargas que hay antes de cada llamada.
 
+[todos]
+0xF37D BDOS  C=funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) | DE=el DTA (1Ah) o el primer sector (2Fh) | HL=H sectores y L la unidad (2Fh)
+
 [titulo]
 0x0233 espera_n  A=cuadros que se espera
 0x023D espera_hl  HL=cuadros que se espera
@@ -54,3 +57,13 @@
 0x14B8 cadena  HL=la cadena | C=colores | B=fuente
 0x161D fuente_a_ram  HL=las 80 letras que van delante
 0x1BDB abre_ventana  A=modo
+
+[m:titulo]
+0x2109 borra_pagina  D=la pagina
+0x2977 dibuja_bloques  DE=donde (x, y) | HL=la lista de bloques
+0x2997 pon_bloque  A=el bloque | DE=donde (x, y)
+0x2DC6 figura_en  HL=la posicion (x, y)
+0x2DD8 siguiente_cuadro  B=cuadros de pantalla por cuadro | C=cuadros de la secuencia | DE=la secuencia
+0x3A83 lee_y_descomprime  DE=el primer sector | H=cuantos sectores
+0x3A8C lee_8000  DE=el primer sector | H=cuantos sectores
+0x377E pon_piezas  HL=la lista de piezas | BC=tamano
