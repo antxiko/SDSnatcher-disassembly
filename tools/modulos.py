@@ -9,6 +9,7 @@ cartucho, que cargan tanto el titulo como el motor). "titulo" = nucleo 0x0200 + 
 "juego" = motor 0x0200 + fichero 0 en 0x8000; "combate" = el motor con pagina1_d1 y el combate en 0x8000. El arranque y la proteccion van solos.
 
 Uso: modulos.py lista
+     modulos.py nombres        los nombres en una linea (para el Makefile)
      modulos.py org <nombre>
      modulos.py corta          escribe work/<nombre>.bin
 """
@@ -60,6 +61,44 @@ MODULOS = {
                 "disco 3, 0x530 x40 en 0x2000 (carga_d3 0xD01E, entrada 0xD000), con el nucleo en 0x0200: una escena con conversacion que al acabar vuelve a la partida (no es un final)"),
     "final_b": (3, 0x558, 24, 0x2000, "final_b",
                 "disco 3, 0x558 x24 en 0x2000 (carga_d3 0xD032, entrada 0xD003), con el nucleo en 0x0200"),
+    # las salas (tools/formatos.py salas(): destino 0xAE00 y cabecera de sala) y las tablas de enemigos que llevan
+    # codigo (sucesos de las fichas, tools/formatos.py sucesos()); cada una es su propio grupo: no hay dos a la vez
+    "sala_d1_30": (1, 0x1D8, 4, 0xAE00, "sala_d1_30", "fichero 0x30 del disco 1: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d1_31": (1, 0x1DC, 4, 0xAE00, "sala_d1_31", "fichero 0x31 del disco 1: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d1_33": (1, 0x254, 5, 0xAE00, "sala_d1_33", "fichero 0x33 del disco 1: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d1_34": (1, 0x018, 4, 0xAE00, "sala_d1_34", "fichero 0x34 del disco 1: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d1_3B": (1, 0x014, 4, 0xAE00, "sala_d1_3B", "fichero 0x3B del disco 1: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d1_46": (1, 0x01C, 4, 0xAE00, "sala_d1_46", "fichero 0x46 del disco 1: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d1_8E": (1, 0x22C, 4, 0xAE00, "sala_d1_8E", "fichero 0x8E del disco 1: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d2_35": (2, 0x1D0, 4, 0xAE00, "sala_d2_35", "fichero 0x35 del disco 2: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d2_36": (2, 0x1D4, 4, 0xAE00, "sala_d2_36", "fichero 0x36 del disco 2: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d2_37": (2, 0x205, 5, 0xAE00, "sala_d2_37", "fichero 0x37 del disco 2: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d2_38": (2, 0x1EC, 4, 0xAE00, "sala_d2_38", "fichero 0x38 del disco 2: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d2_39": (2, 0x20A, 5, 0xAE00, "sala_d2_39", "fichero 0x39 del disco 2: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d2_3A": (2, 0x200, 5, 0xAE00, "sala_d2_3A", "fichero 0x3A del disco 2: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d2_43": (2, 0x1DF, 5, 0xAE00, "sala_d2_43", "fichero 0x43 del disco 2: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d2_49": (2, 0x1E4, 5, 0xAE00, "sala_d2_49", "fichero 0x49 del disco 2: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d2_B9": (2, 0x1FC, 4, 0xAE00, "sala_d2_B9", "fichero 0xB9 del disco 2: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d3_4D": (3, 0x160, 4, 0xAE00, "sala_d3_4D", "fichero 0x4D del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d3_4E": (3, 0x16C, 4, 0xAE00, "sala_d3_4E", "fichero 0x4E del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d3_54": (3, 0x164, 4, 0xAE00, "sala_d3_54", "fichero 0x54 del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d3_5C": (3, 0x178, 5, 0xAE00, "sala_d3_5C", "fichero 0x5C del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d3_62": (3, 0x168, 4, 0xAE00, "sala_d3_62", "fichero 0x62 del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d3_66": (3, 0x3BB, 5, 0xAE00, "sala_d3_66", "fichero 0x66 del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d3_71": (3, 0x174, 4, 0xAE00, "sala_d3_71", "fichero 0x71 del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d3_79": (3, 0x170, 4, 0xAE00, "sala_d3_79", "fichero 0x79 del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d3_7B": (3, 0x31C, 4, 0xAE00, "sala_d3_7B", "fichero 0x7B del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "sala_d3_D8": (3, 0x41C, 4, 0xAE00, "sala_d3_D8", "fichero 0xD8 del disco 3: sala (destino 0xAE00, banderas 0x40)"),
+    "enem_d2_96": (2, 0x340, 4, 0xAE00, "enem_d2_96", "fichero 0x96 del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_99": (2, 0x33C, 4, 0xAE00, "enem_d2_99", "fichero 0x99 del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_9C": (2, 0x2CA, 4, 0xAE00, "enem_d2_9C", "fichero 0x9C del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_A5": (2, 0x244, 4, 0xAE00, "enem_d2_A5", "fichero 0xA5 del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d2_AF": (2, 0x353, 4, 0xAE00, "enem_d2_AF", "fichero 0xAF del disco 2: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d3_BD": (3, 0x360, 5, 0xAE00, "enem_d3_BD", "fichero 0xBD del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d3_C4": (3, 0x36A, 4, 0xAE00, "enem_d3_C4", "fichero 0xC4 del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d3_CA": (3, 0x36E, 5, 0xAE00, "enem_d3_CA", "fichero 0xCA del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d3_CB": (3, 0x373, 5, 0xAE00, "enem_d3_CB", "fichero 0xCB del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
+    "enem_d3_D2": (3, 0x2AB, 5, 0xAE00, "enem_d3_D2", "fichero 0xD2 del disco 3: tabla de enemigos con codigo (descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),
 }
 # el mismo modulo, identico byte a byte, en otro sitio (disco, primer sector): medido comparando los discos
 COPIAS = {
@@ -71,9 +110,18 @@ COPIAS = {
 
 # grupos que ademas ven a otro (el nucleo esta con el titulo y con los dos programas del disco 3)
 VE_TAMBIEN = {"final_a": {"titulo"}, "final_b": {"titulo"}, "juego": set(), "combate": {"juego"}}
+# una sala esta con la partida; una tabla de enemigos, dentro del combate (0xAE00-0xB7FF de la pagina 2)
+for _m in list(MODULOS):
+    if _m.startswith("sala_"):
+        VE_TAMBIEN[_m] = {"juego"}
+    elif _m.startswith("enem_"):
+        VE_TAMBIEN[_m] = {"combate", "juego"}
 # y modulos de un grupo visto que NO estan a la vez: en combate la pagina 2 es el combate (0x1024 aparta la partida a
 # la VRAM) y la pagina 1, los bancos 14-15 (pagina1_d1), no los 12-13 de los acontecimientos
 NO_VE = {"combate": {"partida", "ev92", "ev3F", "ev74", "ev75", "ev8A", "ev91", "partidas", "carga_d3", "sonido"}}
+for _m in list(MODULOS):
+    if _m.startswith("enem_"):
+        NO_VE[_m] = NO_VE["combate"]
 
 
 def situacion(m):
@@ -102,6 +150,8 @@ def main():
         for n, v in MODULOS.items():
             dsk, o, k = situacion(n)
             print("%-11s d%d %05X %05X %04X %-9s %s" % (n, dsk, o, k, v[3], v[4], v[5]))
+    elif sys.argv[1] == "nombres":
+        print(" ".join(MODULOS))
     elif sys.argv[1] == "org":
         print("0x%04X" % MODULOS[sys.argv[2]][3])
     elif sys.argv[1] == "corta":

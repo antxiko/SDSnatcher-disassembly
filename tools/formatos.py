@@ -175,6 +175,102 @@ def mapas():
     return out
 
 
+def w16(b, o):
+    return b[o] | b[o + 1] << 8
+
+
+def salas():
+    """[(disco, fichero, sector, sectores, bytes)] de las salas: ficheros con destino 0xAE00 en el disco que los pide y
+    cabecera de sala (+2 = 0xB400). El d2 f79 tiene destino 0xAE00 pero no es una sala (es musica: mapa.py le da
+    dueno "sin grupo" por suposicion)."""
+    import mapa
+    ds, duen = mapa.mapa()
+    f = D.ficheros(ds[1])
+    r = []
+    for n in (1, 2, 3):
+        for k, (fl, sec, c, dest, z, _) in sorted(f.items()):
+            if dest != 0xAE00 or not duen[n][sec].startswith("fichero %02X" % k):
+                continue
+            b = ds[n][sec * 512:(sec + c) * 512]
+            if w16(b, 2) == 0xB400:
+                r.append((n, k, sec, c, b))
+    return r
+
+
+def sala_rutinas(b):
+    """Las entradas de codigo de una sala: la rutina de 0xAE14 (partida 0xA4B5) y la tabla de rutinas, primera palabra
+    de la lista de guiones (0xAE0C) (partida 0x9AC6 guion_llama). Las rutinas van detras de su tabla: la tabla acaba
+    en la primera palabra que no apunta mas alla (la que apunta a la propia tabla, o a la tabla vacia)."""
+    fin = 0xAE00 + len(b)
+    t = w16(b, w16(b, 0x0C) - 0xAE00)
+    rut, o = [], t
+    while o + 1 < fin:
+        v = w16(b, o - 0xAE00)
+        if not (o < v < fin):
+            break
+        rut.append(v)
+        o += 2
+    return w16(b, 0x14), t, rut
+
+
+def tablas_enemigos():
+    """[(disco, fichero, sector, sectores, bytes, fichas)] de las tablas de enemigos (descompresor 6); fichas =
+    [(numero, DE, BC, HL)] hasta el 0 (combate 0x8333)."""
+    import mapa
+    ds, duen = mapa.mapa()
+    f = D.ficheros(ds[1])
+    r = []
+    for n in (1, 2, 3):
+        for k, (fl, sec, c, dest, z, _) in sorted(f.items()):
+            if z != 6 or not duen[n][sec].startswith("fichero %02X" % k):
+                continue
+            b = ds[n][sec * 512:(sec + c) * 512]
+            fichas, o = [], 0
+            while b[o]:
+                fichas.append((b[o], w16(b, o + 1), w16(b, o + 3), w16(b, o + 5)))
+                o += 7
+            r.append((n, k, sec, c, b, fichas))
+    return r
+
+
+def sucesos(b, bc):
+    """La lista de sucesos de una ficha (BC; pagina1_d1 0x7F83 ficha_bc): (byte, direccion del codigo) hasta 0xFF."""
+    r, o = [], bc - 0xAE00
+    while b[o] != 0xFF:
+        r.append((b[o], w16(b, o + 1)))
+        o += 3
+    return r
+
+
+def nombre_sala(n, k):
+    return "sala_d%d_%02X" % (n, k)
+
+
+def nombre_enemigos(n, k):
+    return "enem_d%d_%02X" % (n, k)
+
+
+def entradas():
+    """Escribe src/<modulo>.entries de las salas y de las tablas de enemigos con codigo (lo de a mano va aparte, en
+    src/<modulo>.entries.mano si hiciera falta)."""
+    raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+    for n, k, sec, c, b in salas():
+        r14, t, rut = sala_rutinas(b)
+        with open(os.path.join(raiz, nombre_sala(n, k) + ".entries"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("# generado por tools/formatos.py entradas: la rutina de 0xAE14 y la tabla de rutinas 0x%04X\n" % t)
+            fh.write("0x%04X   # 0xAE14 (partida 0xA4B5)\n" % r14)
+            for i, v in enumerate(rut):
+                fh.write("0x%04X   # rutina %d de la tabla 0x%04X (partida 0x9AC6)\n" % (v, i, t))
+    for n, k, sec, c, b, fichas in tablas_enemigos():
+        ls = [(num, bc, s) for num, de, bc, hl in fichas if bc for s in sucesos(b, bc)]
+        if not ls:
+            continue
+        with open(os.path.join(raiz, nombre_enemigos(n, k) + ".entries"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("# generado por tools/formatos.py entradas: los sucesos de las fichas (pagina1_d1 0x7F83)\n")
+            for num, bc, (ev, a) in ls:
+                fh.write("0x%04X   # enemigo 0x%02X, suceso %d (lista 0x%04X)\n" % (a, num, ev, bc))
+
+
 def resumen():
     gs = graficos()
     c = collections.Counter(h["tipo"] for n, k, h, *_ in gs if h)
@@ -206,6 +302,18 @@ def png(dirsal):
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "png":
         png(sys.argv[2])
+    elif len(sys.argv) > 1 and sys.argv[1] == "entradas":
+        entradas()
+    elif len(sys.argv) > 1 and sys.argv[1] == "modulos":
+        for n, k, sec, c, b in salas():
+            m = nombre_sala(n, k)
+            print('    "%s": (%d, 0x%03X, %d, 0xAE00, "%s", "fichero 0x%02X del disco %d: sala (destino 0xAE00, banderas 0x40)"),'
+                  % (m, n, sec, c, m, k, n))
+        for n, k, sec, c, b, fichas in tablas_enemigos():
+            if any(x[2] for x in fichas):
+                m = nombre_enemigos(n, k)
+                print('    "%s": (%d, 0x%03X, %d, 0xAE00, "%s", "fichero 0x%02X del disco %d: tabla de enemigos con codigo '
+                      '(descompresor 6: a la VRAM 0x19E00, en el combate 0xAE00)"),' % (m, n, sec, c, m, k, n))
     elif len(sys.argv) > 1 and sys.argv[1] == "mapas":
         for n, k, filas, fin, s in mapas():
             print("  d%d f%02X  fin %5d  bloques distintos %3d  detras: %s"

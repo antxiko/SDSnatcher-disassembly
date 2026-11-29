@@ -11,7 +11,7 @@ SRC      = src
 WORK     = work
 TITULO   = SD SNATCHER - Konami (1990) - MSX2 + cartucho de sonido - tres discos de 720 KB
 
-MODULOS  = arranque proteccion nucleo titulo sonido motor partida carga_motor pagina1_d1 combate ev92 ev3F ev74 ev75 ev8A ev91 partidas carga_d3 final_a final_b
+MODULOS  = $(shell $(PY) tools/modulos.py nombres)
 
 all: listado verify test
 

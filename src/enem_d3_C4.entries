@@ -1,0 +1,5 @@
+# generado por tools/formatos.py entradas: los sucesos de las fichas (pagina1_d1 0x7F83)
+0xAE24   # enemigo 0x42, suceso 0 (lista 0xAE1D)
+0xAE2A   # enemigo 0x42, suceso 2 (lista 0xAE1D)
+0xAE83   # enemigo 0x43, suceso 0 (lista 0xAE7C)
+0xAE90   # enemigo 0x43, suceso 2 (lista 0xAE7C)
