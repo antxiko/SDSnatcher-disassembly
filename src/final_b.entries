@@ -1,3 +1,6 @@
+0x20AE   # jp 0x0000: destino escrito en marcha (ningun call/jp la nombra)
+0x208C   # la interrupcion de final_b (ld hl,0x208C / ld (0x39),hl en 0x202B)
+0x24A4   # fundido a negro de la escena 4 (ningun call/jp la nombra)
 0x2000
 !tabla 0x0333   # despachador del nucleo: tabla de palabras tras el call
 # --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---

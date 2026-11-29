@@ -27,7 +27,7 @@ L_D012:
 	call L_D046		;d012
 	call L_D057		;d015
 	call L_D032		;d018
-	jp 02000h		;d01b   ; -> final_b L_2000
+	jp 02000h		;d01b   ; -> final_b final_b
 L_D01E:
 	ld de,02000h		;d01e
 	ld c,01ah		;d021
