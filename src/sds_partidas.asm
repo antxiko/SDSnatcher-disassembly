@@ -568,31 +568,31 @@ escribe_sectores:		; Escribe A sectores desde DE en el sector BC (BDOS 1Ah y 30h
 borra_paginas:		; El recuadro (8, 8) de 0x90 x 0xF0 a cero en las paginas 0 y 1
 	ld hl,00808h		;d43f   ; desde (8, 8)...
 	ld bc,0f090h		;d442   ; ...0xF0 x 0x90
-	xor a			;d445   ; A = la pagina (hmmc)
+	xor a			;d445   ; A = el byte de color (dos puntos) (rellena)
 	ld d,000h		;d446   ; pagina 0
-	call 00ed0h		;d448   ; -> motor hmmc_nucleo
-	ld hl,00808h		;d44b   ; HL = los bytes (hmmc)
-	ld bc,0f090h		;d44e   ; BC = ancho x alto (hmmc)
-	xor a			;d451   ; A = la pagina (hmmc)
+	call 00ed0h		;d448   ; -> motor rellena
+	ld hl,00808h		;d44b   ; HL = el sitio (x, y) (rellena)
+	ld bc,0f090h		;d44e   ; BC = ancho x alto (rellena)
+	xor a			;d451   ; A = el byte de color (dos puntos) (rellena)
 	ld d,001h		;d452   ; pagina 1
-	call 00ed0h		;d454   ; -> motor hmmc_nucleo
+	call 00ed0h		;d454   ; -> motor rellena
 	ret			;d457
 borra_otra:		; El recuadro en la pagina que no se ve
-	ld hl,00808h		;d458   ; HL = los bytes (hmmc)
-	ld bc,0f090h		;d45b   ; BC = ancho x alto (hmmc)
+	ld hl,00808h		;d458   ; HL = el sitio (x, y) (rellena)
+	ld bc,0f090h		;d45b   ; BC = ancho x alto (rellena)
 	ld a,(0c028h)		;d45e   ; la que no se ve
 	xor 001h		;d461
-	ld d,a			;d463   ; DE = a (x, y) (hmmc)
-	xor a			;d464   ; A = la pagina (hmmc)
-	call 00ed0h		;d465   ; -> motor hmmc_nucleo
+	ld d,a			;d463   ; D = la pagina (rellena)
+	xor a			;d464   ; A = el byte de color (dos puntos) (rellena)
+	call 00ed0h		;d465   ; -> motor rellena
 	ret			;d468
 fondo_ventana:		; El recuadro con el color 0x22 en la pagina que se ve
-	ld hl,00808h		;d469   ; HL = los bytes (hmmc)
-	ld bc,0f090h		;d46c   ; BC = ancho x alto (hmmc)
+	ld hl,00808h		;d469   ; HL = el sitio (x, y) (rellena)
+	ld bc,0f090h		;d46c   ; BC = ancho x alto (rellena)
 	ld a,(0c028h)		;d46f   ; la que se ve
-	ld d,a			;d472   ; DE = a (x, y) (hmmc)
+	ld d,a			;d472   ; D = la pagina (rellena)
 	ld a,022h		;d473   ; color 0x22
-	call 00ed0h		;d475   ; -> motor hmmc_nucleo
+	call 00ed0h		;d475   ; -> motor rellena
 	ret			;d478
 titulos_partidas:		; Escribe las tres cadenas de la cabecera (0xD4AF, 0xD4B4, 0xD4BB)
 	ld hl,0d4afh		;d479   ; la primera
@@ -617,9 +617,9 @@ borra_mensaje:		; La linea del mensaje (0x20, 0x28) de 0xB0 x 0x12 con el color 
 	ld hl,02820h		;d499   ; desde (0x20, 0x28)
 	ld bc,0b012h		;d49c   ; 0xB0 x 0x12
 	ld a,(0c028h)		;d49f   ; la pagina que se ve
-	ld d,a			;d4a2   ; DE = a (x, y) (hmmc)
+	ld d,a			;d4a2   ; D = la pagina (rellena)
 	ld a,022h		;d4a3   ; color 0x22
-	call 00ed0h		;d4a5   ; -> motor hmmc_nucleo
+	call 00ed0h		;d4a5   ; -> motor rellena
 	ret			;d4a8
 
 ; ----------------------------------------------------------------------

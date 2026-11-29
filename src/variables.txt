@@ -214,14 +214,14 @@
 0xDD09 1 modo_guardado  el modo del cartucho guardado
 0xDD0A 2 slots_guardados  los slots guardados
 0xDD0C 4 bancos_guardados  los bancos guardados
-0xCE80 1 nivel_1  el nivel del primero (el jugador)
-0xCE82 2 exp_1  la experiencia del primero
-0xCE84 1 nivel_2  el nivel del segundo
-0xCE85 2 exp_2  la experiencia del segundo
-0xCE87 1 nivel_3  el nivel del tercero
-0xCE88 2 exp_3  la experiencia del tercero
-0xCE8A 1 nivel_4  el nivel del cuarto
-0xCE8B 2 exp_4  la experiencia del cuarto
+0xCE80 1 rango  el RANK: el nivel de la vida (LIFE)
+0xCE82 2 exp_vida  la experiencia de la vida
+0xCE84 1 nivel_str  el nivel de STR (la fuerza)
+0xCE85 2 exp_str  la experiencia de STR
+0xCE87 1 nivel_def  el nivel de DEF (la defensa)
+0xCE88 2 exp_def  la experiencia de DEF
+0xCE8A 1 nivel_spd  el nivel de SPD (la velocidad)
+0xCE8B 2 exp_spd  la experiencia de SPD
 0xCE8D 3 dinero  el dinero (16 bits y uno mas)
 0xC0B9 4 cifras  el numero en decimal que se escribe
 0xC160 1 pagina_cifras  la pagina donde se escriben las cifras
@@ -253,7 +253,7 @@
 0xC053 1 cuenta_c053  cuenta de cuadros que baja
 0xC028 1 pagina  la pagina que se ve (0 o 1)
 0xC343 32 copia_paleta_m  copia de la paleta (16 colores x 2 bytes)
-0xCE81 1 nivel_antes  el nivel de antes
+0xCE81 1 vida  la vida que le queda (LIFE)
 0xDD08 1 cargando_partida  1 mientras se carga una partida
 0xDD23 1 sprites_cambia  1: cambiar de tablas de sprites
 0xD680 1 disco_pedido_m  el disco que se pide

@@ -867,7 +867,7 @@ L_85E2:
 	ld a,(0ce80h)		;85e2
 	cp 040h		;85e5
 	jr z,L_8609		;85e7
-	call 034dah		;85e9   ; -> motor exp_siguiente_1
+	call 034dah		;85e9   ; -> motor exp_siguiente_vida
 	ld de,(0ce82h)		;85ec
 	or a			;85f0
 	ex de,hl			;85f1
@@ -885,7 +885,7 @@ L_8609:
 	ld a,(0ce84h)		;8609
 	cp 040h		;860c
 	jr z,L_8630		;860e
-	call 034eeh		;8610   ; -> motor exp_siguiente_2
+	call 034eeh		;8610   ; -> motor exp_siguiente_str
 	ld de,(0ce85h)		;8613
 	or a			;8617
 	ex de,hl			;8618
@@ -903,7 +903,7 @@ L_8630:
 	ld a,(0ce87h)		;8630
 	cp 040h		;8633
 	jr z,L_8657		;8635
-	call 034feh		;8637   ; -> motor exp_siguiente_3
+	call 034feh		;8637   ; -> motor exp_siguiente_def
 	ld de,(0ce88h)		;863a
 	or a			;863e
 	ex de,hl			;863f
@@ -921,7 +921,7 @@ L_8657:
 	ld a,(0ce8ah)		;8657
 	cp 040h		;865a
 	jr z,L_867E		;865c
-	call 0350eh		;865e   ; -> motor exp_siguiente_4
+	call 0350eh		;865e   ; -> motor exp_siguiente_spd
 	ld de,(0ce8bh)		;8661
 	or a			;8665
 	ex de,hl			;8666
@@ -950,13 +950,13 @@ DATA_867F:
 
 L_8680:
 	ld a,(0ce84h)		;8680
-	call 034e6h		;8683   ; -> motor valor_nivel_2
+	call 034e6h		;8683   ; -> motor str_de_nivel
 	ld (0c2c5h),a		;8686
 	ld a,(0ce87h)		;8689
-	call 034f6h		;868c   ; -> motor valor_nivel_3
+	call 034f6h		;868c   ; -> motor def_de_nivel
 	ld (0c2c7h),a		;868f
 	ld a,(0ce8ah)		;8692
-	call 03506h		;8695   ; -> motor valor_nivel_4
+	call 03506h		;8695   ; -> motor spd_de_nivel
 	ld (0c2c6h),a		;8698
 	ret			;869b
 L_869C:
@@ -1372,7 +1372,7 @@ L_8957:
 	call L_9475		;8965
 	push hl			;8968
 	ld d,h			;8969
-	call 034e6h		;896a   ; -> motor valor_nivel_2
+	call 034e6h		;896a   ; -> motor str_de_nivel
 	call L_95A3		;896d
 	ld b,0cdh		;8970
 	ld (hl),l			;8972

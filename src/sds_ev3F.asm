@@ -39,11 +39,11 @@ L_6016:
 	call L_606D		;6028
 	ret			;602b
 L_602C:
-	ld hl,00050h		;602c   ; HL = los bytes (hmmc)
-	ld bc,00010h		;602f   ; BC = ancho x alto (hmmc)
-	ld a,022h		;6032   ; A = la pagina (hmmc)
-	ld d,003h		;6034   ; DE = a (x, y) (hmmc)
-	call 00ed0h		;6036   ; -> motor hmmc_nucleo
+	ld hl,00050h		;602c   ; HL = el sitio (x, y) (rellena)
+	ld bc,00010h		;602f   ; BC = ancho x alto (rellena)
+	ld a,022h		;6032   ; A = el byte de color (dos puntos) (rellena)
+	ld d,003h		;6034   ; D = la pagina (rellena)
+	call 00ed0h		;6036   ; -> motor rellena
 	ld hl,0c8e0h		;6039   ; HL = desde (x, y) (copia_lmmm)
 	ld de,0d850h		;603c   ; DE = a (x, y) (copia_lmmm)
 	ld bc,02810h		;603f   ; BC = ancho x alto (copia_lmmm)
@@ -171,12 +171,12 @@ L_60FF:
 	ret			;611a
 L_611B:
 	call 01d17h		;611b   ; -> motor L_1D17
-	ld hl,010a8h		;611e   ; HL = los bytes (hmmc)
-	ld bc,03008h		;6121   ; BC = ancho x alto (hmmc)
+	ld hl,010a8h		;611e   ; HL = el sitio (x, y) (rellena)
+	ld bc,03008h		;6121   ; BC = ancho x alto (rellena)
 	ld a,(0c028h)		;6124   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
-	ld d,a			;6127   ; DE = a (x, y) (hmmc)
-	ld a,022h		;6128   ; A = la pagina (hmmc)
-	call 00ed0h		;612a   ; -> motor hmmc_nucleo
+	ld d,a			;6127   ; D = la pagina (rellena)
+	ld a,022h		;6128   ; A = el byte de color (dos puntos) (rellena)
+	call 00ed0h		;612a   ; -> motor rellena
 	jr L_60F9		;612d
 L_612F:
 	call 00dc2h		;612f   ; -> motor L_0DC2
@@ -247,7 +247,7 @@ L_619C:
 	ld a,(0c0c9h)		;61aa
 	call 0355ch		;61ad   ; -> motor L_355C
 	ld b,a			;61b0
-	ld a,(0ce80h)		;61b1   ; A = 0xCE80 nivel_1 (el nivel del primero (el jugador))
+	ld a,(0ce80h)		;61b1   ; A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
 	cp b			;61b4
 	ld a,002h		;61b5
 	ld (0c810h),a		;61b7
@@ -304,11 +304,11 @@ L_61EF:
 	ld de,011a0h		;6209   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 	call 018c4h		;620c   ; -> motor lee_variable
 	ld (0c893h),a		;620f
-	ld hl,00050h		;6212   ; HL = los bytes (hmmc)
-	ld bc,07020h		;6215   ; BC = ancho x alto (hmmc)
-	ld a,022h		;6218   ; A = la pagina (hmmc)
-	ld d,003h		;621a   ; DE = a (x, y) (hmmc)
-	call 00ed0h		;621c   ; -> motor hmmc_nucleo
+	ld hl,00050h		;6212   ; HL = el sitio (x, y) (rellena)
+	ld bc,07020h		;6215   ; BC = ancho x alto (rellena)
+	ld a,022h		;6218   ; A = el byte de color (dos puntos) (rellena)
+	ld d,003h		;621a   ; D = la pagina (rellena)
+	call 00ed0h		;621c   ; -> motor rellena
 	call L_6354		;621f
 	ld hl,0627bh		;6222
 	ld de,05060h		;6225
@@ -893,14 +893,14 @@ L_669A:
 	call 00a28h		;66a3   ; -> motor palabra_a_de
 	ld c,(hl)			;66a6
 	inc hl			;66a7
-	ld b,(hl)			;66a8   ; BC = ancho x alto (hmmc)
+	ld b,(hl)			;66a8   ; BC = ancho x alto (rellena)
 	ex de,hl			;66a9
 	ld a,(0c028h)		;66aa   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
-	ld d,a			;66ad   ; DE = a (x, y) (hmmc)
-	ld a,022h		;66ae   ; A = la pagina (hmmc)
+	ld d,a			;66ad   ; D = la pagina (rellena)
+	ld a,022h		;66ae   ; A = el byte de color (dos puntos) (rellena)
 	push hl			;66b0
 	push bc			;66b1
-	call 00ed0h		;66b2   ; -> motor hmmc_nucleo
+	call 00ed0h		;66b2   ; -> motor rellena
 	pop de			;66b5
 	pop hl			;66b6
 	ld c,003h		;66b7   ; C = color (marco)
@@ -1516,13 +1516,13 @@ L_6B3E:
 	djnz L_6B3E		;6b57
 	ret			;6b59
 L_6B5A:
-	ld hl,02030h		;6b5a   ; HL = los bytes (hmmc)
-	ld bc,0c040h		;6b5d   ; BC = ancho x alto (hmmc)
+	ld hl,02030h		;6b5a   ; HL = el sitio (x, y) (rellena)
+	ld bc,0c040h		;6b5d   ; BC = ancho x alto (rellena)
 	ld a,(0c028h)		;6b60   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	and 001h		;6b63
-	ld d,a			;6b65   ; DE = a (x, y) (hmmc)
-	ld a,022h		;6b66   ; A = la pagina (hmmc)
-	call 00ed0h		;6b68   ; -> motor hmmc_nucleo
+	ld d,a			;6b65   ; D = la pagina (rellena)
+	ld a,022h		;6b66   ; A = el byte de color (dos puntos) (rellena)
+	call 00ed0h		;6b68   ; -> motor rellena
 	ld hl,02030h		;6b6b
 	ld de,0c040h		;6b6e   ; DE apunta a 0xC040 grupo_ptr (el grupo de carga)
 	ld a,(0c028h)		;6b71   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))

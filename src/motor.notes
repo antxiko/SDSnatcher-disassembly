@@ -409,14 +409,10 @@ C 0x0EB7 x + ancho - 1...
 C 0x0EBB ...y el de la derecha (sigue en linea_v_guarda)
 L 0x0EBC linea_v_guarda_nucleo  linea_v sin tocar HL, DE ni BC
 L 0x0EC6 linea_h_guarda_nucleo  linea_h sin tocar HL, DE ni BC
-C 0x0EE5 DX = H
-C 0x0EEA DY = L, pagina D
 C 0x0EEE H = ancho, L = alto
 C 0x0EEF NX = B (0: 256, con el bit 8)
 C 0x0EF8 NY = C (0: 256)
-C 0x0F01 R#44 = el byte de color
 C 0x0F04 R#45 = 0
-C 0x0F06 R#46 = 0xC0: HMMV
 L 0x0F0C copia_hmmm_nucleo  HMMM: copia (H, L) de la pagina A bits 0-1 a (D, E) de la pagina A bits 2-3, B x C puntos
 C 0x0F0C A (las paginas) a A'
 C 0x0F16 R#17 = 32: desde SX, con autoincremento
@@ -465,7 +461,6 @@ L 0x09DE modo_20_nucleo  Modo del cartucho 0x20 (la RAM no se escribe; los regis
 L 0x09E3 modo_3f_nucleo  Modo del cartucho 0x3F (toda la RAM se escribe); apuntado en 0xDD01
 C 0x0824 DE = el primer sector
 C 0x0825 H = cuantos
-L 0x0ED0 hmmc_nucleo  HMMC: rectangulo de bytes desde la RAM (HL) a (D, E) de la pagina A, B x C puntos. Ningun call ni jp la nombra (buscado en todos los modulos)
 C 0x0ED0 la pagina, a A'
 L 0x08F8 cartucho_12_15_nucleo  El cartucho en las paginas 1 y 2 con los bancos 12-15. Ningun call ni jp la nombra (buscado en todos los modulos)
 L 0x0907 cartucho_12_13_p1_nucleo  Bancos 12-13 del cartucho en la pagina 1; la pagina 2 vuelve a su slot. Ningun call ni jp la nombra (buscado en todos los modulos)
@@ -873,7 +868,6 @@ C 0x0E6B el puerto de control
 C 0x0E75 R#17 con bit 7
 C 0x0E79 C = 0x9B
 C 0x0E89 B = 0: 256
-C 0x0EEC DY alto: la pagina
 C 0x0EF1 B = 0: 256
 C 0x0D8B el C alterno (el fondo)...
 C 0x0D8D ...y los normales se guardan
@@ -978,7 +972,6 @@ L 0x374B pantalla_enciende  Si 0xC1B5 = 2: 0 y pantalla encendida
 L 0x3758 pinta_cuadro  Cambia de pagina (0x375F) y 0x32F6
 L 0x375F cambia_pagina  0xC030 + 1, espera la orden y cambia de pagina (0xC028)
 B 0x2D1E =====  La pantalla de estado: nivel, experiencia y lo que falta para el siguiente, de los cuatro  =====
-L 0x2D1E pinta_estado  Pinta en la pagina de ahora los numeros del estado: para cada uno de los cuatro (niveles en 0xCE80, 0xCE84, 0xCE87, 0xCE8A), el valor de su tabla, el nivel, la experiencia y la que pide el nivel siguiente
 C 0x2D1E la pagina de ahora...
 C 0x2D21 ...para las cifras
 C 0x2D24 limpia
@@ -987,7 +980,6 @@ C 0x2D2A en decimal
 C 0x2D2D a 0xC0B9
 C 0x2D31 2 cifras
 C 0x2D34 en (0x20, 0x50)
-C 0x2D3A el valor de la tabla del primero
 C 0x2D47 en (0x28, 0x58)
 C 0x2D4D el nivel
 C 0x2D5A en (0x34, 0x50)
@@ -997,7 +989,6 @@ C 0x2D78 el nivel
 C 0x2D7B 64: el ultimo
 C 0x2D80 la experiencia del nivel siguiente
 C 0x2D92 en (0x48, 0x58)
-C 0x2D98 el valor de la tabla del segundo
 C 0x2DA5 en (0x5C, 0x50)
 C 0x2DAB su nivel
 C 0x2DB8 en (0x68, 0x50)
@@ -1006,7 +997,6 @@ C 0x2DD0 en (0x74, 0x50)
 C 0x2DD6 su nivel
 C 0x2DDE la experiencia del siguiente
 C 0x2DF0 en (0x7C, 0x58)
-C 0x2DF6 el tercero
 C 0x2E03 en (0x28, 0xA8)
 C 0x2E09 su nivel
 C 0x2E16 en (0x34, 0xA8)
@@ -1014,7 +1004,6 @@ C 0x2E1C su experiencia
 C 0x2E2E en (0x40, 0xA8)
 C 0x2E3C la del siguiente
 C 0x2E4E en (0x48, 0xB0)
-C 0x2E54 el cuarto
 C 0x2E61 en (0x5C, 0xA8)
 C 0x2E67 su nivel
 C 0x2E74 en (0x68, 0xA8)
@@ -1033,17 +1022,8 @@ C 0x2ED8 en (0xA8, 0xA0)
 C 0x2EE1 el dinero (0xCE8D)
 C 0x2EF3 en (0xA8, 0xCC)
 B 0x34C4 =====  Tablas por nivel: un fichero leido en 0xD700 (0x3589); 0xC000 de la direccion es 0xD700  =====
-L 0x34C4 valor_nivel_1  A = el byte de la tabla del primero (0xD6FF + nivel 0xCE80)
 L 0x34CA byte_nivel  A = el byte A de la tabla HL (llevada a 0xD700)
-L 0x34D0 exp_nivel_1_antes  HL = la experiencia que pedia el nivel de ahora del primero (0 en el nivel 1)
-L 0x34DA exp_siguiente_1  HL = la experiencia que pide el nivel siguiente del primero (palabra de 0xD73F)
 L 0x34E0 palabra_nivel  HL = la palabra A de la tabla HL (llevada a 0xD700)
-L 0x34E6 valor_nivel_2  El byte de la tabla del segundo (0xD7C2) por su nivel (0xCE84)
-L 0x34EE exp_siguiente_2  La experiencia del nivel siguiente del segundo
-L 0x34F6 valor_nivel_3  El byte de la tabla del tercero (0xD803) por su nivel (0xCE87)
-L 0x34FE exp_siguiente_3  La experiencia del siguiente del tercero
-L 0x3506 valor_nivel_4  El byte de la tabla del cuarto (0xD844) por su nivel (0xCE8A)
-L 0x350E exp_siguiente_4  La experiencia del siguiente del cuarto
 L 0x351B tabla_a_d700  Lee el fichero de tablas (0x3589) y HL = HL + 0xD700 - 0xC000
 C 0x351F el fichero de tablas
 C 0x3523 + 0xD700
@@ -1243,7 +1223,6 @@ C 0x0F6A y su pagina
 C 0x0F6C DX = H
 C 0x0F7F NY = D
 L 0x1D5C sube_texto_m  Sube el texto de la ventana una linea (LMMM) y borra la de abajo
-L 0x27E6 sube_de_nivel  Acarreo si la experiencia del primero (0xCE82) paso de la mitad del camino entre el nivel de ahora y el siguiente
 C 0x27E6 la del nivel de ahora
 C 0x27EA la de ahora
 C 0x27EE menos: no
@@ -1330,9 +1309,7 @@ C 0x2EDE escrita
 C 0x2EE5 en decimal
 C 0x2EF6 escrito
 C 0x2EF9 mas
-C 0x2EFC el valor del segundo
 C 0x2F0C escrito
-C 0x2F0F el del tercero
 C 0x05D8 sin interrupciones
 C 0x05E4 se guardan los slots
 C 0x05E8 el modo
@@ -1367,7 +1344,7 @@ C 0x057D el de la paleta
 C 0x057E rojo y azul
 C 0x0580 pausa
 C 0x0582 verde
-L 0x1CC2 tapa_texto  Tapa la franja del texto de la otra pagina (HMMC con 0x22) y la copia (0x28EE)
+L 0x1CC2 tapa_texto  Tapa la franja del texto de la otra pagina (relleno con 0x22) y la copia (0x28EE)
 C 0x1CC2 la otra pagina
 C 0x1CC8 desde (0x81, 0)...
 C 0x1CCB ...0x1F lineas
@@ -1904,6 +1881,29 @@ F 0x331A w3
 L 0x3207 sonido_zona  Si el jugador esta en una zona de la sala (0xC1A7, de partida 0x8A63) y cambio de zona (0xC1F5 contra 0xC1AB), pide el sonido de la zona (0x322B)
 C 0x3207 0xC1A7: la zona + 1
 L 0x31E6 cada_cuadro_juego  La musica de la sala, el sonido de la zona (0x3207) y una cuenta (0xC214) que al acabar pide el sonido guardado en 0xC216
+L 0x0ED0 rellena  HMMV: rellena B x C puntos en (H, L) de la pagina D con el byte de color A (dos puntos por byte); no es la HMMC del nucleo (0x0672), aunque empiece igual
+C 0x0EE5 DX = H
+C 0x0EEA DY = L
+C 0x0EEC DY alto: la pagina D
+C 0x0F01 R#44 = el byte de color
+C 0x0F06 R#46 = 0xC0: HMMV
+L 0x2D1E pinta_estado  Pinta en la pagina de ahora las cifras de la pantalla de estado: para cada cualidad (LIFE con su RANK 0xCE80, STR 0xCE84, DEF 0xCE87, SPD 0xCE8A), su valor por nivel, el nivel, la experiencia y la que pide el nivel siguiente
+C 0x2D3A la vida maxima del RANK
+C 0x2D98 STR por su nivel
+C 0x2DF6 DEF por su nivel
+C 0x2E54 SPD por su nivel
+L 0x34C4 vida_maxima  A = la vida maxima del RANK (tabla 0xD6FF + 0xCE80)
+L 0x34D0 exp_rango_antes  HL = la experiencia que pedia el RANK de ahora (0 en el 1)
+L 0x34DA exp_siguiente_vida  HL = la experiencia que pide el RANK siguiente (palabra de 0xD73F)
+L 0x34E6 str_de_nivel  A = STR por su nivel (tabla 0xD7C2 + 0xCE84)
+L 0x34EE exp_siguiente_str  La experiencia del nivel siguiente de STR
+L 0x34F6 def_de_nivel  A = DEF por su nivel (tabla 0xD803 + 0xCE87)
+L 0x34FE exp_siguiente_def  La experiencia del nivel siguiente de DEF
+L 0x3506 spd_de_nivel  A = SPD por su nivel (tabla 0xD844 + 0xCE8A)
+L 0x350E exp_siguiente_spd  La experiencia del nivel siguiente de SPD
+L 0x27E6 sube_de_nivel  Acarreo si la experiencia de la vida (0xCE82) paso de la mitad del camino entre el RANK de ahora y el siguiente
+C 0x2EFC STR
+C 0x2F0F DEF
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x02BC DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x0305 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -1927,21 +1927,53 @@ C 0x0805 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F by
 C 0x081F C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x0826 HL = H sectores y L la unidad (2Fh) (BDOS)
 C 0x0828 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x0CBA HL = el sitio (x, y) (rellena)
+C 0x0CBD BC = ancho x alto (rellena)
+C 0x0CC0 A = el byte de color (dos puntos) (rellena)
+C 0x0CC1 D = la pagina (rellena)
 C 0x125F A = el valor (pon_variable)
 C 0x1262 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x13E0 A = el valor (pon_variable)
 C 0x13EE A = el valor (pon_variable)
 C 0x1A1A A = el valor (pon_variable)
 C 0x1A1D DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x1CC7 D = la pagina (rellena)
+C 0x1CF1 D = la pagina (rellena)
+C 0x1CF2 HL = el sitio (x, y) (rellena)
+C 0x1CF5 BC = ancho x alto (rellena)
 C 0x20F1 A = el valor (pon_variable)
 C 0x20F3 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x210D DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 C 0x22C9 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 C 0x233C DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 C 0x2713 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x275B HL = el sitio (x, y) (rellena)
+C 0x275E BC = ancho x alto (rellena)
+C 0x2764 D = la pagina (rellena)
+C 0x2765 A = el byte de color (dos puntos) (rellena)
+C 0x28D5 D = la pagina (rellena)
+C 0x28DB A = el byte de color (dos puntos) (rellena)
+C 0x2C5B HL = el sitio (x, y) (rellena)
+C 0x2C5E BC = ancho x alto (rellena)
+C 0x2C61 A = el byte de color (dos puntos) (rellena)
+C 0x2C72 HL = el sitio (x, y) (rellena)
+C 0x2C75 BC = ancho x alto (rellena)
+C 0x2C78 A = el byte de color (dos puntos) (rellena)
+C 0x2C7C HL = el sitio (x, y) (rellena)
+C 0x2C7F BC = ancho x alto (rellena)
+C 0x2C82 A = el byte de color (dos puntos) (rellena)
+C 0x2C8B D = la pagina (rellena)
+C 0x2C8C HL = el sitio (x, y) (rellena)
+C 0x2C8F BC = ancho x alto (rellena)
+C 0x2C92 A = el byte de color (dos puntos) (rellena)
+C 0x2FA8 D = la pagina (rellena)
+C 0x2FA9 A = el byte de color (dos puntos) (rellena)
 C 0x3260 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 C 0x3268 A = el valor (pon_variable)
 C 0x3269 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x33F0 BC = ancho x alto (rellena)
+C 0x33F6 D = la pagina (rellena)
+C 0x33F7 A = el byte de color (dos puntos) (rellena)
 C 0x371A DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 C 0x3725 A = el valor (pon_variable)
 C 0x3727 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -2102,8 +2134,8 @@ C 0x253B HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
 C 0x2614 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x261E 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x2627 A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x2700 HL apunta a 0xCE81 nivel_antes (el nivel de antes)
-C 0x271B HL apunta a 0xCE81 nivel_antes (el nivel de antes)
+C 0x2700 HL apunta a 0xCE81 vida (la vida que le queda (LIFE))
+C 0x271B HL apunta a 0xCE81 vida (la vida que le queda (LIFE))
 C 0x272B A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x272E 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 C 0x273D A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
@@ -2111,13 +2143,13 @@ C 0x2747 A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 C 0x2761 A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 C 0x2772 A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 C 0x277F A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
-C 0x2785 A = 0xCE81 nivel_antes (el nivel de antes)
+C 0x2785 A = 0xCE81 vida (la vida que le queda (LIFE))
 C 0x2795 A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 C 0x27BA A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 C 0x27CE A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
-C 0x2819 A = 0xCE81 nivel_antes (el nivel de antes)
+C 0x2819 A = 0xCE81 vida (la vida que le queda (LIFE))
 C 0x2826 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0x2829 A = 0xCE81 nivel_antes (el nivel de antes)
+C 0x2829 A = 0xCE81 vida (la vida que le queda (LIFE))
 C 0x2839 0xD680 disco_pedido_m = A (el disco que se pide)
 C 0x284E A = 0xD680 disco_pedido_m (el disco que se pide)
 C 0x285F A = 0xD680 disco_pedido_m (el disco que se pide)
@@ -2149,14 +2181,14 @@ C 0x2DFC 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2E0F 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2E23 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2E27 0xC0BB cifras+2 = BC (el numero en decimal que se escribe)
-C 0x2E34 A = 0xCE87 nivel_3 (el nivel del tercero)
+C 0x2E34 A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
 C 0x2E43 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2E47 0xC0BB cifras+2 = BC (el numero en decimal que se escribe)
 C 0x2E5A 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2E6D 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2E81 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2E85 0xC0BB cifras+2 = BC (el numero en decimal que se escribe)
-C 0x2E92 A = 0xCE8A nivel_4 (el nivel del cuarto)
+C 0x2E92 A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
 C 0x2EA1 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2EA5 0xC0BB cifras+2 = BC (el numero en decimal que se escribe)
 C 0x2EC8 A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
@@ -2166,7 +2198,7 @@ C 0x2EED 0xC0BB cifras+2 = A (el numero en decimal que se escribe)
 C 0x2F02 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2F15 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2F28 0xC0B9 cifras = DE (el numero en decimal que se escribe)
-C 0x2F3C A = 0xCE81 nivel_antes (el nivel de antes)
+C 0x2F3C A = 0xCE81 vida (la vida que le queda (LIFE))
 C 0x2F42 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 C 0x2F50 A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 C 0x2FA5 A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
@@ -2191,7 +2223,7 @@ C 0x3307 HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se es
 C 0x330A 0xC31A bloques_antes = HL (la tabla de bloques del cuadro anterior)
 C 0x330D A = 0xC31E bloques_turno (cual de las tres tablas toca (0-2))
 C 0x3316 0xC318 bloques_ahora = HL (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
-C 0x336F 0xCE81 nivel_antes = A (el nivel de antes)
+C 0x336F 0xCE81 vida = A (la vida que le queda (LIFE))
 C 0x3376 0xCE8F dinero+2 = A (el dinero (16 bits y uno mas))
 C 0x33BD A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 C 0x33F3 A = 0xC028 pagina (la pagina que se ve (0 o 1))
@@ -2200,19 +2232,19 @@ C 0x3457 A = 0xD71D dir_bufer+29 (una parte del directorio (o el sector 0) leida
 C 0x346C A = 0xD71D dir_bufer+29 (una parte del directorio (o el sector 0) leida)
 C 0x34A7 HL = 0xD701 dir_bufer+1 (una parte del directorio (o el sector 0) leida)
 C 0x34BB DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
-C 0x34C4 A = 0xCE80 nivel_1 (el nivel del primero (el jugador))
-C 0x34D0 A = 0xCE80 nivel_1 (el nivel del primero (el jugador))
-C 0x34DA A = 0xCE80 nivel_1 (el nivel del primero (el jugador))
+C 0x34C4 A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
+C 0x34D0 A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
+C 0x34DA A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
 C 0x34DD HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
-C 0x34E6 A = 0xCE84 nivel_2 (el nivel del segundo)
+C 0x34E6 A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
 C 0x34E9 HL apunta a 0xC0C2 sala_carga (la sala que se carga)
-C 0x34EE A = 0xCE84 nivel_2 (el nivel del segundo)
+C 0x34EE A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
 C 0x34F1 HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
-C 0x34F6 A = 0xCE87 nivel_3 (el nivel del tercero)
-C 0x34FE A = 0xCE87 nivel_3 (el nivel del tercero)
+C 0x34F6 A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
+C 0x34FE A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
 C 0x3501 HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
-C 0x3506 A = 0xCE8A nivel_4 (el nivel del cuarto)
-C 0x350E A = 0xCE8A nivel_4 (el nivel del cuarto)
+C 0x3506 A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
+C 0x350E A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
 C 0x3511 HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
 C 0x357B DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
 C 0x3592 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)

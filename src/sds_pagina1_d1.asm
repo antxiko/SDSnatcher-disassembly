@@ -2121,7 +2121,7 @@ L_4E10:
 	ld hl,00080h		;4e10
 	ld bc,00054h		;4e13
 	ld a,0ffh		;4e16
-	jp 00ed0h		;4e18   ; -> motor hmmc_nucleo
+	jp 00ed0h		;4e18   ; -> motor rellena
 L_4E1B:
 	xor a			;4e1b
 	call L_4E21		;4e1c
@@ -2202,7 +2202,7 @@ DATA_4E9D:
 
 L_4EC2:
 	call L_4EFF		;4ec2
-	call 034e6h		;4ec5   ; -> motor valor_nivel_2
+	call 034e6h		;4ec5   ; -> motor str_de_nivel
 	call 00b65h		;4ec8   ; -> motor a_bcd
 	ld (0c0b9h),de		;4ecb
 	ld hl,0c0bah		;4ecf
@@ -2214,7 +2214,7 @@ L_4EC2:
 	ld hl,0c0bah		;4ee2
 	ld de,064c9h		;4ee5
 	call 02fc5h		;4ee8   ; -> motor L_2FC5
-	call 03506h		;4eeb   ; -> motor valor_nivel_4
+	call 03506h		;4eeb   ; -> motor spd_de_nivel
 	call 00b65h		;4eee   ; -> motor a_bcd
 	ld (0c0b9h),de		;4ef1
 	ld hl,0c0bah		;4ef5
@@ -3037,7 +3037,7 @@ L_5537:
 	ld a,(0c218h)		;5537
 	and a			;553a
 	jp nz,L_53C8		;553b
-	call 034c4h		;553e   ; -> motor valor_nivel_1
+	call 034c4h		;553e   ; -> motor vida_maxima
 	ld hl,0ce81h		;5541
 	cp (hl)			;5544
 	jp z,L_53B8		;5545

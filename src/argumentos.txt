@@ -94,7 +94,7 @@
 0x0E2A linea_h  H=x | L=y | B=largo | C=color
 0x0E67 linea_v  H=x | L=y | B=largo | C=color
 0x0EA2 marco  A=la pagina | H=x | L=y | D=ancho | E=alto | C=color
-0x0ED0 hmmc  DE=a (x, y) | A=la pagina | BC=ancho x alto | HL=los bytes
+0x0ED0 rellena  HL=el sitio (x, y) | D=la pagina | BC=ancho x alto | A=el byte de color (dos puntos)
 0x0F0C copia_hmmm  HL=desde (x, y) | DE=a (x, y) | BC=ancho x alto | A=paginas (bits 0-1 fuente, 2-3 destino)
 0x0F92 copia_lmmm  HL=desde (x, y) | DE=a (x, y) | BC=ancho x alto | A=paginas y operacion logica
 0x0FDE rect_logico  H=x | L=y | D=pagina | B=ancho | C=alto | A=operacion y color

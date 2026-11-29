@@ -173,7 +173,7 @@ sube_nivel:		; Bandera 0x10FF = 0; si el valor de la tabla del nivel (0xCE80) ca
 	ld de,010ffh		;02f1   ; la bandera 0x10FF
 	call pon_variable		;02f4
 	ld a,(0ce80h)		;02f7   ; el nivel
-	call valor_nivel_1		;02fa   ; calcula
+	call vida_maxima		;02fa   ; calcula
 	ld c,a			;02fd
 	ld a,(0ce81h)		;02fe   ; el de antes
 	cp c			;0301   ; igual: nada
@@ -1766,11 +1766,11 @@ L_0CB8:
 	pop hl			;0cb8
 	ret			;0cb9
 limpia_pagina0_m:		; La pagina 0 a cero (256 x 212)
-	ld hl,00000h		;0cba
-	ld bc,000d4h		;0cbd
-	xor a			;0cc0
-	ld d,000h		;0cc1
-	jp hmmc_nucleo		;0cc3
+	ld hl,00000h		;0cba   ; HL = el sitio (x, y) (rellena)
+	ld bc,000d4h		;0cbd   ; BC = ancho x alto (rellena)
+	xor a			;0cc0   ; A = el byte de color (dos puntos) (rellena)
+	ld d,000h		;0cc1   ; D = la pagina (rellena)
+	jp rellena		;0cc3
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x0cc6..0x0ccc  (6 bytes)
@@ -1989,12 +1989,12 @@ hmmc_dos:		; hmmc en las paginas 0 y 1
 	push bc			;0dfc
 	push af			;0dfd
 	ld d,000h		;0dfe   ; pagina 0
-	call hmmc_nucleo		;0e00
+	call rellena		;0e00
 	pop af			;0e03
 	pop bc			;0e04
 	pop hl			;0e05
 	ld d,001h		;0e06   ; pagina 1
-	jp hmmc_nucleo		;0e08
+	jp rellena		;0e08
 L_0E0B:
 	push hl			;0e0b
 	push bc			;0e0c
@@ -2140,7 +2140,7 @@ linea_h_guarda_nucleo:		; linea_h sin tocar HL, DE ni BC
 	pop de			;0ecd   ; de vuelta
 	pop hl			;0ece
 	ret			;0ecf
-hmmc_nucleo:		; HMMC: rectangulo de bytes desde la RAM (HL) a (D, E) de la pagina A, B x C puntos. Ningun call ni jp la nombra (buscado en todos los modulos)
+rellena:		; HMMV: rellena B x C puntos en (H, L) de la pagina D con el byte de color A (dos puntos por byte); no es la HMMC del nucleo (0x0672), aunque empiece igual
 	ex af,af'			;0ed0   ; la pagina, a A'
 	call L_0DC2		;0ed1
 	push bc			;0ed4
@@ -2157,8 +2157,8 @@ hmmc_nucleo:		; HMMC: rectangulo de bytes desde la RAM (HL) a (D, E) de la pagin
 	out (c),h		;0ee5   ; DX = H
 	xor a			;0ee7
 	out (c),a		;0ee8   ; R#37 DX alto = A
-	out (c),l		;0eea   ; DY = L, pagina D
-	out (c),d		;0eec   ; DY alto: la pagina
+	out (c),l		;0eea   ; DY = L
+	out (c),d		;0eec   ; DY alto: la pagina D
 	pop hl			;0eee   ; H = ancho, L = alto
 	out (c),h		;0eef   ; NX = B (0: 256, con el bit 8)
 	cp h			;0ef1   ; B = 0: 256
@@ -3770,14 +3770,14 @@ DATA_1CB8:
 ; ======================================================================
 
 
-tapa_texto:		; Tapa la franja del texto de la otra pagina (HMMC con 0x22) y la copia (0x28EE)
+tapa_texto:		; Tapa la franja del texto de la otra pagina (relleno con 0x22) y la copia (0x28EE)
 	ld a,(0c028h)		;1cc2   ; la otra pagina
 	xor 001h		;1cc5
-	ld d,a			;1cc7
+	ld d,a			;1cc7   ; D = la pagina (rellena)
 	ld hl,00081h		;1cc8   ; desde (0x81, 0)...
 	ld bc,0001fh		;1ccb   ; ...0x1F lineas
 	ld a,022h		;1cce   ; color 0x22
-	call hmmc_nucleo		;1cd0
+	call rellena		;1cd0
 	ld hl,00081h		;1cd3
 	ld de,00081h		;1cd6
 	ld bc,0001fh		;1cd9
@@ -3793,11 +3793,11 @@ tapa_texto:		; Tapa la franja del texto de la otra pagina (HMMC con 0x22) y la c
 destapa_texto:		; Igual con 0xFF y 0x2907
 	ld a,(0c028h)		;1cec   ; la otra pagina
 	xor 001h		;1cef
-	ld d,a			;1cf1
-	ld hl,00081h		;1cf2
-	ld bc,0001fh		;1cf5
+	ld d,a			;1cf1   ; D = la pagina (rellena)
+	ld hl,00081h		;1cf2   ; HL = el sitio (x, y) (rellena)
+	ld bc,0001fh		;1cf5   ; BC = ancho x alto (rellena)
 	ld a,0ffh		;1cf8   ; color 0xFF
-	call hmmc_nucleo		;1cfa
+	call rellena		;1cfa
 	ld hl,00081h		;1cfd
 	ld de,00081h		;1d00
 	ld bc,0001fh		;1d03
@@ -4964,16 +4964,16 @@ L_26EB:
 	or a			;26eb
 	ld b,0ffh		;26ec
 	jr z,L_26FC		;26ee
-	call valor_nivel_1		;26f0
+	call vida_maxima		;26f0
 	srl a		;26f3
 	cp 032h		;26f5
 	ld b,a			;26f7
 	jr nc,L_26FC		;26f8
 	ld b,032h		;26fa
 L_26FC:
-	call valor_nivel_1		;26fc
+	call vida_maxima		;26fc
 	ld c,a			;26ff
-	ld hl,0ce81h		;2700   ; HL apunta a 0xCE81 nivel_antes (el nivel de antes)
+	ld hl,0ce81h		;2700   ; HL apunta a 0xCE81 vida (la vida que le queda (LIFE))
 sube_valor:		; Sube (HL) hasta C, de uno en uno, con el sonido 0x8D cada vez (B veces)
 	ld a,(hl)			;2703   ; el valor
 	cp c			;2704   ; llego
@@ -4989,7 +4989,7 @@ L_2713:
 	ld de,(0c090h)		;2713   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 	call lee_variable		;2717
 	ld b,a			;271a
-	ld hl,0ce81h		;271b   ; HL apunta a 0xCE81 nivel_antes (el nivel de antes)
+	ld hl,0ce81h		;271b   ; HL apunta a 0xCE81 vida (la vida que le queda (LIFE))
 L_271E:
 	ld a,(hl)			;271e
 	or a			;271f
@@ -5026,12 +5026,12 @@ L_2751:
 	call L_27BA		;2757
 	ret			;275a
 L_275B:
-	ld hl,050b7h		;275b
-	ld bc,08008h		;275e
+	ld hl,050b7h		;275b   ; HL = el sitio (x, y) (rellena)
+	ld bc,08008h		;275e   ; BC = ancho x alto (rellena)
 	ld a,(0c160h)		;2761   ; A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
-	ld d,a			;2764
-	ld a,0ffh		;2765
-	call hmmc_nucleo		;2767
+	ld d,a			;2764   ; D = la pagina (rellena)
+	ld a,0ffh		;2765   ; A = el byte de color (dos puntos) (rellena)
+	call rellena		;2767
 	ld hl,04fb6h		;276a
 	ld de,0820ah		;276d
 	ld c,003h		;2770
@@ -5043,7 +5043,7 @@ L_275B:
 	ld a,(0c160h)		;277f   ; A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 	jp linea_h_pagina_nucleo		;2782
 barra_valor:		; La barra del valor de 0xCE81 (5 de alto) desde (0xB7, 0x50)
-	ld a,(0ce81h)		;2785   ; A = 0xCE81 nivel_antes (el nivel de antes)
+	ld a,(0ce81h)		;2785   ; A = 0xCE81 vida (la vida que le queda (LIFE))
 	call L_28C0		;2788
 	push af			;278b
 	or a			;278c
@@ -5056,7 +5056,7 @@ barra_valor:		; La barra del valor de 0xCE81 (5 de alto) desde (0xB7, 0x50)
 	ld a,005h		;2799
 	call rect_logico_nucleo		;279b
 barra_nivel:		; Pinta la barra (5 de alto) de la diferencia entre el valor de la tabla del nivel y el de ahora, desde (0xB7, 0x50)
-	call valor_nivel_1		;279e   ; el valor de la tabla
+	call vida_maxima		;279e   ; el valor de la tabla
 	call L_28C0		;27a1   ; el de ahora
 	pop bc			;27a4
 	sub b			;27a5   ; la diferencia
@@ -5095,15 +5095,15 @@ L_27D7:
 	ld hl,050c4h		;27de
 	ld a,001h		;27e1
 	jp rect_logico_dos		;27e3
-sube_de_nivel:		; Acarreo si la experiencia del primero (0xCE82) paso de la mitad del camino entre el nivel de ahora y el siguiente
-	call exp_nivel_1_antes		;27e6   ; la del nivel de ahora
+sube_de_nivel:		; Acarreo si la experiencia de la vida (0xCE82) paso de la mitad del camino entre el RANK de ahora y el siguiente
+	call exp_rango_antes		;27e6   ; la del nivel de ahora
 	ex de,hl			;27e9   ; DE = la que hacia falta
 	ld hl,(0ce82h)		;27ea   ; la de ahora
 	or a			;27ed
 	sbc hl,de		;27ee   ; menos: no
 	jr z,L_2817		;27f0   ; justo: no sube
 	jr c,L_2817		;27f2   ; menos: no sube
-	call exp_siguiente_1		;27f4   ; la del siguiente
+	call exp_siguiente_vida		;27f4   ; la del siguiente
 	or a			;27f7
 	sbc hl,de		;27f8   ; lo que hay entre los dos
 	push hl			;27fa   ; HL = lo que separa los dos niveles
@@ -5128,7 +5128,7 @@ L_2817:
 	and a			;2817
 	ret			;2818
 L_2819:
-	ld a,(0ce81h)		;2819   ; A = 0xCE81 nivel_antes (el nivel de antes)
+	ld a,(0ce81h)		;2819   ; A = 0xCE81 vida (la vida que le queda (LIFE))
 	ld b,a			;281c
 	xor a			;281d
 	call L_2839		;281e
@@ -5137,7 +5137,7 @@ L_2819:
 L_2825:
 	xor a			;2825
 	ld (0d680h),a		;2826   ; 0xD680 disco_pedido_m = A (el disco que se pide)
-	ld a,(0ce81h)		;2829   ; A = 0xCE81 nivel_antes (el nivel de antes)
+	ld a,(0ce81h)		;2829   ; A = 0xCE81 vida (la vida que le queda (LIFE))
 	call barra_valor_b		;282c
 	ret			;282f
 L_2830:
@@ -5166,7 +5166,7 @@ L_2856:
 	ld a,005h		;2856
 	call rect_logico_dos		;2858
 L_285B:
-	call valor_nivel_1		;285b
+	call vida_maxima		;285b
 	ld c,a			;285e
 	ld a,(0d680h)		;285f   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	or a			;2862
@@ -5238,14 +5238,14 @@ L_28CF:
 	push de			;28d0
 	push bc			;28d1
 	ld a,(0c028h)		;28d2   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
-	ld d,a			;28d5
+	ld d,a			;28d5   ; D = la pagina (rellena)
 	ld a,e			;28d6
 	rlca			;28d7   ; el color en los dos nibbles del byte
 	rlca			;28d8
 	rlca			;28d9
 	rlca			;28da
-	or e			;28db
-	call hmmc_nucleo		;28dc   ; el fondo
+	or e			;28db   ; A = el byte de color (dos puntos) (rellena)
+	call rellena		;28dc   ; el fondo
 	pop de			;28df
 	pop bc			;28e0
 	pop hl			;28e1
@@ -5749,10 +5749,10 @@ L_2C54:
 	call L_2C5B		;2c56
 	ld d,001h		;2c59
 L_2C5B:
-	ld hl,00000h		;2c5b
-	ld bc,000d4h		;2c5e
-	xor a			;2c61
-	jp hmmc_nucleo		;2c62
+	ld hl,00000h		;2c5b   ; HL = el sitio (x, y) (rellena)
+	ld bc,000d4h		;2c5e   ; BC = ancho x alto (rellena)
+	xor a			;2c61   ; A = el byte de color (dos puntos) (rellena)
+	jp rellena		;2c62
 L_2C65:
 	ld a,(0c028h)		;2c65   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld d,a			;2c68
@@ -5762,23 +5762,23 @@ L_2C6B:
 	call L_2C72		;2c6d
 	ld d,001h		;2c70
 L_2C72:
-	ld hl,00808h		;2c72
-	ld bc,0f090h		;2c75
-	xor a			;2c78
-	jp hmmc_nucleo		;2c79
+	ld hl,00808h		;2c72   ; HL = el sitio (x, y) (rellena)
+	ld bc,0f090h		;2c75   ; BC = ancho x alto (rellena)
+	xor a			;2c78   ; A = el byte de color (dos puntos) (rellena)
+	jp rellena		;2c79
 L_2C7C:
-	ld hl,000a0h		;2c7c
-	ld bc,00034h		;2c7f
-	xor a			;2c82
-	jp hmmc_nucleo		;2c83
+	ld hl,000a0h		;2c7c   ; HL = el sitio (x, y) (rellena)
+	ld bc,00034h		;2c7f   ; BC = ancho x alto (rellena)
+	xor a			;2c82   ; A = el byte de color (dos puntos) (rellena)
+	jp rellena		;2c83
 L_2C86:
 	ld a,(0c028h)		;2c86   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	xor 001h		;2c89
-	ld d,a			;2c8b
-	ld hl,000a2h		;2c8c
-	ld bc,00032h		;2c8f
-	ld a,022h		;2c92
-	jp hmmc_nucleo		;2c94
+	ld d,a			;2c8b   ; D = la pagina (rellena)
+	ld hl,000a2h		;2c8c   ; HL = el sitio (x, y) (rellena)
+	ld bc,00032h		;2c8f   ; BC = ancho x alto (rellena)
+	ld a,022h		;2c92   ; A = el byte de color (dos puntos) (rellena)
+	jp rellena		;2c94
 marcos_rombo:		; Cinco marcos concentricos (de 6 x 6 a 2 x 2) con colores 3, 2, 3, 1 y 3
 	ld hl,00606h		;2c97   ; 6 x 6...
 	ld de,0f494h		;2c9a   ; ...en (0x94, 0xF4)...
@@ -5826,7 +5826,7 @@ L_2D15:
 ; ----------------------------------------------------------------------
 ; =====  La pantalla de estado: nivel, experiencia y lo que falta para el siguiente, de los cuatro  =====
 ; ----------------------------------------------------------------------
-pinta_estado:		; Pinta en la pagina de ahora los numeros del estado: para cada uno de los cuatro (niveles en 0xCE80, 0xCE84, 0xCE87, 0xCE8A), el valor de su tabla, el nivel, la experiencia y la que pide el nivel siguiente
+pinta_estado:		; Pinta en la pagina de ahora las cifras de la pantalla de estado: para cada cualidad (LIFE con su RANK 0xCE80, STR 0xCE84, DEF 0xCE87, SPD 0xCE8A), su valor por nivel, el nivel, la experiencia y la que pide el nivel siguiente
 	ld a,(0c028h)		;2d1e   ; la pagina de ahora...
 	ld (0c160h),a		;2d21   ; ...para las cifras
 	call L_1074		;2d24   ; limpia
@@ -5836,7 +5836,7 @@ pinta_estado:		; Pinta en la pagina de ahora los numeros del estado: para cada u
 	ld hl,0c0bah		;2d31   ; 2 cifras
 	ld de,05020h		;2d34   ; en (0x20, 0x50)
 	call L_2FD4		;2d37   ; escritas
-	call valor_nivel_1		;2d3a   ; el valor de la tabla del primero
+	call vida_maxima		;2d3a   ; la vida maxima del RANK
 	call a_bcd		;2d3d   ; en decimal
 	ld (0c0b9h),de		;2d40   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;2d44   ; 2 cifras
@@ -5858,7 +5858,7 @@ pinta_estado:		; Pinta en la pagina de ahora los numeros del estado: para cada u
 	ld a,(0ce80h)		;2d78   ; el nivel
 	cp 040h		;2d7b   ; 64: el ultimo
 	ld hl,00000h		;2d7d   ; 0 si es el ultimo
-	call nz,exp_siguiente_1		;2d80   ; la experiencia del nivel siguiente
+	call nz,exp_siguiente_vida		;2d80   ; la experiencia del nivel siguiente
 	ex de,hl			;2d83   ; a HL
 	call hl_a_bcd		;2d84   ; en decimal
 	ld (0c0b9h),de		;2d87   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
@@ -5866,7 +5866,7 @@ pinta_estado:		; Pinta en la pagina de ahora los numeros del estado: para cada u
 	ld hl,0c0bbh		;2d8f   ; 4 cifras
 	ld de,05848h		;2d92   ; en (0x48, 0x58)
 	call L_2FDE		;2d95   ; escritas
-	call valor_nivel_2		;2d98   ; el valor de la tabla del segundo
+	call str_de_nivel		;2d98   ; STR por su nivel
 	call a_bcd		;2d9b   ; en decimal
 	ld (0c0b9h),de		;2d9e   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;2da2   ; las 2 cifras bajas
@@ -5888,7 +5888,7 @@ pinta_estado:		; Pinta en la pagina de ahora los numeros del estado: para cada u
 	ld a,(0ce84h)		;2dd6   ; su nivel
 	cp 040h		;2dd9   ; 64: el ultimo nivel
 	ld hl,00000h		;2ddb   ; 0 si es el ultimo
-	call nz,exp_siguiente_2		;2dde   ; la experiencia del siguiente
+	call nz,exp_siguiente_str		;2dde   ; la experiencia del siguiente
 	ex de,hl			;2de1   ; a HL
 	call hl_a_bcd		;2de2   ; en decimal
 	ld (0c0b9h),de		;2de5   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
@@ -5896,7 +5896,7 @@ pinta_estado:		; Pinta en la pagina de ahora los numeros del estado: para cada u
 	ld hl,0c0bbh		;2ded   ; las 4 cifras bajas
 	ld de,0587ch		;2df0   ; en (0x7C, 0x58)
 	call L_2FDE		;2df3   ; escritas
-	call valor_nivel_3		;2df6   ; el tercero
+	call def_de_nivel		;2df6   ; DEF por su nivel
 	call a_bcd		;2df9   ; en decimal
 	ld (0c0b9h),de		;2dfc   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;2e00   ; las 2 cifras bajas
@@ -5915,10 +5915,10 @@ pinta_estado:		; Pinta en la pagina de ahora los numeros del estado: para cada u
 	ld hl,0c0bbh		;2e2b   ; las 4 cifras bajas
 	ld de,0a840h		;2e2e   ; en (0x40, 0xA8)
 	call L_2FDE		;2e31   ; escritas
-	ld a,(0ce87h)		;2e34   ; A = 0xCE87 nivel_3 (el nivel del tercero)
+	ld a,(0ce87h)		;2e34   ; A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
 	cp 040h		;2e37   ; 64: el ultimo nivel
 	ld hl,00000h		;2e39   ; 0 si es el ultimo
-	call nz,exp_siguiente_3		;2e3c   ; la del siguiente
+	call nz,exp_siguiente_def		;2e3c   ; la del siguiente
 	ex de,hl			;2e3f   ; a HL
 	call hl_a_bcd		;2e40   ; en decimal
 	ld (0c0b9h),de		;2e43   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
@@ -5926,7 +5926,7 @@ pinta_estado:		; Pinta en la pagina de ahora los numeros del estado: para cada u
 	ld hl,0c0bbh		;2e4b   ; las 4 cifras bajas
 	ld de,0b048h		;2e4e   ; en (0x48, 0xB0)
 	call L_2FDE		;2e51   ; escritas
-	call valor_nivel_4		;2e54   ; el cuarto
+	call spd_de_nivel		;2e54   ; SPD por su nivel
 	call a_bcd		;2e57   ; en decimal
 	ld (0c0b9h),de		;2e5a   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;2e5e   ; las 2 cifras bajas
@@ -5945,10 +5945,10 @@ pinta_estado:		; Pinta en la pagina de ahora los numeros del estado: para cada u
 	ld hl,0c0bbh		;2e89   ; las 4 cifras bajas
 	ld de,0a874h		;2e8c   ; en (0x74, 0xA8)
 	call L_2FDE		;2e8f   ; escritas
-	ld a,(0ce8ah)		;2e92   ; A = 0xCE8A nivel_4 (el nivel del cuarto)
+	ld a,(0ce8ah)		;2e92   ; A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
 	cp 040h		;2e95   ; 64: el ultimo nivel
 	ld hl,00000h		;2e97   ; 0 si es el ultimo
-	call nz,exp_siguiente_4		;2e9a   ; la del siguiente
+	call nz,exp_siguiente_spd		;2e9a   ; la del siguiente
 	ex de,hl			;2e9d   ; a HL
 	call hl_a_bcd		;2e9e   ; en decimal
 	ld (0c0b9h),de		;2ea1   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
@@ -5985,19 +5985,19 @@ L_2EC5:
 	ld de,0cca8h		;2ef3   ; en (0xA8, 0xCC)
 	call L_2FDE		;2ef6   ; escrito
 	call L_2F3C		;2ef9   ; mas
-	call valor_nivel_2		;2efc   ; el valor del segundo
+	call str_de_nivel		;2efc   ; STR
 	call a_bcd		;2eff
 	ld (0c0b9h),de		;2f02   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;2f06
 	ld de,048c6h		;2f09
 	call L_2FD4		;2f0c   ; escrito
-	call valor_nivel_3		;2f0f   ; el del tercero
+	call def_de_nivel		;2f0f   ; DEF
 	call a_bcd		;2f12
 	ld (0c0b9h),de		;2f15   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;2f19
 	ld de,090c6h		;2f1c
 	call L_2FD4		;2f1f
-	call valor_nivel_4		;2f22
+	call spd_de_nivel		;2f22
 	call a_bcd		;2f25
 	ld (0c0b9h),de		;2f28   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;2f2c
@@ -6016,7 +6016,7 @@ DATA_2F36:
 
 
 L_2F3C:
-	ld a,(0ce81h)		;2f3c   ; A = 0xCE81 nivel_antes (el nivel de antes)
+	ld a,(0ce81h)		;2f3c   ; A = 0xCE81 vida (la vida que le queda (LIFE))
 	call a_bcd		;2f3f
 	ld (0c0b9h),de		;2f42   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;2f46
@@ -6090,9 +6090,9 @@ L_2F9C:
 	jr L_2FBB		;2fa3
 L_2FA5:
 	ld a,(0c160h)		;2fa5   ; A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
-	ld d,a			;2fa8
-	ld a,022h		;2fa9
-	jp hmmc_nucleo		;2fab
+	ld d,a			;2fa8   ; D = la pagina (rellena)
+	ld a,022h		;2fa9   ; A = el byte de color (dos puntos) (rellena)
+	jp rellena		;2fab
 L_2FAE:
 	ld a,022h		;2fae
 	jp hmmc_dos		;2fb0
@@ -6750,8 +6750,8 @@ partida_nueva:		; Los 16 bytes de 0x33A9 a 0xCE80 (niveles, experiencia, dinero 
 	ld de,0ce80h		;3364   ; ...a 0xCE80...
 	ld bc,00010h		;3367   ; ...16 bytes
 	ldir		;336a
-	call valor_nivel_1		;336c   ; el valor de la tabla del nivel 1
-	ld (0ce81h),a		;336f   ; 0xCE81 nivel_antes = A (el nivel de antes)
+	call vida_maxima		;336c   ; el valor de la tabla del nivel 1
+	ld (0ce81h),a		;336f   ; 0xCE81 vida = A (la vida que le queda (LIFE))
 	ld a,r		;3372   ; al azar...
 	and 007h		;3374   ; ...0-7
 	ld (0ce8fh),a		;3376   ; 0xCE8F dinero+2 = A (el dinero (16 bits y uno mas))
@@ -6815,11 +6815,11 @@ mira_disco_partidas:		; Lee la cabecera del disco (0x34A4) y si su numero (0xD71
 aviso_partidas:		; El sonido A, borra la ventana, el aviso del disco 0xDD10 y 60 cuadros
 	call L_0257		;33ea   ; el sonido
 	ld hl,00808h		;33ed   ; la ventana
-	ld bc,0f090h		;33f0
+	ld bc,0f090h		;33f0   ; BC = ancho x alto (rellena)
 	ld a,(0c028h)		;33f3   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
-	ld d,a			;33f6
-	ld a,0ffh		;33f7
-	call hmmc_nucleo		;33f9
+	ld d,a			;33f6   ; D = la pagina (rellena)
+	ld a,0ffh		;33f7   ; A = el byte de color (dos puntos) (rellena)
+	call rellena		;33f9
 	ld a,(0dd10h)		;33fc   ; el disco
 	call aviso_letra		;33ff
 	ld a,03ch		;3402   ; 60 cuadros
@@ -6936,47 +6936,47 @@ L_34B1:
 ; ----------------------------------------------------------------------
 ; =====  Tablas por nivel: un fichero leido en 0xD700 (0x3589); 0xC000 de la direccion es 0xD700  =====
 ; ----------------------------------------------------------------------
-valor_nivel_1:		; A = el byte de la tabla del primero (0xD6FF + nivel 0xCE80)
-	ld a,(0ce80h)		;34c4   ; A = 0xCE80 nivel_1 (el nivel del primero (el jugador))
+vida_maxima:		; A = la vida maxima del RANK (tabla 0xD6FF + 0xCE80)
+	ld a,(0ce80h)		;34c4   ; A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
 	ld hl,0bfffh		;34c7
 byte_nivel:		; A = el byte A de la tabla HL (llevada a 0xD700)
 	call tabla_a_d700		;34ca
 	jp byte_de_tabla_m		;34cd
-exp_nivel_1_antes:		; HL = la experiencia que pedia el nivel de ahora del primero (0 en el nivel 1)
-	ld a,(0ce80h)		;34d0   ; A = 0xCE80 nivel_1 (el nivel del primero (el jugador))
+exp_rango_antes:		; HL = la experiencia que pedia el RANK de ahora (0 en el 1)
+	ld a,(0ce80h)		;34d0   ; A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
 	dec a			;34d3
 	jr nz,L_34DD		;34d4
 	ld hl,00000h		;34d6
 	ret			;34d9
-exp_siguiente_1:		; HL = la experiencia que pide el nivel siguiente del primero (palabra de 0xD73F)
-	ld a,(0ce80h)		;34da   ; A = 0xCE80 nivel_1 (el nivel del primero (el jugador))
+exp_siguiente_vida:		; HL = la experiencia que pide el RANK siguiente (palabra de 0xD73F)
+	ld a,(0ce80h)		;34da   ; A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
 L_34DD:
 	ld hl,0c03fh		;34dd   ; HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
 palabra_nivel:		; HL = la palabra A de la tabla HL (llevada a 0xD700)
 	call tabla_a_d700		;34e0
 	jp palabra_de_tabla_m		;34e3
-valor_nivel_2:		; El byte de la tabla del segundo (0xD7C2) por su nivel (0xCE84)
-	ld a,(0ce84h)		;34e6   ; A = 0xCE84 nivel_2 (el nivel del segundo)
+str_de_nivel:		; A = STR por su nivel (tabla 0xD7C2 + 0xCE84)
+	ld a,(0ce84h)		;34e6   ; A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
 	ld hl,0c0c2h		;34e9   ; HL apunta a 0xC0C2 sala_carga (la sala que se carga)
 	jr byte_nivel		;34ec
-exp_siguiente_2:		; La experiencia del nivel siguiente del segundo
-	ld a,(0ce84h)		;34ee   ; A = 0xCE84 nivel_2 (el nivel del segundo)
+exp_siguiente_str:		; La experiencia del nivel siguiente de STR
+	ld a,(0ce84h)		;34ee   ; A = 0xCE84 nivel_str (el nivel de STR (la fuerza))
 	ld hl,0c03fh		;34f1   ; HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
 	jr palabra_nivel		;34f4
-valor_nivel_3:		; El byte de la tabla del tercero (0xD803) por su nivel (0xCE87)
-	ld a,(0ce87h)		;34f6   ; A = 0xCE87 nivel_3 (el nivel del tercero)
+def_de_nivel:		; A = DEF por su nivel (tabla 0xD803 + 0xCE87)
+	ld a,(0ce87h)		;34f6   ; A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
 	ld hl,0c103h		;34f9
 	jr byte_nivel		;34fc
-exp_siguiente_3:		; La experiencia del siguiente del tercero
-	ld a,(0ce87h)		;34fe   ; A = 0xCE87 nivel_3 (el nivel del tercero)
+exp_siguiente_def:		; La experiencia del nivel siguiente de DEF
+	ld a,(0ce87h)		;34fe   ; A = 0xCE87 nivel_def (el nivel de DEF (la defensa))
 	ld hl,0c03fh		;3501   ; HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
 	jr palabra_nivel		;3504
-valor_nivel_4:		; El byte de la tabla del cuarto (0xD844) por su nivel (0xCE8A)
-	ld a,(0ce8ah)		;3506   ; A = 0xCE8A nivel_4 (el nivel del cuarto)
+spd_de_nivel:		; A = SPD por su nivel (tabla 0xD844 + 0xCE8A)
+	ld a,(0ce8ah)		;3506   ; A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
 	ld hl,0c144h		;3509
 	jr byte_nivel		;350c
-exp_siguiente_4:		; La experiencia del siguiente del cuarto
-	ld a,(0ce8ah)		;350e   ; A = 0xCE8A nivel_4 (el nivel del cuarto)
+exp_siguiente_spd:		; La experiencia del nivel siguiente de SPD
+	ld a,(0ce8ah)		;350e   ; A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
 	ld hl,0c03fh		;3511   ; HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
 	jr palabra_nivel		;3514
 

@@ -71,9 +71,9 @@ DATA_saltos_6059:
 
 
 L_6073:
-	call 034c4h		;6073   ; -> motor valor_nivel_1
+	call 034c4h		;6073   ; -> motor vida_maxima
 	ld b,a			;6076
-	ld a,(0ce81h)		;6077   ; A = 0xCE81 nivel_antes (el nivel de antes)
+	ld a,(0ce81h)		;6077   ; A = 0xCE81 vida (la vida que le queda (LIFE))
 	cp b			;607a
 	jr z,L_60D7		;607b
 	sub b			;607d
@@ -600,11 +600,11 @@ L_6682:
 	call L_66D9		;6694
 	ret			;6697
 L_6698:
-	ld hl,00050h		;6698   ; HL = los bytes (hmmc)
-	ld bc,00010h		;669b   ; BC = ancho x alto (hmmc)
-	ld a,022h		;669e   ; A = la pagina (hmmc)
-	ld d,003h		;66a0   ; DE = a (x, y) (hmmc)
-	call 00ed0h		;66a2   ; -> motor hmmc_nucleo
+	ld hl,00050h		;6698   ; HL = el sitio (x, y) (rellena)
+	ld bc,00010h		;669b   ; BC = ancho x alto (rellena)
+	ld a,022h		;669e   ; A = el byte de color (dos puntos) (rellena)
+	ld d,003h		;66a0   ; D = la pagina (rellena)
+	call 00ed0h		;66a2   ; -> motor rellena
 	ld hl,0c8e0h		;66a5   ; HL = desde (x, y) (copia_lmmm)
 	ld de,0d850h		;66a8   ; DE = a (x, y) (copia_lmmm)
 	ld bc,02810h		;66ab   ; BC = ancho x alto (copia_lmmm)
@@ -744,11 +744,11 @@ L_6770:
 	ld de,011a0h		;678a   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 	call 018c4h		;678d   ; -> motor lee_variable
 	ld (0c893h),a		;6790
-	ld hl,00050h		;6793   ; HL = los bytes (hmmc)
-	ld bc,07020h		;6796   ; BC = ancho x alto (hmmc)
-	ld a,022h		;6799   ; A = la pagina (hmmc)
-	ld d,003h		;679b   ; DE = a (x, y) (hmmc)
-	call 00ed0h		;679d   ; -> motor hmmc_nucleo
+	ld hl,00050h		;6793   ; HL = el sitio (x, y) (rellena)
+	ld bc,07020h		;6796   ; BC = ancho x alto (rellena)
+	ld a,022h		;6799   ; A = el byte de color (dos puntos) (rellena)
+	ld d,003h		;679b   ; D = la pagina (rellena)
+	call 00ed0h		;679d   ; -> motor rellena
 	call L_68D5		;67a0
 	ld hl,067fch		;67a3
 	ld de,05060h		;67a6
@@ -1140,13 +1140,13 @@ L_6A65:
 	djnz L_6A65		;6a7e
 	ret			;6a80
 L_6A81:
-	ld hl,02030h		;6a81   ; HL = los bytes (hmmc)
-	ld bc,0c040h		;6a84   ; BC = ancho x alto (hmmc)
+	ld hl,02030h		;6a81   ; HL = el sitio (x, y) (rellena)
+	ld bc,0c040h		;6a84   ; BC = ancho x alto (rellena)
 	ld a,(0c028h)		;6a87   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	and 001h		;6a8a
-	ld d,a			;6a8c   ; DE = a (x, y) (hmmc)
-	ld a,022h		;6a8d   ; A = la pagina (hmmc)
-	call 00ed0h		;6a8f   ; -> motor hmmc_nucleo
+	ld d,a			;6a8c   ; D = la pagina (rellena)
+	ld a,022h		;6a8d   ; A = el byte de color (dos puntos) (rellena)
+	call 00ed0h		;6a8f   ; -> motor rellena
 	ld hl,02030h		;6a92
 	ld de,0c040h		;6a95   ; DE apunta a 0xC040 grupo_ptr (el grupo de carga)
 	ld a,(0c028h)		;6a98   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
@@ -1512,12 +1512,12 @@ L_6D34:
 	ret			;6d4f
 L_6D50:
 	call 01d17h		;6d50   ; -> motor L_1D17
-	ld hl,010a8h		;6d53   ; HL = los bytes (hmmc)
-	ld bc,03008h		;6d56   ; BC = ancho x alto (hmmc)
+	ld hl,010a8h		;6d53   ; HL = el sitio (x, y) (rellena)
+	ld bc,03008h		;6d56   ; BC = ancho x alto (rellena)
 	ld a,(0c028h)		;6d59   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
-	ld d,a			;6d5c   ; DE = a (x, y) (hmmc)
-	ld a,022h		;6d5d   ; A = la pagina (hmmc)
-	call 00ed0h		;6d5f   ; -> motor hmmc_nucleo
+	ld d,a			;6d5c   ; D = la pagina (rellena)
+	ld a,022h		;6d5d   ; A = el byte de color (dos puntos) (rellena)
+	call 00ed0h		;6d5f   ; -> motor rellena
 	jr L_6D2E		;6d62
 L_6D64:
 	call 00dc2h		;6d64   ; -> motor L_0DC2
