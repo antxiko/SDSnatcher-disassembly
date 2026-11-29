@@ -3391,6 +3391,10 @@ C 0x1707 si: vuelve
 C 0x1708 0x1725
 C 0x170B acarreo: vuelve
 C 0x170C otra
+D 0x1BD9 0x1C27 ordenes_texto  Las 39 ordenes del texto (palabras; 0x1BAF)
+F 0x1BD9 w8
+D 0x1C27 0x1C4E bytes_orden_texto  Cuantos bytes lleva detras cada orden del texto (0x1BCA)
+F 0x1C27 13
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x02BC DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x0305 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
