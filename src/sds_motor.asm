@@ -2760,47 +2760,49 @@ L_12A3:
 	ret			;12a6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x12a7..0x133d  (150 bytes)
-DATA_12A7:
-	defb 038h,015h,04bh,013h,038h,015h,038h,015h,038h,015h,038h,015h,038h,015h,03dh,013h	; 12a7  8.K.8.8.8.8.8.=.
-	defb 039h,015h,0a5h,015h,0cah,015h,0f5h,015h,0bah,015h,0e2h,015h,038h,015h,038h,015h	; 12b7  9...........8.8.
-	defb 038h,015h,038h,015h,038h,015h,038h,015h,0cch,013h,0aeh,013h,0bdh,013h,059h,013h	; 12c7  8.8.8.8.......Y.
-	defb 076h,013h,07dh,013h,086h,013h,08dh,013h,094h,013h,038h,015h,025h,014h,045h,014h	; 12d7  v.}.......8.%.E.
-	defb 0ddh,013h,0ebh,013h,065h,014h,0f8h,013h,005h,014h,015h,014h,029h,014h,049h,014h	; 12e7  ....e.......).I.
-	defb 038h,015h,038h,015h,038h,015h,038h,015h,038h,015h,038h,015h,038h,015h,038h,015h	; 12f7  8.8.8.8.8.8.8.8.
-	defb 08ch,014h,0a1h,014h,077h,014h,037h,017h,004h,015h,013h,015h,038h,015h,038h,015h	; 1307  ....w.7.....8.8.
-	defb 0ddh,014h,0f1h,014h,038h,015h,038h,015h,09bh,016h,091h,016h,038h,015h,038h,015h	; 1317  ....8.8.....8.8.
-	defb 047h,017h,07ch,017h,092h,017h,0f4h,017h,056h,018h,05fh,018h,06bh,018h,074h,018h	; 1327  G.|.....V._.k.t.
-	defb 07dh,018h,08eh,017h,0f0h,017h	; 1337
+; DATOS ordenes_guion: Las 75 ordenes del interprete de guiones (palabras; las
+;   que no hacen nada van a 0x1538)
+;   0x12a7..0x133d  (150 bytes)
+DATA_ordenes_guion:
+	defw 01538h,0134bh,01538h,01538h,01538h,01538h,01538h,0133dh	; 12a7
+	defw 01539h,015a5h,015cah,015f5h,015bah,015e2h,01538h,01538h	; 12b7
+	defw 01538h,01538h,01538h,01538h,013cch,013aeh,013bdh,01359h	; 12c7
+	defw 01376h,0137dh,01386h,0138dh,01394h,01538h,01425h,01445h	; 12d7
+	defw 013ddh,013ebh,01465h,013f8h,01405h,01415h,01429h,01449h	; 12e7
+	defw 01538h,01538h,01538h,01538h,01538h,01538h,01538h,01538h	; 12f7
+	defw 0148ch,014a1h,01477h,01737h,01504h,01513h,01538h,01538h	; 1307
+	defw 014ddh,014f1h,01538h,01538h,0169bh,01691h,01538h,01538h	; 1317
+	defw 01747h,0177ch,01792h,017f4h,01856h,0185fh,0186bh,01874h	; 1327
+	defw 0187dh,0178eh,017f0h	; 1337  -> L_187D L_178E L_17F0
 
 ; ======================================================================
 ; CODIGO 0x133d..0x1962  (1573 bytes)
 ; ======================================================================
 
 
-L_133D:
-	exx			;133d
-	push de			;133e
-	ld d,000h		;133f
-	exx			;1341
-	call L_134F		;1342
-	exx			;1345
-	ld a,d			;1346
-	pop de			;1347
-	or d			;1348
-	ld d,a			;1349
-	exx			;134a
+orden_bloque:		; Un bloque de ordenes (0x134F) con su resultado en D' (OR)
+	exx			;133d   ; los alternos
+	push de			;133e   ; se guarda
+	ld d,000h		;133f   ; D' = 0
+	exx			;1341   ; los normales
+	call L_134F		;1342   ; el bloque
+	exx			;1345   ; los alternos
+	ld a,d			;1346   ; el resultado
+	pop de			;1347   ; el de antes
+	or d			;1348   ; con OR
+	ld d,a			;1349   ; D'
+	exx			;134a   ; los normales
 L_134B:
 	ret			;134b
 L_134C:
 	call orden_guion		;134c
 L_134F:
-	call fin_lista		;134f
-	cp 003h		;1352
-	jr nz,L_134C		;1354
-	inc hl			;1356
+	call fin_lista		;134f   ; el final?
+	cp 003h		;1352   ; 3?
+	jr nz,L_134C		;1354   ; no: otra
+	inc hl			;1356   ; +2
 	inc hl			;1357
-	ret			;1358
+	ret			;1358   ; vuelve
 variables_restan:		; Cada variable de la lista (hasta su final): su valor - 1 (0x136E)
 	call lee_palabra		;1359   ; la variable
 	call lee_variable		;135c   ; su valor
@@ -2824,77 +2826,77 @@ L_136E:
 	exx			;1374   ; los normales
 	ret			;1375   ; vuelve
 L_1376:
-	call L_139D		;1376
+	call compara_vars		;1376
 	jr z,L_136A		;1379
 	jr L_136D		;137b
 L_137D:
-	call L_139D		;137d
+	call compara_vars		;137d
 	jr c,L_136D		;1380
 	jr z,L_136D		;1382
 	jr L_136A		;1384
 L_1386:
-	call L_139D		;1386
+	call compara_vars		;1386
 	jr c,L_136A		;1389
 	jr L_136D		;138b
 L_138D:
-	call L_139D		;138d
+	call compara_vars		;138d
 	jr nc,L_136A		;1390
 	jr L_136D		;1392
 L_1394:
-	call L_139D		;1394
+	call compara_vars		;1394
 	jr c,L_136A		;1397
 	jr z,L_136A		;1399
 	jr L_136D		;139b
-L_139D:
-	call lee_palabra		;139d
-	call lee_variable		;13a0
-	push af			;13a3
-	call lee_palabra		;13a4
-	call lee_variable		;13a7
-	ld b,a			;13aa
-	pop af			;13ab
-	cp b			;13ac
-	ret			;13ad
-L_13AE:
-	exx			;13ae
-	push de			;13af
-	ld d,000h		;13b0
-	exx			;13b2
-	call orden_guion		;13b3
-	exx			;13b6
-	ld a,d			;13b7
-	pop de			;13b8
-	and d			;13b9
-	ld d,a			;13ba
-	exx			;13bb
-	ret			;13bc
-L_13BD:
-	exx			;13bd
-	push de			;13be
-	ld d,000h		;13bf
-	exx			;13c1
-	call orden_guion		;13c2
-	exx			;13c5
-	ld a,d			;13c6
-	pop de			;13c7
-	or d			;13c8
-	ld d,a			;13c9
-	exx			;13ca
-	ret			;13cb
-L_13CC:
-	exx			;13cc
-	push de			;13cd
-	ld d,000h		;13ce
-	exx			;13d0
-	call orden_guion		;13d1
-	exx			;13d4
-	ld a,d			;13d5
-	neg		;13d6
-	pop de			;13d8
-	or d			;13d9
-	ld d,a			;13da
-	exx			;13db
-	ret			;13dc
+compara_vars:		; Compara dos variables: A = la primera y cp con la segunda
+	call lee_palabra		;139d   ; la primera
+	call lee_variable		;13a0   ; su valor
+	push af			;13a3   ; se guarda
+	call lee_palabra		;13a4   ; la segunda
+	call lee_variable		;13a7   ; su valor
+	ld b,a			;13aa   ; B
+	pop af			;13ab   ; A
+	cp b			;13ac   ; compara
+	ret			;13ad   ; vuelve
+orden_y:		; Condicion Y: la orden siguiente con AND en D'
+	exx			;13ae   ; los alternos
+	push de			;13af   ; se guarda
+	ld d,000h		;13b0   ; D' = 0
+	exx			;13b2   ; los normales
+	call orden_guion		;13b3   ; la orden
+	exx			;13b6   ; los alternos
+	ld a,d			;13b7   ; el resultado
+	pop de			;13b8   ; el de antes
+	and d			;13b9   ; con AND
+	ld d,a			;13ba   ; D'
+	exx			;13bb   ; los normales
+	ret			;13bc   ; vuelve
+orden_o:		; Condicion O: la orden siguiente con OR en D'
+	exx			;13bd   ; los alternos
+	push de			;13be   ; se guarda
+	ld d,000h		;13bf   ; D' = 0
+	exx			;13c1   ; los normales
+	call orden_guion		;13c2   ; la orden
+	exx			;13c5   ; los alternos
+	ld a,d			;13c6   ; el resultado
+	pop de			;13c7   ; el de antes
+	or d			;13c8   ; con OR
+	ld d,a			;13c9   ; D'
+	exx			;13ca   ; los normales
+	ret			;13cb   ; vuelve
+orden_no:		; Condicion NO: la orden siguiente y D' = su resultado al reves, con OR
+	exx			;13cc   ; los alternos
+	push de			;13cd   ; se guarda
+	ld d,000h		;13ce   ; D' = 0
+	exx			;13d0   ; los normales
+	call orden_guion		;13d1   ; la orden
+	exx			;13d4   ; los alternos
+	ld a,d			;13d5   ; el resultado
+	neg		;13d6   ; al reves
+	pop de			;13d8   ; el de antes
+	or d			;13d9   ; con OR
+	ld d,a			;13da   ; D'
+	exx			;13db   ; los normales
+	ret			;13dc   ; vuelve
 L_13DD:
 	call lee_palabra		;13dd
 	ld a,001h		;13e0   ; A = el valor (pon_variable)
@@ -2909,45 +2911,45 @@ L_13EB:
 	call fin_lista		;13f2
 	jr c,L_13EB		;13f5
 	ret			;13f7
-L_13F8:
-	call lee_palabra		;13f8
-	xor a			;13fb
-	call pon_variable		;13fc
-	call fin_lista		;13ff
-	jr c,L_13F8		;1402
-	ret			;1404
-L_1405:
-	call lee_palabra		;1405
-	call lee_variable		;1408
-	inc a			;140b
-	call pon_variable		;140c
-	call fin_lista		;140f
-	jr c,L_1405		;1412
-	ret			;1414
-L_1415:
-	call lee_palabra		;1415
-	call lee_variable		;1418
-	dec a			;141b
-	call pon_variable		;141c
-	call fin_lista		;141f
-	jr c,L_1415		;1422
-	ret			;1424
+orden_cero:		; Las variables de la lista a 0
+	call lee_palabra		;13f8   ; la variable
+	xor a			;13fb   ; 0
+	call pon_variable		;13fc   ; se pone
+	call fin_lista		;13ff   ; el final?
+	jr c,orden_cero		;1402   ; no: otra
+	ret			;1404   ; vuelve
+orden_suma1:		; Las variables de la lista + 1
+	call lee_palabra		;1405   ; la variable
+	call lee_variable		;1408   ; su valor
+	inc a			;140b   ; + 1
+	call pon_variable		;140c   ; se pone
+	call fin_lista		;140f   ; el final?
+	jr c,orden_suma1		;1412   ; no: otra
+	ret			;1414   ; vuelve
+orden_resta1:		; Las variables de la lista - 1
+	call lee_palabra		;1415   ; la variable
+	call lee_variable		;1418   ; su valor
+	dec a			;141b   ; - 1
+	call pon_variable		;141c   ; se pone
+	call fin_lista		;141f   ; el final?
+	jr c,orden_resta1		;1422   ; no: otra
+	ret			;1424   ; vuelve
 L_1425:
 	ld a,027h		;1425
-	jr L_142A		;1427
+	jr orden_suma		;1427
 L_1429:
 	xor a			;1429
-L_142A:
-	ld (l1440h),a		;142a
-	call lee_palabra		;142d
-	call lee_variable		;1430
-	push de			;1433
+orden_suma:		; Variable = variable + variable (la operacion escrita en 0x1440)
+	ld (l1440h),a		;142a   ; la operacion
+	call lee_palabra		;142d   ; el destino
+	call lee_variable		;1430   ; su valor
+	push de			;1433   ; se guardan
 	push af			;1434
-	call lee_palabra		;1435
-	call lee_variable		;1438
-	pop bc			;143b
-	pop de			;143c
-	jr c,L_143F		;143d
+	call lee_palabra		;1435   ; el otro
+	call lee_variable		;1438   ; su valor
+	pop bc			;143b   ; BC
+	pop de			;143c   ; DE
+	jr c,L_143F		;143d   ; acarreo
 L_143F:
 	add a,b			;143f
 L_1440:
@@ -2956,22 +2958,22 @@ L_1440:
 	ret			;1444
 L_1445:
 	ld a,027h		;1445
-	jr L_144A		;1447
+	jr orden_resta		;1447
 L_1449:
 	xor a			;1449
-L_144A:
-	ld (l1460h),a		;144a
-	call lee_palabra		;144d
-	call lee_variable		;1450
-	push de			;1453
+orden_resta:		; Variable = variable - variable (la operacion escrita en 0x1460)
+	ld (l1460h),a		;144a   ; la operacion
+	call lee_palabra		;144d   ; el destino
+	call lee_variable		;1450   ; su valor
+	push de			;1453   ; se guardan
 	push af			;1454
-	call lee_palabra		;1455
-	call lee_variable		;1458
-	pop bc			;145b
-	pop de			;145c
-	ld c,a			;145d
-	ld a,b			;145e
-	sub c			;145f
+	call lee_palabra		;1455   ; el otro
+	call lee_variable		;1458   ; su valor
+	pop bc			;145b   ; BC
+	pop de			;145c   ; DE
+	ld c,a			;145d   ; C
+	ld a,b			;145e   ; B
+	sub c			;145f   ; - C
 L_1460:
 	nop			;1460
 	call pon_variable		;1461
@@ -2991,25 +2993,25 @@ L_1477:
 	call lee_palabra		;147c
 	call lee_variable		;147f
 L_1482:
-	ld (0c053h),a		;1482
+	ld (0c053h),a		;1482   ; 0xC053 cuenta_c053 = A (cuenta de cuadros que baja)
 L_1485:
-	ld a,(0c053h)		;1485
+	ld a,(0c053h)		;1485   ; A = 0xC053 cuenta_c053 (cuenta de cuadros que baja)
 	or a			;1488
 	jr nz,L_1485		;1489
 	ret			;148b
-L_148C:
-	call lee_palabra		;148c
-	ld (01498h),de		;148f
-	push hl			;1493
-	exx			;1494
-	push de			;1495
-	exx			;1496
-	ld de,00000h		;1497
-	call L_1AB4		;149a
-	pop de			;149d
-	exx			;149e
-	pop hl			;149f
-	ret			;14a0
+orden_texto:		; El texto de la palabra (escrita en 0x1498) por 0x1AB4
+	call lee_palabra		;148c   ; la palabra
+	ld (01498h),de		;148f   ; en el ld de,nn
+	push hl			;1493   ; se guarda
+	exx			;1494   ; los alternos
+	push de			;1495   ; se guarda
+	exx			;1496   ; los normales
+	ld de,00000h		;1497   ; el texto (escrito)
+	call L_1AB4		;149a   ; se escribe
+	pop de			;149d   ; se recupera
+	exx			;149e   ; los alternos
+	pop hl			;149f   ; HL
+	ret			;14a0   ; vuelve
 L_14A1:
 	exx			;14a1
 	ld hl,0c090h		;14a2
@@ -3064,23 +3066,23 @@ texto_e:		; El texto E (escrito en el ld a,n de 0x14E8) con 0x0257
 	exx			;14ee   ; los alternos
 	pop hl			;14ef   ; HL
 	ret			;14f0   ; vuelve
-L_14F1:
-	call texto_e		;14f1
-	ld a,078h		;14f4
-	call L_1482		;14f6
-	ld a,001h		;14f9
-	call L_0257		;14fb
-	ld a,001h		;14fe
-	call L_1482		;1500
-	ret			;1503
-L_1504:
-	ld a,(hl)			;1504
-	ld hl,(0125ah)		;1505
-	push hl			;1508
-	call carga_sala		;1509
-	pop hl			;150c
-	ld (0125ah),hl		;150d
-	jp L_1259		;1510
+orden_sonido_espera:		; El sonido (0x14DD), 0x1482 con 0x78, el sonido 1 y 0x1482 con 1
+	call texto_e		;14f1   ; el sonido
+	ld a,078h		;14f4   ; 0x78
+	call L_1482		;14f6   ; 0x1482
+	ld a,001h		;14f9   ; 1
+	call L_0257		;14fb   ; el sonido
+	ld a,001h		;14fe   ; 1
+	call L_1482		;1500   ; 0x1482
+	ret			;1503   ; vuelve
+orden_sala:		; Carga la sala del byte (0x197E) conservando 0x125A y sigue (0x1259)
+	ld a,(hl)			;1504   ; la sala
+	ld hl,(0125ah)		;1505   ; 0x125A
+	push hl			;1508   ; se guarda
+	call carga_sala		;1509   ; se carga
+	pop hl			;150c   ; HL
+	ld (0125ah),hl		;150d   ; otra vez
+	jp L_1259		;1510   ; sigue
 carga_grupo_tabla:		; Copia el grupo (8 bytes) de la palabra de HL a 0xC108 y lo carga
 	call lee_palabra		;1513   ; el puntero al grupo
 	push hl			;1516
@@ -3211,35 +3213,35 @@ L_15D4:
 	jr nc,L_15DA		;15d7
 	inc a			;15d9
 L_15DA:
-	ld (de),a			;15da
-	ld b,(hl)			;15db
-	inc hl			;15dc
+	ld (de),a			;15da   ; guardado
+	ld b,(hl)			;15db   ; B
+	inc hl			;15dc   ; +2
 	inc hl			;15dd
-	call L_1615		;15de
-	ret			;15e1
+	call L_1615		;15de   ; 0x1615
+	ret			;15e1   ; vuelve
 L_15E2:
 	call lee_palabra		;15e2
 	call sitio_variable		;15e5
 	call L_15EC		;15e8
 	ret			;15eb
 L_15EC:
-	ld a,(de)			;15ec
+	ld a,(de)			;15ec   ; + 1
 	inc a			;15ed
-	ld b,(hl)			;15ee
-	inc hl			;15ef
+	ld b,(hl)			;15ee   ; B
+	inc hl			;15ef   ; +2
 	inc hl			;15f0
-	call L_1615		;15f1
-	ret			;15f4
-L_15F5:
-	call lee_palabra		;15f5
-	call sitio_variable		;15f8
-	ld a,(de)			;15fb
-	inc a			;15fc
-	ld (de),a			;15fd
-	call L_1654		;15fe
-	call L_1625		;1601
-	call lista_hasta_5		;1604
-	ret			;1607
+	call L_1615		;15f1   ; 0x1615
+	ret			;15f4   ; vuelve
+orden_cuenta_sube:		; La variable + 1 (por su sitio, 0x1906) y salta por la lista (0x1654, 0x1625, 0x1681)
+	call lee_palabra		;15f5   ; la variable
+	call sitio_variable		;15f8   ; su sitio
+	ld a,(de)			;15fb   ; el valor
+	inc a			;15fc   ; + 1
+	ld (de),a			;15fd   ; guardado
+	call L_1654		;15fe   ; 0x1654
+	call L_1625		;1601   ; 0x1625
+	call lista_hasta_5		;1604   ; hasta la 5
+	ret			;1607   ; vuelve
 L_1608:
 	dec a			;1608
 	jr z,L_160E		;1609
@@ -3293,21 +3295,21 @@ L_1654:
 	ld b,a			;1654
 	ld (L_1673+1),hl		;1655
 L_1658:
-	call lista_final		;1658
-	inc hl			;165b
+	call lista_final		;1658   ; el final de la entrada
+	inc hl			;165b   ; +2
 	inc hl			;165c
-	call L_167A		;165d
-	jr nc,L_1667		;1660
-	call lista_hasta_5		;1662
-	jr L_1658		;1665
+	call L_167A		;165d   ; 0x167A
+	jr nc,L_1667		;1660   ; no
+	call lista_hasta_5		;1662   ; hasta la 5
+	jr L_1658		;1665   ; otra
 L_1667:
-	cp 005h		;1667
-	jr z,L_1673		;1669
-	cp 012h		;166b
-	jr nz,L_1658		;166d
-	dec b			;166f
-	ret z			;1670
-	jr L_1658		;1671
+	cp 005h		;1667   ; 5?
+	jr z,L_1673		;1669   ; si
+	cp 012h		;166b   ; 0x12?
+	jr nz,L_1658		;166d   ; no: otra
+	dec b			;166f   ; B - 1
+	ret z			;1670   ; 0: vuelve
+	jr L_1658		;1671   ; otra
 L_1673:
 	ld hl,00000h		;1673
 	dec b			;1676
@@ -3331,81 +3333,81 @@ lista_hasta_5:		; Salta entradas (0x18AF) hasta la 5; con 0x167A, otra mas
 L_1691:
 	ld de,(L_16EC+1)		;1691
 	push de			;1695
-	ld de,0c01ah		;1696
+	ld de,0c01ah		;1696   ; DE apunta a 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 	jr L_16A3		;1699
 L_169B:
 	ld de,(L_16EC+1)		;169b
 	push de			;169f
-	ld de,0c01bh		;16a0
+	ld de,0c01bh		;16a0   ; DE apunta a 0xC01B pulsado_m (lo pulsado en este cuadro)
 L_16A3:
 	ld (L_16EC+1),de		;16a3
 L_16A7:
 	push hl			;16a7
 L_16A8:
-	call L_172C		;16a8
+	call mandos_g		;16a8
 L_16AB:
-	call lista_final		;16ab
-	inc hl			;16ae
+	call lista_final		;16ab   ; el final de la entrada
+	inc hl			;16ae   ; +2
 	inc hl			;16af
-	call L_171E		;16b0
-	jr nc,L_16BA		;16b3
-	call L_170E		;16b5
-	jr L_16AB		;16b8
+	call L_171E		;16b0   ; 0x171E
+	jr nc,L_16BA		;16b3   ; no
+	call salta_hasta_2		;16b5   ; hasta la 2
+	jr L_16AB		;16b8   ; otra
 L_16BA:
 	cp 002h		;16ba
-	jr nz,L_16C1		;16bc
+	jr nz,orden_tecla		;16bc
 	pop hl			;16be
 	jr L_16A7		;16bf
-L_16C1:
-	call L_1725		;16c1
-	jr nc,L_16AB		;16c4
-	ld b,001h		;16c6
-	cp 028h		;16c8
-	jr z,L_16EC		;16ca
-	ld b,002h		;16cc
-	cp 029h		;16ce
-	jr z,L_16EC		;16d0
-	ld b,004h		;16d2
-	cp 02ah		;16d4
-	jr z,L_16EC		;16d6
-	ld b,008h		;16d8
-	cp 02bh		;16da
-	jr z,L_16EC		;16dc
-	ld b,010h		;16de
-	cp 02ch		;16e0
-	jr z,L_16EC		;16e2
-	ld b,020h		;16e4
+orden_tecla:		; Las ordenes 0x28-0x2D: B = el bit de lo pulsado (0xC01B) que piden: arriba, abajo, izquierda, derecha, disparo, GRAPH
+	call L_1725		;16c1   ; la orden
+	jr nc,L_16AB		;16c4   ; no
+	ld b,001h		;16c6   ; bit 0
+	cp 028h		;16c8   ; 0x28?
+	jr z,L_16EC		;16ca   ; si
+	ld b,002h		;16cc   ; bit 1
+	cp 029h		;16ce   ; 0x29?
+	jr z,L_16EC		;16d0   ; si
+	ld b,004h		;16d2   ; bit 2
+	cp 02ah		;16d4   ; 0x2A?
+	jr z,L_16EC		;16d6   ; si
+	ld b,008h		;16d8   ; bit 3
+	cp 02bh		;16da   ; 0x2B?
+	jr z,L_16EC		;16dc   ; si
+	ld b,010h		;16de   ; bit 4
+	cp 02ch		;16e0   ; 0x2C?
+	jr z,L_16EC		;16e2   ; si
+	ld b,020h		;16e4   ; bit 5
 	cp 02dh		;16e6
 	jr z,L_16EC		;16e8
 	ld b,03fh		;16ea
 L_16EC:
-	ld a,(0c01bh)		;16ec
-	and b			;16ef
-	jr z,L_16A8		;16f0
-	call L_1702		;16f2
-	call L_170E		;16f5
-	pop de			;16f8
-	pop de			;16f9
-	ld (L_16EC+1),de		;16fa
-	ret			;16fe
+	ld a,(0c01bh)		;16ec   ; lo pulsado
+	and b			;16ef   ; con el bit
+	jr z,L_16A8		;16f0   ; no
+	call L_1702		;16f2   ; 0x1702
+	call salta_hasta_2		;16f5   ; 0x170E
+	pop de			;16f8   ; se quitan...
+	pop de			;16f9   ; ...dos
+	ld (L_16EC+1),de		;16fa   ; en el ld
+	ret			;16fe   ; vuelve
 L_16FF:
 	call orden_guion		;16ff
 L_1702:
-	call fin_lista		;1702
-	cp 002h		;1705
-	ret z			;1707
-	call L_1725		;1708
-	ret c			;170b
-	jr L_16FF		;170c
-L_170E:
-	call lista_final		;170e
-	inc hl			;1711
+	call fin_lista		;1702   ; el final?
+	cp 002h		;1705   ; 2?
+	ret z			;1707   ; si: vuelve
+	call L_1725		;1708   ; 0x1725
+	ret c			;170b   ; acarreo: vuelve
+	jr L_16FF		;170c   ; otra
+salta_hasta_2:		; Salta entradas hasta la 2 (con 0x171E, otra mas)
+	call lista_final		;170e   ; el final de la entrada
+	inc hl			;1711   ; +2
 	inc hl			;1712
-	cp 002h		;1713
-	ret z			;1715
-	call L_171E		;1716
-	call c,L_170E		;1719
-	jr L_170E		;171c
+	cp 002h		;1713   ; 2?
+	ret z			;1715   ; si: vuelve
+	call L_171E		;1716   ; 0x171E
+	call c,salta_hasta_2		;1719   ; acarreo: otra
+	jr salta_hasta_2		;171c   ; sigue
 L_171E:
 	cp 03ch		;171e
 	ccf			;1720
@@ -3418,100 +3420,100 @@ L_1725:
 	ret nc			;1728
 	cp 02fh		;1729
 	ret			;172b
-L_172C:
-	push hl			;172c
-	exx			;172d
-	push de			;172e
-	exx			;172f
-	call lee_mandos_m		;1730
-	pop de			;1733
-	exx			;1734
-	pop hl			;1735
-	ret			;1736
-L_1737:
-	ld a,(0c1a1h)		;1737
-	or a			;173a
-	ret nz			;173b
-	call L_172C		;173c
-	ld a,(0c01bh)		;173f
-	and 03fh		;1742
-	jr z,L_1737		;1744
-	ret			;1746
-L_1747:
-	call lee_palabra		;1747
-	call clase_variable		;174a
-	push de			;174d
-	call lee_palabra		;174e
-	ld (01760h),de		;1751
-	call lee_variable		;1755
-	pop de			;1758
-	jr c,L_176C		;1759
-	call pon_variable		;175b
-	push de			;175e
-	ld de,00000h		;175f
-	inc de			;1762
-	call lee_variable		;1763
-	pop de			;1766
-	inc de			;1767
-	call pon_variable		;1768
+mandos_g:		; Los mandos (0x0B81) guardando HL y DE'
+	push hl			;172c   ; se guarda
+	exx			;172d   ; los alternos
+	push de			;172e   ; se guarda
+	exx			;172f   ; los normales
+	call lee_mandos_m		;1730   ; los mandos
+	pop de			;1733   ; se recupera
+	exx			;1734   ; los alternos
+	pop hl			;1735   ; HL
+	ret			;1736   ; vuelve
+orden_espera_tecla:		; Sin pausa: espera a que se pulse algo (bits 0-5)
+	ld a,(0c1a1h)		;1737   ; la pausa
+	or a			;173a   ; 0?
+	ret nz			;173b   ; no: vuelve
+	call mandos_g		;173c   ; los mandos
+	ld a,(0c01bh)		;173f   ; lo pulsado
+	and 03fh		;1742   ; bits 0-5
+	jr z,orden_espera_tecla		;1744   ; nada: espera
+	ret			;1746   ; vuelve
+orden_copia16:		; Variable de 16 bits = variable de 16 bits (la palabra se escribe en 0x1760); con acarreo, 0x176C
+	call lee_palabra		;1747   ; el destino
+	call clase_variable		;174a   ; su clase
+	push de			;174d   ; se guarda
+	call lee_palabra		;174e   ; el origen
+	ld (01760h),de		;1751   ; en el ld de,nn de 0x175F
+	call lee_variable		;1755   ; su valor
+	pop de			;1758   ; DE
+	jr c,copia16_resto		;1759   ; acarreo
+	call pon_variable		;175b   ; el bajo
+	push de			;175e   ; se guarda
+	ld de,00000h		;175f   ; el origen (escrito)
+	inc de			;1762   ; + 1
+	call lee_variable		;1763   ; el alto
+	pop de			;1766   ; DE
+	inc de			;1767   ; + 1
+	call pon_variable		;1768   ; el alto
 	ret			;176b
-L_176C:
-	call pon_variable		;176c
-	push de			;176f
-	call lee_palabra		;1770
-	call lee_variable		;1773
-	pop de			;1776
-	inc de			;1777
-	call pon_variable		;1778
-	ret			;177b
-L_177C:
-	call lee_palabra		;177c
-	xor a			;177f
-	call pon_variable		;1780
-	inc de			;1783
-	xor a			;1784
-	call pon_variable		;1785
-	call fin_lista		;1788
-	jr c,L_177C		;178b
-	ret			;178d
+copia16_resto:		; El bajo y el alto de la variable siguiente
+	call pon_variable		;176c   ; el bajo
+	push de			;176f   ; se guarda
+	call lee_palabra		;1770   ; la variable
+	call lee_variable		;1773   ; su valor
+	pop de			;1776   ; DE
+	inc de			;1777   ; + 1
+	call pon_variable		;1778   ; el alto
+	ret			;177b   ; vuelve
+orden_cero16:		; Las variables de 16 bits de la lista a 0
+	call lee_palabra		;177c   ; la variable
+	xor a			;177f   ; 0
+	call pon_variable		;1780   ; el bajo
+	inc de			;1783   ; + 1
+	xor a			;1784   ; 0
+	call pon_variable		;1785   ; el alto
+	call fin_lista		;1788   ; el final?
+	jr c,orden_cero16		;178b   ; no: otra
+	ret			;178d   ; vuelve
 L_178E:
 	ld a,027h		;178e
-	jr L_1793		;1790
+	jr orden_suma16		;1790
 L_1792:
 	xor a			;1792
-L_1793:
-	ld (l17b6h),a		;1793
-	ld (l17ceh),a		;1796
-	ld (l17d4h),a		;1799
-	ld (l17ebh),a		;179c
-	call lee_palabra		;179f
-	call lee_variable		;17a2
-	push de			;17a5
+orden_suma16:		; Variable de 16 bits + otra (los adc se escriben en 0x17B6, 0x17CE, 0x17D4, 0x17EB)
+	ld (l17b6h),a		;1793   ; la operacion...
+	ld (l17ceh),a		;1796   ; ...escrita...
+	ld (l17d4h),a		;1799   ; ...en sus...
+	ld (l17ebh),a		;179c   ; ...sitios
+	call lee_palabra		;179f   ; el destino
+	call lee_variable		;17a2   ; su valor
+	push de			;17a5   ; se guardan
 	push af			;17a6
-	call lee_palabra		;17a7
-	ld (017c2h),de		;17aa
-	call lee_variable		;17ae
-	pop bc			;17b1
-	pop de			;17b2
-	jr c,L_17D3		;17b3
-	add a,b			;17b5
+	call lee_palabra		;17a7   ; el otro
+	ld (017c2h),de		;17aa   ; en 0x17C2
+	call lee_variable		;17ae   ; su valor
+	pop bc			;17b1   ; BC
+	pop de			;17b2   ; DE
+	jr c,L_17D3		;17b3   ; acarreo
+	add a,b			;17b5   ; + B
 L_17B6:
-	nop			;17b6
-	push af			;17b7
-	call pon_variable		;17b8
-	inc de			;17bb
-	call lee_variable		;17bc
-	push de			;17bf
+	nop			;17b6   ; la operacion (escrita)
+	push af			;17b7   ; se guarda
+	call pon_variable		;17b8   ; el bajo
+	inc de			;17bb   ; + 1
+	call lee_variable		;17bc   ; el alto
+	push de			;17bf   ; se guardan
 	push af			;17c0
-	ld de,00000h		;17c1
-	inc de			;17c4
-	call lee_variable		;17c5
-	pop bc			;17c8
-	pop de			;17c9
-	ld c,a			;17ca
-	pop af			;17cb
-	ld a,c			;17cc
-	adc a,b			;17cd
+	ld de,00000h		;17c1   ; el otro (escrito)
+	inc de			;17c4   ; + 1
+	call lee_variable		;17c5   ; su alto
+	pop bc			;17c8   ; BC
+	pop de			;17c9   ; DE
+	ld c,a			;17ca   ; C
+	pop af			;17cb   ; A
+	ld a,c			;17cc   ; C
+	adc a,b			;17cd   ; con el acarreo
 L_17CE:
 	nop			;17ce
 	call pon_variable		;17cf
@@ -3519,65 +3521,65 @@ L_17CE:
 L_17D3:
 	add a,b			;17d3
 L_17D4:
-	nop			;17d4
-	push af			;17d5
-	call pon_variable		;17d6
-	inc de			;17d9
-	call lee_variable		;17da
-	push de			;17dd
+	nop			;17d4   ; la operacion (escrita)
+	push af			;17d5   ; se guarda
+	call pon_variable		;17d6   ; el bajo
+	inc de			;17d9   ; + 1
+	call lee_variable		;17da   ; el alto
+	push de			;17dd   ; se guardan
 	push af			;17de
-	call lee_palabra		;17df
-	call lee_variable		;17e2
-	pop bc			;17e5
-	pop de			;17e6
-	ld c,a			;17e7
-	pop af			;17e8
-	ld a,c			;17e9
-	adc a,b			;17ea
+	call lee_palabra		;17df   ; el otro
+	call lee_variable		;17e2   ; su valor
+	pop bc			;17e5   ; BC
+	pop de			;17e6   ; DE
+	ld c,a			;17e7   ; C
+	pop af			;17e8   ; A
+	ld a,c			;17e9   ; C
+	adc a,b			;17ea   ; con el acarreo
 L_17EB:
 	nop			;17eb
 	call pon_variable		;17ec
 	ret			;17ef
 L_17F0:
 	ld a,027h		;17f0
-	jr L_17F5		;17f2
+	jr orden_resta16		;17f2
 L_17F4:
 	xor a			;17f4
-L_17F5:
-	ld (l181ah),a		;17f5
-	ld (l1832h),a		;17f8
-	ld (l183ah),a		;17fb
-	ld (l1851h),a		;17fe
-	call lee_palabra		;1801
-	call lee_variable		;1804
-	push de			;1807
+orden_resta16:		; Variable de 16 bits - otra (los sbc se escriben en 0x181A, 0x1832, 0x183A, 0x1851)
+	ld (l181ah),a		;17f5   ; la operacion...
+	ld (l1832h),a		;17f8   ; ...escrita...
+	ld (l183ah),a		;17fb   ; ...en sus...
+	ld (l1851h),a		;17fe   ; ...sitios
+	call lee_palabra		;1801   ; el destino
+	call lee_variable		;1804   ; su valor
+	push de			;1807   ; se guardan
 	push af			;1808
-	call lee_palabra		;1809
-	ld (01826h),de		;180c
-	call lee_variable		;1810
-	pop bc			;1813
-	pop de			;1814
-	jr c,L_1837		;1815
-	ld c,a			;1817
-	ld a,b			;1818
-	sub c			;1819
+	call lee_palabra		;1809   ; el otro
+	ld (01826h),de		;180c   ; en 0x1826
+	call lee_variable		;1810   ; su valor
+	pop bc			;1813   ; BC
+	pop de			;1814   ; DE
+	jr c,L_1837		;1815   ; acarreo
+	ld c,a			;1817   ; C
+	ld a,b			;1818   ; B
+	sub c			;1819   ; - C
 L_181A:
-	nop			;181a
-	push af			;181b
-	call pon_variable		;181c
-	inc de			;181f
-	call lee_variable		;1820
-	push de			;1823
+	nop			;181a   ; la operacion (escrita)
+	push af			;181b   ; se guarda
+	call pon_variable		;181c   ; el bajo
+	inc de			;181f   ; + 1
+	call lee_variable		;1820   ; el alto
+	push de			;1823   ; se guardan
 	push af			;1824
-	ld de,00000h		;1825
-	inc de			;1828
-	call lee_variable		;1829
-	pop bc			;182c
-	pop de			;182d
-	ld c,a			;182e
-	pop af			;182f
-	ld a,b			;1830
-	sbc a,c			;1831
+	ld de,00000h		;1825   ; el otro (escrito)
+	inc de			;1828   ; + 1
+	call lee_variable		;1829   ; su alto
+	pop bc			;182c   ; BC
+	pop de			;182d   ; DE
+	ld c,a			;182e   ; C
+	pop af			;182f   ; A
+	ld a,b			;1830   ; B
+	sbc a,c			;1831   ; con el acarreo
 L_1832:
 	nop			;1832
 	call pon_variable		;1833
@@ -3587,67 +3589,67 @@ L_1837:
 	ld a,b			;1838
 	sub c			;1839
 L_183A:
-	nop			;183a
-	push af			;183b
-	call pon_variable		;183c
-	inc de			;183f
-	call lee_variable		;1840
-	push de			;1843
+	nop			;183a   ; la operacion (escrita)
+	push af			;183b   ; se guarda
+	call pon_variable		;183c   ; el bajo
+	inc de			;183f   ; + 1
+	call lee_variable		;1840   ; el alto
+	push de			;1843   ; se guardan
 	push af			;1844
-	call lee_palabra		;1845
-	call lee_variable		;1848
-	pop bc			;184b
-	pop de			;184c
-	ld c,a			;184d
-	pop af			;184e
-	ld a,b			;184f
-	sbc a,c			;1850
+	call lee_palabra		;1845   ; el otro
+	call lee_variable		;1848   ; su valor
+	pop bc			;184b   ; BC
+	pop de			;184c   ; DE
+	ld c,a			;184d   ; C
+	pop af			;184e   ; A
+	ld a,b			;184f   ; B
+	sbc a,c			;1850   ; con el acarreo
 L_1851:
 	nop			;1851
 	call pon_variable		;1852
 	ret			;1855
 L_1856:
-	call L_1889		;1856
+	call compara16		;1856
 	jp z,L_136A		;1859
 	jp L_136D		;185c
 L_185F:
-	call L_1889		;185f
+	call compara16		;185f
 	jp c,L_136D		;1862
 	jp z,L_136D		;1865
 	jp L_136A		;1868
 L_186B:
-	call L_1889		;186b
+	call compara16		;186b
 	jp c,L_136A		;186e
 	jp L_136D		;1871
 L_1874:
-	call L_1889		;1874
+	call compara16		;1874
 	jp nc,L_136A		;1877
 	jp L_136D		;187a
 L_187D:
-	call L_1889		;187d
+	call compara16		;187d
 	jp c,L_136A		;1880
 	jp z,L_136A		;1883
 	jp L_136D		;1886
-L_1889:
-	call L_1898		;1889
-	push bc			;188c
-	call L_1898		;188d
-	pop de			;1890
-	push hl			;1891
-	ex de,hl			;1892
-	or a			;1893
-	sbc hl,bc		;1894
-	pop hl			;1896
-	ret			;1897
-L_1898:
-	call lee_palabra		;1898
-	call lee_variable		;189b
-	ld c,a			;189e
-	jr c,L_18A7		;189f
-	inc de			;18a1
-	call lee_variable		;18a2
-	ld b,a			;18a5
-	ret			;18a6
+compara16:		; Compara las dos variables de 16 bits siguientes (0x1898)
+	call lee16		;1889   ; la primera
+	push bc			;188c   ; se guarda
+	call lee16		;188d   ; la segunda
+	pop de			;1890   ; DE = la primera
+	push hl			;1891   ; se guarda
+	ex de,hl			;1892   ; HL = la primera
+	or a			;1893   ; sin acarreo
+	sbc hl,bc		;1894   ; menos la segunda
+	pop hl			;1896   ; HL
+	ret			;1897   ; vuelve
+lee16:		; BC = la variable de 16 bits siguiente (C el bajo, B el alto)
+	call lee_palabra		;1898   ; la variable
+	call lee_variable		;189b   ; su valor
+	ld c,a			;189e   ; C
+	jr c,L_18A7		;189f   ; acarreo
+	inc de			;18a1   ; + 1
+	call lee_variable		;18a2   ; el alto
+	ld b,a			;18a5   ; B
+	ret			;18a6   ; vuelve
 L_18A7:
 	call lee_palabra		;18a7
 	call lee_variable		;18aa

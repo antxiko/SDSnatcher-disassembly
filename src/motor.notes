@@ -3001,6 +3001,396 @@ C 0x3ACE 0?
 C 0x3ACF si: vuelve
 C 0x3AD0 B
 C 0x3AD1 0xFF
+D 0x12A7 0x133D ordenes_guion  Las 75 ordenes del interprete de guiones (palabras; las que no hacen nada van a 0x1538)
+F 0x12A7 w8
+L 0x16C1 orden_tecla  Las ordenes 0x28-0x2D: B = el bit de lo pulsado (0xC01B) que piden: arriba, abajo, izquierda, derecha, disparo, GRAPH
+C 0x16C1 la orden
+C 0x16C4 no
+C 0x16C6 bit 0
+C 0x16C8 0x28?
+C 0x16CA si
+C 0x16CC bit 1
+C 0x16CE 0x29?
+C 0x16D0 si
+C 0x16D2 bit 2
+C 0x16D4 0x2A?
+C 0x16D6 si
+C 0x16D8 bit 3
+C 0x16DA 0x2B?
+C 0x16DC si
+C 0x16DE bit 4
+C 0x16E0 0x2C?
+C 0x16E2 si
+C 0x16E4 bit 5
+L 0x1747 orden_copia16  Variable de 16 bits = variable de 16 bits (la palabra se escribe en 0x1760); con acarreo, 0x176C
+C 0x1747 el destino
+C 0x174A su clase
+C 0x174D se guarda
+C 0x174E el origen
+C 0x1751 en el ld de,nn de 0x175F
+C 0x1755 su valor
+C 0x1758 DE
+C 0x1759 acarreo
+C 0x175B el bajo
+C 0x175E se guarda
+C 0x175F el origen (escrito)
+C 0x1762 + 1
+C 0x1763 el alto
+C 0x1766 DE
+C 0x1767 + 1
+C 0x1768 el alto
+L 0x17F5 orden_resta16  Variable de 16 bits - otra (los sbc se escriben en 0x181A, 0x1832, 0x183A, 0x1851)
+C 0x17F5 la operacion...
+C 0x17F8 ...escrita...
+C 0x17FB ...en sus...
+C 0x17FE ...sitios
+C 0x1801 el destino
+C 0x1804 su valor
+C 0x1807 se guardan
+C 0x1809 el otro
+C 0x180C en 0x1826
+C 0x1810 su valor
+C 0x1813 BC
+C 0x1814 DE
+C 0x1815 acarreo
+C 0x1817 C
+C 0x1818 B
+C 0x1819 - C
+C 0x17B6 la operacion (escrita)
+C 0x17B7 se guarda
+C 0x17B8 el bajo
+C 0x17BB + 1
+C 0x17BC el alto
+C 0x17BF se guardan
+C 0x17C1 el otro (escrito)
+C 0x17C4 + 1
+C 0x17C5 su alto
+C 0x17C8 BC
+C 0x17C9 DE
+C 0x17CA C
+C 0x17CB A
+C 0x17CC C
+C 0x17CD con el acarreo
+C 0x181A la operacion (escrita)
+C 0x181B se guarda
+C 0x181C el bajo
+C 0x181F + 1
+C 0x1820 el alto
+C 0x1823 se guardan
+C 0x1825 el otro (escrito)
+C 0x1828 + 1
+C 0x1829 su alto
+C 0x182C BC
+C 0x182D DE
+C 0x182E C
+C 0x182F A
+C 0x1830 B
+C 0x1831 con el acarreo
+L 0x1793 orden_suma16  Variable de 16 bits + otra (los adc se escriben en 0x17B6, 0x17CE, 0x17D4, 0x17EB)
+C 0x1793 la operacion...
+C 0x1796 ...escrita...
+C 0x1799 ...en sus...
+C 0x179C ...sitios
+C 0x179F el destino
+C 0x17A2 su valor
+C 0x17A5 se guardan
+C 0x17A7 el otro
+C 0x17AA en 0x17C2
+C 0x17AE su valor
+C 0x17B1 BC
+C 0x17B2 DE
+C 0x17B3 acarreo
+C 0x17B5 + B
+C 0x17D4 la operacion (escrita)
+C 0x17D5 se guarda
+C 0x17D6 el bajo
+C 0x17D9 + 1
+C 0x17DA el alto
+C 0x17DD se guardan
+C 0x17DF el otro
+C 0x17E2 su valor
+C 0x17E5 BC
+C 0x17E6 DE
+C 0x17E7 C
+C 0x17E8 A
+C 0x17E9 C
+C 0x17EA con el acarreo
+C 0x183A la operacion (escrita)
+C 0x183B se guarda
+C 0x183C el bajo
+C 0x183F + 1
+C 0x1840 el alto
+C 0x1843 se guardan
+C 0x1845 el otro
+C 0x1848 su valor
+C 0x184B BC
+C 0x184C DE
+C 0x184D C
+C 0x184E A
+C 0x184F B
+C 0x1850 con el acarreo
+L 0x13CC orden_no  Condicion NO: la orden siguiente y D' = su resultado al reves, con OR
+C 0x13CC los alternos
+C 0x13CD se guarda
+C 0x13CE D' = 0
+C 0x13D0 los normales
+C 0x13D1 la orden
+C 0x13D4 los alternos
+C 0x13D5 el resultado
+C 0x13D6 al reves
+C 0x13D8 el de antes
+C 0x13D9 con OR
+C 0x13DA D'
+C 0x13DB los normales
+C 0x13DC vuelve
+L 0x13AE orden_y  Condicion Y: la orden siguiente con AND en D'
+C 0x13AE los alternos
+C 0x13AF se guarda
+C 0x13B0 D' = 0
+C 0x13B2 los normales
+C 0x13B3 la orden
+C 0x13B6 los alternos
+C 0x13B7 el resultado
+C 0x13B8 el de antes
+C 0x13B9 con AND
+C 0x13BA D'
+C 0x13BB los normales
+C 0x13BC vuelve
+L 0x13BD orden_o  Condicion O: la orden siguiente con OR en D'
+C 0x13BD los alternos
+C 0x13BE se guarda
+C 0x13BF D' = 0
+C 0x13C1 los normales
+C 0x13C2 la orden
+C 0x13C5 los alternos
+C 0x13C6 el resultado
+C 0x13C7 el de antes
+C 0x13C8 con OR
+C 0x13C9 D'
+C 0x13CA los normales
+C 0x13CB vuelve
+L 0x144A orden_resta  Variable = variable - variable (la operacion escrita en 0x1460)
+C 0x144A la operacion
+C 0x144D el destino
+C 0x1450 su valor
+C 0x1453 se guardan
+C 0x1455 el otro
+C 0x1458 su valor
+C 0x145B BC
+C 0x145C DE
+C 0x145D C
+C 0x145E B
+C 0x145F - C
+L 0x148C orden_texto  El texto de la palabra (escrita en 0x1498) por 0x1AB4
+C 0x148C la palabra
+C 0x148F en el ld de,nn
+C 0x1493 se guarda
+C 0x1494 los alternos
+C 0x1495 se guarda
+C 0x1496 los normales
+C 0x1497 el texto (escrito)
+C 0x149A se escribe
+C 0x149D se recupera
+C 0x149E los alternos
+C 0x149F HL
+C 0x14A0 vuelve
+L 0x133D orden_bloque  Un bloque de ordenes (0x134F) con su resultado en D' (OR)
+C 0x133D los alternos
+C 0x133E se guarda
+C 0x133F D' = 0
+C 0x1341 los normales
+C 0x1342 el bloque
+C 0x1345 los alternos
+C 0x1346 el resultado
+C 0x1347 el de antes
+C 0x1348 con OR
+C 0x1349 D'
+C 0x134A los normales
+L 0x142A orden_suma  Variable = variable + variable (la operacion escrita en 0x1440)
+C 0x142A la operacion
+C 0x142D el destino
+C 0x1430 su valor
+C 0x1433 se guardan
+C 0x1435 el otro
+C 0x1438 su valor
+C 0x143B BC
+C 0x143C DE
+C 0x143D acarreo
+L 0x1889 compara16  Compara las dos variables de 16 bits siguientes (0x1898)
+C 0x1889 la primera
+C 0x188C se guarda
+C 0x188D la segunda
+C 0x1890 DE = la primera
+C 0x1891 se guarda
+C 0x1892 HL = la primera
+C 0x1893 sin acarreo
+C 0x1894 menos la segunda
+C 0x1896 HL
+C 0x1897 vuelve
+L 0x139D compara_vars  Compara dos variables: A = la primera y cp con la segunda
+C 0x139D la primera
+C 0x13A0 su valor
+C 0x13A3 se guarda
+C 0x13A4 la segunda
+C 0x13A7 su valor
+C 0x13AA B
+C 0x13AB A
+C 0x13AC compara
+C 0x13AD vuelve
+L 0x15F5 orden_cuenta_sube  La variable + 1 (por su sitio, 0x1906) y salta por la lista (0x1654, 0x1625, 0x1681)
+C 0x15F5 la variable
+C 0x15F8 su sitio
+C 0x15FB el valor
+C 0x15FC + 1
+C 0x15FD guardado
+C 0x15FE 0x1654
+C 0x1601 0x1625
+C 0x1604 hasta la 5
+C 0x1607 vuelve
+C 0x16EC lo pulsado
+C 0x16EF con el bit
+C 0x16F0 no
+C 0x16F2 0x1702
+C 0x16F5 0x170E
+C 0x16F8 se quitan...
+C 0x16F9 ...dos
+C 0x16FA en el ld
+C 0x16FE vuelve
+L 0x172C mandos_g  Los mandos (0x0B81) guardando HL y DE'
+C 0x172C se guarda
+C 0x172D los alternos
+C 0x172E se guarda
+C 0x172F los normales
+C 0x1730 los mandos
+C 0x1733 se recupera
+C 0x1734 los alternos
+C 0x1735 HL
+C 0x1736 vuelve
+L 0x177C orden_cero16  Las variables de 16 bits de la lista a 0
+C 0x177C la variable
+C 0x177F 0
+C 0x1780 el bajo
+C 0x1783 + 1
+C 0x1784 0
+C 0x1785 el alto
+C 0x1788 el final?
+C 0x178B no: otra
+C 0x178D vuelve
+L 0x14F1 orden_sonido_espera  El sonido (0x14DD), 0x1482 con 0x78, el sonido 1 y 0x1482 con 1
+C 0x14F1 el sonido
+C 0x14F4 0x78
+C 0x14F6 0x1482
+C 0x14F9 1
+C 0x14FB el sonido
+C 0x14FE 1
+C 0x1500 0x1482
+C 0x1503 vuelve
+L 0x170E salta_hasta_2  Salta entradas hasta la 2 (con 0x171E, otra mas)
+C 0x170E el final de la entrada
+C 0x1711 +2
+C 0x1713 2?
+C 0x1715 si: vuelve
+C 0x1716 0x171E
+C 0x1719 acarreo: otra
+C 0x171C sigue
+L 0x1737 orden_espera_tecla  Sin pausa: espera a que se pulse algo (bits 0-5)
+C 0x1737 la pausa
+C 0x173A 0?
+C 0x173B no: vuelve
+C 0x173C los mandos
+C 0x173F lo pulsado
+C 0x1742 bits 0-5
+C 0x1744 nada: espera
+C 0x1746 vuelve
+L 0x176C copia16_resto  El bajo y el alto de la variable siguiente
+C 0x176C el bajo
+C 0x176F se guarda
+C 0x1770 la variable
+C 0x1773 su valor
+C 0x1776 DE
+C 0x1777 + 1
+C 0x1778 el alto
+C 0x177B vuelve
+L 0x1898 lee16  BC = la variable de 16 bits siguiente (C el bajo, B el alto)
+C 0x1898 la variable
+C 0x189B su valor
+C 0x189E C
+C 0x189F acarreo
+C 0x18A1 + 1
+C 0x18A2 el alto
+C 0x18A5 B
+C 0x18A6 vuelve
+L 0x1405 orden_suma1  Las variables de la lista + 1
+C 0x1405 la variable
+C 0x1408 su valor
+C 0x140B + 1
+C 0x140C se pone
+C 0x140F el final?
+C 0x1412 no: otra
+C 0x1414 vuelve
+L 0x1415 orden_resta1  Las variables de la lista - 1
+C 0x1415 la variable
+C 0x1418 su valor
+C 0x141B - 1
+C 0x141C se pone
+C 0x141F el final?
+C 0x1422 no: otra
+C 0x1424 vuelve
+L 0x1504 orden_sala  Carga la sala del byte (0x197E) conservando 0x125A y sigue (0x1259)
+C 0x1504 la sala
+C 0x1505 0x125A
+C 0x1508 se guarda
+C 0x1509 se carga
+C 0x150C HL
+C 0x150D otra vez
+C 0x1510 sigue
+C 0x15EC + 1
+C 0x15EE B
+C 0x15EF +2
+C 0x15F1 0x1615
+C 0x15F4 vuelve
+C 0x1658 el final de la entrada
+C 0x165B +2
+C 0x165D 0x167A
+C 0x1660 no
+C 0x1662 hasta la 5
+C 0x1665 otra
+C 0x1667 5?
+C 0x1669 si
+C 0x166B 0x12?
+C 0x166D no: otra
+C 0x166F B - 1
+C 0x1670 0: vuelve
+C 0x1671 otra
+C 0x16AB el final de la entrada
+C 0x16AE +2
+C 0x16B0 0x171E
+C 0x16B3 no
+C 0x16B5 hasta la 2
+C 0x16B8 otra
+C 0x134F el final?
+C 0x1352 3?
+C 0x1354 no: otra
+C 0x1356 +2
+C 0x1358 vuelve
+L 0x13F8 orden_cero  Las variables de la lista a 0
+C 0x13F8 la variable
+C 0x13FB 0
+C 0x13FC se pone
+C 0x13FF el final?
+C 0x1402 no: otra
+C 0x1404 vuelve
+C 0x15DA guardado
+C 0x15DB B
+C 0x15DC +2
+C 0x15DE 0x1615
+C 0x15E1 vuelve
+C 0x1702 el final?
+C 0x1705 2?
+C 0x1707 si: vuelve
+C 0x1708 0x1725
+C 0x170B acarreo: vuelve
+C 0x170C otra
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x02BC DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x0305 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -3198,6 +3588,10 @@ C 0x1229 0xDD06 banco_8000 = A (el banco del cartucho en 0x8000)
 C 0x1231 0xDD05 banco_6000 = A (el banco del cartucho en 0x6000)
 C 0x1238 0xDD04 banco_4000 = A (el banco del cartucho en 0x4000)
 C 0x126C HL = 0xC054 rutina_lejos (la rutina que se llama con llama_lejos)
+C 0x1482 0xC053 cuenta_c053 = A (cuenta de cuadros que baja)
+C 0x1485 A = 0xC053 cuenta_c053 (cuenta de cuadros que baja)
+C 0x1696 DE apunta a 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
+C 0x16A0 DE apunta a 0xC01B pulsado_m (lo pulsado en este cuadro)
 C 0x198C DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
 C 0x199D DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
 C 0x19C1 0xC111 lectura+1 = HL (la lectura en marcha)
