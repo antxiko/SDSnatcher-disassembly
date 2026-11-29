@@ -318,8 +318,10 @@ interrupcion_m:		; La interrupcion del motor: guarda todo, 0x0403, recupera, lee
 	ret			;03e7
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x03e8..0x03eb  (3 bytes)
-DATA_03E8:
+; DATOS sin_trazar_03E8: 3 bytes de codigo que el trazado no alcanza: call
+;   00000h
+;   0x03e8..0x03eb  (3 bytes)
+DATA_sin_trazar_03E8:
 	defb 0cdh,000h,000h	; 03e8
 
 ; ======================================================================
@@ -616,8 +618,10 @@ L_05A9:
 	ret			;05b0
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x05b1..0x05bd  (12 bytes)
-DATA_05B1:
+; DATOS sin_trazar_05B1: 12 bytes de codigo que el trazado no alcanza: ld
+;   (0c016h),hl; ei; ld hl,(0c016h); ld a,h; or l; jr nz,$-6
+;   0x05b1..0x05bd  (12 bytes)
+DATA_sin_trazar_05B1:
 	defb 022h,016h,0c0h,0fbh,02ah,016h,0c0h,07ch,0b5h,020h,0f8h,0c9h	; 05b1  "...*..|. ..
 
 ; ======================================================================
@@ -963,8 +967,10 @@ carga_modo_2:		; 0xC0CC = 2
 	jr carga_modo		;0815
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0817..0x081b  (4 bytes)
-DATA_0817:
+; DATOS sin_trazar_0817: 4 bytes de codigo que el trazado no alcanza: ld
+;   a,001h; jr $-10
+;   0x0817..0x081b  (4 bytes)
+DATA_sin_trazar_0817:
 	defb 03eh,001h,018h,0f4h	; 0817
 
 ; ======================================================================
@@ -1100,8 +1106,10 @@ cartucho_12_15_nucleo:		; El cartucho en las paginas 1 y 2 con los bancos 12-15.
 	jp bancos_8_11_nucleo		;08fc   ; bancos 12-15
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x08ff..0x0906  (7 bytes)
-DATA_08FF:
+; DATOS sin_trazar_08FF: 7 bytes de codigo que el trazado no alcanza: di; call
+;   00923h; jp 0094fh
+;   0x08ff..0x0906  (7 bytes)
+DATA_sin_trazar_08FF:
 	defb 0f3h,0cdh,023h,009h,0c3h,04fh,009h	; 08ff
 
 ; ======================================================================
@@ -1248,8 +1256,10 @@ L_09E6:
 	ret			;09ec
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x09ed..0x09f5  (8 bytes)
-DATA_09ED:
+; DATOS sin_trazar_09ED: 8 bytes de codigo que el trazado no alcanza: ld a,l;
+;   cpl; ld l,a; ld a,h; cpl; ld h,a
+;   0x09ed..0x09f5  (8 bytes)
+DATA_sin_trazar_09ED:
 	defb 07dh,02fh,06fh,07ch,02fh,067h,023h,0c9h	; 09ed  }/o|/g#.
 
 ; ======================================================================
@@ -1408,8 +1418,10 @@ multiplica_32:		; DE:HL = HL x DE (16 x 16 bits a 32) con las multiplicaciones d
 	ret			;0a8f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0a90..0x0ab2  (34 bytes)
-DATA_0A90:
+; DATOS sin_trazar_0A90: 34 bytes de codigo que el trazado no alcanza: ld a,l;
+;   or a; ret z; ld a,h; or a; jr z,$+24
+;   0x0a90..0x0ab2  (34 bytes)
+DATA_sin_trazar_0A90:
 	defb 07dh,0b7h,0c8h,07ch,0b7h,028h,016h,0afh,04fh,006h,008h,0cbh,014h,017h,095h,030h	; 0a90  }..|.(..O......0
 	defb 001h,085h,03fh,0cbh,011h,010h,0f4h,06fh,061h,03eh,001h,0b7h,0c9h,06ch,026h,000h	; 0aa0  ..?....oa>...l&.
 	defb 018h,0f7h	; 0ab0
@@ -1674,8 +1686,10 @@ L_0C24:
 	ret			;0c29
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0c2a..0x0c38  (14 bytes)
-DATA_0C2A:
+; DATOS sin_trazar_0C2A: 14 bytes de codigo que el trazado no alcanza: push
+;   bc; push af; call 00c38h; ld a,(00007h); ld c,a; pop af
+;   0x0c2a..0x0c38  (14 bytes)
+DATA_sin_trazar_0C2A:
 	defb 0c5h,0f5h,0cdh,038h,00ch,03ah,007h,000h,04fh,0f1h,0edh,079h,0c1h,0c9h	; 0c2a  ...8.:..O..y..
 
 ; ======================================================================
@@ -1783,8 +1797,10 @@ limpia_pagina0_m:		; La pagina 0 a cero (256 x 212)
 	jp rellena		;0cc3
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0cc6..0x0ccc  (6 bytes)
-DATA_0CC6:
+; DATOS sin_trazar_0CC6: 6 bytes de codigo que el trazado no alcanza: ld
+;   bc,00017h; jp 00c93h
+;   0x0cc6..0x0ccc  (6 bytes)
+DATA_sin_trazar_0CC6:
 	defb 001h,017h,000h,0c3h,093h,00ch	; 0cc6
 
 ; ======================================================================
@@ -1867,8 +1883,10 @@ L_0D33:
 	ret			;0d3f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0d40..0x0d60  (32 bytes)
-DATA_0D40:
+; DATOS paleta_0d40: Una paleta de 16 colores (palabras 0RRR0BBB 00000GGG) que
+;   usa 0x0D2C
+;   0x0d40..0x0d60  (32 bytes)
+DATA_paleta_0d40:
 	defb 000h,000h,077h,007h,004h,000h,007h,006h,070h,000h,070h,007h,033h,003h,074h,005h	; 0d40  ..w.....p.p.3.t.
 	defb 055h,005h,060h,003h,040h,001h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 0d50  U.`.@...........
 
@@ -2066,8 +2084,10 @@ L_0E50:
 	ret			;0e63
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x0e64..0x0e67  (3 bytes)
-DATA_0E64:
+; DATOS sin_trazar_0E64: 3 bytes de codigo que el trazado no alcanza: ld
+;   (0c02bh),a
+;   0x0e64..0x0e67  (3 bytes)
+DATA_sin_trazar_0E64:
 	defb 032h,02bh,0c0h	; 0e64
 
 ; ======================================================================
@@ -3809,8 +3829,10 @@ lee_palabra:		; DE = (HL), HL + 2
 	ret			;1961
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x1962..0x1974  (18 bytes)
-DATA_1962:
+; DATOS sin_trazar_1962: 18 bytes de codigo que el trazado no alcanza: ld
+;   d,001h; push de; ld de,01400h; call 009fah; pop af; call 018e1h
+;   0x1962..0x1974  (18 bytes)
+DATA_sin_trazar_1962:
 	defb 016h,001h,0d5h,011h,000h,014h,0cdh,0fah,009h,0f1h,0cdh,0e1h,018h,0c9h,016h,000h	; 1962  ................
 	defb 018h,0f0h	; 1972
 
@@ -4411,52 +4433,52 @@ L_1DEE:
 	add a,e			;1df4   ; + E
 	ld e,a			;1df5   ; E
 	ret			;1df6   ; vuelve
-L_1DF7:
-	ld a,(hl)			;1df7
-	ld (0c0aah),a		;1df8
-	ld c,a			;1dfb
-	inc hl			;1dfc
-	ld a,(hl)			;1dfd
-	add a,a			;1dfe
+texto_fila:		; Orden del texto: 0xC0AA = la fila (byte) y 0xC0AB = el alto x 8 (byte); el cursor no baja de la fila
+	ld a,(hl)			;1df7   ; la fila
+	ld (0c0aah),a		;1df8   ; 0xC0AA
+	ld c,a			;1dfb   ; C
+	inc hl			;1dfc   ; siguiente
+	ld a,(hl)			;1dfd   ; el alto...
+	add a,a			;1dfe   ; ...x 8
 	add a,a			;1dff
 	add a,a			;1e00
-	ld (0c0abh),a		;1e01
-	ld b,a			;1e04
-	inc hl			;1e05
-	ld a,(0c0a4h)		;1e06
-	cp c			;1e09
-	jr nc,L_1E10		;1e0a
-	ld a,c			;1e0c
-	ld (0c0a4h),a		;1e0d
-L_1E10:
-	ld a,(0c0a7h)		;1e10
-	add a,b			;1e13
-	ld b,a			;1e14
-	ld a,(0c0a5h)		;1e15
-	cp b			;1e18
-	ret nc			;1e19
-	ld a,b			;1e1a
-	ld (0c0a5h),a		;1e1b
-	ret			;1e1e
-L_1E1F:
-	ld a,(hl)			;1e1f
-	ld (0c0ach),a		;1e20
-	ld c,a			;1e23
-	inc hl			;1e24
-	ld a,(hl)			;1e25
-	add a,a			;1e26
+	ld (0c0abh),a		;1e01   ; 0xC0AB
+	ld b,a			;1e04   ; B
+	inc hl			;1e05   ; siguiente
+	ld a,(0c0a4h)		;1e06   ; el cursor x
+	cp c			;1e09   ; contra la fila
+	jr nc,texto_y_ajusta		;1e0a   ; mayor: sigue
+	ld a,c			;1e0c   ; la fila
+	ld (0c0a4h),a		;1e0d   ; al cursor
+texto_y_ajusta:		; El cursor y (0xC0A5) al menos 0xC0A7 + B
+	ld a,(0c0a7h)		;1e10   ; 0xC0A7...
+	add a,b			;1e13   ; ...+ B
+	ld b,a			;1e14   ; B
+	ld a,(0c0a5h)		;1e15   ; el cursor
+	cp b			;1e18   ; menor?
+	ret nc			;1e19   ; no: vuelve
+	ld a,b			;1e1a   ; B
+	ld (0c0a5h),a		;1e1b   ; el cursor
+	ret			;1e1e   ; vuelve
+texto_columna:		; Orden del texto: 0xC0AC = la columna (byte) y 0xC0AD = el ancho x 8 (byte); si el cursor pasa, linea nueva (0x1C7D)
+	ld a,(hl)			;1e1f   ; la columna
+	ld (0c0ach),a		;1e20   ; 0xC0AC
+	ld c,a			;1e23   ; C
+	inc hl			;1e24   ; siguiente
+	ld a,(hl)			;1e25   ; el ancho...
+	add a,a			;1e26   ; ...x 8
 	add a,a			;1e27
 	add a,a			;1e28
-	ld (0c0adh),a		;1e29
-	ld b,a			;1e2c
-	inc hl			;1e2d
-	ld a,(0c0a7h)		;1e2e
-	add a,b			;1e31
-	ld b,a			;1e32
-	ld a,(0c0a5h)		;1e33
-	cp b			;1e36
-	ret c			;1e37
-	jp L_1C7D		;1e38
+	ld (0c0adh),a		;1e29   ; 0xC0AD
+	ld b,a			;1e2c   ; B
+	inc hl			;1e2d   ; siguiente
+	ld a,(0c0a7h)		;1e2e   ; 0xC0A7...
+	add a,b			;1e31   ; ...+ B
+	ld b,a			;1e32   ; B
+	ld a,(0c0a5h)		;1e33   ; el cursor y
+	cp b			;1e36   ; pasa?
+	ret c			;1e37   ; no: vuelve
+	jp L_1C7D		;1e38   ; linea nueva
 L_1E3B:
 	ld de,00000h		;1e3b
 	ld (0c0aah),de		;1e3e
@@ -4476,7 +4498,7 @@ L_1E51:
 L_1E55:
 	xor a			;1e55
 	ld (0c0c1h),a		;1e56
-	ld (0c03fh),a		;1e59
+	ld (0c03fh),a		;1e59   ; 0xC03F cuadro_paso = A (1 en cada interrupcion)
 	ld a,(hl)			;1e5c
 L_1E5D:
 	ld (0c0b4h),a		;1e5d
@@ -4493,45 +4515,45 @@ L_1E73:
 	xor a			;1e73
 	ld (0c0b4h),a		;1e74
 	ret			;1e77
-L_1E78:
-	ld a,(0c1a1h)		;1e78
-	or a			;1e7b
-	ret nz			;1e7c
-	call L_2310		;1e7d
-	xor a			;1e80
-	ld (0c0c1h),a		;1e81
-	ld (0c03fh),a		;1e84
-	ld hl,(0c0a4h)		;1e87
-	push hl			;1e8a
-	ld a,(0c0adh)		;1e8b
-	ld b,a			;1e8e
-	or a			;1e8f
-	ld a,(0c0a9h)		;1e90
-	jr z,L_1E99		;1e93
-	ld a,(0c0a7h)		;1e95
-	add a,b			;1e98
+texto_espera_disparo:		; Orden del texto (sin pausa): la flecha de esperar (0x234B, 0x1EB9) hasta el disparo, con el cursor guardado
+	ld a,(0c1a1h)		;1e78   ; la pausa
+	or a			;1e7b   ; 0?
+	ret nz			;1e7c   ; no: vuelve
+	call cuadro_quita_t		;1e7d   ; 0x2310
+	xor a			;1e80   ; 0
+	ld (0c0c1h),a		;1e81   ; 0xC0C1
+	ld (0c03fh),a		;1e84   ; 0xC03F
+	ld hl,(0c0a4h)		;1e87   ; el cursor
+	push hl			;1e8a   ; se guarda
+	ld a,(0c0adh)		;1e8b   ; 0xC0AD
+	ld b,a			;1e8e   ; B
+	or a			;1e8f   ; 0?
+	ld a,(0c0a9h)		;1e90   ; 0xC0A9
+	jr z,L_1E99		;1e93   ; si
+	ld a,(0c0a7h)		;1e95   ; 0xC0A7...
+	add a,b			;1e98   ; ...+ B
 L_1E99:
 	add a,004h		;1e99
 	ld (0c0a5h),a		;1e9b
 	call L_1EC4		;1e9e
-L_1EA1:
-	call L_234B		;1ea1
-	call L_1EB9		;1ea4
-	call lee_mandos_m		;1ea7
-	ld a,(0c01ah)		;1eaa
-	and 010h		;1ead
-	jr z,L_1EA1		;1eaf
-	call L_1ED4		;1eb1
-	pop hl			;1eb4
-	ld (0c0a4h),hl		;1eb5
-	ret			;1eb8
-L_1EB9:
-	ld a,(0c03ch)		;1eb9
-	ld b,a			;1ebc
-	and 00fh		;1ebd
-	ret nz			;1ebf
-	bit 4,b		;1ec0
-	jr z,L_1ED4		;1ec2
+espera_disparo:		; La flecha (0x234B, 0x1EB9) y los mandos hasta el disparo; 0x1ED4 y el cursor vuelve
+	call L_234B		;1ea1   ; la flecha
+	call flecha_parpadea		;1ea4   ; 0x1EB9
+	call lee_mandos_m		;1ea7   ; los mandos
+	ld a,(0c01ah)		;1eaa   ; lo recien pulsado
+	and 010h		;1ead   ; el disparo?
+	jr z,espera_disparo		;1eaf   ; no: otra
+	call L_1ED4		;1eb1   ; 0x1ED4
+	pop hl			;1eb4   ; el cursor
+	ld (0c0a4h),hl		;1eb5   ; otra vez
+	ret			;1eb8   ; vuelve
+flecha_parpadea:		; Cada 16 cuadros (0xC03C), con el bit 4, 0x1ED4
+	ld a,(0c03ch)		;1eb9   ; la cuenta
+	ld b,a			;1ebc   ; B
+	and 00fh		;1ebd   ; bits 0-3
+	ret nz			;1ebf   ; no 0: vuelve
+	bit 4,b		;1ec0   ; bit 4?
+	jr z,L_1ED4		;1ec2   ; no: 0x1ED4
 L_1EC4:
 	ld a,(0c0c8h)		;1ec4   ; 0xC0C8
 	push af			;1ec7   ; se guarda
@@ -4616,13 +4638,13 @@ texto_seguido_b:		; Igual que texto_seguido_m (otra entrada)
 	call dibuja_letra_nucleo		;1f62   ; la pinta
 	call letra_pon		;1f65
 	jr texto_seguido_b		;1f68
-L_1F6A:
-	push hl			;1f6a
-	ld hl,0dd11h		;1f6b
-	call L_1EDC		;1f6e
-	pop hl			;1f71
-	ld (0c0a2h),hl		;1f72
-	ret			;1f75
+texto_nombre:		; Orden del texto: el nombre del jugador (0xDD11) y sigue
+	push hl			;1f6a   ; se guarda
+	ld hl,0dd11h		;1f6b   ; el nombre
+	call L_1EDC		;1f6e   ; se escribe
+	pop hl			;1f71   ; HL
+	ld (0c0a2h),hl		;1f72   ; el texto
+	ret			;1f75   ; vuelve
 L_1F76:
 	ret			;1f76
 letra_pon:		; La letra del texto (0x1F2D) sin mover el puntero 0xC0A2
@@ -4838,8 +4860,9 @@ L_20DD:
 	jp L_1AB4		;20e0
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x20e3..0x20f1  (14 bytes)
-DATA_20E3:
+; DATOS pares_20e3: 7 parejas (0xFF, valor) que usa 0x20D7
+;   0x20e3..0x20f1  (14 bytes)
+DATA_pares_20e3:
 	defb 0ffh,00dh,0ffh,006h,0ffh,000h,0ffh,009h,0ffh,00fh,0ffh,01dh,0ffh,000h	; 20e3  ..............
 
 ; ======================================================================
@@ -4901,8 +4924,10 @@ L_2159:
 	jp flechas_lista		;215f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2162..0x222f  (205 bytes)
-DATA_2162:
+; DATOS texto_si_no: Los textos del si/no (0x2144) en la letra del juego y
+;   codigo que el trazado no alcanza detras
+;   0x2162..0x222f  (205 bytes)
+DATA_texto_si_no:
 	defb 072h,05eh,06ch,0ffh,067h,068h,0ffh,0cdh,0dch,021h,0afh,018h,012h,0cdh,0dch,021h	; 2162  r^l.gh...!.....!
 	defb 018h,00bh,0cdh,0dch,021h,0afh,0edh,05bh,068h,0c1h,0cdh,0e1h,018h,03eh,001h,032h	; 2172  ....!..[h....>.2
 	defb 0c3h,0c0h,0b7h,0c4h,082h,01ch,0cdh,0ebh,021h,0cdh,081h,00bh,0edh,05bh,068h,0c1h	; 2182  ........!....[h.
@@ -5005,8 +5030,9 @@ L_22AC:
 	jp L_0257		;22b7
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x22ba..0x22c4  (10 bytes)
-DATA_22BA:
+; DATOS letras_22ba: 10 letras del juego (0x2294, 0x22AC)
+;   0x22ba..0x22c4  (10 bytes)
+DATA_letras_22ba:
 	defb 05ah,063h,06dh,06eh,069h,06ah,06bh,06ch,06fh,070h	; 22ba  Zcmnijklop
 
 ; ======================================================================
@@ -5058,8 +5084,9 @@ L_2307:
 	jr $+52		;2307
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2309..0x2310  (7 bytes)
-DATA_2309:
+; DATOS tabla_2309: 7 bytes: 1, 2, 1, 0, 1, 2, 1
+;   0x2309..0x2310  (7 bytes)
+DATA_tabla_2309:
 	defb 001h,002h,001h,000h,001h,002h,001h	; 2309
 
 ; ======================================================================
@@ -5067,18 +5094,18 @@ DATA_2309:
 ; ======================================================================
 
 
-L_2310:
-	ld a,(0c206h)		;2310
-	or a			;2313
-	ret z			;2314
-	ld de,010b4h		;2315
+cuadro_quita_t:		; Con un cuadro de sala (0xC206) y sin la bandera 0x10B4: 0x233B con 5 y con 0
+	ld a,(0c206h)		;2310   ; 0xC206
+	or a			;2313   ; 0?
+	ret z			;2314   ; si: vuelve
+	ld de,010b4h		;2315   ; la bandera 0x10B4
 	call lee_variable		;2318
-	or a			;231b
-	ret nz			;231c
-	ld a,005h		;231d
-	call L_233B		;231f
-	xor a			;2322
-	jr L_233B		;2323
+	or a			;231b   ; puesta?
+	ret nz			;231c   ; si: vuelve
+	ld a,005h		;231d   ; 5
+	call L_233B		;231f   ; 0x233B
+	xor a			;2322   ; 0
+	jr L_233B		;2323   ; 0x233B
 boca_m:		; El cuadro de la boca: 5 fuera de las letras; si no, 5 o 3 una letra si y otra no
 	ld a,(0c0aeh)		;2325   ; la letra
 	cp 0e2h		;2328   ; no es letra
@@ -5110,75 +5137,77 @@ L_234B:
 	ret			;2353
 L_2354:
 	push hl			;2354
-	call L_235D		;2355
+	call objeto_ficha		;2355
 	pop hl			;2358
 	ld (0c0a2h),hl		;2359
 	ret			;235c
-L_235D:
-	call L_1C7D		;235d
-	ld a,(0c0c9h)		;2360
-	call entrada_c3a0		;2363
-	push hl			;2366
-	pop ix		;2367
-	ld a,(0c0c9h)		;2369
-	cp 00ch		;236c
-	jr c,L_2379		;236e
-	cp 016h		;2370
-	jr c,L_23CF		;2372
-	cp 019h		;2374
-	jr c,L_23CF		;2376
-	ret			;2378
-L_2379:
-	call L_2412		;2379
-	ld hl,0242bh		;237c
-	call L_1EDC		;237f
-	call L_23A6		;2382
-	call L_23C0		;2385
-	call hl_a_bcd		;2388
-	call L_255C		;238b
-	call L_1074		;238e
-	ld hl,02431h		;2391
-	call L_1EDC		;2394
-	call L_23B7		;2397
-	call a_bcd		;239a
-	call L_255C		;239d
-	ld hl,0243eh		;23a0
-	jp L_1EDC		;23a3
-L_23A6:
-	ld e,(ix+001h)		;23a6
-	ld d,(ix+002h)		;23a9
-	ld hl,003e7h		;23ac
-	or a			;23af
-	sbc hl,de		;23b0
-	ret nc			;23b2
-	ld de,003e7h		;23b3
-	ret			;23b6
+objeto_ficha:		; Orden del texto: linea nueva y la ficha del objeto 0xC0C9 (0xC3A0 + 8 x objeto en IX): armas (0x2379), lo demas hasta 0x18 (0x23CF)
+	call L_1C7D		;235d   ; linea nueva
+	ld a,(0c0c9h)		;2360   ; el objeto
+	call entrada_c3a0		;2363   ; su entrada
+	push hl			;2366   ; la entrada...
+	pop ix		;2367   ; ...a IX
+	ld a,(0c0c9h)		;2369   ; el objeto
+	cp 00ch		;236c   ; un arma?
+	jr c,objeto_ficha_arma		;236e   ; si
+	cp 016h		;2370   ; 0x16?
+	jr c,objeto_ficha_cuenta		;2372   ; menos
+	cp 019h		;2374   ; 0x19?
+	jr c,objeto_ficha_cuenta		;2376   ; menos
+	ret			;2378   ; vuelve
+objeto_ficha_arma:		; La ficha de un arma (texto 0x242B...): el nombre (0x2412), las balas (hasta 999, 0x23A6) y lo de 0x23C0, el uso y los textos 0x2431 y 0x243E
+	call objeto_ficha_nombre		;2379   ; el nombre
+	ld hl,0242bh		;237c   ; 0x242B
+	call L_1EDC		;237f   ; se escribe
+	call balas_999		;2382   ; las balas
+	call balas_cifras		;2385   ; 0x23C0
+	call hl_a_bcd		;2388   ; en decimal
+	call L_255C		;238b   ; escritas
+	call L_1074		;238e   ; 0x1074
+	ld hl,02431h		;2391   ; 0x2431
+	call L_1EDC		;2394   ; se escribe
+	call L_23B7		;2397   ; 0x23B7
+	call a_bcd		;239a   ; en decimal
+	call L_255C		;239d   ; escritas
+	ld hl,0243eh		;23a0   ; 0x243E
+	jp L_1EDC		;23a3   ; se escribe
+balas_999:		; DE = las balas del arma (IX +1/+2), 999 como mucho
+	ld e,(ix+001h)		;23a6   ; bajo
+	ld d,(ix+002h)		;23a9   ; alto
+	ld hl,003e7h		;23ac   ; 999
+	or a			;23af   ; sin acarreo
+	sbc hl,de		;23b0   ; comparadas
+	ret nc			;23b2   ; menos: vuelve
+	ld de,003e7h		;23b3   ; 999
+	ret			;23b6   ; vuelve
 L_23B7:
 	ld a,(ix+005h)		;23b7
 	cp 064h		;23ba
 	ret c			;23bc
 	ld a,064h		;23bd
 	ret			;23bf
-L_23C0:
-	ld a,e			;23c0
-	or d			;23c1
-	jp z,L_106C		;23c2
-	ld hl,00063h		;23c5
-	or a			;23c8
-	sbc hl,de		;23c9
-	ret c			;23cb
-	jp L_1070		;23cc
-L_23CF:
-	ld hl,02437h		;23cf
-	call L_1EDC		;23d2
-	ld e,(ix+001h)		;23d5
-	ld d,(ix+002h)		;23d8
-	call hl_a_bcd		;23db
-	jp L_255C		;23de
+balas_cifras:		; Segun las balas: 0 (0x106C), hasta 99 vuelve, si no 0x1070
+	ld a,e			;23c0   ; E...
+	or d			;23c1   ; ...o D?
+	jp z,L_106C		;23c2   ; 0: 0x106C
+	ld hl,00063h		;23c5   ; 99
+	or a			;23c8   ; sin acarreo
+	sbc hl,de		;23c9   ; comparadas
+	ret c			;23cb   ; mas: vuelve
+	jp L_1070		;23cc   ; 0x1070
+objeto_ficha_cuenta:		; El texto 0x2437 y la cuenta del objeto (IX +1/+2) en decimal
+	ld hl,02437h		;23cf   ; el texto
+	call L_1EDC		;23d2   ; se escribe
+	ld e,(ix+001h)		;23d5   ; bajo
+	ld d,(ix+002h)		;23d8   ; alto
+	call hl_a_bcd		;23db   ; en decimal
+	jp L_255C		;23de   ; escrita
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x23e1..0x2412  (49 bytes)
-DATA_23E1:
+; DATOS sin_trazar_23E1: 49 bytes de codigo que el trazado no alcanza: ld
+;   h,(ix+001h); ld e,(ix+002h); ld a,h; cp e; ld a,000h; ret z
+;   0x23e1..0x2412  (49 bytes)
+DATA_sin_trazar_23E1:
 	defb 0ddh,066h,001h,0ddh,05eh,002h,07ch,0bbh,03eh,000h,0c8h,02eh,000h,055h,0cdh,0b2h	; 23e1  .f..^.|.>....U..
 	defb 00ah,026h,064h,0cdh,03ah,00ah,07ch,0feh,063h,030h,005h,02ch,02dh,028h,001h,024h	; 23f1  .&d.:.|.c0.,-(.$
 	defb 07ch,0d6h,064h,0edh,044h,0c9h,0feh,050h,0d8h,0feh,064h,0dah,070h,010h,0c3h,06ch	; 2401  |.d.D..P..d.p..l
@@ -5189,17 +5218,19 @@ DATA_23E1:
 ; ======================================================================
 
 
-L_2412:
-	ld hl,02424h		;2412
-	call L_1EDC		;2415
-	ld a,(0c0c9h)		;2418
-	call 08063h		;241b   ; -> partida entrada_8063
-	call a_bcd		;241e
-	jp L_255C		;2421
+objeto_ficha_nombre:		; El texto 0x2424 y el valor de partida 0x8063 del objeto en decimal
+	ld hl,02424h		;2412   ; el texto
+	call L_1EDC		;2415   ; se escribe
+	ld a,(0c0c9h)		;2418   ; el objeto
+	call 08063h		;241b   ; -> partida entrada_8063 | su valor
+	call a_bcd		;241e   ; en decimal
+	jp L_255C		;2421   ; escrito
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2424..0x2440  (28 bytes)
-DATA_2424:
+; DATOS textos_ficha: Los rotulos de la ficha de los objetos (0x2412...) en la
+;   letra del juego
+;   0x2424..0x2440  (28 bytes)
+DATA_textos_ficha:
 	defb 0feh,0feh,06ch,06dh,06bh,0e8h,0ffh,0feh,05bh,065h,06dh,0e8h,0ffh,0feh,06ch,064h	; 2424  ..lmk...[em...ld
 	defb 065h,0e8h,0ffh,0feh,096h,084h,080h,076h,0e8h,0ffh,0e3h,0ffh	; 2434  e......v....
 
@@ -5218,149 +5249,149 @@ L_244D:
 	pop hl			;244d
 	ld (0c0a2h),hl		;244e
 	ret			;2451
-L_2452:
-	push hl			;2452
-	call lee_palabra		;2453
-	call lee_variable		;2456
-	call a_bcd		;2459
-	call L_254B		;245c
-	jr L_244D		;245f
-L_2461:
-	push hl			;2461
-	call lee_palabra		;2462
-	call lee_variable		;2465
-	call a_bcd		;2468
-	call L_255C		;246b
-	jr L_244D		;246e
-L_2470:
-	push hl			;2470
-	call lee_palabra		;2471
-	call lee_variable		;2474
-	call a_bcd		;2477
-	call L_258B		;247a
-	jr L_244D		;247d
-L_247F:
-	push hl			;247f
-	call lee_palabra		;2480
-	call lee_variable		;2483
-	ld e,a			;2486
-	call L_24FC		;2487
-	jr L_244D		;248a
-L_248C:
-	push hl			;248c
-	call lee_palabra		;248d
-	call lee_variable		;2490
-	ld e,a			;2493
-	call L_2550		;2494
-	jr L_244D		;2497
-L_2499:
-	push hl			;2499
-	call lee_palabra		;249a
-	call lee_variable		;249d
-	ld e,a			;24a0
-	call L_2557		;24a1
-	jr L_244D		;24a4
+texto_var_2:		; Orden del texto: la variable en decimal (0x254B)
+	push hl			;2452   ; se guarda
+	call lee_palabra		;2453   ; la variable
+	call lee_variable		;2456   ; su valor
+	call a_bcd		;2459   ; en decimal
+	call L_254B		;245c   ; escrita
+	jr L_244D		;245f   ; sigue
+texto_var_3:		; Orden del texto: la variable en decimal (0x255C)
+	push hl			;2461   ; se guarda
+	call lee_palabra		;2462   ; la variable
+	call lee_variable		;2465   ; su valor
+	call a_bcd		;2468   ; en decimal
+	call L_255C		;246b   ; escrita
+	jr L_244D		;246e   ; sigue
+texto_var_4:		; Orden del texto: la variable en decimal (0x258B)
+	push hl			;2470   ; se guarda
+	call lee_palabra		;2471   ; la variable
+	call lee_variable		;2474   ; su valor
+	call a_bcd		;2477   ; en decimal
+	call L_258B		;247a   ; escrita
+	jr L_244D		;247d   ; sigue
+texto_var_hex:		; Orden del texto: la variable en cifras (0x24FC)
+	push hl			;247f   ; se guarda
+	call lee_palabra		;2480   ; la variable
+	call lee_variable		;2483   ; su valor
+	ld e,a			;2486   ; E
+	call L_24FC		;2487   ; escrita
+	jr L_244D		;248a   ; sigue
+texto_var_hex2:		; Orden del texto: la variable (0x2550)
+	push hl			;248c   ; se guarda
+	call lee_palabra		;248d   ; la variable
+	call lee_variable		;2490   ; su valor
+	ld e,a			;2493   ; E
+	call L_2550		;2494   ; escrita
+	jr L_244D		;2497   ; sigue
+texto_var_hex3:		; Orden del texto: la variable (0x2557)
+	push hl			;2499   ; se guarda
+	call lee_palabra		;249a   ; la variable
+	call lee_variable		;249d   ; su valor
+	ld e,a			;24a0   ; E
+	call L_2557		;24a1   ; escrita
+	jr L_244D		;24a4   ; sigue
 L_24A6:
 	push hl			;24a6
-	call L_24E8		;24a7
+	call lee16_de		;24a7
 	call hl_a_bcd		;24aa
-	call L_250B		;24ad
+	call cifra_c		;24ad
 	jr L_244D		;24b0
 L_24B2:
 	push hl			;24b2
-	call L_24E8		;24b3
+	call lee16_de		;24b3
 	call hl_a_bcd		;24b6
 	call L_2541		;24b9
 	jr L_244D		;24bc
 L_24BE:
 	push hl			;24be
-	call L_24E8		;24bf
+	call lee16_de		;24bf
 	call hl_a_bcd		;24c2
-	call L_2566		;24c5
+	call cifras_sin_ceros		;24c5
 	jr L_244D		;24c8
 L_24CA:
 	push hl			;24ca
-	call L_24E8		;24cb
+	call lee16_de		;24cb
 	call L_2506		;24ce
 	jp L_244D		;24d1
 L_24D4:
 	push hl			;24d4
-	call L_24E8		;24d5
+	call lee16_de		;24d5
 	call L_2546		;24d8
 	jp L_244D		;24db
 L_24DE:
 	push hl			;24de
-	call L_24E8		;24df
+	call lee16_de		;24df
 	call L_2561		;24e2
 	jp L_244D		;24e5
-L_24E8:
-	call lee_palabra		;24e8
-	call lee_variable		;24eb
-	push af			;24ee
-	inc de			;24ef
-	call lee_variable		;24f0
-	ld d,a			;24f3
-	pop af			;24f4
-	ld e,a			;24f5
-	ret			;24f6
+lee16_de:		; DE = la variable de 16 bits siguiente
+	call lee_palabra		;24e8   ; la variable
+	call lee_variable		;24eb   ; el bajo
+	push af			;24ee   ; se guarda
+	inc de			;24ef   ; + 1
+	call lee_variable		;24f0   ; el alto
+	ld d,a			;24f3   ; D
+	pop af			;24f4   ; el bajo
+	ld e,a			;24f5   ; E
+	ret			;24f6   ; vuelve
 L_24F7:
-	ld hl,0c0b9h		;24f7
-	jr L_2532		;24fa
+	ld hl,0c0b9h		;24f7   ; HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+	jr cifra_e_baja		;24fa
 L_24FC:
-	ld hl,0c0b9h		;24fc
-	jr L_2527		;24ff
+	ld hl,0c0b9h		;24fc   ; HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+	jr cifra_e_alta		;24ff
 L_2501:
-	ld hl,0c0b9h		;2501
+	ld hl,0c0b9h		;2501   ; HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
 	jr L_2520		;2504
 L_2506:
-	ld hl,0c0b9h		;2506
-	jr L_2515		;2509
-L_250B:
-	ld hl,0c0b9h		;250b
-	ld a,c			;250e
-	and 00fh		;250f
-	add a,050h		;2511
-	ld (hl),a			;2513
-	inc hl			;2514
-L_2515:
-	ld a,d			;2515
-	rra			;2516
+	ld hl,0c0b9h		;2506   ; HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+	jr cifra_d_alta		;2509
+cifra_c:		; La cifra del nibble bajo de C a 0xC0B9
+	ld hl,0c0b9h		;250b   ; la cadena
+	ld a,c			;250e   ; C
+	and 00fh		;250f   ; el nibble bajo
+	add a,050h		;2511   ; + 0x50
+	ld (hl),a			;2513   ; a la cadena
+	inc hl			;2514   ; siguiente
+cifra_d_alta:		; La cifra del nibble alto de D a (HL) (0x50 + cifra)
+	ld a,d			;2515   ; D
+	rra			;2516   ; el nibble alto...
 	rra			;2517
 	rra			;2518
 	rra			;2519
-	and 00fh		;251a
-	add a,050h		;251c
-	ld (hl),a			;251e
-	inc hl			;251f
+	and 00fh		;251a   ; ...al bajo
+	add a,050h		;251c   ; + 0x50
+	ld (hl),a			;251e   ; a la cadena
+	inc hl			;251f   ; siguiente
 L_2520:
 	ld a,d			;2520
 	and 00fh		;2521
 	add a,050h		;2523
 	ld (hl),a			;2525
 	inc hl			;2526
-L_2527:
-	ld a,e			;2527
-	rra			;2528
+cifra_e_alta:		; La cifra del nibble alto de E
+	ld a,e			;2527   ; E
+	rra			;2528   ; el nibble alto...
 	rra			;2529
 	rra			;252a
 	rra			;252b
-	and 00fh		;252c
-	add a,050h		;252e
-	ld (hl),a			;2530
-	inc hl			;2531
-L_2532:
-	ld a,e			;2532
-	and 00fh		;2533
-	add a,050h		;2535
-	ld (hl),a			;2537
-	inc hl			;2538
-	ld (hl),0ffh		;2539
-	ld hl,0c0b9h		;253b
-	jp L_1EDC		;253e
+	and 00fh		;252c   ; ...al bajo
+	add a,050h		;252e   ; + 0x50
+	ld (hl),a			;2530   ; a la cadena
+	inc hl			;2531   ; siguiente
+cifra_e_baja:		; La cifra del nibble bajo de E, 0xFF y el texto de 0xC0B9
+	ld a,e			;2532   ; E
+	and 00fh		;2533   ; el nibble bajo
+	add a,050h		;2535   ; + 0x50
+	ld (hl),a			;2537   ; a la cadena
+	inc hl			;2538   ; siguiente
+	ld (hl),0ffh		;2539   ; 0xFF: el final
+	ld hl,0c0b9h		;253b   ; la cadena
+	jp L_1EDC		;253e   ; se escribe
 L_2541:
 	ld a,c			;2541
 	and 00fh		;2542
-	jr nz,L_250B		;2544
+	jr nz,cifra_c		;2544
 L_2546:
 	ld a,d			;2546
 	and 0f0h		;2547
@@ -5375,25 +5406,25 @@ L_2550:
 	jr nz,L_24FC		;2553
 	jr L_24F7		;2555
 L_2557:
-	ld hl,0c0b9h		;2557
-	jr L_2581		;255a
+	ld hl,0c0b9h		;2557   ; HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+	jr cifra_e_o_espacio		;255a
 L_255C:
-	ld hl,0c0b9h		;255c
+	ld hl,0c0b9h		;255c   ; HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
 	jr L_2579		;255f
 L_2561:
-	ld hl,0c0b9h		;2561
+	ld hl,0c0b9h		;2561   ; HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
 	jr L_2571		;2564
-L_2566:
-	ld hl,0c0b9h		;2566
-	ld a,c			;2569
-	and 00fh		;256a
-	jr nz,L_250B		;256c
-	ld (hl),0feh		;256e
-	inc hl			;2570
+cifras_sin_ceros:		; Desde C: si es 0, espacio (sin ceros delante)
+	ld hl,0c0b9h		;2566   ; la cadena
+	ld a,c			;2569   ; C
+	and 00fh		;256a   ; el nibble bajo
+	jr nz,cifra_c		;256c   ; no 0: la cifra
+	ld (hl),0feh		;256e   ; espacio
+	inc hl			;2570   ; siguiente
 L_2571:
 	ld a,d			;2571
 	and 0f0h		;2572
-	jr nz,L_2515		;2574
+	jr nz,cifra_d_alta		;2574
 	ld (hl),0feh		;2576
 	inc hl			;2578
 L_2579:
@@ -5402,45 +5433,45 @@ L_2579:
 	jr nz,L_2520		;257c
 	ld (hl),0feh		;257e
 	inc hl			;2580
-L_2581:
-	ld a,e			;2581
-	and 0f0h		;2582
-	jr nz,L_2527		;2584
-	ld (hl),0feh		;2586
-	inc hl			;2588
-	jr L_2532		;2589
+cifra_e_o_espacio:		; La cifra alta de E o un espacio si es 0
+	ld a,e			;2581   ; E
+	and 0f0h		;2582   ; el nibble alto
+	jr nz,cifra_e_alta		;2584   ; no 0: la cifra
+	ld (hl),0feh		;2586   ; espacio
+	inc hl			;2588   ; siguiente
+	jr cifra_e_baja		;2589   ; la baja
 L_258B:
-	ld hl,0c0b9h		;258b
-	jr L_2590		;258e
-L_2590:
-	ld a,d			;2590
-	and 00fh		;2591
-	jr z,L_259A		;2593
-	ld (hl),0ech		;2595
-	inc hl			;2597
-	jr L_2520		;2598
-L_259A:
-	ld (hl),0feh		;259a
-	inc hl			;259c
-	ld a,e			;259d
-	and 0f0h		;259e
-	jr z,L_25A8		;25a0
-	ld (hl),0ech		;25a2
-	inc hl			;25a4
-	jp L_2527		;25a5
-L_25A8:
-	ld (hl),0feh		;25a8
-	inc hl			;25aa
-	ld a,e			;25ab
-	and 00fh		;25ac
-	jr z,L_25B6		;25ae
-	ld (hl),0ech		;25b0
-	inc hl			;25b2
-	jp L_2532		;25b3
+	ld hl,0c0b9h		;258b   ; HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+	jr cifra_d_o_ec		;258e
+cifra_d_o_ec:		; Si el nibble bajo de D es 0, 0x259A; si no, 0xEC y la cifra
+	ld a,d			;2590   ; D
+	and 00fh		;2591   ; el nibble bajo
+	jr z,cifras_ceros_e		;2593   ; 0?
+	ld (hl),0ech		;2595   ; 0xEC
+	inc hl			;2597   ; siguiente
+	jr L_2520		;2598   ; la cifra
+cifras_ceros_e:		; Espacio (0xFE) y, si el nibble alto de E no es 0, 0xEC y desde la cifra alta
+	ld (hl),0feh		;259a   ; espacio
+	inc hl			;259c   ; siguiente
+	ld a,e			;259d   ; E
+	and 0f0h		;259e   ; el nibble alto
+	jr z,cifras_ceros_e2		;25a0   ; 0?
+	ld (hl),0ech		;25a2   ; 0xEC
+	inc hl			;25a4   ; siguiente
+	jp cifra_e_alta		;25a5   ; la cifra alta
+cifras_ceros_e2:		; Espacio y, si el nibble bajo de E no es 0, 0xEC y la cifra baja
+	ld (hl),0feh		;25a8   ; espacio
+	inc hl			;25aa   ; siguiente
+	ld a,e			;25ab   ; E
+	and 00fh		;25ac   ; el nibble bajo
+	jr z,L_25B6		;25ae   ; 0?
+	ld (hl),0ech		;25b0   ; 0xEC
+	inc hl			;25b2   ; siguiente
+	jp cifra_e_baja		;25b3   ; la cifra baja
 L_25B6:
 	ld (hl),0feh		;25b6
 	inc hl			;25b8
-	jp L_2532		;25b9
+	jp cifra_e_baja		;25b9
 descomprime_vram_nucleo:		; Graficos desde HL a la VRAM: 0x80, tipo (0, 1 o 2), cabecera con el destino y los datos (RLE o en bruto)
 	ld a,(hl)			;25bc   ; tiene que empezar por 0x80
 	cp 080h		;25bd
@@ -5665,8 +5696,10 @@ L_26DA:
 	jp letra_fuente_1_nucleo		;26dd
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x26e0..0x26e2  (2 bytes)
-DATA_26E0:
+; DATOS sin_trazar_26E0: 2 bytes de codigo que el trazado no alcanza: ld
+;   b,001h
+;   0x26e0..0x26e2  (2 bytes)
+DATA_sin_trazar_26E0:
 	defb 006h,001h	; 26e0
 
 ; ======================================================================
@@ -5975,8 +6008,10 @@ L_28CF:
 	jp marco_nucleo		;28e6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x28e9..0x28ee  (5 bytes)
-DATA_28E9:
+; DATOS sin_trazar_28E9: 5 bytes de codigo que el trazado no alcanza: push af;
+;   ld a,001h; jr $+4
+;   0x28e9..0x28ee  (5 bytes)
+DATA_sin_trazar_28E9:
 	defb 0f5h,03eh,001h,018h,002h	; 28e9
 
 ; ======================================================================
@@ -6000,8 +6035,10 @@ ventana_abre_c:		; 0xC166 = 0, 0x291B (Z: vuelve) y 0x2971 con D; NZ
 	ret			;2901   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2902..0x2907  (5 bytes)
-DATA_2902:
+; DATOS sin_trazar_2902: 5 bytes de codigo que el trazado no alcanza: push af;
+;   ld a,001h; jr $+4
+;   0x2902..0x2907  (5 bytes)
+DATA_sin_trazar_2902:
 	defb 0f5h,03eh,001h,018h,002h	; 2902
 
 ; ======================================================================
@@ -6067,8 +6104,10 @@ L_2966:
 	jr $+5		;2968
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x296a..0x296d  (3 bytes)
-DATA_296A:
+; DATOS sin_trazar_296A: 3 bytes de codigo que el trazado no alcanza: push af;
+;   ld a,001h
+;   0x296a..0x296d  (3 bytes)
+DATA_sin_trazar_296A:
 	defb 0f5h,03eh,001h	; 296a
 
 ; ======================================================================
@@ -6283,8 +6322,10 @@ paginas_ventana:		; A = las paginas de la ventana IX (+04 fuente, +05 destino) e
 	ret			;2adf
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2ae0..0x2aeb  (11 bytes)
-DATA_2AE0:
+; DATOS sin_trazar_2AE0: 11 bytes de codigo que el trazado no alcanza: push
+;   af; xor a; jr $+5; push af; ld a,001h; ld (0c166h),a
+;   0x2ae0..0x2aeb  (11 bytes)
+DATA_sin_trazar_2AE0:
 	defb 0f5h,0afh,018h,003h,0f5h,03eh,001h,032h,066h,0c1h,0f1h	; 2ae0  .....>.2f..
 
 ; ======================================================================
@@ -6526,8 +6567,10 @@ L_2CCE:
 	jp L_2F50		;2cd1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2cd4..0x2d15  (65 bytes)
-DATA_2CD4:
+; DATOS textos_estado: Los rotulos de la pantalla de estado (0x2CCE) en la
+;   letra del juego
+;   0x2cd4..0x2d15  (65 bytes)
+DATA_textos_estado:
 	defb 0a8h,028h,0e4h,0e5h,0e6h,0e7h,001h,0a8h,08ch,0e8h,0e9h,001h,0a8h,0c0h,0ech,001h	; 2cd4  .(..............
 	defb 0b7h,028h,0e8h,0eah,0ebh,0e7h,001h,0c6h,028h,0edh,0eeh,0efh,001h,0c6h,070h,0f0h	; 2ce4  .(......(.....p.
 	defb 0e7h,0ebh,001h,0c6h,0b8h,0edh,0f1h,0f0h,001h,0ach,008h,0f3h,0f4h,0f5h,001h,0b4h	; 2cf4  ................
@@ -6727,8 +6770,9 @@ L_2EC5:
 	ret			;2f35
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2f36..0x2f3c  (6 bytes)
-DATA_2F36:
+; DATOS texto_2f36: 6 bytes de texto (0x2EC2)
+;   0x2f36..0x2f3c  (6 bytes)
+DATA_texto_2f36:
 	defb 0b9h,0d2h,0e1h,0beh,0fch,0ffh	; 2f36
 
 ; ======================================================================
@@ -6793,8 +6837,10 @@ cifras_a:		; 0x2FA5 y 0x2FAD
 	jr $+34		;2f91   ; sigue
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2f93..0x2f9c  (9 bytes)
-DATA_2F93:
+; DATOS sin_trazar_2F93: 9 bytes de codigo que el trazado no alcanza: push hl;
+;   push bc; call 02fb0h; pop de; pop hl; jr $+33
+;   0x2f93..0x2f9c  (9 bytes)
+DATA_sin_trazar_2F93:
 	defb 0e5h,0c5h,0cdh,0b0h,02fh,0d1h,0e1h,018h,01fh	; 2f93  ..../....
 
 ; ======================================================================
@@ -6826,8 +6872,10 @@ L_2FBB:
 	jp marco_dos		;2fbd
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2fc0..0x2fc5  (5 bytes)
-DATA_2FC0:
+; DATOS sin_trazar_2FC0: 5 bytes de codigo que el trazado no alcanza: ld
+;   bc,00201h; jr $+35
+;   0x2fc0..0x2fc5  (5 bytes)
+DATA_sin_trazar_2FC0:
 	defb 001h,001h,002h,018h,021h	; 2fc0
 
 ; ======================================================================
@@ -6840,8 +6888,10 @@ L_2FC5:
 	jr $+30		;2fc8
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2fca..0x2fcf  (5 bytes)
-DATA_2FCA:
+; DATOS sin_trazar_2FCA: 5 bytes de codigo que el trazado no alcanza: ld
+;   bc,00601h; jr $+25
+;   0x2fca..0x2fcf  (5 bytes)
+DATA_sin_trazar_2FCA:
 	defb 001h,001h,006h,018h,017h	; 2fca
 
 ; ======================================================================
@@ -6857,8 +6907,10 @@ L_2FD4:
 	jr $+15		;2fd7
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2fd9..0x2fde  (5 bytes)
-DATA_2FD9:
+; DATOS sin_trazar_2FD9: 5 bytes de codigo que el trazado no alcanza: ld
+;   bc,00400h; jr $+10
+;   0x2fd9..0x2fde  (5 bytes)
+DATA_sin_trazar_2FD9:
 	defb 001h,000h,004h,018h,008h	; 2fd9
 
 ; ======================================================================
@@ -6871,8 +6923,10 @@ L_2FDE:
 	jr $+5		;2fe1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2fe3..0x2fe6  (3 bytes)
-DATA_2FE3:
+; DATOS sin_trazar_2FE3: 3 bytes de codigo que el trazado no alcanza: ld
+;   bc,00600h
+;   0x2fe3..0x2fe6  (3 bytes)
+DATA_sin_trazar_2FE3:
 	defb 001h,000h,006h	; 2fe3
 
 ; ======================================================================
@@ -7429,8 +7483,10 @@ bloque_a_punto_m:		; HL = el punto del bloque A: x = (A y 0x1F) * 8, y = (A y 0x
 	ret			;3339
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x333a..0x3347  (13 bytes)
-DATA_333A:
+; DATOS sin_trazar_333A: 13 bytes de codigo que el trazado no alcanza: ld
+;   hl,00000h; ld e,a; ld d,000h; ld a,b; and a; ret z
+;   0x333a..0x3347  (13 bytes)
+DATA_sin_trazar_333A:
 	defb 021h,000h,000h,05fh,016h,000h,078h,0a7h,0c8h,019h,010h,0fdh,0c9h	; 333a  !.._..x......
 
 ; ======================================================================
@@ -7498,8 +7554,9 @@ partida_nueva:		; Los 16 bytes de 0x33A9 a 0xCE80 (niveles, experiencia, dinero 
 	jp pon_variable		;33a6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x33a9..0x33b9  (16 bytes)
-DATA_33A9:
+; DATOS tabla_33a9: 16 bytes que usa 0x3361
+;   0x33a9..0x33b9  (16 bytes)
+DATA_tabla_33a9:
 	defb 001h,010h,000h,000h,001h,000h,000h,001h,000h,000h,001h,000h,000h,000h,000h,000h	; 33a9  ................
 
 ; ======================================================================
@@ -7619,8 +7676,10 @@ L_3484:
 	jr L_3467		;348b
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x348d..0x348f  (2 bytes)
-DATA_348D:
+; DATOS sin_trazar_348D: 2 bytes de codigo que el trazado no alcanza: or a;
+;   ret
+;   0x348d..0x348f  (2 bytes)
+DATA_sin_trazar_348D:
 	defb 0b7h,0c9h	; 348d
 
 ; ======================================================================
@@ -7702,8 +7761,10 @@ exp_siguiente_spd:		; La experiencia del nivel siguiente de SPD
 	jr palabra_nivel		;3514
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3516..0x351b  (5 bytes)
-DATA_3516:
+; DATOS sin_trazar_3516: 5 bytes de codigo que el trazado no alcanza: ld
+;   hl,0c186h; jr $-79
+;   0x3516..0x351b  (5 bytes)
+DATA_sin_trazar_3516:
 	defb 021h,086h,0c1h,018h,0afh	; 3516
 
 ; ======================================================================
@@ -7750,8 +7811,10 @@ L_354E:
 	jr L_353E		;3551
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3553..0x3556  (3 bytes)
-DATA_3553:
+; DATOS sin_trazar_3553: 3 bytes de codigo que el trazado no alcanza: ld
+;   hl,0c046h
+;   0x3553..0x3556  (3 bytes)
+DATA_sin_trazar_3553:
 	defb 021h,046h,0c0h	; 3553
 
 ; ======================================================================
@@ -8113,8 +8176,10 @@ L_37CB:
 	ret			;37ce
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x37cf..0x37d6  (7 bytes)
-DATA_37CF:
+; DATOS sin_trazar_37CF: 7 bytes de codigo que el trazado no alcanza: ld
+;   a,(0c028h); xor 001h; jr $+45
+;   0x37cf..0x37d6  (7 bytes)
+DATA_sin_trazar_37CF:
 	defb 03ah,028h,0c0h,0eeh,001h,018h,02bh	; 37cf
 
 ; ======================================================================
@@ -8139,8 +8204,10 @@ texto_3800:		; 0x3800 guardando HL y BC
 	jr $+10		;37ea   ; sigue
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x37ec..0x37f4  (8 bytes)
-DATA_37EC:
+; DATOS sin_trazar_37EC: 8 bytes de codigo que el trazado no alcanza: ld
+;   bc,00102h; jr $+5; ld bc,0010fh
+;   0x37ec..0x37f4  (8 bytes)
+DATA_sin_trazar_37EC:
 	defb 001h,002h,001h,018h,003h,001h,00fh,001h	; 37ec  ........
 
 ; ======================================================================
@@ -8153,8 +8220,10 @@ L_37F4:
 	jr $+11		;37f6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x37f8..0x3800  (8 bytes)
-DATA_37F8:
+; DATOS sin_trazar_37F8: 8 bytes de codigo que el trazado no alcanza: ld
+;   bc,00102h; jr $+5; ld bc,0010fh
+;   0x37f8..0x3800  (8 bytes)
+DATA_sin_trazar_37F8:
 	defb 001h,002h,001h,018h,003h,001h,00fh,001h	; 37f8  ........
 
 ; ======================================================================
@@ -8178,8 +8247,10 @@ L_380F:
 	jr $+11		;3812
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3814..0x381d  (9 bytes)
-DATA_3814:
+; DATOS sin_trazar_3814: 9 bytes de codigo que el trazado no alcanza: ld
+;   bc,00102h; jr $+5; ld bc,0010fh; xor a
+;   0x3814..0x381d  (9 bytes)
+DATA_sin_trazar_3814:
 	defb 001h,002h,001h,018h,003h,001h,00fh,001h,0afh	; 3814  .........
 
 ; ======================================================================
@@ -8200,8 +8271,10 @@ pon_estilo_nucleo:		; 0xC045 = A, 0xC046 = C, 0xC047 = B
 	ret			;382f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3830..0x384a  (26 bytes)
-DATA_3830:
+; DATOS sin_trazar_3830: 26 bytes de codigo que el trazado no alcanza: ld
+;   c,000h; ld a,(0c028h); jr $+9; ld c,000h; jr $+4; ld c,002h
+;   0x3830..0x384a  (26 bytes)
+DATA_sin_trazar_3830:
 	defb 00eh,000h,03ah,028h,0c0h,018h,007h,00eh,000h,018h,002h,00eh,002h,0afh,032h,045h	; 3830  ..:(..........2E
 	defb 0c0h,079h,032h,046h,0c0h,00eh,000h,0afh,018h,002h	; 3840  .y2F......
 
@@ -8278,8 +8351,10 @@ letra_de_cadena_nucleo:		; Pinta la letra A con el estilo de 0xC045-0xC047, sin 
 	ret			;38a2
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x38a3..0x38a6  (3 bytes)
-DATA_38A3:
+; DATOS sin_trazar_38A3: 3 bytes de codigo que el trazado no alcanza: ld
+;   bc,0010fh
+;   0x38a3..0x38a6  (3 bytes)
+DATA_sin_trazar_38A3:
 	defb 001h,00fh,001h	; 38a3
 
 ; ======================================================================
@@ -8292,8 +8367,10 @@ L_38A6:
 	jr $+11		;38a9
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x38ab..0x38b4  (9 bytes)
-DATA_38AB:
+; DATOS sin_trazar_38AB: 9 bytes de codigo que el trazado no alcanza: ld
+;   bc,0010fh; jr $+5; ld bc,00102h; xor a
+;   0x38ab..0x38b4  (9 bytes)
+DATA_sin_trazar_38AB:
 	defb 001h,00fh,001h,018h,003h,001h,002h,001h,0afh	; 38ab  .........
 
 ; ======================================================================
@@ -8308,8 +8385,10 @@ L_38B4:
 	jr $+30		;38b8
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x38ba..0x38cf  (21 bytes)
-DATA_38BA:
+; DATOS sin_trazar_38BA: 21 bytes de codigo que el trazado no alcanza: ld
+;   bc,0010fh; xor a; jr $+20; ld a,(0c028h); xor 001h; jr $+13
+;   0x38ba..0x38cf  (21 bytes)
+DATA_sin_trazar_38BA:
 	defb 001h,00fh,001h,0afh,018h,012h,03ah,028h,0c0h,0eeh,001h,018h,00bh,001h,002h,001h	; 38ba  ......:(........
 	defb 018h,003h,001h,002h,00fh	; 38ca
 
@@ -8407,8 +8486,9 @@ f1_lee:		; La tecla F1 (fila 6, bit 5) a 0x0B87 con 0xC0E7
 	jp L_0B87		;3971   ; 0x0B87
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3974..0x397c  (8 bytes)
-DATA_3974:
+; DATOS texto_3974: Un texto en la letra del juego (0x3943)
+;   0x3974..0x397c  (8 bytes)
+DATA_texto_3974:
 	defb 06ch,04ch,069h,05ah,06eh,06ch,05eh,0ffh	; 3974  lLiZnl^.
 
 ; ======================================================================
@@ -8615,8 +8695,10 @@ L_3AD3:
 	ret			;3ad9
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3ada..0x3b4f  (117 bytes)
-DATA_3ADA:
+; DATOS tabla_3ada: La lista de 0x39C4/0x39E3: 117 bytes de entradas de 4
+;   bytes
+;   0x3ada..0x3b4f  (117 bytes)
+DATA_tabla_3ada:
 	defb 000h,003h,000h,016h,017h,005h,001h,016h,001h,000h,002h,016h,005h,000h,004h,016h	; 3ada  ................
 	defb 00ah,000h,005h,016h,00ch,00ch,006h,016h,009h,000h,007h,016h,019h,000h,008h,016h	; 3aea  ................
 	defb 0ffh,063h,06eh,067h,064h,05eh,06bh,0c8h,0d8h,0c6h,0fch,0ffh,051h,057h,0b5h,0d8h	; 3afa  .cngd^k.....QW..
@@ -8672,8 +8754,9 @@ L_3B98:
 	ret			;3ba0
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3ba1..0x4000  (1119 bytes)
-DATA_3BA1:
+; DATOS ceros_3BA1: 1119 bytes a cero hasta 0x4000
+;   0x3ba1..0x4000  (1119 bytes)
+DATA_ceros_3BA1:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 3ba1  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 3bb1  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 3bc1  ................

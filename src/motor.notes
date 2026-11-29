@@ -3395,6 +3395,329 @@ D 0x1BD9 0x1C27 ordenes_texto  Las 39 ordenes del texto (palabras; 0x1BAF)
 F 0x1BD9 w8
 D 0x1C27 0x1C4E bytes_orden_texto  Cuantos bytes lleva detras cada orden del texto (0x1BCA)
 F 0x1C27 13
+L 0x1E1F texto_columna  Orden del texto: 0xC0AC = la columna (byte) y 0xC0AD = el ancho x 8 (byte); si el cursor pasa, linea nueva (0x1C7D)
+C 0x1E1F la columna
+C 0x1E20 0xC0AC
+C 0x1E23 C
+C 0x1E24 siguiente
+C 0x1E25 el ancho...
+C 0x1E26 ...x 8
+C 0x1E29 0xC0AD
+C 0x1E2C B
+C 0x1E2D siguiente
+C 0x1E2E 0xC0A7...
+C 0x1E31 ...+ B
+C 0x1E32 B
+C 0x1E33 el cursor y
+C 0x1E36 pasa?
+C 0x1E37 no: vuelve
+C 0x1E38 linea nueva
+L 0x1DF7 texto_fila  Orden del texto: 0xC0AA = la fila (byte) y 0xC0AB = el alto x 8 (byte); el cursor no baja de la fila
+C 0x1DF7 la fila
+C 0x1DF8 0xC0AA
+C 0x1DFB C
+C 0x1DFC siguiente
+C 0x1DFD el alto...
+C 0x1DFE ...x 8
+C 0x1E01 0xC0AB
+C 0x1E04 B
+C 0x1E05 siguiente
+C 0x1E06 el cursor x
+C 0x1E09 contra la fila
+C 0x1E0A mayor: sigue
+C 0x1E0C la fila
+C 0x1E0D al cursor
+L 0x1E10 texto_y_ajusta  El cursor y (0xC0A5) al menos 0xC0A7 + B
+C 0x1E10 0xC0A7...
+C 0x1E13 ...+ B
+C 0x1E14 B
+C 0x1E15 el cursor
+C 0x1E18 menor?
+C 0x1E19 no: vuelve
+C 0x1E1A B
+C 0x1E1B el cursor
+C 0x1E1E vuelve
+L 0x1E78 texto_espera_disparo  Orden del texto (sin pausa): la flecha de esperar (0x234B, 0x1EB9) hasta el disparo, con el cursor guardado
+C 0x1E78 la pausa
+C 0x1E7B 0?
+C 0x1E7C no: vuelve
+C 0x1E7D 0x2310
+C 0x1E80 0
+C 0x1E81 0xC0C1
+C 0x1E84 0xC03F
+C 0x1E87 el cursor
+C 0x1E8A se guarda
+C 0x1E8B 0xC0AD
+C 0x1E8E B
+C 0x1E8F 0?
+C 0x1E90 0xC0A9
+C 0x1E93 si
+C 0x1E95 0xC0A7...
+C 0x1E98 ...+ B
+L 0x1EA1 espera_disparo  La flecha (0x234B, 0x1EB9) y los mandos hasta el disparo; 0x1ED4 y el cursor vuelve
+C 0x1EA1 la flecha
+C 0x1EA4 0x1EB9
+C 0x1EA7 los mandos
+C 0x1EAA lo recien pulsado
+C 0x1EAD el disparo?
+C 0x1EAF no: otra
+C 0x1EB1 0x1ED4
+C 0x1EB4 el cursor
+C 0x1EB5 otra vez
+C 0x1EB8 vuelve
+L 0x1EB9 flecha_parpadea  Cada 16 cuadros (0xC03C), con el bit 4, 0x1ED4
+C 0x1EB9 la cuenta
+C 0x1EBC B
+C 0x1EBD bits 0-3
+C 0x1EBF no 0: vuelve
+C 0x1EC0 bit 4?
+C 0x1EC2 no: 0x1ED4
+L 0x2379 objeto_ficha_arma  La ficha de un arma (texto 0x242B...): el nombre (0x2412), las balas (hasta 999, 0x23A6) y lo de 0x23C0, el uso y los textos 0x2431 y 0x243E
+C 0x2379 el nombre
+C 0x237C 0x242B
+C 0x237F se escribe
+C 0x2382 las balas
+C 0x2385 0x23C0
+C 0x2388 en decimal
+C 0x238B escritas
+C 0x238E 0x1074
+C 0x2391 0x2431
+C 0x2394 se escribe
+C 0x2397 0x23B7
+C 0x239A en decimal
+C 0x239D escritas
+C 0x23A0 0x243E
+C 0x23A3 se escribe
+L 0x235D objeto_ficha  Orden del texto: linea nueva y la ficha del objeto 0xC0C9 (0xC3A0 + 8 x objeto en IX): armas (0x2379), lo demas hasta 0x18 (0x23CF)
+C 0x235D linea nueva
+C 0x2360 el objeto
+C 0x2363 su entrada
+C 0x2366 la entrada...
+C 0x2367 ...a IX
+C 0x2369 el objeto
+C 0x236C un arma?
+C 0x236E si
+C 0x2370 0x16?
+C 0x2372 menos
+C 0x2374 0x19?
+C 0x2376 menos
+C 0x2378 vuelve
+L 0x2310 cuadro_quita_t  Con un cuadro de sala (0xC206) y sin la bandera 0x10B4: 0x233B con 5 y con 0
+C 0x2310 0xC206
+C 0x2313 0?
+C 0x2314 si: vuelve
+C 0x2315 la bandera 0x10B4
+C 0x231B puesta?
+C 0x231C si: vuelve
+C 0x231D 5
+C 0x231F 0x233B
+C 0x2322 0
+C 0x2323 0x233B
+L 0x24E8 lee16_de  DE = la variable de 16 bits siguiente
+C 0x24E8 la variable
+C 0x24EB el bajo
+C 0x24EE se guarda
+C 0x24EF + 1
+C 0x24F0 el alto
+C 0x24F3 D
+C 0x24F4 el bajo
+C 0x24F5 E
+C 0x24F6 vuelve
+L 0x2515 cifra_d_alta  La cifra del nibble alto de D a (HL) (0x50 + cifra)
+C 0x2515 D
+C 0x2516 el nibble alto...
+C 0x251A ...al bajo
+C 0x251C + 0x50
+C 0x251E a la cadena
+C 0x251F siguiente
+L 0x2527 cifra_e_alta  La cifra del nibble alto de E
+C 0x2527 E
+C 0x2528 el nibble alto...
+C 0x252C ...al bajo
+C 0x252E + 0x50
+C 0x2530 a la cadena
+C 0x2531 siguiente
+L 0x23A6 balas_999  DE = las balas del arma (IX +1/+2), 999 como mucho
+C 0x23A6 bajo
+C 0x23A9 alto
+C 0x23AC 999
+C 0x23AF sin acarreo
+C 0x23B0 comparadas
+C 0x23B2 menos: vuelve
+C 0x23B3 999
+C 0x23B6 vuelve
+L 0x23C0 balas_cifras  Segun las balas: 0 (0x106C), hasta 99 vuelve, si no 0x1070
+C 0x23C0 E...
+C 0x23C1 ...o D?
+C 0x23C2 0: 0x106C
+C 0x23C5 99
+C 0x23C8 sin acarreo
+C 0x23C9 comparadas
+C 0x23CB mas: vuelve
+C 0x23CC 0x1070
+L 0x2532 cifra_e_baja  La cifra del nibble bajo de E, 0xFF y el texto de 0xC0B9
+C 0x2532 E
+C 0x2533 el nibble bajo
+C 0x2535 + 0x50
+C 0x2537 a la cadena
+C 0x2538 siguiente
+C 0x2539 0xFF: el final
+C 0x253B la cadena
+C 0x253E se escribe
+L 0x259A cifras_ceros_e  Espacio (0xFE) y, si el nibble alto de E no es 0, 0xEC y desde la cifra alta
+C 0x259A espacio
+C 0x259C siguiente
+C 0x259D E
+C 0x259E el nibble alto
+C 0x25A0 0?
+C 0x25A2 0xEC
+C 0x25A4 siguiente
+C 0x25A5 la cifra alta
+L 0x25A8 cifras_ceros_e2  Espacio y, si el nibble bajo de E no es 0, 0xEC y la cifra baja
+C 0x25A8 espacio
+C 0x25AA siguiente
+C 0x25AB E
+C 0x25AC el nibble bajo
+C 0x25AE 0?
+C 0x25B0 0xEC
+C 0x25B2 siguiente
+C 0x25B3 la cifra baja
+L 0x1F6A texto_nombre  Orden del texto: el nombre del jugador (0xDD11) y sigue
+C 0x1F6A se guarda
+C 0x1F6B el nombre
+C 0x1F6E se escribe
+C 0x1F71 HL
+C 0x1F72 el texto
+C 0x1F75 vuelve
+L 0x23CF objeto_ficha_cuenta  El texto 0x2437 y la cuenta del objeto (IX +1/+2) en decimal
+C 0x23CF el texto
+C 0x23D2 se escribe
+C 0x23D5 bajo
+C 0x23D8 alto
+C 0x23DB en decimal
+C 0x23DE escrita
+L 0x2412 objeto_ficha_nombre  El texto 0x2424 y el valor de partida 0x8063 del objeto en decimal
+C 0x2412 el texto
+C 0x2415 se escribe
+C 0x2418 el objeto
+C 0x241B su valor
+C 0x241E en decimal
+C 0x2421 escrito
+L 0x2452 texto_var_2  Orden del texto: la variable en decimal (0x254B)
+C 0x2452 se guarda
+C 0x2453 la variable
+C 0x2456 su valor
+C 0x2459 en decimal
+C 0x245C escrita
+C 0x245F sigue
+L 0x2461 texto_var_3  Orden del texto: la variable en decimal (0x255C)
+C 0x2461 se guarda
+C 0x2462 la variable
+C 0x2465 su valor
+C 0x2468 en decimal
+C 0x246B escrita
+C 0x246E sigue
+L 0x2470 texto_var_4  Orden del texto: la variable en decimal (0x258B)
+C 0x2470 se guarda
+C 0x2471 la variable
+C 0x2474 su valor
+C 0x2477 en decimal
+C 0x247A escrita
+C 0x247D sigue
+L 0x247F texto_var_hex  Orden del texto: la variable en cifras (0x24FC)
+C 0x247F se guarda
+C 0x2480 la variable
+C 0x2483 su valor
+C 0x2486 E
+C 0x2487 escrita
+C 0x248A sigue
+L 0x248C texto_var_hex2  Orden del texto: la variable (0x2550)
+C 0x248C se guarda
+C 0x248D la variable
+C 0x2490 su valor
+C 0x2493 E
+C 0x2494 escrita
+C 0x2497 sigue
+L 0x2499 texto_var_hex3  Orden del texto: la variable (0x2557)
+C 0x2499 se guarda
+C 0x249A la variable
+C 0x249D su valor
+C 0x24A0 E
+C 0x24A1 escrita
+C 0x24A4 sigue
+L 0x250B cifra_c  La cifra del nibble bajo de C a 0xC0B9
+C 0x250B la cadena
+C 0x250E C
+C 0x250F el nibble bajo
+C 0x2511 + 0x50
+C 0x2513 a la cadena
+C 0x2514 siguiente
+L 0x2566 cifras_sin_ceros  Desde C: si es 0, espacio (sin ceros delante)
+C 0x2566 la cadena
+C 0x2569 C
+C 0x256A el nibble bajo
+C 0x256C no 0: la cifra
+C 0x256E espacio
+C 0x2570 siguiente
+L 0x2581 cifra_e_o_espacio  La cifra alta de E o un espacio si es 0
+C 0x2581 E
+C 0x2582 el nibble alto
+C 0x2584 no 0: la cifra
+C 0x2586 espacio
+C 0x2588 siguiente
+C 0x2589 la baja
+L 0x2590 cifra_d_o_ec  Si el nibble bajo de D es 0, 0x259A; si no, 0xEC y la cifra
+C 0x2590 D
+C 0x2591 el nibble bajo
+C 0x2593 0?
+C 0x2595 0xEC
+C 0x2597 siguiente
+C 0x2598 la cifra
+D 0x03E8 0x03EB sin_trazar_03E8  3 bytes de codigo que el trazado no alcanza: call 00000h
+D 0x05B1 0x05BD sin_trazar_05B1  12 bytes de codigo que el trazado no alcanza: ld (0c016h),hl; ei; ld hl,(0c016h); ld a,h; or l; jr nz,$-6
+D 0x0817 0x081B sin_trazar_0817  4 bytes de codigo que el trazado no alcanza: ld a,001h; jr $-10
+D 0x08FF 0x0906 sin_trazar_08FF  7 bytes de codigo que el trazado no alcanza: di; call 00923h; jp 0094fh
+D 0x09ED 0x09F5 sin_trazar_09ED  8 bytes de codigo que el trazado no alcanza: ld a,l; cpl; ld l,a; ld a,h; cpl; ld h,a
+D 0x0A90 0x0AB2 sin_trazar_0A90  34 bytes de codigo que el trazado no alcanza: ld a,l; or a; ret z; ld a,h; or a; jr z,$+24
+D 0x0C2A 0x0C38 sin_trazar_0C2A  14 bytes de codigo que el trazado no alcanza: push bc; push af; call 00c38h; ld a,(00007h); ld c,a; pop af
+D 0x0CC6 0x0CCC sin_trazar_0CC6  6 bytes de codigo que el trazado no alcanza: ld bc,00017h; jp 00c93h
+D 0x0D40 0x0D60 paleta_0d40  Una paleta de 16 colores (palabras 0RRR0BBB 00000GGG) que usa 0x0D2C
+D 0x0E64 0x0E67 sin_trazar_0E64  3 bytes de codigo que el trazado no alcanza: ld (0c02bh),a
+D 0x1962 0x1974 sin_trazar_1962  18 bytes de codigo que el trazado no alcanza: ld d,001h; push de; ld de,01400h; call 009fah; pop af; call 018e1h
+D 0x20E3 0x20F1 pares_20e3  7 parejas (0xFF, valor) que usa 0x20D7
+D 0x2162 0x222F texto_si_no  Los textos del si/no (0x2144) en la letra del juego y codigo que el trazado no alcanza detras
+D 0x22BA 0x22C4 letras_22ba  10 letras del juego (0x2294, 0x22AC)
+D 0x2309 0x2310 tabla_2309  7 bytes: 1, 2, 1, 0, 1, 2, 1
+D 0x23E1 0x2412 sin_trazar_23E1  49 bytes de codigo que el trazado no alcanza: ld h,(ix+001h); ld e,(ix+002h); ld a,h; cp e; ld a,000h; ret z
+D 0x2424 0x2440 textos_ficha  Los rotulos de la ficha de los objetos (0x2412...) en la letra del juego
+D 0x26E0 0x26E2 sin_trazar_26E0  2 bytes de codigo que el trazado no alcanza: ld b,001h
+D 0x28E9 0x28EE sin_trazar_28E9  5 bytes de codigo que el trazado no alcanza: push af; ld a,001h; jr $+4
+D 0x2902 0x2907 sin_trazar_2902  5 bytes de codigo que el trazado no alcanza: push af; ld a,001h; jr $+4
+D 0x296A 0x296D sin_trazar_296A  3 bytes de codigo que el trazado no alcanza: push af; ld a,001h
+D 0x2AE0 0x2AEB sin_trazar_2AE0  11 bytes de codigo que el trazado no alcanza: push af; xor a; jr $+5; push af; ld a,001h; ld (0c166h),a
+D 0x2CD4 0x2D15 textos_estado  Los rotulos de la pantalla de estado (0x2CCE) en la letra del juego
+D 0x2F36 0x2F3C texto_2f36  6 bytes de texto (0x2EC2)
+D 0x2F93 0x2F9C sin_trazar_2F93  9 bytes de codigo que el trazado no alcanza: push hl; push bc; call 02fb0h; pop de; pop hl; jr $+33
+D 0x2FC0 0x2FC5 sin_trazar_2FC0  5 bytes de codigo que el trazado no alcanza: ld bc,00201h; jr $+35
+D 0x2FCA 0x2FCF sin_trazar_2FCA  5 bytes de codigo que el trazado no alcanza: ld bc,00601h; jr $+25
+D 0x2FD9 0x2FDE sin_trazar_2FD9  5 bytes de codigo que el trazado no alcanza: ld bc,00400h; jr $+10
+D 0x2FE3 0x2FE6 sin_trazar_2FE3  3 bytes de codigo que el trazado no alcanza: ld bc,00600h
+D 0x333A 0x3347 sin_trazar_333A  13 bytes de codigo que el trazado no alcanza: ld hl,00000h; ld e,a; ld d,000h; ld a,b; and a; ret z
+D 0x33A9 0x33B9 tabla_33a9  16 bytes que usa 0x3361
+D 0x348D 0x348F sin_trazar_348D  2 bytes de codigo que el trazado no alcanza: or a; ret
+D 0x3516 0x351B sin_trazar_3516  5 bytes de codigo que el trazado no alcanza: ld hl,0c186h; jr $-79
+D 0x3553 0x3556 sin_trazar_3553  3 bytes de codigo que el trazado no alcanza: ld hl,0c046h
+D 0x37CF 0x37D6 sin_trazar_37CF  7 bytes de codigo que el trazado no alcanza: ld a,(0c028h); xor 001h; jr $+45
+D 0x37EC 0x37F4 sin_trazar_37EC  8 bytes de codigo que el trazado no alcanza: ld bc,00102h; jr $+5; ld bc,0010fh
+D 0x37F8 0x3800 sin_trazar_37F8  8 bytes de codigo que el trazado no alcanza: ld bc,00102h; jr $+5; ld bc,0010fh
+D 0x3814 0x381D sin_trazar_3814  9 bytes de codigo que el trazado no alcanza: ld bc,00102h; jr $+5; ld bc,0010fh; xor a
+D 0x3830 0x384A sin_trazar_3830  26 bytes de codigo que el trazado no alcanza: ld c,000h; ld a,(0c028h); jr $+9; ld c,000h; jr $+4; ld c,002h
+D 0x38A3 0x38A6 sin_trazar_38A3  3 bytes de codigo que el trazado no alcanza: ld bc,0010fh
+D 0x38AB 0x38B4 sin_trazar_38AB  9 bytes de codigo que el trazado no alcanza: ld bc,0010fh; jr $+5; ld bc,00102h; xor a
+D 0x38BA 0x38CF sin_trazar_38BA  21 bytes de codigo que el trazado no alcanza: ld bc,0010fh; xor a; jr $+20; ld a,(0c028h); xor 001h; jr $+13
+D 0x3974 0x397C texto_3974  Un texto en la letra del juego (0x3943)
+D 0x3ADA 0x3B4F tabla_3ada  La lista de 0x39C4/0x39E3: 117 bytes de entradas de 4 bytes
+D 0x3BA1 0x4000 ceros_3BA1  1119 bytes a cero hasta 0x4000
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x02BC DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x0305 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -3619,12 +3942,21 @@ C 0x1BA1 A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 C 0x1CDD A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x1D07 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x1D31 A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
+C 0x1E59 0xC03F cuadro_paso = A (1 en cada interrupcion)
 C 0x1E66 A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 C 0x1F2A A = 0xC01B pulsado_m (lo pulsado en este cuadro)
 C 0x20B1 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x2102 A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 C 0x22FD A = 0xC03C cuadro_m (sube en cada interrupcion)
 C 0x234B HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
+C 0x24F7 HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+C 0x24FC HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+C 0x2501 HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+C 0x2506 HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+C 0x2557 HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+C 0x255C HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+C 0x2561 HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
+C 0x258B HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
 C 0x2614 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x261E 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x2627 A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
