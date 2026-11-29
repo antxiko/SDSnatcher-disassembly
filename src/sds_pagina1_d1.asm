@@ -647,7 +647,7 @@ DATA_446F:
 
 
 L_4475:
-	call 09c8dh		;4475   ; -> combate L_9C8D
+	call 09c8dh		;4475   ; -> combate apunta_elige
 	xor a			;4478
 	ld (0c2cfh),a		;4479
 	ld c,c			;447c
@@ -6206,7 +6206,7 @@ L_6B73:
 	dec a			;6b94
 L_6B95:
 	ld (0c7e5h),a		;6b95
-	call 09c8dh		;6b98   ; -> combate L_9C8D
+	call 09c8dh		;6b98   ; -> combate apunta_elige
 	jr L_6BB0		;6b9b
 L_6B9D:
 	ld a,(0c2a1h)		;6b9d
@@ -6312,7 +6312,7 @@ L_6C45:
 	ld a,h			;6c48
 L_6C49:
 	ld (0c7e5h),a		;6c49
-	call 09c8dh		;6c4c   ; -> combate L_9C8D
+	call 09c8dh		;6c4c   ; -> combate apunta_elige
 	ret			;6c4f
 L_6C50:
 	ld a,(0c7e0h)		;6c50
@@ -8017,7 +8017,7 @@ L_7EE0:
 	ld a,080h		;7ee9
 	ld (0c2cbh),a		;7eeb
 	ld (0c2bch),a		;7eee
-	jp 09c8dh		;7ef1   ; -> combate L_9C8D
+	jp 09c8dh		;7ef1   ; -> combate apunta_elige
 L_7EF4:
 	push de			;7ef4
 	ld ix,0c800h		;7ef5

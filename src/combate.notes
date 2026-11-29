@@ -1399,6 +1399,273 @@ F 0x9887 2
 D 0xA23C 0xA246 saltos_A23C  Tabla de saltos (5 destinos de codigo), tras el call de 0xA239
 F 0xA23C w5
 # --- fin de tablas_notas.py ---
+L 0x97E5 curva_busca  Recorre los puntos (x, y en 1/256) de la curva HL hasta el tramo donde cae r9: r10/r11 = el punto de despues, r12/r13 = el de antes; una x de 0x8000 acaba la curva (r15 = 128)
+C 0x97E5 0xD6E2 = la curva
+C 0x97E8 0x8000
+C 0x97EF el primer punto
+C 0x97F2 r9 antes del primero?
+C 0x97F7 si: se queda en el primero
+C 0x97FA el de antes = este
+C 0x97FD el siguiente
+C 0x9800 el final?
+C 0x9805 si
+C 0x9807 r9 aun mas alla?
+C 0x980C si: otro
+C 0x980F vuelve
+L 0x9810 curva_ultimo  Pasado el final: el ultimo punto en r10/r11 y r10 = 0x7FFF
+C 0x9810 r10 = r12
+C 0x9815 r11 = r13
+C 0x981A 0x7FFF
+L 0x9821 curva_primero  El punto de antes = el de despues y r12 = 0x8001
+C 0x9821 antes = despues
+C 0x9824 0x8001
+C 0x982B vuelve
+L 0x982C punto_antes  r12/r13 = r10/r11
+C 0x982C r12 = r10
+C 0x9831 r13 = r11
+C 0x9836 vuelve
+L 0x9837 punto_lee  r10 = x y r11 = y del punto siguiente de la curva (0xD6E2, dos palabras)
+C 0x9837 la curva
+C 0x983A la x...
+C 0x983C ...en DE
+C 0x983D siguiente
+C 0x983E HL = x
+C 0x983F se guarda
+C 0x9840 r10 = x
+C 0x9844 la curva
+C 0x9845 HL
+C 0x9846 la y...
+C 0x9848 ...en DE
+C 0x9849 HL = y
+C 0x984A se guarda
+C 0x984B r11 = y
+C 0x984F la curva
+C 0x9850 HL
+C 0x9851 siguiente
+C 0x9852 0xD6E2
+C 0x9855 vuelve
+L 0x9856 curva_valor  HL = el valor de la curva en r9 (0x985E) x 256
+C 0x9856 interpola
+C 0x9859 HL = r15
+C 0x985D vuelve
+L 0x985E interpola  r15 = r13 + (r11 - r13) / (r10 - r12) x (r9 - r12): la recta entre los dos puntos (si son iguales, r11)
+C 0x985E iguales?
+C 0x9863 si: r11
+C 0x9865 r14 = r11 - r13
+C 0x986A r15 = r10 - r12
+C 0x986F r14 = r14 / r15
+C 0x9874 r15 = r9 - r12
+C 0x9879 r14 = r14 x r15
+C 0x987E r15 = r14 + r13
+C 0x9883 vuelve
+L 0x9884 curva_igual  r15 = r11
+C 0x9884 r15 = r11
+C 0x9889 vuelve
+D 0x988A 0x98A4 funciones  Las 13 funciones del interprete (orden 5): curvas de puntos (x, y en 1/256, la x 0x8000 acaba)
+F 0x988A w7
+D 0x98A4 0x9A5C curvas  Los puntos de las 13 curvas (palabras x, y): por ejemplo la 0 baja de 1 en x = 0 a 0 en x = 2; la 3 sube de 0,125 a 1
+F 0x98A4 w8
+D 0x9A5C 0x9B9C patron_9A5C  320 bytes que repiten 0x31 0x37 0x74 0x87 0x56 (un patron repetido; el trazado no ve quien los lea)
+L 0x9B9C danos_cero  Las variables 0x2090-0x2094 a 0 (lo que cada parte del cuerpo lleva de dano)
+C 0x9B9C 0
+C 0x9BA0 0x2090 = 0
+C 0x9BA3 0
+C 0x9BA7 0x2094 = 0
+C 0x9BAA 0
+C 0x9BAE 0x2092 = 0
+C 0x9BB1 0
+C 0x9BB5 0x2093 = 0
+C 0x9BB8 0
+C 0x9BBC 0x2091 = 0
+C 0x9BBF vuelve
+L 0x9BC0 danos_suma  Suma a las variables 0x2090-0x2094 lo perdido por el enemigo de ahora (0x9C7C) en +20, +1B, +22, +23 y +21 (+20 - +30 ...), hasta 255; B = si alguna se paso; 0xC2CF = 1 si hubo y el enemigo no tiene el bit 6 de +1C
+C 0x9BC0 IX = el enemigo
+C 0x9BC3 B = 0
+C 0x9BC5 0x2090
+C 0x9BC8 se guarda
+C 0x9BC9 lo que lleva
+C 0x9BCC B
+C 0x9BCD C
+C 0x9BCE +20...
+C 0x9BD1 ...- +30
+C 0x9BD4 + lo que llevaba
+C 0x9BD5 pasado: 255
+C 0x9BD8 se guarda
+C 0x9BD9 con B
+C 0x9BDA B
+C 0x9BDB A
+C 0x9BDC 0x2090
+C 0x9BDF se guarda
+C 0x9BE0 guardado
+C 0x9BE3 B
+C 0x9BE4 0x2094
+C 0x9BE7 se guarda
+C 0x9BE8 lo que lleva
+C 0x9BEB B
+C 0x9BEC C
+C 0x9BED +1B...
+C 0x9BF0 ...+ lo que llevaba
+C 0x9BF1 pasado: 255
+C 0x9BF4 se guarda
+C 0x9BF5 con B
+C 0x9BF6 B
+C 0x9BF7 A
+C 0x9BF8 0x2094
+C 0x9BFB se guarda
+C 0x9BFC guardado
+C 0x9BFF B
+C 0x9C00 0x2092
+C 0x9C03 se guarda
+C 0x9C04 lo que lleva
+C 0x9C07 B
+C 0x9C08 C
+C 0x9C09 +22...
+C 0x9C0C ...- +32
+C 0x9C0F + lo que llevaba
+C 0x9C10 pasado: 255
+C 0x9C13 se guarda
+C 0x9C14 con B
+C 0x9C15 B
+C 0x9C16 A
+C 0x9C17 0x2092
+C 0x9C1A se guarda
+C 0x9C1B guardado
+C 0x9C1E B
+C 0x9C1F 0x2093
+C 0x9C22 se guarda
+C 0x9C23 lo que lleva
+C 0x9C26 B
+C 0x9C27 C
+C 0x9C28 +23...
+C 0x9C2B ...- +33
+C 0x9C2E + lo que llevaba
+C 0x9C2F pasado: 255
+C 0x9C32 se guarda
+C 0x9C33 con B
+C 0x9C34 B
+C 0x9C35 A
+C 0x9C36 0x2093
+C 0x9C39 se guarda
+C 0x9C3A guardado
+C 0x9C3D B
+C 0x9C3E 0x2091
+C 0x9C41 se guarda
+C 0x9C42 lo que lleva
+C 0x9C45 B
+C 0x9C46 C
+C 0x9C47 +21...
+C 0x9C4A ...- +31
+C 0x9C4D + lo que llevaba
+C 0x9C4E pasado: 255
+C 0x9C51 se guarda
+C 0x9C52 con B
+C 0x9C53 B
+C 0x9C54 A
+C 0x9C55 0x2091
+C 0x9C58 se guarda
+C 0x9C59 guardado
+C 0x9C5C B
+C 0x9C5D 0
+C 0x9C5E 0xC2CF = 0
+C 0x9C61 alguna?
+C 0x9C62 0?
+C 0x9C63 no: vuelve
+C 0x9C64 bit 6 de +1C?
+C 0x9C68 si: vuelve
+C 0x9C69 1
+C 0x9C6B 0xC2CF = 1
+C 0x9C6E vuelve
+L 0x9C6F danos_bit6  Si el enemigo de ahora tiene el bit 6 de +1C, 0xC2CF = 0
+C 0x9C6F IX = el enemigo
+C 0x9C72 bit 6?
+C 0x9C76 no: vuelve
+C 0x9C77 0
+C 0x9C78 0xC2CF = 0
+C 0x9C7B vuelve
+L 0x9C7C enemigo_ahora  IX = el enemigo al que se apunta (0xC2BC: 0 el primero 0xC800, 1 el segundo 0xCA40)
+C 0x9C7C cual
+C 0x9C7F el primero
+C 0x9C83 0?
+C 0x9C84 si
+C 0x9C85 el segundo
+C 0x9C89 vuelve
+L 0x9C8A a_255  A = 255
+C 0x9C8A 255
+C 0x9C8C vuelve
+L 0x9C8D apunta_elige  0x9C9D guardando los registros
+C 0x9C8D se guardan
+C 0x9C93 elige
+C 0x9C96 se recuperan
+C 0x9C9C vuelve
+L 0x9C9D apunta  Elige a que enemigo se apunta (0xC2BC): el unico que haya; con dos, por el arma (0x9CE4) y su sitio (0x9D14); si cambia, 0x4F98 lo ensena
+C 0x9C9D dos iguales?
+C 0x9CA0 0?
+C 0x9CA1 el primero
+C 0x9CA5 C = 0
+C 0x9CA7 dos iguales: el primero
+C 0x9CA9 el primero
+C 0x9CAC existe?
+C 0x9CAD el segundo
+C 0x9CB1 C = 1
+C 0x9CB2 no: el segundo
+C 0x9CB4 el segundo
+C 0x9CB7 existe?
+C 0x9CB8 el primero
+C 0x9CBC C = 0
+C 0x9CBD si: los dos
+C 0x9CBF se guardan
+C 0x9CC2 cual llega
+C 0x9CC5 se recuperan
+C 0x9CC8 y sigue
+C 0x9CCA cual llega
+C 0x9CCD no cambia: vuelve
+C 0x9CCE C = D
+C 0x9CCF cual
+C 0x9CD2 el enemigo
+C 0x9CD5 0?
+C 0x9CD6 no hay: vuelve
+C 0x9CD7 el de antes
+C 0x9CDA el mismo?
+C 0x9CDB si: vuelve
+C 0x9CDC el nuevo
+C 0x9CDD 0xC2BC
+C 0x9CE0 se ensena
+C 0x9CE3 vuelve
+L 0x9CE4 arma_llega  D = 1 si el jugador (0xC7E5) esta en 16 o mas; si no, D = 0 solo si su sitio + el valor del arma (0xC2A5, tabla 0x9D08) no llega a 15 (si llega, vuelve sin cambiar); acarreo si 0xC2CB cambia
+C 0x9CE4 el arma
+C 0x9CE7 E
+C 0x9CE8 D = 0
+C 0x9CEA la tabla
+C 0x9CED la suya
+C 0x9CEE B = su valor
+C 0x9CEF el jugador
+C 0x9CF2 16 o mas?
+C 0x9CF4 D = 1
+C 0x9CF6 si
+C 0x9CF8 + el valor
+C 0x9CF9 15 o mas?
+C 0x9CFB si: vuelve
+C 0x9CFC D = 0
+C 0x9CFD 0xC2CB
+C 0x9D00 igual?
+C 0x9D01 si: vuelve
+C 0x9D02 D
+C 0x9D03 0xC2CB
+C 0x9D06 acarreo
+C 0x9D07 vuelve
+D 0x9D08 0x9D14 armas_9d08  Un valor por arma (12) que 0x9CE4 suma al sitio del jugador: 1, 1, 1, 1, 2, 1, 2, 2, 2, 3, 1, 3
+L 0x9D14 apunta_sitio  IX = el segundo (C = 1) o el primero (C = 0) segun la columna del primero (0xC803) y C
+C 0x9D14 la columna del primero
+C 0x9D17 16?
+C 0x9D19 C
+C 0x9D1A B = 0
+C 0x9D1C - el acarreo
+C 0x9D1D el segundo
+C 0x9D21 C = 1
+C 0x9D23 0: ese
+C 0x9D24 el primero
+C 0x9D28 C = 0
+C 0x9D29 vuelve
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
