@@ -27,7 +27,7 @@ L_4006:
 L_4009:
 	jp L_57DD		;4009
 L_400C:
-	jp L_7EE0		;400c
+	jp enemigo_cambia_p		;400c
 L_400F:
 	jp 018e1h		;400f   ; -> motor pon_variable
 L_4012:
@@ -696,7 +696,9 @@ DATA_suma_datos:
 	defb 000h,000h	; 446f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4471..0x4475  (4 bytes)
+; DATOS sin_trazar_4471: Codigo que el trazado no alcanza: or a; ret / scf;
+;   ret (sin acarreo y con acarreo)
+;   0x4471..0x4475  (4 bytes)
 sin_acarreo:		; or a; ret
 	defb 0b7h,0c9h	; 4471
 con_acarreo:		; scf; ret
@@ -724,7 +726,7 @@ turno_jugador:		; El turno del jugador: a quien apunta, 0xC2CF = 0, 0x7F5D con 1
 	call 0869ch		;4491   ; -> combate niveles_pedidos | los niveles pedidos
 	ld a,(0c2aah)		;4494   ; lo elegido
 	cp 005h		;4497   ; 5 o mas?
-	jp nc,L_4524		;4499   ; si
+	jp nc,accion_5		;4499   ; si
 	call medicina_aviso		;449c   ; 0x459D
 	call cuenta_turnos		;449f   ; 0x4539
 	ld c,c			;44a2   ; ld c,c
@@ -773,7 +775,7 @@ L_44E9:
 	ld c,c			;44fa   ; ld c,c
 	call L_46FD		;44fb   ; 0x46FD
 	ld c,c			;44fe   ; ld c,c
-	jp c,L_470D		;44ff   ; acarreo: 0x470D
+	jp c,huye		;44ff   ; acarreo: 0x470D
 	ld c,c			;4502   ; ld c,c
 	call opcion_aviso		;4503   ; 0x4587
 	ld c,c			;4506   ; ld c,c
@@ -782,25 +784,25 @@ L_44E9:
 	ld a,(0c2a5h)		;450b   ; lo elegido
 	sub 012h		;450e   ; - 0x12
 	cp 004h		;4510   ; 0x12-0x15?
-	jr c,L_4524		;4512   ; si
+	jr c,accion_5		;4512   ; si
 	ld a,(0c2aah)		;4514   ; la accion
 	cp 002h		;4517   ; 2?
-	jr z,L_4524		;4519
+	jr z,accion_5		;4519
 	ld a,(0c2cfh)		;451b
 	or a			;451e
 	ld a,001h		;451f
 	call nz,aviso		;4521
-L_4524:
-	ld c,c			;4524
-	call 0a2f2h		;4525   ; -> combate refuerzo_cuenta
-	ld c,c			;4528
-	call c,ataque_8		;4529
-	ld c,c			;452c
-	call enemigos_acabados		;452d
-	jp c,L_45CC		;4530
-	ld a,002h		;4533
-	ld (0c2a0h),a		;4535
-	ret			;4538
+accion_5:		; La accion 5 o mas: si la cuenta de refuerzo llega (0xA2F2), el ataque 8; si estan acabados, 0x45CC; si no, 0xC2A0 = 2
+	ld c,c			;4524   ; ld c,c
+	call 0a2f2h		;4525   ; -> combate refuerzo_cuenta | la cuenta
+	ld c,c			;4528   ; ld c,c
+	call c,ataque_8		;4529   ; llega: el ataque 8
+	ld c,c			;452c   ; ld c,c
+	call enemigos_acabados		;452d   ; acabados?
+	jp c,L_45CC		;4530   ; si
+	ld a,002h		;4533   ; 2
+	ld (0c2a0h),a		;4535   ; 0xC2A0
+	ret			;4538   ; vuelve
 cuenta_turnos:		; 0xC2F5 + 1; al llegar a 0x400 (bits 10-15), la accion pasa a la opcion 0x0E (0xC2AA = 3, 0xC2A5 = 0x0E) y 0xC2C8 = 0
 	ld hl,(0c2f5h)		;4539   ; la cuenta
 	inc hl			;453c   ; + 1
@@ -922,7 +924,7 @@ accion_huye:		; Acarreo si la accion es 4
 	ret			;460b   ; vuelve
 L_460C:
 	call velocidad_aviso		;460c
-	jp L_4524		;460f
+	jp accion_5		;460f
 velocidad_aviso:		; Sin la bandera 0x1101: con 0xC2EE el aviso 0x0D; si no, si los enemigos son mas rapidos (0x8F5B, signo), el aviso 0x0D
 	ld de,01101h		;4612   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 	call 018c4h		;4615   ; -> motor lee_variable
@@ -984,32 +986,32 @@ sin_armas:		; Con 0xC2EE y enemigos: si 0xC306 los tiene a todos, sin acarreo; s
 	ccf			;467b   ; ...al reves
 	ret nz			;467c   ; no: vuelve
 	ld hl,0c150h		;467d   ; las armas
-	call L_468D		;4680   ; tienen algo?
+	call casillas_algo		;4680   ; tienen algo?
 	ret nc			;4683   ; si: vuelve
 	ld hl,0c155h		;4684   ; las opciones
-	call L_468D		;4687   ; tienen algo?
+	call casillas_algo		;4687   ; tienen algo?
 	ret nc			;468a   ; si: vuelve
 	scf			;468b   ; acarreo
 	ret			;468c   ; vuelve
-L_468D:
+casillas_algo:		; Sin acarreo si alguna de las 3 casillas de HL tiene un objeto con cuenta
 	ld b,003h		;468d
-L_468F:
-	push bc			;468f
+casilla_algo:		; Una casilla: vacia (0xFF) o con cuenta (0x839F)
+	push bc			;468f   ; se guardan
 	push hl			;4690
-	ld a,(hl)			;4691
-	inc a			;4692
-	jr z,L_469B		;4693
-	dec a			;4695
-	call 0839fh		;4696   ; -> combate objeto_palabra
-	ld a,d			;4699
-	or e			;469a
+	ld a,(hl)			;4691   ; el objeto
+	inc a			;4692   ; 0xFF?
+	jr z,L_469B		;4693   ; si
+	dec a			;4695   ; A
+	call 0839fh		;4696   ; -> combate objeto_palabra | su cuenta
+	ld a,d			;4699   ; D...
+	or e			;469a   ; ...o E?
 L_469B:
 	pop hl			;469b   ; HL
 	pop bc			;469c   ; BC
 	or a			;469d   ; 0?
 	ret nz			;469e   ; no: vuelve
 	inc hl			;469f   ; la siguiente
-	djnz L_468F		;46a0   ; quedan
+	djnz casilla_algo		;46a0   ; quedan
 	scf			;46a2   ; acarreo: ninguna
 	ret			;46a3   ; vuelve
 turno_enemigo_p:		; El turno de un enemigo: cual ataca (0x9FFC); si existe: 0x4E07, 0x7F5D con 3, dos iguales, si espera (+17) el aviso 0x1A, las cuentas bajan, 0xC761 = 1...
@@ -1044,9 +1046,9 @@ turno_enemigo_p:		; El turno de un enemigo: cual ataca (0x9FFC); si existe: 0x4E
 	ld c,c			;46e1
 	call L_46FD		;46e2
 	ld c,c			;46e5
-	jp c,L_470D		;46e6
+	jp c,huye		;46e6
 	ld c,c			;46e9
-	call L_471B		;46ea
+	call refuerzo_llega		;46ea
 	ld c,c			;46ed
 	ld c,004h		;46ee
 	call L_7F5D		;46f0
@@ -1057,8 +1059,9 @@ turno_enemigo_p:		; El turno de un enemigo: cual ataca (0x9FFC); si existe: 0x4E
 	ret			;46fb
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x46fc..0x46fd  (1 bytes)
-DATA_46FC:
+; DATOS ret_46FC: Un ret suelto
+;   0x46fc..0x46fd  (1 bytes)
+DATA_ret_46FC:
 	defb 0c9h	; 46fc
 
 ; ======================================================================
@@ -1077,21 +1080,21 @@ L_46FD:
 	ret z			;470a
 	or a			;470b
 	ret			;470c
-L_470D:
-	call 0025dh		;470d   ; -> motor L_025D
-	ld a,008h		;4710
-	call aviso		;4712
-	ld a,001h		;4715
-	ld (0c380h),a		;4717
-	ret			;471a
-L_471B:
-	call 0a2f2h		;471b   ; -> combate refuerzo_cuenta
-	push af			;471e
-	ld a,09fh		;471f
-	call c,00257h		;4721   ; -> motor L_0257
-	pop af			;4724
-	jp c,0a642h		;4725   ; -> combate combate_rehace
-	ret			;4728
+huye:		; 0x025D, el aviso 8 y 0xC380 = 1 (se acaba)
+	call 0025dh		;470d   ; -> motor L_025D | 0x025D
+	ld a,008h		;4710   ; el aviso 8
+	call aviso		;4712   ; se ensena
+	ld a,001h		;4715   ; 1
+	ld (0c380h),a		;4717   ; 0xC380
+	ret			;471a   ; vuelve
+refuerzo_llega:		; Si la cuenta de refuerzo llega (0xA2F2): el sonido 0x9F y se rehace el combate
+	call 0a2f2h		;471b   ; -> combate refuerzo_cuenta | la cuenta
+	push af			;471e   ; se guarda
+	ld a,09fh		;471f   ; el sonido 0x9F
+	call c,00257h		;4721   ; -> motor L_0257 | si llega
+	pop af			;4724   ; A
+	jp c,0a642h		;4725   ; -> combate combate_rehace | si llega: se rehace
+	ret			;4728   ; vuelve
 ataque_avisa:		; La variable 0x20FA a 0; 0x5AAC (acarreo: vuelve); 0x7F5D con 8 y el aviso del ataque 0xC760: 8 (0x47C0), 9 (0x4771), 7, 0x0A, 4, 5, 6...
 	ld c,c			;4729   ; ld c,c
 	xor a			;472a   ; A = el valor (pon_variable)
@@ -1112,7 +1115,7 @@ ataque_avisa:		; La variable 0x20FA a 0; 0x5AAC (acarreo: vuelve); 0x7F5D con 8 
 	cp 007h		;4748   ; 7?
 	jp z,aviso_1b		;474a   ; si
 	cp 00ah		;474d   ; 0x0A?
-	jp z,L_47E5		;474f   ; si
+	jp z,ataque_0a		;474f   ; si
 	cp 004h		;4752   ; 4?
 	jp z,aviso_1c		;4754   ; si
 	cp 005h		;4757   ; 5?
@@ -1120,15 +1123,15 @@ ataque_avisa:		; La variable 0x20FA a 0; 0x5AAC (acarreo: vuelve); 0x7F5D con 8 
 	cp 006h		;475c
 	jp z,aviso_2d		;475e
 	or a			;4761
-	jr nz,L_4765		;4762
+	jr nz,ataque_9229		;4762
 	ret			;4764
-L_4765:
-	ld c,c			;4765
-	call 09229h		;4766   ; -> combate L_9229
-	ld c,c			;4769
-	call L_5907		;476a
-	ld c,c			;476d
-	jp 093f5h		;476e   ; -> combate L_93F5
+ataque_9229:		; 0x9229, 0x5907 y 0x93F5
+	ld c,c			;4765   ; ld c,c
+	call 09229h		;4766   ; -> combate L_9229 | 0x9229
+	ld c,c			;4769   ; ld c,c
+	call L_5907		;476a   ; 0x5907
+	ld c,c			;476d   ; ld c,c
+	jp 093f5h		;476e   ; -> combate L_93F5 | 0x93F5
 ataque_9:		; El ataque 9 del enemigo: 0x482E (Z: 0x47B3); 0x9022, 0x47AA, 0x9363, 0x7B0B; si alguno vuelve, vuelven y 0x7B0B
 	call 09245h		;4771   ; -> combate enemigo_ataca | el enemigo
 	call L_482E		;4774   ; 0x482E
@@ -1143,17 +1146,17 @@ ataque_9:		; El ataque 9 del enemigo: 0x482E (Z: 0x47B3); 0x9022, 0x47AA, 0x9363
 	call parte_bit7_quita		;478a   ; 0x7B0B
 	ld c,c			;478d   ; ld c,c
 	call 0a5b8h		;478e   ; -> combate alguno_5c9 | alguno vuelve?
-	jp nc,L_479A		;4791   ; no
+	jp nc,tocado_aviso		;4791   ; no
 	call 0a587h		;4794   ; -> combate enemigos_vuelven | vuelven
 	call parte_bit7_quita		;4797   ; 0x7B0B
-L_479A:
-	call destello_1		;479a
-	ld c,c			;479d
-	call L_4F98		;479e
-	ld c,c			;47a1
-	call 093f5h		;47a2   ; -> combate L_93F5
-	ld a,017h		;47a5
-	jp aviso		;47a7
+tocado_aviso:		; Un destello, 0x4F98, 0x93F5 y el aviso 0x17
+	call destello_1		;479a   ; destello
+	ld c,c			;479d   ; ld c,c
+	call L_4F98		;479e   ; 0x4F98
+	ld c,c			;47a1   ; ld c,c
+	call 093f5h		;47a2   ; -> combate L_93F5 | 0x93F5
+	ld a,017h		;47a5   ; el aviso 0x17
+	jp aviso		;47a7   ; se ensena
 L_47AA:
 	set 7,(ix+01ch)		;47aa
 	set 6,(ix+01ch)		;47ae
@@ -1188,13 +1191,13 @@ L_47DC:
 	ld a,009h		;47df
 	call aviso		;47e1
 	ret			;47e4
-L_47E5:
-	ld a,015h		;47e5
-	call aviso		;47e7
-	call 0914bh		;47ea   ; -> combate L_914B
-	ld a,001h		;47ed
-	ld (0c2bbh),a		;47ef
-	ret			;47f2
+ataque_0a:		; El ataque 0x0A: el aviso 0x15, 0x914B y 0xC2BB = 1 (se acaba)
+	ld a,015h		;47e5   ; el aviso 0x15
+	call aviso		;47e7   ; se ensena
+	call 0914bh		;47ea   ; -> combate L_914B | 0x914B
+	ld a,001h		;47ed   ; 1
+	ld (0c2bbh),a		;47ef   ; 0xC2BB
+	ret			;47f2   ; vuelve
 aviso_1c:		; 0x5907, 0x7E96 y el aviso 0x1C
 	ld c,c			;47f3   ; ld c,c
 	call L_5907		;47f4   ; 0x5907
@@ -1238,8 +1241,10 @@ L_482E:
 	ret			;4839
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x483a..0x484e  (20 bytes)
-DATA_483A:
+; DATOS enemigos_483a: 20 numeros de enemigo (9, 0x12, 0x28, 0x13, 0x33, 0x44,
+;   0x29-0x2D, 0x2F, 0x30, 0x3E, 0x27, 0x42, 0x43, 0x45-0x47)
+;   0x483a..0x484e  (20 bytes)
+DATA_enemigos_483a:
 	defb 009h,012h,028h,013h,033h,044h,029h,02ah,02bh,02ch,02dh,02fh,030h,03eh,027h,042h	; 483a  ..(.3D)*+,-/0>'B
 	defb 043h,045h,046h,047h	; 484a
 
@@ -1278,7 +1283,7 @@ L_486C:
 enemigo_dibujo_prepara:		; Prepara el dibujo del enemigo IX: 0x4B46, 0x4B7F, 0x4909 a 0xD682/0xD683, 10 bytes de su ficha a 0xD6A0, 0x4930 a 0xD68E, el byte siguiente a 0xD68F/0xD685/0xD6B9, 0x4A8D...
 	call L_4B46		;4874   ; 0x4B46
 	call L_4B7F		;4877   ; 0x4B7F
-	call L_4909		;487a   ; 0x4909
+	call enemigo_area		;487a   ; 0x4909
 	ld (0d683h),hl		;487d   ; 0xD683
 	ld (0d682h),a		;4880   ; 0xD682
 	call ficha_de_ix		;4883   ; la ficha
@@ -1295,7 +1300,7 @@ enemigo_dibujo_prepara:		; Prepara el dibujo del enemigo IX: 0x4B46, 0x4B7F, 0x4
 	ld (0d685h),a		;489b   ; 0xD685
 	ld (0d6b9h),a		;489e   ; 0xD6B9
 	call enemigo_especial_dibujo		;48a1   ; 0x4A8D
-	call L_4909		;48a4   ; 0x4909
+	call enemigo_area		;48a4   ; 0x4909
 	ld l,a			;48a7   ; L
 	ld h,000h		;48a8   ; H = 0
 	push hl			;48aa   ; se guarda
@@ -1352,19 +1357,19 @@ L_48FB:
 	ld hl,(0d6a6h)		;4901   ; HL = la tabla de palabras (palabra_de_tabla)
 	call 00a10h		;4904   ; -> motor palabra_de_tabla_m
 	jr lista_cada		;4907
-L_4909:
-	ld l,(ix+008h)		;4909
-	ld h,(ix+009h)		;490c
-	push hl			;490f
-	call 00a3ah		;4910   ; -> motor multiplica
-	ld a,l			;4913
-	pop hl			;4914
-	ret			;4915
+enemigo_area:		; A = alto x ancho del enemigo (+8 x +9); HL = los dos
+	ld l,(ix+008h)		;4909   ; el alto
+	ld h,(ix+009h)		;490c   ; el ancho
+	push hl			;490f   ; se guarda
+	call 00a3ah		;4910   ; -> motor multiplica | x
+	ld a,l			;4913   ; A
+	pop hl			;4914   ; HL
+	ret			;4915   ; vuelve
 L_4916:
 	ld hl,00000h		;4916
 	jr ficha_mas		;4919
 L_491B:
-	call L_4909		;491b
+	call enemigo_area		;491b
 	ld l,a			;491e
 	ld h,000h		;491f
 	add hl,hl			;4921
@@ -1602,10 +1607,13 @@ L_4AA8:
 	ret			;4aab
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4aac..0x4abe  (18 bytes)
-DATA_4AAC:
-	defb 021h,020h,020h,020h,000h,002h,000h,000h,000h,000h,000h,002h,060h,001h,021h,021h	; 4aac  !   ........`.!!
-	defb 000h,001h	; 4abc
+; DATOS listas_45_47: Las listas de dibujo de los enemigos 0x45 (0x4AAC), 0x46
+;   (0x4AB2) y 0x47 (0x4AB8): 6 bytes cada una
+;   0x4aac..0x4abe  (18 bytes)
+DATA_listas_45_47:
+	defb 021h,020h,020h,020h,000h,002h	; 4aac
+	defb 000h,000h,000h,000h,000h,002h	; 4ab2
+	defb 060h,001h,021h,021h,000h,001h	; 4ab8
 
 ; ======================================================================
 ; CODIGO 0x4abe..0x4e78  (954 bytes)
@@ -1768,7 +1776,7 @@ L_4B9D:
 	pop af			;4ba1
 parte_dibujo:		; Dibuja la parte A (0x4909, 0x4916): con 0x2020 en BC alterno, 0x4BEB; si 0x492D lo pide, tambien la otra mitad (0x491B)
 	push af			;4ba2   ; se guarda
-	call L_4909		;4ba3   ; 0x4909
+	call enemigo_area		;4ba3   ; 0x4909
 	push hl			;4ba6   ; se guarda
 	call L_4916		;4ba7   ; 0x4916
 	pop bc			;4baa   ; BC
@@ -2235,8 +2243,10 @@ L_4E72:
 	jp 02f50h		;4e75   ; -> motor L_2F50
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4e78..0x4e97  (31 bytes)
-DATA_4E78:
+; DATOS texto_4e78: Texto que escribe 0x4E72 (letras del juego y 0x01 de
+;   separador)
+;   0x4e78..0x4e97  (31 bytes)
+DATA_texto_4e78:
 	defb 0beh,008h,0f1h,0e8h,0e5h,001h,0beh,028h,0e8h,0eah,0ebh,0e7h,001h,0c9h,00ch,0edh	; 4e78  .......(........
 	defb 0eeh,0efh,001h,0c9h,048h,0f0h,0e7h,0ebh,001h,0c9h,084h,0edh,0f1h,0f0h,000h	; 4e88  ....H..........
 
@@ -2250,8 +2260,10 @@ L_4E97:
 	jp 02f50h		;4e9a   ; -> motor L_2F50
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4e9d..0x4ec2  (37 bytes)
-DATA_4E9D:
+; DATOS texto_4e9d: Texto que escribe 0x4E97 (letras del juego y 0x01 de
+;   separador)
+;   0x4e9d..0x4ec2  (37 bytes)
+DATA_texto_4e9d:
 	defb 0a4h,008h,0e7h,0e4h,0e7h,001h,0a4h,028h,0e8h,0eah,0ebh,0e7h,001h,0aeh,00ch,0edh	; 4e9d  .......(........
 	defb 0eeh,0efh,001h,0aeh,048h,0f0h,0e7h,0ebh,001h,0aeh,084h,0edh,0f1h,0f0h,001h,0aeh	; 4ead  ....H...........
 	defb 0c0h,0e5h,0f2h,0f2h,000h	; 4ebd
@@ -2296,7 +2308,7 @@ L_4F12:
 	ld hl,0c0bah		;4f1c
 	ld de,0d8a4h		;4f1f
 	call 02fc5h		;4f22   ; -> motor L_2FC5
-	call L_4F75		;4f25
+	call arma_enemigo_mayor		;4f25
 	call 00b65h		;4f28   ; -> motor a_bcd
 	ld (0c0b9h),de		;4f2b   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld hl,0c0bah		;4f2f
@@ -2322,24 +2334,24 @@ L_4F12:
 	ld de,0dcaeh		;4f6e
 	call 02fc5h		;4f71   ; -> motor L_2FC5
 	ret			;4f74
-L_4F75:
-	ld a,001h		;4f75
-	call 09270h		;4f77   ; -> combate arma_enemigo
-	push af			;4f7a
-	ld a,002h		;4f7b
-	call 09270h		;4f7d   ; -> combate arma_enemigo
-	pop bc			;4f80
-	cp b			;4f81
-	jr nc,L_4F85		;4f82
-	ld a,b			;4f84
-L_4F85:
-	push af			;4f85
-	ld a,003h		;4f86
-	call 09270h		;4f88   ; -> combate arma_enemigo
-	pop bc			;4f8b
-	cp b			;4f8c
-	jr nc,L_4F90		;4f8d
-	ld a,b			;4f8f
+arma_enemigo_mayor:		; A = el mayor de lo que dan las armas 1, 2 y 3 del enemigo (0x9270)
+	ld a,001h		;4f75   ; la 1
+	call 09270h		;4f77   ; -> combate arma_enemigo | su valor
+	push af			;4f7a   ; se guarda
+	ld a,002h		;4f7b   ; la 2
+	call 09270h		;4f7d   ; -> combate arma_enemigo | su valor
+	pop bc			;4f80   ; el de la 1
+	cp b			;4f81   ; mayor?
+	jr nc,arma_3_mayor		;4f82   ; si
+	ld a,b			;4f84   ; el de la 1
+arma_3_mayor:		; El mayor con el de la arma 3
+	push af			;4f85   ; se guarda
+	ld a,003h		;4f86   ; la 3
+	call 09270h		;4f88   ; -> combate arma_enemigo | su valor
+	pop bc			;4f8b   ; el de antes
+	cp b			;4f8c   ; mayor?
+	jr nc,L_4F90		;4f8d   ; si
+	ld a,b			;4f8f   ; el de antes
 L_4F90:
 	ret			;4f90
 L_4F91:
@@ -2396,7 +2408,7 @@ cuadro_combate:		; Un cuadro del combate segun 0xC2A8: 0xC2F9 baja; bit 7: 0x501
 	call c2f9_baja		;4fe6   ; 0xC2F9
 	ld a,(0c2a8h)		;4fe9   ; 0xC2A8
 	rla			;4fec   ; bit 7?
-	call c,L_5019		;4fed   ; si: 0x5019
+	call c,campo_pinta		;4fed   ; si: 0x5019
 	ld a,(0c2a8h)		;4ff0   ; 0xC2A8
 	rra			;4ff3   ; bit 0?
 	call c,01080h		;4ff4   ; -> motor L_1080 | si: 0x1080
@@ -2417,13 +2429,13 @@ cuadro_combate:		; Un cuadro del combate segun 0xC2A8: 0xC2F9 baja; bit 7: 0x501
 	pop de			;5016
 	pop hl			;5017
 	ret			;5018
-L_5019:
-	call L_5035		;5019
-	call fondo_bloques		;501c
-	call enemigos_dibujan		;501f
-	call L_505B		;5022
-	call 00dc2h		;5025   ; -> motor L_0DC2
-	ret			;5028
+campo_pinta:		; 0x5035, la tabla de bloques del fondo, los enemigos, 0x505B y espera al VDP
+	call L_5035		;5019   ; 0x5035
+	call fondo_bloques		;501c   ; el fondo
+	call enemigos_dibujan		;501f   ; los enemigos
+	call L_505B		;5022   ; 0x505B
+	call 00dc2h		;5025   ; -> motor L_0DC2 | espera al VDP
+	ret			;5028   ; vuelve
 L_5029:
 	call L_51CE		;5029
 	call L_5035		;502c
@@ -2450,7 +2462,7 @@ c2f9_baja:		; Si 0xC2F9 esta puesto y 0xC767 es 0, 0xC2F9 = 0
 L_504F:
 	ld a,080h		;504f
 	ld (0c2a8h),a		;5051
-	call L_5019		;5054
+	call campo_pinta		;5054
 	call L_5191		;5057
 	ret			;505a
 L_505B:
@@ -2509,7 +2521,7 @@ L_5099:
 	dec a			;50a5   ; A = lo que se suma a HL (suma_a_hl)
 	ld hl,001d6h		;50a6
 	call 009f5h		;50a9   ; -> motor suma_a_hl_m
-	call L_512C		;50ac
+	call bloque_mas_80		;50ac
 	ld bc,00808h		;50af   ; BC = ancho x alto (copia_hmmm)
 	ld a,(0d681h)		;50b2   ; A = 0xD681 tc_d680+1 (trabajo del combate (un sitio o un puntero))
 	and 0fch		;50b5   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
@@ -2543,7 +2555,7 @@ L_50DD:
 	dec a			;50e1   ; A = lo que se suma a HL (suma_a_hl)
 	ld hl,001d8h		;50e2
 	call 009f5h		;50e5   ; -> motor suma_a_hl_m
-	call L_512C		;50e8
+	call bloque_mas_80		;50e8
 	ld bc,00808h		;50eb   ; BC = ancho x alto (copia_lmmm)
 	ld a,(0d680h)		;50ee   ; A = 0xD680 tc_d680 (trabajo del combate (un sitio o un puntero))
 	and 03fh		;50f1   ; A = paginas y operacion logica (copia_lmmm)
@@ -2570,29 +2582,29 @@ bloque_pagina:		; DE = el origen del bloque HL por los bits 6-7 de H (0: 0x8002,
 	and 003h		;5110   ; ...los 6-7
 	and a			;5112   ; 0?
 	ld de,08002h		;5113   ; 0x8002
-	jr z,L_5121		;5116   ; si
+	jr z,bloque_mas_d		;5116   ; si
 	dec a			;5118   ; 1?
 	ld de,00002h		;5119   ; 0x0002
-	jr z,L_5121		;511c   ; si
+	jr z,bloque_mas_d		;511c   ; si
 	ld de,00003h		;511e   ; 0x0003
-L_5121:
-	push de			;5121
-	call 03320h		;5122   ; -> motor punto_a_bloque
-	pop de			;5125
-	ld a,l			;5126
-	add a,d			;5127
-	ld l,a			;5128
-	ld a,e			;5129
-	pop de			;512a
-	ret			;512b
-L_512C:
-	push de			;512c
-	call 03320h		;512d   ; -> motor punto_a_bloque
-	pop de			;5130
-	ld a,l			;5131
-	add a,080h		;5132
-	ld l,a			;5134
-	ret			;5135
+bloque_mas_d:		; L = el bloque (0x3320) + D; A = E
+	push de			;5121   ; se guarda
+	call 03320h		;5122   ; -> motor punto_a_bloque | a bloque
+	pop de			;5125   ; DE
+	ld a,l			;5126   ; L...
+	add a,d			;5127   ; ...+ D
+	ld l,a			;5128   ; L
+	ld a,e			;5129   ; E
+	pop de			;512a   ; DE
+	ret			;512b   ; vuelve
+bloque_mas_80:		; L = el bloque (0x3320) + 0x80
+	push de			;512c   ; se guarda
+	call 03320h		;512d   ; -> motor punto_a_bloque | a bloque
+	pop de			;5130   ; DE
+	ld a,l			;5131   ; L...
+	add a,080h		;5132   ; ...+ 0x80
+	ld l,a			;5134   ; L
+	ret			;5135   ; vuelve
 bloque_sitio:		; DE = el bloque (fila, columna) del sitio HL de la tabla de bloques (0xC318) / 2 (0x3320)
 	push hl			;5136   ; se guarda
 	and a			;5137   ; sin acarreo
@@ -2703,9 +2715,10 @@ L_51D8:
 	ret			;51f1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x51f2..0x51f8  (6 bytes)
-DATA_51F2:
-	defb 000h,0b8h,0c0h,0bbh,000h,0d0h	; 51f2
+; DATOS tabla_51f2: 3 palabras (tabla de 0x51E8)
+;   0x51f2..0x51f8  (6 bytes)
+DATA_tabla_51f2:
+	defw 0b800h,0bbc0h,0d000h	; 51f2
 
 ; ======================================================================
 ; CODIGO 0x51f8..0x5234  (60 bytes)
@@ -2758,21 +2771,36 @@ L_5222:
 	ret			;5233
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5234..0x530c  (216 bytes)
-DATA_5234:
-	defb 022h,002h,000h,004h,007h,003h,070h,003h,022h,002h,024h,004h,036h,006h,003h,003h	; 5234  ".....p.".$.6...
-	defb 002h,001h,004h,002h,006h,004h,006h,003h,012h,002h,024h,004h,007h,003h,035h,005h	; 5244  ..........$...5.
-	defb 012h,002h,024h,004h,007h,003h,035h,005h,002h,001h,004h,002h,006h,004h,006h,003h	; 5254  ..$...5.........
-	defb 022h,002h,006h,004h,007h,003h,007h,002h,002h,001h,004h,002h,006h,004h,006h,003h	; 5264  "...............
-	defb 022h,002h,024h,004h,007h,003h,012h,002h,022h,002h,024h,004h,035h,006h,012h,002h	; 5274  ".$.....".$.5...
-	defb 003h,001h,005h,002h,006h,003h,006h,004h,011h,002h,003h,003h,003h,004h,004h,006h	; 5284  ................
-	defb 022h,002h,044h,004h,005h,005h,007h,003h,022h,003h,003h,004h,005h,006h,007h,003h	; 5294  ".D.....".......
-	defb 022h,002h,044h,004h,007h,003h,071h,004h,013h,002h,005h,002h,027h,005h,007h,003h	; 52a4  ".D...q.....'...
-	defb 003h,002h,005h,003h,006h,005h,007h,004h,011h,002h,023h,003h,034h,005h,045h,006h	; 52b4  ..........#.4.E.
-	defb 022h,002h,074h,007h,007h,004h,007h,002h,013h,002h,005h,003h,027h,005h,006h,004h	; 52c4  ".t.........'...
-	defb 022h,002h,074h,007h,007h,004h,007h,003h,013h,002h,024h,003h,035h,004h,057h,006h	; 52d4  ".t.......$.5.W.
-	defb 013h,002h,024h,003h,035h,004h,057h,006h,050h,003h,070h,004h,022h,002h,007h,003h	; 52e4  ..$.5.W.P.p."...
-	defb 022h,002h,050h,002h,072h,005h,007h,003h,022h,002h,007h,005h,007h,004h,007h,003h	; 52f4  ".P.r...".......
+; DATOS paletas_combate: Los 4 colores (8 bytes) de la paleta del combate por
+;   0xC1C9 (0x42A5): 27 entradas
+;   0x5234..0x530c  (216 bytes)
+DATA_paletas_combate:
+	defb 022h,002h,000h,004h,007h,003h,070h,003h	; 5234  ".....p.
+	defb 022h,002h,024h,004h,036h,006h,003h,003h	; 523c  ".$.6...
+	defb 002h,001h,004h,002h,006h,004h,006h,003h	; 5244  ........
+	defb 012h,002h,024h,004h,007h,003h,035h,005h	; 524c  ..$...5.
+	defb 012h,002h,024h,004h,007h,003h,035h,005h	; 5254  ..$...5.
+	defb 002h,001h,004h,002h,006h,004h,006h,003h	; 525c  ........
+	defb 022h,002h,006h,004h,007h,003h,007h,002h	; 5264  ".......
+	defb 002h,001h,004h,002h,006h,004h,006h,003h	; 526c  ........
+	defb 022h,002h,024h,004h,007h,003h,012h,002h	; 5274  ".$.....
+	defb 022h,002h,024h,004h,035h,006h,012h,002h	; 527c  ".$.5...
+	defb 003h,001h,005h,002h,006h,003h,006h,004h	; 5284  ........
+	defb 011h,002h,003h,003h,003h,004h,004h,006h	; 528c  ........
+	defb 022h,002h,044h,004h,005h,005h,007h,003h	; 5294  ".D.....
+	defb 022h,003h,003h,004h,005h,006h,007h,003h	; 529c  ".......
+	defb 022h,002h,044h,004h,007h,003h,071h,004h	; 52a4  ".D...q.
+	defb 013h,002h,005h,002h,027h,005h,007h,003h	; 52ac  ....'...
+	defb 003h,002h,005h,003h,006h,005h,007h,004h	; 52b4  ........
+	defb 011h,002h,023h,003h,034h,005h,045h,006h	; 52bc  ..#.4.E.
+	defb 022h,002h,074h,007h,007h,004h,007h,002h	; 52c4  ".t.....
+	defb 013h,002h,005h,003h,027h,005h,006h,004h	; 52cc  ....'...
+	defb 022h,002h,074h,007h,007h,004h,007h,003h	; 52d4  ".t.....
+	defb 013h,002h,024h,003h,035h,004h,057h,006h	; 52dc  ..$.5.W.
+	defb 013h,002h,024h,003h,035h,004h,057h,006h	; 52e4  ..$.5.W.
+	defb 050h,003h,070h,004h,022h,002h,007h,003h	; 52ec  P.p."...
+	defb 022h,002h,050h,002h,072h,005h,007h,003h	; 52f4  ".P.r...
+	defb 022h,002h,007h,005h,007h,004h,007h,003h	; 52fc  ".......
 	defb 022h,002h,004h,002h,005h,003h,006h,004h	; 5304  ".......
 
 ; ======================================================================
@@ -2961,7 +2989,7 @@ L_542B:
 	call L_54A2		;543d   ; 0x54A2
 L_5440:
 	call L_5502		;5440   ; 0x5502
-	jr nz,L_545E		;5443   ; NZ
+	jr nz,menu_vale		;5443   ; NZ
 	ld hl,0c2aah		;5445   ; la accion
 	ld a,(hl)			;5448   ; A
 	ld (0c2abh),a		;5449   ; 0xC2AB
@@ -2973,13 +3001,13 @@ L_5456:
 	call L_546A		;5456
 	call L_54A2		;5459
 	jr L_5440		;545c
-L_545E:
-	ld a,065h		;545e
-	call 00257h		;5460   ; -> motor L_0257
-	ld a,01eh		;5463
-	call L_5A31		;5465
-	and a			;5468
-	ret			;5469
+menu_vale:		; El sonido 0x65, 0x5A31 con 0x1E y sin acarreo
+	ld a,065h		;545e   ; el sonido 0x65
+	call 00257h		;5460   ; -> motor L_0257 | se pide
+	ld a,01eh		;5463   ; 0x1E
+	call L_5A31		;5465   ; 0x5A31
+	and a			;5468   ; sin acarreo
+	ret			;5469   ; vuelve
 L_546A:
 	ld a,064h		;546a
 	jp 00257h		;546c   ; -> motor L_0257
@@ -2989,7 +3017,7 @@ accion_repite:		; Con 0xC2C8 y la accion 0 o 1, lo suyo
 	ret z			;5473   ; si: vuelve
 	ld a,(0c2aah)		;5474   ; la accion
 	and a			;5477   ; 0?
-	jr z,L_548A		;5478   ; si
+	jr z,arma_con_balas		;5478   ; si
 	cp 001h		;547a   ; 1?
 	jr z,L_547F		;547c   ; si
 	ret			;547e   ; vuelve
@@ -2999,16 +3027,16 @@ L_547F:
 	bit 5,a		;5485
 	ret z			;5487
 	jr L_549D		;5488
-L_548A:
-	ld a,(0c230h)		;548a
-	ld hl,0c150h		;548d
-	call L_550F		;5490
-	cp 0ffh		;5493
-	jr z,L_549D		;5495
-	call 0839fh		;5497   ; -> combate objeto_palabra
-	ld a,d			;549a
-	or e			;549b
-	ret nz			;549c
+arma_con_balas:		; El arma de la casilla 0xC230: NZ si tiene balas; si no, 0x549D
+	ld a,(0c230h)		;548a   ; la casilla
+	ld hl,0c150h		;548d   ; las armas
+	call L_550F		;5490   ; el arma
+	cp 0ffh		;5493   ; vacia?
+	jr z,L_549D		;5495   ; si
+	call 0839fh		;5497   ; -> combate objeto_palabra | sus balas
+	ld a,d			;549a   ; D...
+	or e			;549b   ; ...o E?
+	ret nz			;549c   ; tiene: vuelve
 L_549D:
 	xor a			;549d
 	ld (0c2c8h),a		;549e
@@ -3041,8 +3069,10 @@ colores_b:		; B veces 0x54AF con C y 15 (C + 1 cada vez)
 	ret			;54cd   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x54ce..0x5502  (52 bytes)
-DATA_54CE:
+; DATOS menus_54ce: La tabla de los menus del combate (palabras, 0x54B6) y sus
+;   textos en la letra del juego
+;   0x54ce..0x5502  (52 bytes)
+DATA_menus_54ce:
 	defb 0d8h,054h,0e1h,054h,0e9h,054h,0f0h,054h,0f9h,054h,03ch,087h,05ah,06dh,06dh,05ah	; 54ce  .T.T.T.T.T<.ZmmZ
 	defb 05ch,064h,0ffh,074h,087h,066h,05eh,06dh,05ah,065h,0ffh,0a4h,087h,05dh,06bh,06eh	; 54de  \d.t.f^mZe...]kn
 	defb 060h,0ffh,03ch,093h,068h,069h,06dh,062h,068h,067h,0ffh,074h,093h,05eh,06ch,05ch	; 54ee  `.<.himbhg.t.^l\
@@ -3075,8 +3105,10 @@ L_5517:
 	ret			;551f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5520..0x5526  (6 bytes)
-DATA_5520:
+; DATOS menu_5520: Los 6 bytes de un menu (0x55F2): sitio en 0xC2xx, tamano y
+;   lista
+;   0x5520..0x5526  (6 bytes)
+DATA_menu_5520:
 	defb 033h,0c2h,010h,010h,0cah,0c2h	; 5520
 
 ; ======================================================================
@@ -3123,8 +3155,9 @@ L_555C:
 	ret			;5564
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5565..0x556b  (6 bytes)
-DATA_5565:
+; DATOS menu_5565: Los 6 bytes de un menu (0x55F2)
+;   0x5565..0x556b  (6 bytes)
+DATA_menu_5565:
 	defb 055h,0c1h,010h,010h,0cah,0c2h	; 5565
 
 ; ======================================================================
@@ -3162,8 +3195,9 @@ L_559C:
 	jr $+55		;559f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x55a1..0x55a7  (6 bytes)
-DATA_55A1:
+; DATOS menu_armas: Los 6 bytes del menu de las armas (0x5589)
+;   0x55a1..0x55a7  (6 bytes)
+DATA_menu_armas:
 	defb 050h,0c1h,010h,018h,030h,0c2h	; 55a1
 
 ; ======================================================================
@@ -3233,7 +3267,7 @@ menu_elegido:		; El objeto de la opcion (DE): si esta y tiene cuenta, 0xC2A5 = e
 	ld a,(de)			;561d   ; la opcion
 	call L_550F		;561e   ; su objeto
 	cp 0ffh		;5621   ; vacia?
-	jr z,L_5638		;5623   ; si
+	jr z,menu_no_vale		;5623   ; si
 	push de			;5625   ; se guardan
 	push af			;5626
 	call 0839fh		;5627   ; -> combate objeto_palabra | su cuenta
@@ -3241,22 +3275,22 @@ menu_elegido:		; El objeto de la opcion (DE): si esta y tiene cuenta, 0xC2A5 = e
 	or d			;562b   ; ...o D?
 	pop bc			;562c   ; BC
 	pop de			;562d   ; DE
-	jr z,L_5638		;562e   ; 0: no vale
+	jr z,menu_no_vale		;562e   ; 0: no vale
 	ld a,b			;5630   ; el objeto
 	ld (0c2a5h),a		;5631   ; 0xC2A5
 	pop de			;5634   ; DE
-	jp L_545E		;5635   ; 0x545E
-L_5638:
-	ld a,092h		;5638
-	call 00257h		;563a   ; -> motor L_0257
-	push de			;563d
-	ld a,014h		;563e
-	call L_5A31		;5640
-	pop de			;5643
-	ld a,(de)			;5644
-	ld (0c2abh),a		;5645
-	or a			;5648
-	ret			;5649
+	jp menu_vale		;5635   ; 0x545E
+menu_no_vale:		; El sonido 0x92, 0x5A31 con 0x14 y 0xC2AB = la opcion de (DE)
+	ld a,092h		;5638   ; el sonido 0x92
+	call 00257h		;563a   ; -> motor L_0257 | se pide
+	push de			;563d   ; se guarda
+	ld a,014h		;563e   ; 0x14
+	call L_5A31		;5640   ; 0x5A31
+	pop de			;5643   ; DE
+	ld a,(de)			;5644   ; la opcion
+	ld (0c2abh),a		;5645   ; 0xC2AB
+	or a			;5648   ; 0?
+	ret			;5649   ; vuelve
 L_564A:
 	pop de			;564a
 	scf			;564b
@@ -3315,9 +3349,10 @@ L_5697:
 	jp dos_576a		;56ab
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x56ae..0x56b4  (6 bytes)
-DATA_56AE:
-	defb 084h,00ch,084h,05ch,084h,0ach	; 56ae
+; DATOS menu_sitios: Los sitios de las 3 opciones (palabras, 0x568F)
+;   0x56ae..0x56b4  (6 bytes)
+DATA_menu_sitios:
+	defw 00c84h,05c84h,0ac84h	; 56ae
 
 ; ======================================================================
 ; CODIGO 0x56b4..0x56bf  (11 bytes)
@@ -3326,13 +3361,14 @@ DATA_56AE:
 
 L_56B4:
 	call L_5722		;56b4
-	call L_5703		;56b7
+	call objeto_nombre		;56b7
 	call L_56C2		;56ba
 	jr $+42		;56bd
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x56bf..0x56c2  (3 bytes)
-DATA_56BF:
+; DATOS sin_trazar_56BF: call 0x5722 que el trazado no alcanza
+;   0x56bf..0x56c2  (3 bytes)
+DATA_sin_trazar_56BF:
 	defb 0cdh,022h,057h	; 56bf
 
 ; ======================================================================
@@ -3371,13 +3407,13 @@ objeto_pinta:		; Si hay objeto (0xC2AC): su dibujo (0x353B) en 0xC2AD + (0x0A, 8
 	ld a,(0c2ach)		;56fb   ; el objeto
 	call objeto_tamano		;56fe   ; su tamano
 	jr objeto_marco_c		;5701   ; la cuenta
-L_5703:
-	ld a,(0c2ach)		;5703
-	cp 0ffh		;5706
-	ret z			;5708
-	call 03561h		;5709   ; -> motor L_3561
-	ld de,(0c2adh)		;570c
-	jr L_5734		;5710
+objeto_nombre:		; Si hay objeto (0xC2AC): 0x3561 y 0x5734 con 0xC2AD
+	ld a,(0c2ach)		;5703   ; el objeto
+	cp 0ffh		;5706   ; 0xFF?
+	ret z			;5708   ; si: vuelve
+	call 03561h		;5709   ; -> motor L_3561 | 0x3561
+	ld de,(0c2adh)		;570c   ; el sitio
+	jr L_5734		;5710   ; 0x5734
 objeto_tamano:		; BC = 0xC2AF si no hay objeto; 24 x 16 para las armas; 16 x 16 lo demas
 	ld bc,(0c2afh)		;5712   ; 0xC2AF
 	cp 0ffh		;5716   ; 0xFF?
@@ -3398,15 +3434,15 @@ L_5729:
 	jp 02faeh		;5731   ; -> motor L_2FAE
 L_5734:
 	xor a			;5734
-	call L_573A		;5735
+	call llama_380f		;5735
 	ld a,001h		;5738
-L_573A:
-	push hl			;573a
+llama_380f:		; 0x380F guardando HL y DE
+	push hl			;573a   ; se guardan
 	push de			;573b
-	call 0380fh		;573c   ; -> motor L_380F
-	pop de			;573f
+	call 0380fh		;573c   ; -> motor L_380F | 0x380F
+	pop de			;573f   ; se recuperan
 	pop hl			;5740
-	ret			;5741
+	ret			;5741   ; vuelve
 objeto_marco_c:		; El fondo (0x2FAE, 24 x 16) y las dos esquinas (0x5756 con 0xC8 y 0xD8)
 	push hl			;5742   ; se guardan
 	push bc			;5743
@@ -3418,17 +3454,17 @@ objeto_marco_c:		; El fondo (0x2FAE, 24 x 16) y las dos esquinas (0x5756 con 0xC
 	pop bc			;574d
 	pop hl			;574e
 	ld a,0c8h		;574f   ; 0xC8
-	call L_5756		;5751   ; 0x5756
+	call lmmm_guarda		;5751   ; 0x5756
 	ld a,0d8h		;5754   ; 0xD8
-L_5756:
-	push hl			;5756
+lmmm_guarda:		; 0x0F92 (LMMM) guardando HL, DE y BC
+	push hl			;5756   ; se guardan
 	push de			;5757
 	push bc			;5758
-	call 00f92h		;5759   ; -> motor copia_lmmm_nucleo
-	pop bc			;575c
+	call 00f92h		;5759   ; -> motor copia_lmmm_nucleo | la copia
+	pop bc			;575c   ; se recuperan
 	pop de			;575d
 	pop hl			;575e
-	ret			;575f
+	ret			;575f   ; vuelve
 dos_576a:		; 0x576A con 0 y luego con 1
 	push hl			;5760   ; se guardan
 	push de			;5761
@@ -3447,24 +3483,28 @@ flechas_menu:		; Una flecha recien pulsada: arriba o abajo (0x579A), izquierda (
 	ld b,a			;5775   ; B
 	and 003h		;5776   ; arriba o abajo?
 	ld de,0579ah		;5778   ; su tabla
-	jr nz,L_5788		;577b   ; si
+	jr nz,flecha_va		;577b   ; si
 	ld a,b			;577d   ; B
 	and 004h		;577e   ; izquierda?
 	ld de,05795h		;5780   ; su tabla
-	jr nz,L_5788		;5783   ; si
+	jr nz,flecha_va		;5783   ; si
 	ld de,05790h		;5785   ; la derecha
-L_5788:
-	ld a,(hl)			;5788
-	call 009fah		;5789   ; -> motor suma_a_de_m
-	ld a,(de)			;578c
-	ld (hl),a			;578d
-	scf			;578e
-	ret			;578f
+flecha_va:		; (HL) = el byte de DE + (HL) y acarreo
+	ld a,(hl)			;5788   ; la opcion
+	call 009fah		;5789   ; -> motor suma_a_de_m | + DE
+	ld a,(de)			;578c   ; la nueva
+	ld (hl),a			;578d   ; guardada
+	scf			;578e   ; acarreo
+	ret			;578f   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5790..0x579f  (15 bytes)
-DATA_5790:
-	defb 001h,002h,000h,004h,003h,002h,000h,001h,004h,003h,003h,004h,004h,000h,001h	; 5790  ...............
+; DATOS flechas_tablas: Las tablas de las flechas del menu (0x5790 derecha,
+;   0x5795 izquierda, 0x579A arriba y abajo): 5 bytes
+;   0x5790..0x579f  (15 bytes)
+DATA_flechas_tablas:
+	defb 001h,002h,000h,004h,003h	; 5790
+	defb 002h,000h,001h,004h,003h	; 5795
+	defb 003h,004h,004h,000h,001h	; 579a
 
 ; ======================================================================
 ; CODIGO 0x579f..0x57d8  (57 bytes)
@@ -3513,8 +3553,10 @@ L_57D3:
 	jr L_57C7		;57d6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x57d8..0x57dd  (5 bytes)
-DATA_57D8:
+; DATOS sin_trazar_57D8: call 0x5888; jr atras: codigo que el trazado no
+;   alcanza
+;   0x57d8..0x57dd  (5 bytes)
+DATA_sin_trazar_57D8:
 	defb 0cdh,088h,058h,018h,0eah	; 57d8
 
 ; ======================================================================
@@ -3540,8 +3582,10 @@ L_57F2:
 	jr L_57F2		;57f9
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x57fb..0x5800  (5 bytes)
-DATA_57FB:
+; DATOS sin_trazar_57FB: call 0x58A1; jr atras: codigo que el trazado no
+;   alcanza
+;   0x57fb..0x5800  (5 bytes)
+DATA_sin_trazar_57FB:
 	defb 0cdh,0a1h,058h,018h,0c7h	; 57fb
 
 ; ======================================================================
@@ -3566,8 +3610,9 @@ enemigo_en_sitio:		; Z si el enemigo existe y +2/+3 son +6/+7 (ya esta donde va)
 	ret			;581e   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x581f..0x5820  (1 bytes)
-DATA_581F:
+; DATOS ret_581F: Un ret suelto
+;   0x581f..0x5820  (1 bytes)
+DATA_ret_581F:
 	defb 0c9h	; 581f
 
 ; ======================================================================
@@ -3630,8 +3675,10 @@ L_5883:
 	jr $+56		;5886
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5888..0x5893  (11 bytes)
-DATA_5888:
+; DATOS sin_trazar_5888: ld ix,0xC800; call 0x5893; ld ix,0xCA40: codigo que
+;   el trazado no alcanza
+;   0x5888..0x5893  (11 bytes)
+DATA_sin_trazar_5888:
 	defb 0ddh,021h,000h,0c8h,0cdh,093h,058h,0ddh,021h,040h,0cah	; 5888  .!....X.!@.
 
 ; ======================================================================
@@ -3714,7 +3761,7 @@ ataque_ensena:		; El ataque del enemigo (0xC760): 1-7 y 11 por 0x5925; los demas
 	jr c,L_5925		;591c   ; no
 	cp 00bh		;591e   ; 11?
 	jr z,L_5925		;5920   ; si
-	jp L_6221		;5922   ; 0x6221
+	jp ataque_dibuja		;5922   ; 0x6221
 L_5925:
 	push af			;5925   ; se guarda
 	call L_57C7		;5926   ; 0x57C7
@@ -3772,7 +3819,7 @@ disparo_sitio:		; 0xC7ED = +2 x 8 + L y 0xC7EE = +3 x 8 + H (el punto del dispar
 	add a,a			;5982
 	add a,h			;5983   ; + H
 	ld (0c7eeh),a		;5984   ; 0xC7EE
-	jp L_6221		;5987   ; 0x6221
+	jp ataque_dibuja		;5987   ; 0x6221
 L_598A:
 	ld a,0aeh		;598a
 	jp 00257h		;598c   ; -> motor L_0257
@@ -4153,8 +4200,10 @@ L_5C1B:
 	ret			;5c26
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5c27..0x5c3b  (20 bytes)
-DATA_5C27:
+; DATOS colores_5c27: Listas de colores de lineas (0x5BF9, desde 0x5C1E)
+;   acabadas en 0xFF
+;   0x5c27..0x5c3b  (20 bytes)
+DATA_colores_5c27:
 	defb 004h,005h,001h,005h,004h,0ffh,002h,002h,002h,002h,002h,0ffh,002h,002h,002h,002h	; 5c27  ................
 	defb 002h,002h,002h,0ffh	; 5c37
 
@@ -4302,10 +4351,18 @@ ganado_sprites:		; Los 32 bytes de sprites de 0x5CFF a 0xD690, colocados por la 
 	ret			;5cfe
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5cff..0x5d1f  (32 bytes)
-DATA_5CFF:
-	defb 000h,080h,001h,000h,000h,010h,001h,000h,080h,010h,000h,000h,080h,010h,001h,000h	; 5cff  ................
-	defb 080h,010h,000h,000h,080h,010h,001h,000h,0ffh,010h,000h,000h,000h,080h,001h,000h	; 5d0f  ................
+; DATOS sprites_ganado: 8 sprites (y, x, dibujo, color) que 0x5CCD copia a
+;   0xD690
+;   0x5cff..0x5d1f  (32 bytes)
+DATA_sprites_ganado:
+	defb 000h,080h,001h,000h	; 5cff
+	defb 000h,010h,001h,000h	; 5d03
+	defb 080h,010h,000h,000h	; 5d07
+	defb 080h,010h,001h,000h	; 5d0b
+	defb 080h,010h,000h,000h	; 5d0f
+	defb 080h,010h,001h,000h	; 5d13
+	defb 0ffh,010h,000h,000h	; 5d17
+	defb 000h,080h,001h,000h	; 5d1b
 
 ; ======================================================================
 ; CODIGO 0x5d1f..0x5d8a  (107 bytes)
@@ -4398,8 +4455,9 @@ punto_arma:		; Con un arma (menos de 0x0C): 0xC2FE = 1 y 0xC2FF = el punto 0xC7E
 	ret			;5dce   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5dcf..0x5dd0  (1 bytes)
-DATA_5DCF:
+; DATOS ret_5DCF: Un ret suelto
+;   0x5dcf..0x5dd0  (1 bytes)
+DATA_ret_5DCF:
 	defb 0c9h	; 5dcf
 
 ; ======================================================================
@@ -4513,7 +4571,7 @@ efecto_5e99:		; El dibujo 0x8C, 0xC796 = 2, 0x60AD, 0x6E99 con 0x20 en (0, 0x6C)
 	ld a,002h		;5ea0   ; 2
 	ld (0c796h),a		;5ea2   ; 0xC796
 	pop hl			;5ea5   ; HL
-	call L_60AD		;5ea6   ; 0x60AD
+	call disparo_vuela		;5ea6   ; 0x60AD
 	ld l,06ch		;5ea9   ; L = 0x6C
 	ld h,000h		;5eab   ; H = 0
 	ld a,020h		;5ead   ; 0x20
@@ -4571,8 +4629,10 @@ disparo_libre:		; IX = el primer disparo libre de 0xC7A0 y 0xC7C0 (Z si hay)
 	ret			;5f1e   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5f1f..0x5f2c  (13 bytes)
-DATA_5F1F:
+; DATOS sin_trazar_5F1F: El dibujo 0x8C, 0xC796 = 2 y jp 0x60AA: codigo que el
+;   trazado no alcanza
+;   0x5f1f..0x5f2c  (13 bytes)
+DATA_sin_trazar_5F1F:
 	defb 03eh,08ch,0cdh,0bfh,05fh,03eh,002h,032h,096h,0c7h,0c3h,0aah,060h	; 5f1f  >..._>.2....`
 
 ; ======================================================================
@@ -4586,7 +4646,7 @@ disparo_8c_2:		; El dibujo 0x8C, 0xC796 = 2, 0x60AD con 0x0F00, el sonido 0x7B, 
 	ld a,002h		;5f31   ; 2
 	ld (0c796h),a		;5f33   ; 0xC796
 	ld hl,00f00h		;5f36   ; 0x0F00
-	call L_60AD		;5f39   ; 0x60AD
+	call disparo_vuela		;5f39   ; 0x60AD
 	ld a,07bh		;5f3c   ; el sonido 0x7B
 	call 00257h		;5f3e   ; -> motor L_0257 | se pide
 	ld l,020h		;5f41   ; L = 0x20
@@ -4659,8 +4719,10 @@ L_5FBF:
 	jp L_6E99		;5fc4
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5fc7..0x5fcf  (8 bytes)
-DATA_5FC7:
+; DATOS sin_trazar_5FC7: ld l,a; ld h,0; ld a,0x0C; jp 0x6E99: codigo que el
+;   trazado no alcanza
+;   0x5fc7..0x5fcf  (8 bytes)
+DATA_sin_trazar_5FC7:
 	defb 06fh,026h,000h,03eh,00ch,0c3h,099h,06eh	; 5fc7  o&.>...n
 
 ; ======================================================================
@@ -4742,9 +4804,10 @@ efecto_pinta:		; El sprite A - B (0x6EDA), 0x605E, los sprites 0xD600-0xD60C fue
 	ret			;604d   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x604e..0x605e  (16 bytes)
-DATA_604E:
-	defb 000h,000h,0fch,006h,0fdh,0fch,001h,003h,0fbh,000h,003h,0feh,002h,002h,0feh,0fdh	; 604e  ................
+; DATOS pasos_604e: 8 palabras: los pasos de 0x605E (con signo)
+;   0x604e..0x605e  (16 bytes)
+DATA_pasos_604e:
+	defw 00000h,006fch,0fcfdh,00301h,000fbh,0fe03h,00202h,0fdfeh	; 604e
 
 ; ======================================================================
 ; CODIGO 0x605e..0x6186  (296 bytes)
@@ -4797,16 +4860,16 @@ L_60A7:
 	jp cuadro_combate		;60a7
 L_60AA:
 	ld hl,(0c7e4h)		;60aa
-L_60AD:
-	ld a,061h		;60ad
-	call 00257h		;60af   ; -> motor L_0257
-	ld a,001h		;60b2
-	ld (0c2a8h),a		;60b4
-	call a_puntos		;60b7
-	ex de,hl			;60ba
-	ld l,078h		;60bb
-	ld h,080h		;60bd
-	ld b,020h		;60bf
+disparo_vuela:		; El sonido 0x61, 0xC2A8 = 1, desde el punto (0x6FA3) hacia (0x80, 0x78) en 32 pasos
+	ld a,061h		;60ad   ; el sonido 0x61
+	call 00257h		;60af   ; -> motor L_0257 | se pide
+	ld a,001h		;60b2   ; 1
+	ld (0c2a8h),a		;60b4   ; 0xC2A8
+	call a_puntos		;60b7   ; a puntos
+	ex de,hl			;60ba   ; DE
+	ld l,078h		;60bb   ; L = 0x78
+	ld h,080h		;60bd   ; H = 0x80
+	ld b,020h		;60bf   ; 32 pasos
 disparo_paso:		; Un paso del disparo: 0x65C5, el desvio (0x619C) y los sprites por B
 	push hl			;60c1   ; se guardan
 	push de			;60c2
@@ -4918,8 +4981,9 @@ sprites_0_3_fuera:		; Los sprites de 0xD600-0xD60C fuera (y 0xE0)
 	ret			;6185   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6186..0x619c  (22 bytes)
-DATA_6186:
+; DATOS dibujo_arma: El dibujo del disparo de cada arma (0x60DF)
+;   0x6186..0x619c  (22 bytes)
+DATA_dibujo_arma:
 	defb 01eh,04dh,01eh,047h,01eh,04dh,01eh,04dh,01eh,04dh,01eh,047h,01eh,089h,08fh,01eh	; 6186  .M.G.M.M.M.G....
 	defb 01eh,01eh,01eh,01eh,082h,07ch	; 6196
 
@@ -4950,7 +5014,7 @@ desvio_2:		; Con 0xC796 = 2: HL + 0x66D8
 	ret nz			;61b6   ; no: vuelve
 	push hl			;61b7   ; se guarda
 	ld a,b			;61b8   ; B
-	call L_66D8		;61b9   ; 0x66D8
+	call desvio_d		;61b9   ; 0x66D8
 	pop de			;61bc   ; DE
 	ld a,h			;61bd   ; H...
 	add a,d			;61be   ; ...+ D
@@ -4968,8 +5032,9 @@ L_61C4:
 	ret			;61d1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x61d2..0x6221  (79 bytes)
-DATA_61D2:
+; DATOS tabla_61d2: 79 bytes de datos (valores 0, 1, 2) de las animaciones
+;   0x61d2..0x6221  (79 bytes)
+DATA_tabla_61d2:
 	defb 001h,000h,000h,000h,000h,002h,001h,002h,000h,002h,000h,002h,001h,000h,000h,000h	; 61d2  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,004h,000h,000h,002h,002h,0feh,000h	; 61e2  ................
 	defb 002h,0feh,006h,000h,002h,002h,002h,0feh,0fch,002h,002h,0feh,002h,002h,0fch,006h	; 61f2  ................
@@ -4981,16 +5046,16 @@ DATA_61D2:
 ; ======================================================================
 
 
-L_6221:
-	xor a			;6221
-	ld (0c7ech),a		;6222
-	ld a,028h		;6225
-	ld (0c7e3h),a		;6227
-	ld a,(0c760h)		;622a
-	and 01fh		;622d
-	ret z			;622f
-	cp 00dh		;6230
-	ret nc			;6232
+ataque_dibuja:		; 0xC7EC = 0, 0xC7E3 = 0x28 y salta a la animacion del ataque 0xC760 (1-12, tabla detras)
+	xor a			;6221   ; 0
+	ld (0c7ech),a		;6222   ; 0xC7EC
+	ld a,028h		;6225   ; 0x28
+	ld (0c7e3h),a		;6227   ; 0xC7E3
+	ld a,(0c760h)		;622a   ; el ataque
+	and 01fh		;622d   ; bits 0-4
+	ret z			;622f   ; 0: vuelve
+	cp 00dh		;6230   ; 13 o mas?
+	ret nc			;6232   ; si: vuelve
 	call 009ffh		;6233   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
@@ -5181,8 +5246,9 @@ L_636C:
 	ret			;638a   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x638b..0x6390  (5 bytes)
-DATA_638B:
+; DATOS tabla_638b: 5 bytes (0x6363): 0x80, 0x70, 0xA0, 0x50, 0xB0
+;   0x638b..0x6390  (5 bytes)
+DATA_tabla_638b:
 	defb 080h,070h,0a0h,050h,0b0h	; 638b
 
 ; ======================================================================
@@ -5190,17 +5256,17 @@ DATA_638B:
 ; ======================================================================
 
 
-L_6390:
-	ld a,036h		;6390
-	call L_6421		;6392
-	ld a,002h		;6395
-	ld (0c7efh),a		;6397
-	call L_6431		;639a
-	ld a,07bh		;639d
-	call 00257h		;639f   ; -> motor L_0257
-	ld a,04eh		;63a2
-	call L_6429		;63a4
-	ld b,004h		;63a7
+ataque_7b:		; El dibujo 0x36, 0xC7EF = 2, 0x6431, el sonido 0x7B, 0x6429 con 0x4E y 4 vueltas
+	ld a,036h		;6390   ; 0x36
+	call L_6421		;6392   ; el dibujo
+	ld a,002h		;6395   ; 2
+	ld (0c7efh),a		;6397   ; 0xC7EF
+	call L_6431		;639a   ; 0x6431
+	ld a,07bh		;639d   ; el sonido 0x7B
+	call 00257h		;639f   ; -> motor L_0257 | se pide
+	ld a,04eh		;63a2   ; 0x4E
+	call L_6429		;63a4   ; 0x6429
+	ld b,004h		;63a7   ; 4
 ataque_6c:		; B pasos del sprite 0x6C - B en (0x80, 0x78); 0x640B; con 0xC761: destello, los dos disparos a 0 y 0x6FDB
 	push bc			;63a9   ; se guarda
 	ld a,06ch		;63aa   ; 0x6C...
@@ -5273,17 +5339,17 @@ L_6429:
 L_6431:
 	ld e,078h		;6431
 	ld d,080h		;6433
-L_6435:
-	ld a,063h		;6435
-	call 00257h		;6437   ; -> motor L_0257
-	ld a,081h		;643a
-	ld (0c2a8h),a		;643c
-	ld hl,(0c7edh)		;643f
-	ld a,(0c7efh)		;6442
-	cp 001h		;6445
-	ld b,020h		;6447
-	jr nz,bala_paso		;6449
-	ld b,030h		;644b
+bala_sale:		; El sonido 0x63, 0xC2A8 = 0x81, desde 0xC7ED y B = 0x20 (0x30 con 0xC7EF = 1) a 0x644D
+	ld a,063h		;6435   ; el sonido 0x63
+	call 00257h		;6437   ; -> motor L_0257 | se pide
+	ld a,081h		;643a   ; 0x81
+	ld (0c2a8h),a		;643c   ; 0xC2A8
+	ld hl,(0c7edh)		;643f   ; el punto
+	ld a,(0c7efh)		;6442   ; 0xC7EF
+	cp 001h		;6445   ; 1?
+	ld b,020h		;6447   ; 0x20
+	jr nz,bala_paso		;6449   ; no
+	ld b,030h		;644b   ; 0x30
 bala_paso:		; Un paso de la bala: su dibujo (0x20 o 0x30 con 0xC7EF = 1, menos B), 0x64DE, 0x65A4, 0x64F0, 0x64DE, 0x6524; si pasa de 0x7E en y con B menor de 16, acarreo
 	push hl			;644d   ; se guardan
 	push de			;644e
@@ -5463,13 +5529,20 @@ L_6551:
 	ret			;6553
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6554..0x65a4  (80 bytes)
-DATA_6554:
-	defb 000h,000h,000h,000h,000h,001h,001h,001h,002h,002h,002h,003h,003h,003h,004h,004h	; 6554  ................
-	defb 005h,005h,006h,007h,008h,009h,00bh,00dh,00fh,012h,016h,01bh,022h,02bh,038h,040h	; 6564  ............"+8@
-	defb 048h,050h,058h,060h,060h,060h,060h,060h,000h,000h,001h,001h,001h,001h,002h,002h	; 6574  HPX`````........
-	defb 002h,002h,003h,003h,004h,004h,005h,006h,008h,00ah,00ch,00eh,012h,014h,017h,01ah	; 6584  ................
-	defb 01ch,01fh,023h,027h,02dh,034h,03bh,046h,060h,060h,060h,060h,060h,060h,060h,060h	; 6594  ..#'-4.F````````
+; DATOS pasos_bala: Las tablas de pasos de la bala (0x6524): 0x6554 y 0x657C,
+;   40 bytes cada una
+;   0x6554..0x65a4  (80 bytes)
+DATA_pasos_bala:
+	defb 000h,000h,000h,000h,000h,001h,001h,001h	; 6554  ........
+	defb 002h,002h,002h,003h,003h,003h,004h,004h	; 655c  ........
+	defb 005h,005h,006h,007h,008h,009h,00bh,00dh	; 6564  ........
+	defb 00fh,012h,016h,01bh,022h,02bh,038h,040h	; 656c  ...."+8@
+	defb 048h,050h,058h,060h,060h,060h,060h,060h	; 6574  HPX`````
+	defb 000h,000h,001h,001h,001h,001h,002h,002h	; 657c  ........
+	defb 002h,002h,003h,003h,004h,004h,005h,006h	; 6584  ........
+	defb 008h,00ah,00ch,00eh,012h,014h,017h,01ah	; 658c  ........
+	defb 01ch,01fh,023h,027h,02dh,034h,03bh,046h	; 6594  ..#'-4.F
+	defb 060h,060h,060h,060h,060h,060h,060h,060h	; 659c  ````````
 
 ; ======================================================================
 ; CODIGO 0x65a4..0x660d  (105 bytes)
@@ -5558,10 +5631,18 @@ hasta_31:		; A entre 0 y 31 (negativo: 0)
 	ret			;660c   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x660d..0x6631  (36 bytes)
-DATA_660D:
-	defb 0f0h,0f0h,0f8h,0f8h,000h,008h,014h,024h,030h,037h,03eh,045h,04bh,051h,056h,05bh	; 660d  .......$07>EKQV[
-	defb 060h,065h,06ah,06dh,070h,073h,075h,077h,078h,079h,07ah,07bh,07ch,07dh,07dh,07eh	; 661d  `ejmpsuwxyz{|}}~
+; DATOS tabla_seno: La tabla 0x6611 de 0x65C5 (y 4 bytes de antes): valores
+;   crecientes de 0xF0 a 0x7x
+;   0x660d..0x6631  (36 bytes)
+DATA_tabla_seno:
+	defb 0f0h,0f0h,0f8h,0f8h	; 660d
+	defb 000h,008h,014h,024h	; 6611
+	defb 030h,037h,03eh,045h	; 6615
+	defb 04bh,051h,056h,05bh	; 6619
+	defb 060h,065h,06ah,06dh	; 661d
+	defb 070h,073h,075h,077h	; 6621
+	defb 078h,079h,07ah,07bh	; 6625
+	defb 07ch,07dh,07dh,07eh	; 6629
 	defb 07eh,07fh,07fh,080h	; 662d
 
 ; ======================================================================
@@ -5599,15 +5680,17 @@ L_665B:
 	jr $-87		;665b
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x665d..0x66cb  (110 bytes)
-DATA_665D:
-	defb 000h,000h,0ffh,002h,0fbh,00ah,0fdh,010h,000h,014h,0e8h,000h,0f4h,00ch,0f0h,013h	; 665d  ................
-	defb 0f9h,016h,000h,018h,008h,016h,010h,013h,015h,00ch,018h,000h,015h,0f9h,012h,0f0h	; 666d  ................
-	defb 00ah,0eah,000h,0e8h,0f5h,0ebh,0eeh,0f0h,0eah,0f8h,0e8h,000h,0eah,009h,0f0h,010h	; 667d  ................
-	defb 0f8h,013h,000h,014h,005h,011h,00ah,00ch,00dh,005h,00eh,000h,00ch,0fbh,00ah,0f7h	; 668d  ................
-	defb 005h,0f5h,000h,0f4h,0fch,0f6h,0f9h,0f9h,0f8h,0fch,0f8h,000h,0f9h,002h,0fbh,004h	; 669d  ................
-	defb 0fdh,005h,000h,006h,002h,005h,003h,004h,004h,002h,004h,000h,003h,0ffh,003h,0feh	; 66ad  ................
-	defb 002h,0feh,000h,0feh,0ffh,0ffh,0ffh,0ffh,000h,000h,000h,000h,000h,000h	; 66bd  ..............
+; DATOS desvios: Las tablas de desvio de 0x6640 (0x665D y 0x6687) y 0x6631
+;   (hasta 0x66C7): parejas con signo
+;   0x665d..0x66cb  (110 bytes)
+DATA_desvios:
+	defw 00000h,002ffh,00afbh,010fdh,01400h,000e8h,00cf4h,013f0h	; 665d
+	defw 016f9h,01800h,01608h,01310h,00c15h,00018h,0f915h,0f012h	; 666d
+	defw 0ea0ah,0e800h,0ebf5h,0f0eeh,0f8eah,000e8h,009eah,010f0h	; 667d
+	defw 013f8h,01400h,01105h,00c0ah,0050dh,0000eh,0fb0ch,0f70ah	; 668d
+	defw 0f505h,0f400h,0f6fch,0f9f9h,0fcf8h,000f8h,002f9h,004fbh	; 669d
+	defw 005fdh,00600h,00502h,00403h,00204h,00004h,0ff03h,0fe03h	; 66ad
+	defw 0fe02h,0fe00h,0ffffh,0ffffh,00000h,00000h,00000h	; 66bd
 
 ; ======================================================================
 ; CODIGO 0x66cb..0x66e5  (26 bytes)
@@ -5621,19 +5704,22 @@ desvio_c:		; HL = el byte de la tabla 0x6704 hacia atras por A (0-31)
 	ld l,(hl)			;66d4   ; L
 	ld h,000h		;66d5   ; H = 0
 	ret			;66d7   ; vuelve
-L_66D8:
-	call hasta_31		;66d8
-	ld hl,066e5h		;66db
-	call 009f5h		;66de   ; -> motor suma_a_hl_m
-	ld l,(hl)			;66e1
-	ld h,000h		;66e2
-	ret			;66e4
+desvio_d:		; HL = el byte A (0-31) de la tabla 0x66E5
+	call hasta_31		;66d8   ; 0-31
+	ld hl,066e5h		;66db   ; la tabla
+	call 009f5h		;66de   ; -> motor suma_a_hl_m | sumado
+	ld l,(hl)			;66e1   ; L
+	ld h,000h		;66e2   ; H = 0
+	ret			;66e4   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x66e5..0x6706  (33 bytes)
-DATA_66E5:
-	defb 000h,0efh,0e9h,0e4h,0e3h,0e1h,0e2h,0e2h,0e2h,0e2h,0e3h,0e3h,0e4h,0e4h,0e6h,0e6h	; 66e5  ................
-	defb 0e8h,0e9h,0ebh,0edh,0eeh,0f0h,0f1h,0f3h,0f5h,0f6h,0f8h,0f9h,0fah,0fbh,0fdh,000h	; 66f5  ................
+; DATOS desvio_d: Los 32 desvios de 0x66D8 (y uno mas)
+;   0x66e5..0x6706  (33 bytes)
+DATA_desvio_d:
+	defb 000h,0efh,0e9h,0e4h,0e3h,0e1h,0e2h,0e2h	; 66e5  ........
+	defb 0e2h,0e2h,0e3h,0e3h,0e4h,0e4h,0e6h,0e6h	; 66ed  ........
+	defb 0e8h,0e9h,0ebh,0edh,0eeh,0f0h,0f1h,0f3h	; 66f5  ........
+	defb 0f5h,0f6h,0f8h,0f9h,0fah,0fbh,0fdh,000h	; 66fd  ........
 	defb 000h	; 6705
 
 ; ======================================================================
@@ -5699,24 +5785,24 @@ L_674D:
 ;   0x6750
 ;   0x6753..0x6757  (4 bytes)
 DATA_saltos_6753:
-	defw 06757h,067aeh	; 6753  -> L_6757 crece
+	defw 06757h,067aeh	; 6753  -> efecto_6757 crece
 
 ; ======================================================================
 ; CODIGO 0x6757..0x689e  (327 bytes)
 ; ======================================================================
 
 
-L_6757:
-	call efecto_6770		;6757
-	ld a,002h		;675a
-	ld (0c796h),a		;675c
-	ld hl,00f00h		;675f
-	call L_60AD		;6762
-	ld a,07bh		;6765
-	call 00257h		;6767   ; -> motor L_0257
-	ld a,001h		;676a
-	ld (0c7f0h),a		;676c
-	ret			;676f
+efecto_6757:		; 0x6770, 0xC796 = 2, 0x60AD con 0x0F00, el sonido 0x7B y 0xC7F0 = 1
+	call efecto_6770		;6757   ; 0x6770
+	ld a,002h		;675a   ; 2
+	ld (0c796h),a		;675c   ; 0xC796
+	ld hl,00f00h		;675f   ; 0x0F00
+	call disparo_vuela		;6762   ; 0x60AD
+	ld a,07bh		;6765   ; el sonido 0x7B
+	call 00257h		;6767   ; -> motor L_0257 | se pide
+	ld a,001h		;676a   ; 1
+	ld (0c7f0h),a		;676c   ; 0xC7F0
+	ret			;676f   ; vuelve
 efecto_6770:		; 0x67A0, el dibujo 0x8C, 0x6E99 con 2 en (0x20, 0x1E), 0xC7FC = 8, 0xC7FD y 0xC7FA a 0, 0xC7FF = 1 y 0xD520-0xD5FF a 1
 	call L_67A0		;6770   ; 0x67A0
 	ld a,08ch		;6773   ; 0x8C
@@ -5857,7 +5943,7 @@ efecto_683e:		; 0xD400-0xD4BF a 1, 0xC2A8 = 1, (8, 0x78) y, salvo los enemigos 0
 	jr z,L_6862		;6859   ; si
 	cp 043h		;685b   ; 0x43?
 	jr z,L_6862		;685d   ; si
-	call L_6435		;685f   ; 0x6435
+	call bala_sale		;685f   ; 0x6435
 L_6862:
 	ld b,07fh		;6862
 circulo_cierra:		; B pasos: los 12 sprites de 0x68BA hacia el centro (0x6883) y un cuadro
@@ -5906,12 +5992,38 @@ sprite_pon:		; Un sprite en DE: y = A, x = el punto + 2 C, dibujo 0xD4 + (A and 
 	ret			;689d   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x689e..0x68d6  (56 bytes)
-DATA_689E:
-	defb 008h,024h,018h,0c8h,028h,094h,038h,050h,054h,0e4h,058h,014h,00ch,094h,010h,068h	; 689e  .$..(.8PT.X....h
-	defb 020h,008h,030h,0f0h,034h,0b4h,050h,084h,010h,0e4h,024h,034h,00ch,034h,014h,0b8h	; 68ae   .0.4.P...$4.4..
-	defb 02ch,0a4h,034h,040h,058h,0f4h,050h,004h,008h,084h,010h,060h,020h,010h,030h,0e8h	; 68be  ,.4@X.P....` .0.
-	defb 038h,0c4h,04ch,07ch,00ch,0d4h,028h,044h	; 68ce  8.L|..(D
+; DATOS puntos_circulo: Los puntos de los sprites en circulo (0x689E y 0x68BA,
+;   0x67E7): parejas (x, y)
+;   0x689e..0x68d6  (56 bytes)
+DATA_puntos_circulo:
+	defb 008h,024h	; 689e
+	defb 018h,0c8h	; 68a0
+	defb 028h,094h	; 68a2
+	defb 038h,050h	; 68a4
+	defb 054h,0e4h	; 68a6
+	defb 058h,014h	; 68a8
+	defb 00ch,094h	; 68aa
+	defb 010h,068h	; 68ac
+	defb 020h,008h	; 68ae
+	defb 030h,0f0h	; 68b0
+	defb 034h,0b4h	; 68b2
+	defb 050h,084h	; 68b4
+	defb 010h,0e4h	; 68b6
+	defb 024h,034h	; 68b8
+	defb 00ch,034h	; 68ba
+	defb 014h,0b8h	; 68bc
+	defb 02ch,0a4h	; 68be
+	defb 034h,040h	; 68c0
+	defb 058h,0f4h	; 68c2
+	defb 050h,004h	; 68c4
+	defb 008h,084h	; 68c6
+	defb 010h,060h	; 68c8
+	defb 020h,010h	; 68ca
+	defb 030h,0e8h	; 68cc
+	defb 038h,0c4h	; 68ce
+	defb 04ch,07ch	; 68d0
+	defb 00ch,0d4h	; 68d2
+	defb 028h,044h	; 68d4
 
 ; ======================================================================
 ; CODIGO 0x68d6..0x6902  (44 bytes)
@@ -5993,23 +6105,23 @@ L_694A:
 	ld (0c796h),a		;695a   ; 0xC796
 	ld h,00fh		;695d   ; H = 0x0F
 	ld l,000h		;695f   ; L = 0
-	call L_60AD		;6961   ; 0x60AD
+	call disparo_vuela		;6961   ; 0x60AD
 	ld l,013h		;6964   ; L = 0x13
 	ld h,000h		;6966   ; H = 0
 	ld a,00ch		;6968   ; 12
 	call L_6E99		;696a   ; 0x6E99
 	jp L_6A7E		;696d   ; 0x6A7E
-L_6970:
-	ld a,006h		;6970
-	ld (0c7f6h),a		;6972
-	ld a,008h		;6975
-	ld (0c7f1h),a		;6977
-	xor a			;697a
-	ld (0c7f2h),a		;697b
-	ld (0c7f7h),a		;697e
-	ld a,0ach		;6981
-	call 00257h		;6983   ; -> motor L_0257
-	jp L_6A7E		;6986
+efecto_6970:		; 0xC7F6 = 6, 0xC7F1 = 8, 0xC7F2 y 0xC7F7 a 0, el sonido 0xAC y 0x6A7E
+	ld a,006h		;6970   ; 6
+	ld (0c7f6h),a		;6972   ; 0xC7F6
+	ld a,008h		;6975   ; 8
+	ld (0c7f1h),a		;6977   ; 0xC7F1
+	xor a			;697a   ; 0
+	ld (0c7f2h),a		;697b   ; 0xC7F2
+	ld (0c7f7h),a		;697e   ; 0xC7F7
+	ld a,0ach		;6981   ; el sonido 0xAC
+	call 00257h		;6983   ; -> motor L_0257 | se pide
+	jp L_6A7E		;6986   ; 0x6A7E
 efecto_693b_pinta:		; El punto 0xC7E4 - (12, 8) (0x6FA3), el dibujo de 0xC7F2 (tabla 0x69C8) a 0xC7F3 y el sprite
 	ld a,(0c7e4h)		;6989   ; x...
 	sub 00ch		;698c   ; ...- 12
@@ -6045,8 +6157,9 @@ L_69BF:
 	jp L_6A7E		;69c5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x69c8..0x69da  (18 bytes)
-DATA_69C8:
+; DATOS dibujos_69c8: Los dibujos de la animacion de 0x6989
+;   0x69c8..0x69da  (18 bytes)
+DATA_dibujos_69c8:
 	defb 014h,015h,014h,017h,016h,017h,018h,019h,018h,01bh,01ah,01bh,01ch,01dh,01ch,07ah	; 69c8  ...............z
 	defb 079h,07ah	; 69d8
 
@@ -6226,13 +6339,19 @@ L_6AFF:
 	ret			;6b0f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6b10..0x6b60  (80 bytes)
-DATA_6B10:
-	defb 001h,001h,003h,004h,003h,004h,005h,004h,002h,004h,007h,002h,003h,008h,001h,008h	; 6b10  ................
-	defb 007h,005h,003h,006h,003h,005h,006h,008h,003h,005h,005h,001h,003h,003h,003h,004h	; 6b20  ................
-	defb 007h,00ah,007h,005h,008h,00ch,004h,00ch,006h,007h,001h,002h,005h,007h,003h,004h	; 6b30  ................
-	defb 006h,003h,000h,006h,001h,003h,004h,008h,004h,005h,005h,001h,003h,006h,006h,004h	; 6b40  ................
-	defb 009h,003h,004h,004h,006h,005h,001h,007h,001h,001h,001h,001h,001h,001h,001h,001h	; 6b50  ................
+; DATOS tabla_6b10: 80 bytes de numeros pequenos (0x6B02)
+;   0x6b10..0x6b60  (80 bytes)
+DATA_tabla_6b10:
+	defb 001h,001h,003h,004h,003h,004h,005h,004h	; 6b10  ........
+	defb 002h,004h,007h,002h,003h,008h,001h,008h	; 6b18  ........
+	defb 007h,005h,003h,006h,003h,005h,006h,008h	; 6b20  ........
+	defb 003h,005h,005h,001h,003h,003h,003h,004h	; 6b28  ........
+	defb 007h,00ah,007h,005h,008h,00ch,004h,00ch	; 6b30  ........
+	defb 006h,007h,001h,002h,005h,007h,003h,004h	; 6b38  ........
+	defb 006h,003h,000h,006h,001h,003h,004h,008h	; 6b40  ........
+	defb 004h,005h,005h,001h,003h,006h,006h,004h	; 6b48  ........
+	defb 009h,003h,004h,004h,006h,005h,001h,007h	; 6b50  ........
+	defb 001h,001h,001h,001h,001h,001h,001h,001h	; 6b58  ........
 
 ; ======================================================================
 ; CODIGO 0x6b60..0x6c98  (312 bytes)
@@ -6497,10 +6616,13 @@ L_6D23:
 	ret			;6d26
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6d27..0x6d47  (32 bytes)
-DATA_6D27:
-	defb 008h,007h,006h,005h,004h,003h,002h,001h,000h,001h,002h,003h,004h,005h,006h,007h	; 6d27  ................
-	defb 008h,009h,00ah,00bh,00ch,00dh,00eh,00fh,010h,00fh,00eh,00dh,00ch,00bh,00ah,009h	; 6d37  ................
+; DATOS alturas: 32 alturas de 0x6D03: 8, 7... 0, 1... 0x0F
+;   0x6d27..0x6d47  (32 bytes)
+DATA_alturas:
+	defb 008h,007h,006h,005h,004h,003h,002h,001h	; 6d27  ........
+	defb 000h,001h,002h,003h,004h,005h,006h,007h	; 6d2f  ........
+	defb 008h,009h,00ah,00bh,00ch,00dh,00eh,00fh	; 6d37  ........
+	defb 010h,00fh,00eh,00dh,00ch,00bh,00ah,009h	; 6d3f  ........
 
 ; ======================================================================
 ; CODIGO 0x6d47..0x6dbf  (120 bytes)
@@ -6570,8 +6692,9 @@ L_6DB6:
 	jp L_4FD6		;6dbc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6dbf..0x6e5b  (156 bytes)
-DATA_6DBF:
+; DATOS tablas_6dbf: La tabla de palabras de 0x6CF1/0x6D65 y sus listas
+;   0x6dbf..0x6e5b  (156 bytes)
+DATA_tablas_6dbf:
 	defb 0c9h,06dh,0dah,06dh,0ebh,06dh,000h,06eh,015h,06eh,008h,0f5h,0fbh,0f5h,0f8h,0f5h	; 6dbf  .m.m.m.n.n......
 	defb 0f5h,0f8h,0f5h,0fbh,0f5h,0fbh,0f8h,0fbh,0fbh,0f8h,0fbh,008h,0f9h,007h,0f9h,000h	; 6dcf  ................
 	defb 0f9h,0f9h,000h,0f9h,007h,0f9h,007h,000h,007h,007h,000h,007h,00ah,0f9h,017h,0f9h	; 6ddf  ................
@@ -6613,8 +6736,9 @@ baja_2:		; Con el acarreo de B: A - 2 si es 2 o mas
 	ret			;6e7f   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6e80..0x6e85  (5 bytes)
-DATA_6E80:
+; DATOS tabla_6e80: 5 bytes (0x6E62): 0, 0, 1, 2, 3
+;   0x6e80..0x6e85  (5 bytes)
+DATA_tabla_6e80:
 	defb 000h,000h,001h,002h,003h	; 6e80
 
 ; ======================================================================
@@ -6626,8 +6750,10 @@ L_6E85:
 	ret			;6e85
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6e86..0x6e99  (19 bytes)
-DATA_6E86:
+; DATOS sin_trazar_6E86: Dos llamadas a 0x6E99 con 10 en (0x0A, 0) y (0x14,
+;   0): codigo que el trazado no alcanza
+;   0x6e86..0x6e99  (19 bytes)
+DATA_sin_trazar_6E86:
 	defb 02eh,000h,026h,00ah,03eh,00ah,0cdh,099h,06eh,02eh,000h,026h,014h,03eh,00ah,0cdh	; 6e86  ..&.>...n..&.>..
 	defb 099h,06eh,0c9h	; 6e96
 
@@ -6910,129 +7036,132 @@ L_700C:
 	jp sprite_pon_c		;701d   ; el sprite
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7020..0x77ab  (1931 bytes)
-DATA_7020:
-	defb 048h,071h,04dh,071h,06eh,071h,08fh,071h,0b0h,071h,0d1h,071h,0f2h,071h,013h,072h	; 7020  HqMqnq.q.q.q.q.r
-	defb 034h,072h,055h,072h,05eh,072h,067h,072h,06ch,072h,071h,072h,071h,072h,071h,072h	; 7030  4rUr^rgrlrqrqrqr
-	defb 071h,072h,071h,072h,07eh,072h,08bh,072h,098h,072h,09dh,072h,0a6h,072h,0afh,072h	; 7040  qrqr~r.r.r.r.r.r
-	defb 0c0h,072h,0cdh,072h,0e6h,072h,0f7h,072h,018h,073h,02dh,073h,094h,073h,09dh,073h	; 7050  .r.r.r.r.s-s.s.s
-	defb 0a6h,073h,0afh,073h,0b8h,073h,0c1h,073h,0cah,073h,0d3h,073h,0dch,073h,0e5h,073h	; 7060  .s.s.s.s.s.s.s.s
-	defb 0eeh,073h,0f7h,073h,000h,074h,005h,074h,00ah,074h,00fh,074h,014h,074h,019h,074h	; 7070  .s.s.t.t.t.t.t.t
-	defb 01eh,074h,02bh,074h,038h,074h,03dh,074h,042h,074h,047h,074h,04ch,074h,051h,074h	; 7080  .t+t8t=tBtGtLtQt
-	defb 062h,074h,06bh,074h,07ch,074h,081h,074h,086h,074h,08bh,074h,090h,074h,09dh,074h	; 7090  btkt|t.t.t.t.t.t
-	defb 0aeh,074h,0bbh,074h,0c4h,074h,0c9h,074h,0ceh,074h,0d3h,074h,0e4h,074h,0f1h,074h	; 70a0  .t.t.t.t.t.t.t.t
-	defb 0fah,074h,003h,075h,00ch,075h,015h,075h,01eh,075h,027h,075h,030h,075h,039h,075h	; 70b0  .t.u.u.u.u'u0u9u
-	defb 042h,075h,04bh,075h,054h,075h,05dh,075h,066h,075h,06fh,075h,078h,075h,081h,075h	; 70c0  BuKuTu]ufuouxu.u
-	defb 0b7h,075h,0c0h,075h,0c9h,075h,0d2h,075h,0dbh,075h,0e4h,075h,0e9h,075h,0f2h,075h	; 70d0  .u.u.u.u.u.u.u.u
-	defb 0f7h,075h,0fch,075h,001h,076h,00ah,076h,00fh,076h,014h,076h,019h,076h,01eh,076h	; 70e0  .u.u.v.v.v.v.v.v
-	defb 023h,076h,028h,076h,035h,076h,03eh,076h,047h,076h,05ch,076h,071h,076h,086h,076h	; 70f0  #v(v5v>vGv\vqv.v
-	defb 09bh,076h,0b0h,076h,0b9h,076h,0cah,076h,08ah,075h,093h,075h,09ch,075h,0a5h,075h	; 7100  .v.v.v.v.u.u.u.u
-	defb 0aeh,075h,056h,073h,06bh,073h,056h,073h,0d3h,076h,0dch,076h,0e5h,076h,0eeh,076h	; 7110  .uVsksVs.v.v.v.v
-	defb 0f7h,076h,000h,077h,009h,077h,012h,077h,01bh,077h,024h,077h,02dh,077h,036h,077h	; 7120  .v.w.w.w.w$w-w6w
-	defb 03fh,077h,048h,077h,051h,077h,05ah,077h,063h,077h,06ch,077h,075h,077h,07eh,077h	; 7130  ?wHwQwZwcwlwuw~w
-	defb 087h,077h,090h,077h,099h,077h,0a2h,077h,001h,0f7h,0f8h,000h,001h,008h,0f7h,0f8h	; 7140  .w.w.w.w........
-	defb 004h,001h,0f7h,000h,01ch,001h,0f7h,008h,008h,001h,0ffh,0f8h,014h,001h,0ffh,008h	; 7150  ................
-	defb 018h,001h,007h,0f8h,00ch,001h,007h,000h,020h,001h,007h,008h,010h,001h,008h,0f7h	; 7160  ........ .......
-	defb 0f8h,004h,001h,0f7h,008h,01ch,001h,0f7h,018h,008h,001h,0ffh,0f8h,014h,001h,0ffh	; 7170  ................
-	defb 018h,018h,001h,007h,0f8h,00ch,001h,007h,008h,020h,001h,007h,018h,010h,001h,008h	; 7180  ......... ......
-	defb 0f7h,0f8h,004h,001h,0f7h,000h,01ch,001h,0f7h,008h,008h,001h,007h,0f8h,014h,001h	; 7190  ................
-	defb 007h,008h,018h,001h,017h,0f8h,00ch,001h,017h,000h,020h,001h,017h,008h,010h,001h	; 71a0  .......... .....
-	defb 008h,0f7h,0f8h,004h,001h,0f7h,008h,01ch,001h,0f7h,018h,008h,001h,007h,0f8h,014h	; 71b0  ................
-	defb 001h,007h,018h,018h,001h,017h,0f8h,00ch,001h,017h,008h,020h,001h,017h,018h,010h	; 71c0  ........... ....
-	defb 001h,008h,0f0h,0f0h,000h,004h,0f0h,0f0h,008h,041h,0f0h,000h,004h,004h,0f0h,000h	; 71d0  .........A......
-	defb 00ch,041h,000h,0f0h,010h,004h,000h,0f0h,018h,041h,000h,000h,014h,004h,000h,000h	; 71e0  .A.......A......
-	defb 01ch,041h,008h,0f0h,0f0h,020h,004h,0f0h,0f0h,028h,041h,0f0h,000h,024h,004h,0f0h	; 71f0  .A... ...(A..$..
-	defb 000h,02ch,041h,000h,0f0h,030h,004h,000h,0f0h,038h,041h,000h,000h,034h,004h,000h	; 7200  .,A..0...8A..4..
-	defb 000h,03ch,041h,008h,0f0h,0f0h,040h,004h,0f0h,0f0h,048h,041h,0f0h,000h,044h,004h	; 7210  .<A...@...HA..D.
-	defb 0f0h,000h,04ch,041h,000h,0f0h,050h,004h,000h,0f0h,058h,041h,000h,000h,054h,004h	; 7220  ..LA..P...XA..T.
-	defb 000h,000h,05ch,041h,008h,0f0h,0f0h,060h,004h,0f0h,0f0h,068h,041h,0f0h,000h,064h	; 7230  ..\A...`...hA..d
-	defb 004h,0f0h,000h,06ch,041h,000h,0f0h,070h,004h,000h,0f0h,078h,041h,000h,000h,074h	; 7240  ...lA..p...xA..t
-	defb 004h,000h,000h,07ch,041h,002h,0f8h,0f8h,000h,005h,0f8h,0f8h,004h,001h,002h,0f8h	; 7250  ...|A...........
-	defb 0f8h,008h,001h,0f8h,0f8h,00ch,044h,001h,0f8h,0f8h,010h,004h,001h,0f8h,0f8h,014h	; 7260  ......D.........
-	defb 004h,003h,0f8h,0f8h,088h,001h,0f8h,0f8h,08ch,008h,0f8h,0f8h,090h,006h,003h,0f8h	; 7270  ................
-	defb 0f8h,094h,001h,0f8h,0f8h,098h,008h,0f8h,0f8h,09ch,006h,003h,0f8h,0f8h,0a0h,001h	; 7280  ................
-	defb 0f8h,0f8h,0a4h,008h,0f8h,0f8h,0a8h,006h,001h,000h,0f8h,020h,003h,002h,000h,0f8h	; 7290  ........... ....
-	defb 008h,003h,000h,0f8h,014h,005h,002h,000h,0f8h,020h,003h,010h,0f8h,024h,003h,004h	; 72a0  ......... ...$..
-	defb 000h,0f8h,008h,003h,000h,0f8h,014h,005h,010h,0f8h,00ch,003h,010h,0f8h,018h,005h	; 72b0  ................
-	defb 003h,000h,0f8h,020h,003h,010h,0f8h,024h,003h,020h,0f8h,028h,003h,006h,000h,0f8h	; 72c0  ... ...$. .(....
-	defb 008h,003h,000h,0f8h,014h,005h,010h,0f8h,00ch,003h,010h,0f8h,018h,005h,020h,0f8h	; 72d0  .............. .
-	defb 010h,003h,020h,0f8h,01ch,005h,004h,000h,0f8h,024h,003h,010h,0f8h,028h,003h,020h	; 72e0  .. ......$...(.
-	defb 0f8h,020h,003h,030h,0f8h,024h,003h,008h,000h,0f8h,00ch,003h,000h,0f8h,018h,005h	; 72f0  . .0.$..........
-	defb 010h,0f8h,010h,003h,010h,0f8h,01ch,005h,020h,0f8h,008h,003h,020h,0f8h,014h,005h	; 7300  ........ ... ...
-	defb 030h,0f8h,00ch,003h,030h,0f8h,018h,005h,005h,000h,0f8h,028h,003h,010h,0f8h,020h	; 7310  0...0......(...
-	defb 003h,020h,0f8h,024h,003h,030h,0f8h,028h,003h,040h,0f8h,020h,003h,00ah,000h,0f8h	; 7320  . .$.0.(.@. ....
-	defb 010h,003h,000h,0f8h,01ch,005h,010h,0f8h,008h,003h,010h,0f8h,014h,005h,020h,0f8h	; 7330  .............. .
-	defb 00ch,003h,020h,0f8h,018h,005h,030h,0f8h,010h,003h,030h,0f8h,01ch,005h,040h,0f8h	; 7340  .. ...0...0...@.
-	defb 008h,003h,040h,0f8h,014h,005h,005h,010h,0f8h,028h,003h,020h,0f8h,020h,003h,030h	; 7350  ..@......(. . .0
-	defb 0f8h,024h,003h,040h,0f8h,028h,003h,050h,0f8h,020h,003h,00ah,010h,0f8h,010h,003h	; 7360  .$.@.(.P. ......
-	defb 010h,0f8h,01ch,005h,020h,0f8h,008h,003h,020h,0f8h,014h,005h,030h,0f8h,00ch,003h	; 7370  .... ... ...0...
-	defb 030h,0f8h,018h,005h,040h,0f8h,010h,003h,040h,0f8h,01ch,005h,050h,0f8h,008h,003h	; 7380  0...@...@...P...
-	defb 050h,0f8h,014h,005h,002h,0f8h,0f8h,030h,005h,0f8h,0f8h,034h,009h,002h,0f8h,0f8h	; 7390  P......0...4....
-	defb 038h,005h,0f8h,0f8h,03ch,009h,002h,0f8h,0f8h,040h,005h,0f8h,0f8h,044h,009h,002h	; 73a0  8...<....@...D..
-	defb 0f8h,0f8h,048h,005h,0f8h,0f8h,04ch,009h,002h,0f8h,0f8h,050h,005h,0f8h,0f8h,054h	; 73b0  ..H...L....P...T
-	defb 009h,002h,000h,000h,000h,000h,000h,000h,000h,000h,002h,0f8h,0f8h,0ach,001h,0f8h	; 73c0  ................
-	defb 0f8h,0b0h,003h,002h,0f8h,0f8h,0b4h,001h,0f8h,0f8h,0b8h,003h,002h,0f8h,0f8h,0bch	; 73d0  ................
-	defb 001h,0f8h,0f8h,0c0h,003h,002h,0f8h,0f8h,0c4h,001h,0f8h,0f8h,0c8h,003h,002h,0f8h	; 73e0  ................
-	defb 0f8h,0cch,001h,0f8h,0f8h,0d0h,003h,002h,000h,000h,000h,000h,000h,000h,000h,000h	; 73f0  ................
-	defb 001h,0f8h,0f8h,060h,005h,001h,0f8h,0f8h,064h,001h,001h,0f8h,0f8h,068h,001h,001h	; 7400  ...`....d....h..
-	defb 0f8h,0f8h,06ch,004h,001h,0f8h,0f8h,070h,004h,001h,0f8h,0f8h,074h,004h,003h,0e8h	; 7410  ..l....p....t...
-	defb 0f8h,038h,003h,0f8h,0f8h,030h,003h,0f8h,0f8h,034h,001h,003h,0e8h,0f8h,044h,005h	; 7420  .8...0...4....D.
-	defb 0f8h,0f8h,03ch,005h,0f8h,0f8h,040h,001h,001h,0f8h,0f8h,048h,000h,001h,0f8h,0f8h	; 7430  ..<...@....H....
-	defb 04ch,005h,001h,0f8h,0f8h,050h,000h,001h,0f8h,0f8h,054h,000h,001h,0f8h,0f8h,058h	; 7440  L....P....T....X
-	defb 000h,004h,0e8h,0f8h,03ch,005h,0f8h,0f0h,030h,005h,0f8h,0f8h,034h,001h,0f8h,000h	; 7450  ....<...0...4...
-	defb 038h,005h,002h,0f8h,0f8h,040h,005h,0f8h,0f8h,044h,009h,004h,0e8h,0f8h,03ch,005h	; 7460  8....@...D....<.
-	defb 0f8h,0f0h,048h,005h,0f8h,0f8h,04ch,001h,0f8h,000h,050h,005h,001h,0f8h,0f8h,054h	; 7470  ..H...L...P....T
-	defb 005h,001h,0f8h,0f8h,058h,005h,001h,0f8h,0f8h,05ch,000h,001h,0f8h,0f8h,05ch,000h	; 7480  ....X....\....\.
-	defb 003h,0e8h,0f8h,038h,005h,0f8h,0f0h,030h,005h,0f8h,000h,034h,005h,004h,0e8h,0f8h	; 7490  ...8...0...4....
-	defb 048h,005h,0f8h,0f0h,03ch,005h,0f8h,0f8h,044h,001h,0f8h,000h,040h,005h,003h,0e8h	; 74a0  H...<...D...@...
-	defb 0f8h,050h,005h,0f8h,0f0h,04ch,005h,0f8h,000h,054h,005h,002h,0f8h,0f0h,058h,005h	; 74b0  .P...L...T....X.
-	defb 0f8h,000h,05ch,005h,001h,0f8h,0f8h,05ch,000h,001h,0f8h,0f8h,05ch,000h,001h,0f8h	; 74c0  ..\....\....\...
-	defb 0f8h,000h,004h,004h,0f0h,0f0h,004h,004h,0f0h,000h,008h,004h,000h,0f0h,00ch,004h	; 74d0  ................
-	defb 000h,000h,010h,004h,003h,0f0h,0f0h,014h,004h,0f0h,000h,018h,004h,000h,0f8h,01ch	; 74e0  ................
-	defb 004h,002h,0f8h,0f8h,030h,001h,0f8h,0f8h,034h,044h,002h,0f8h,0f8h,038h,001h,0f8h	; 74f0  ....0...4D...8..
-	defb 0f8h,03ch,044h,002h,0f8h,0f8h,040h,001h,0f8h,0f8h,044h,044h,002h,0f8h,0f8h,048h	; 7500  .<D...@...DD...H
-	defb 001h,0f8h,0f8h,04ch,044h,002h,0f8h,0f8h,050h,001h,0f8h,0f8h,054h,044h,002h,0f8h	; 7510  ...LD...P...TD..
-	defb 0f8h,058h,001h,0f8h,0f8h,05ch,044h,002h,0f8h,0f8h,030h,003h,0f8h,0f8h,034h,001h	; 7520  .X...\D...0...4.
-	defb 002h,0f8h,0f8h,038h,003h,0f8h,0f8h,03ch,001h,002h,0f8h,0f8h,040h,003h,0f8h,0f8h	; 7530  ...8...<....@...
-	defb 044h,001h,002h,0f8h,0f8h,048h,003h,0f8h,0f8h,04ch,001h,002h,0f8h,0f8h,050h,003h	; 7540  D....H...L....P.
-	defb 0f8h,0f8h,054h,001h,002h,0f8h,0f8h,058h,003h,0f8h,0f8h,05ch,001h,002h,0f8h,0f8h	; 7550  ..T....X...\....
-	defb 0b4h,002h,0f8h,0f8h,0b8h,041h,002h,0f8h,0f8h,0b4h,002h,0f8h,0f8h,0b8h,041h,002h	; 7560  .....A........A.
-	defb 0f8h,0f8h,0bch,002h,0f8h,0f8h,0c0h,041h,002h,0f8h,0f8h,0c4h,002h,0f8h,0f8h,0c8h	; 7570  .......A........
-	defb 041h,002h,0f8h,0f8h,0cch,002h,0f8h,0f8h,0d0h,041h,002h,0f8h,0f8h,0ach,004h,0f8h	; 7580  A........A......
-	defb 0f8h,0b0h,041h,002h,0f8h,0f8h,0b4h,004h,0f8h,0f8h,0b8h,041h,002h,0f8h,0f8h,0bch	; 7590  ..A........A....
-	defb 004h,0f8h,0f8h,0c0h,041h,002h,0f8h,0f8h,0c4h,004h,0f8h,0f8h,0c8h,041h,002h,0f8h	; 75a0  ....A........A..
-	defb 0f8h,0cch,004h,0f8h,0f8h,0d0h,041h,002h,0f8h,0f8h,0ach,005h,0f8h,0f8h,0b0h,009h	; 75b0  ......A.........
-	defb 002h,0f8h,0f8h,0b4h,005h,0f8h,0f8h,0b8h,009h,002h,0f8h,0f8h,0bch,005h,0f8h,0f8h	; 75c0  ................
-	defb 0c0h,009h,002h,0f8h,0f8h,0c4h,005h,0f8h,0f8h,0c8h,009h,002h,0f8h,0f8h,0cch,005h	; 75d0  ................
-	defb 0f8h,0f8h,0d0h,009h,001h,0f8h,0f8h,0ach,005h,002h,0f8h,0f8h,0b0h,005h,0f8h,0f8h	; 75e0  ................
-	defb 0b4h,001h,001h,0f8h,0f8h,0b8h,005h,001h,0f8h,0f8h,0b8h,000h,001h,0f8h,0f8h,0bch	; 75f0  ................
-	defb 005h,002h,0f8h,0f8h,0c0h,005h,0f8h,0f8h,0c4h,001h,001h,0f8h,0f8h,0c8h,005h,001h	; 7600  ................
-	defb 0f8h,0f8h,0cch,005h,001h,0f8h,0f8h,0d0h,005h,001h,0f8h,0f8h,0d0h,000h,001h,0f8h	; 7610  ................
-	defb 0f8h,0d0h,000h,001h,0f8h,0f8h,0e8h,001h,003h,0f8h,0f0h,0ech,005h,0f8h,0f8h,0e8h	; 7620  ................
-	defb 001h,0f8h,000h,0f0h,005h,002h,0f8h,0f0h,0ech,005h,0f8h,000h,0f0h,005h,002h,0f8h	; 7630  ................
-	defb 0f0h,0f4h,005h,0f8h,000h,0f8h,005h,005h,0f8h,0b8h,0e4h,008h,0f8h,0d8h,0d4h,008h	; 7640  ................
-	defb 0f8h,0f8h,0e0h,008h,0f8h,018h,0d8h,008h,0f8h,038h,0dch,008h,005h,0f8h,0b8h,0d4h	; 7650  .........8......
-	defb 008h,0f8h,0d8h,0d8h,008h,0f8h,0f8h,0e4h,008h,0f8h,018h,0dch,008h,0f8h,038h,0e0h	; 7660  ..............8.
-	defb 008h,005h,0f8h,0b8h,0d8h,008h,0f8h,0d8h,0dch,008h,0f8h,0f8h,0d4h,008h,0f8h,018h	; 7670  ................
-	defb 0e0h,008h,0f8h,038h,0e4h,008h,005h,0f8h,0b8h,0dch,008h,0f8h,0d8h,0e0h,008h,0f8h	; 7680  ...8............
-	defb 0f8h,0d8h,008h,0f8h,018h,0e4h,008h,0f8h,038h,0d4h,008h,005h,0f8h,0b8h,0e0h,008h	; 7690  ........8.......
-	defb 0f8h,0d8h,0e4h,008h,0f8h,0f8h,0dch,008h,0f8h,018h,0d4h,008h,0f8h,038h,0d8h,008h	; 76a0  .............8..
-	defb 002h,0f8h,0f8h,000h,001h,0f8h,0f8h,004h,005h,004h,0f8h,0e8h,008h,005h,0f8h,0f8h	; 76b0  ................
-	defb 00ch,001h,0f8h,0f8h,010h,005h,0f8h,008h,014h,005h,002h,0f8h,0f8h,018h,001h,0f8h	; 76c0  ................
-	defb 0f8h,01ch,005h,002h,0f8h,0f8h,030h,001h,0f8h,0f8h,034h,005h,002h,0f8h,0f8h,038h	; 76d0  ......0...4....8
-	defb 001h,0f8h,0f8h,03ch,005h,002h,0f8h,0f8h,040h,001h,0f8h,0f8h,044h,005h,002h,0f8h	; 76e0  ...<....@...D...
-	defb 0f8h,048h,001h,0f8h,0f8h,04ch,005h,002h,0f8h,0f8h,050h,005h,0f8h,0f8h,054h,009h	; 76f0  .H...L....P...T.
-	defb 002h,0f8h,0f8h,058h,005h,0f8h,0f8h,05ch,009h,002h,0f8h,0f8h,030h,001h,0f8h,0f8h	; 7700  ...X...\....0...
-	defb 034h,043h,002h,0f8h,0f8h,038h,001h,0f8h,0f8h,03ch,045h,002h,0f8h,0f8h,040h,003h	; 7710  4C...8...<E...@.
-	defb 0f8h,0f8h,044h,046h,002h,0f8h,0f8h,048h,005h,0f8h,0f8h,04ch,049h,002h,0f8h,0f8h	; 7720  ..DF...H...LI...
-	defb 050h,003h,0f8h,0f8h,054h,046h,002h,0f8h,0f8h,058h,003h,0f8h,0f8h,05ch,046h,002h	; 7730  P...TF...X...\F.
-	defb 0f8h,0f8h,030h,001h,0f8h,0f8h,034h,043h,002h,0f8h,0f8h,038h,001h,0f8h,0f8h,03ch	; 7740  ..0...4C...8...<
-	defb 043h,002h,0f8h,0f8h,040h,001h,0f8h,0f8h,044h,043h,002h,0f8h,0f8h,048h,001h,0f8h	; 7750  C...@...DC...H..
-	defb 0f8h,04ch,043h,002h,0f8h,0f8h,050h,003h,0f8h,0f8h,054h,046h,002h,0f8h,0f8h,058h	; 7760  .LC...P...TF...X
-	defb 003h,0f8h,0f8h,05ch,046h,002h,0f8h,0f8h,030h,001h,0f8h,0f8h,034h,008h,002h,0f8h	; 7770  ...\F...0...4...
-	defb 0f8h,038h,001h,0f8h,0f8h,03ch,008h,002h,0f8h,0f8h,040h,001h,0f8h,0f8h,044h,008h	; 7780  .8...<....@...D.
-	defb 002h,0f8h,0f8h,048h,001h,0f8h,0f8h,04ch,008h,002h,0f8h,0f8h,050h,008h,0f8h,0f8h	; 7790  ...H...L....P...
-	defb 054h,006h,002h,0f8h,0f8h,058h,008h,0f8h,0f8h,05ch,006h	; 77a0  T....X...\.
+; DATOS dibujos_sprites: La tabla de los dibujos de sprites del combate
+;   (palabras, 0x6EDA: cuantos y 4 bytes por sprite) y sus listas
+;   0x7020..0x77ab  (1931 bytes)
+DATA_dibujos_sprites:
+	defw 07148h,0714dh,0716eh,0718fh,071b0h,071d1h,071f2h,07213h	; 7020
+	defw 07234h,07255h,0725eh,07267h,0726ch,07271h,07271h,07271h	; 7030
+	defw 07271h,07271h,0727eh,0728bh,07298h,0729dh,072a6h,072afh	; 7040
+	defw 072c0h,072cdh,072e6h,072f7h,07318h,0732dh,07394h,0739dh	; 7050
+	defw 073a6h,073afh,073b8h,073c1h,073cah,073d3h,073dch,073e5h	; 7060
+	defw 073eeh,073f7h,07400h,07405h,0740ah,0740fh,07414h,07419h	; 7070
+	defw 0741eh,0742bh,07438h,0743dh,07442h,07447h,0744ch,07451h	; 7080
+	defw 07462h,0746bh,0747ch,07481h,07486h,0748bh,07490h,0749dh	; 7090
+	defw 074aeh,074bbh,074c4h,074c9h,074ceh,074d3h,074e4h,074f1h	; 70a0
+	defw 074fah,07503h,0750ch,07515h,0751eh,07527h,07530h,07539h	; 70b0
+	defw 07542h,0754bh,07554h,0755dh,07566h,0756fh,07578h,07581h	; 70c0
+	defw 075b7h,075c0h,075c9h,075d2h,075dbh,075e4h,075e9h,075f2h	; 70d0
+	defw 075f7h,075fch,07601h,0760ah,0760fh,07614h,07619h,0761eh	; 70e0
+	defw 07623h,07628h,07635h,0763eh,07647h,0765ch,07671h,07686h	; 70f0
+	defw 0769bh,076b0h,076b9h,076cah,0758ah,07593h,0759ch,075a5h	; 7100
+	defw 075aeh,07356h,0736bh,07356h,076d3h,076dch,076e5h,076eeh	; 7110
+	defw 076f7h,07700h,07709h,07712h,0771bh,07724h,0772dh,07736h	; 7120
+	defw 0773fh,07748h,07751h,0775ah,07763h,0776ch,07775h,0777eh	; 7130
+	defw 07787h,07790h,07799h,077a2h,0f701h,000f8h,00801h,0f8f7h	; 7140
+	defw 00104h,000f7h,0011ch,008f7h,00108h,0f8ffh,00114h,008ffh	; 7150
+	defw 00118h,0f807h,0010ch,00007h,00120h,00807h,00110h,0f708h	; 7160
+	defw 004f8h,0f701h,01c08h,0f701h,00818h,0ff01h,014f8h,0ff01h	; 7170
+	defw 01818h,00701h,00cf8h,00701h,02008h,00701h,01018h,00801h	; 7180
+	defw 0f8f7h,00104h,000f7h,0011ch,008f7h,00108h,0f807h,00114h	; 7190
+	defw 00807h,00118h,0f817h,0010ch,00017h,00120h,00817h,00110h	; 71a0
+	defw 0f708h,004f8h,0f701h,01c08h,0f701h,00818h,00701h,014f8h	; 71b0
+	defw 00701h,01818h,01701h,00cf8h,01701h,02008h,01701h,01018h	; 71c0
+	defw 00801h,0f0f0h,00400h,0f0f0h,04108h,000f0h,00404h,000f0h	; 71d0
+	defw 0410ch,0f000h,00410h,0f000h,04118h,00000h,00414h,00000h	; 71e0
+	defw 0411ch,0f008h,020f0h,0f004h,028f0h,0f041h,02400h,0f004h	; 71f0
+	defw 02c00h,00041h,030f0h,00004h,038f0h,00041h,03400h,00004h	; 7200
+	defw 03c00h,00841h,0f0f0h,00440h,0f0f0h,04148h,000f0h,00444h	; 7210
+	defw 000f0h,0414ch,0f000h,00450h,0f000h,04158h,00000h,00454h	; 7220
+	defw 00000h,0415ch,0f008h,060f0h,0f004h,068f0h,0f041h,06400h	; 7230
+	defw 0f004h,06c00h,00041h,070f0h,00004h,078f0h,00041h,07400h	; 7240
+	defw 00004h,07c00h,00241h,0f8f8h,00500h,0f8f8h,00104h,0f802h	; 7250
+	defw 008f8h,0f801h,00cf8h,00144h,0f8f8h,00410h,0f801h,014f8h	; 7260
+	defw 00304h,0f8f8h,00188h,0f8f8h,0088ch,0f8f8h,00690h,0f803h	; 7270
+	defw 094f8h,0f801h,098f8h,0f808h,09cf8h,00306h,0f8f8h,001a0h	; 7280
+	defw 0f8f8h,008a4h,0f8f8h,006a8h,00001h,020f8h,00203h,0f800h	; 7290
+	defw 00308h,0f800h,00514h,00002h,020f8h,01003h,024f8h,00403h	; 72a0
+	defw 0f800h,00308h,0f800h,00514h,0f810h,0030ch,0f810h,00518h	; 72b0
+	defw 00003h,020f8h,01003h,024f8h,02003h,028f8h,00603h,0f800h	; 72c0
+	defw 00308h,0f800h,00514h,0f810h,0030ch,0f810h,00518h,0f820h	; 72d0
+	defw 00310h,0f820h,0051ch,00004h,024f8h,01003h,028f8h,02003h	; 72e0
+	defw 020f8h,03003h,024f8h,00803h,0f800h,0030ch,0f800h,00518h	; 72f0
+	defw 0f810h,00310h,0f810h,0051ch,0f820h,00308h,0f820h,00514h	; 7300
+	defw 0f830h,0030ch,0f830h,00518h,00005h,028f8h,01003h,020f8h	; 7310
+	defw 02003h,024f8h,03003h,028f8h,04003h,020f8h,00a03h,0f800h	; 7320
+	defw 00310h,0f800h,0051ch,0f810h,00308h,0f810h,00514h,0f820h	; 7330
+	defw 0030ch,0f820h,00518h,0f830h,00310h,0f830h,0051ch,0f840h	; 7340
+	defw 00308h,0f840h,00514h,01005h,028f8h,02003h,020f8h,03003h	; 7350
+	defw 024f8h,04003h,028f8h,05003h,020f8h,00a03h,0f810h,00310h	; 7360
+	defw 0f810h,0051ch,0f820h,00308h,0f820h,00514h,0f830h,0030ch	; 7370
+	defw 0f830h,00518h,0f840h,00310h,0f840h,0051ch,0f850h,00308h	; 7380
+	defw 0f850h,00514h,0f802h,030f8h,0f805h,034f8h,00209h,0f8f8h	; 7390
+	defw 00538h,0f8f8h,0093ch,0f802h,040f8h,0f805h,044f8h,00209h	; 73a0
+	defw 0f8f8h,00548h,0f8f8h,0094ch,0f802h,050f8h,0f805h,054f8h	; 73b0
+	defw 00209h,00000h,00000h,00000h,00000h,0f802h,0acf8h,0f801h	; 73c0
+	defw 0b0f8h,00203h,0f8f8h,001b4h,0f8f8h,003b8h,0f802h,0bcf8h	; 73d0
+	defw 0f801h,0c0f8h,00203h,0f8f8h,001c4h,0f8f8h,003c8h,0f802h	; 73e0
+	defw 0ccf8h,0f801h,0d0f8h,00203h,00000h,00000h,00000h,00000h	; 73f0
+	defw 0f801h,060f8h,00105h,0f8f8h,00164h,0f801h,068f8h,00101h	; 7400
+	defw 0f8f8h,0046ch,0f801h,070f8h,00104h,0f8f8h,00474h,0e803h	; 7410
+	defw 038f8h,0f803h,030f8h,0f803h,034f8h,00301h,0f8e8h,00544h	; 7420
+	defw 0f8f8h,0053ch,0f8f8h,00140h,0f801h,048f8h,00100h,0f8f8h	; 7430
+	defw 0054ch,0f801h,050f8h,00100h,0f8f8h,00054h,0f801h,058f8h	; 7440
+	defw 00400h,0f8e8h,0053ch,0f0f8h,00530h,0f8f8h,00134h,000f8h	; 7450
+	defw 00538h,0f802h,040f8h,0f805h,044f8h,00409h,0f8e8h,0053ch	; 7460
+	defw 0f0f8h,00548h,0f8f8h,0014ch,000f8h,00550h,0f801h,054f8h	; 7470
+	defw 00105h,0f8f8h,00558h,0f801h,05cf8h,00100h,0f8f8h,0005ch	; 7480
+	defw 0e803h,038f8h,0f805h,030f0h,0f805h,03400h,00405h,0f8e8h	; 7490
+	defw 00548h,0f0f8h,0053ch,0f8f8h,00144h,000f8h,00540h,0e803h	; 74a0
+	defw 050f8h,0f805h,04cf0h,0f805h,05400h,00205h,0f0f8h,00558h	; 74b0
+	defw 000f8h,0055ch,0f801h,05cf8h,00100h,0f8f8h,0005ch,0f801h	; 74c0
+	defw 000f8h,00404h,0f0f0h,00404h,000f0h,00408h,0f000h,0040ch	; 74d0
+	defw 00000h,00410h,0f003h,014f0h,0f004h,01800h,00004h,01cf8h	; 74e0
+	defw 00204h,0f8f8h,00130h,0f8f8h,04434h,0f802h,038f8h,0f801h	; 74f0
+	defw 03cf8h,00244h,0f8f8h,00140h,0f8f8h,04444h,0f802h,048f8h	; 7500
+	defw 0f801h,04cf8h,00244h,0f8f8h,00150h,0f8f8h,04454h,0f802h	; 7510
+	defw 058f8h,0f801h,05cf8h,00244h,0f8f8h,00330h,0f8f8h,00134h	; 7520
+	defw 0f802h,038f8h,0f803h,03cf8h,00201h,0f8f8h,00340h,0f8f8h	; 7530
+	defw 00144h,0f802h,048f8h,0f803h,04cf8h,00201h,0f8f8h,00350h	; 7540
+	defw 0f8f8h,00154h,0f802h,058f8h,0f803h,05cf8h,00201h,0f8f8h	; 7550
+	defw 002b4h,0f8f8h,041b8h,0f802h,0b4f8h,0f802h,0b8f8h,00241h	; 7560
+	defw 0f8f8h,002bch,0f8f8h,041c0h,0f802h,0c4f8h,0f802h,0c8f8h	; 7570
+	defw 00241h,0f8f8h,002cch,0f8f8h,041d0h,0f802h,0acf8h,0f804h	; 7580
+	defw 0b0f8h,00241h,0f8f8h,004b4h,0f8f8h,041b8h,0f802h,0bcf8h	; 7590
+	defw 0f804h,0c0f8h,00241h,0f8f8h,004c4h,0f8f8h,041c8h,0f802h	; 75a0
+	defw 0ccf8h,0f804h,0d0f8h,00241h,0f8f8h,005ach,0f8f8h,009b0h	; 75b0
+	defw 0f802h,0b4f8h,0f805h,0b8f8h,00209h,0f8f8h,005bch,0f8f8h	; 75c0
+	defw 009c0h,0f802h,0c4f8h,0f805h,0c8f8h,00209h,0f8f8h,005cch	; 75d0
+	defw 0f8f8h,009d0h,0f801h,0acf8h,00205h,0f8f8h,005b0h,0f8f8h	; 75e0
+	defw 001b4h,0f801h,0b8f8h,00105h,0f8f8h,000b8h,0f801h,0bcf8h	; 75f0
+	defw 00205h,0f8f8h,005c0h,0f8f8h,001c4h,0f801h,0c8f8h,00105h	; 7600
+	defw 0f8f8h,005cch,0f801h,0d0f8h,00105h,0f8f8h,000d0h,0f801h	; 7610
+	defw 0d0f8h,00100h,0f8f8h,001e8h,0f803h,0ecf0h,0f805h,0e8f8h	; 7620
+	defw 0f801h,0f000h,00205h,0f0f8h,005ech,000f8h,005f0h,0f802h	; 7630
+	defw 0f4f0h,0f805h,0f800h,00505h,0b8f8h,008e4h,0d8f8h,008d4h	; 7640
+	defw 0f8f8h,008e0h,018f8h,008d8h,038f8h,008dch,0f805h,0d4b8h	; 7650
+	defw 0f808h,0d8d8h,0f808h,0e4f8h,0f808h,0dc18h,0f808h,0e038h	; 7660
+	defw 00508h,0b8f8h,008d8h,0d8f8h,008dch,0f8f8h,008d4h,018f8h	; 7670
+	defw 008e0h,038f8h,008e4h,0f805h,0dcb8h,0f808h,0e0d8h,0f808h	; 7680
+	defw 0d8f8h,0f808h,0e418h,0f808h,0d438h,00508h,0b8f8h,008e0h	; 7690
+	defw 0d8f8h,008e4h,0f8f8h,008dch,018f8h,008d4h,038f8h,008d8h	; 76a0
+	defw 0f802h,000f8h,0f801h,004f8h,00405h,0e8f8h,00508h,0f8f8h	; 76b0
+	defw 0010ch,0f8f8h,00510h,008f8h,00514h,0f802h,018f8h,0f801h	; 76c0
+	defw 01cf8h,00205h,0f8f8h,00130h,0f8f8h,00534h,0f802h,038f8h	; 76d0
+	defw 0f801h,03cf8h,00205h,0f8f8h,00140h,0f8f8h,00544h,0f802h	; 76e0
+	defw 048f8h,0f801h,04cf8h,00205h,0f8f8h,00550h,0f8f8h,00954h	; 76f0
+	defw 0f802h,058f8h,0f805h,05cf8h,00209h,0f8f8h,00130h,0f8f8h	; 7700
+	defw 04334h,0f802h,038f8h,0f801h,03cf8h,00245h,0f8f8h,00340h	; 7710
+	defw 0f8f8h,04644h,0f802h,048f8h,0f805h,04cf8h,00249h,0f8f8h	; 7720
+	defw 00350h,0f8f8h,04654h,0f802h,058f8h,0f803h,05cf8h,00246h	; 7730
+	defw 0f8f8h,00130h,0f8f8h,04334h,0f802h,038f8h,0f801h,03cf8h	; 7740
+	defw 00243h,0f8f8h,00140h,0f8f8h,04344h,0f802h,048f8h,0f801h	; 7750
+	defw 04cf8h,00243h,0f8f8h,00350h,0f8f8h,04654h,0f802h,058f8h	; 7760
+	defw 0f803h,05cf8h,00246h,0f8f8h,00130h,0f8f8h,00834h,0f802h	; 7770
+	defw 038f8h,0f801h,03cf8h,00208h,0f8f8h,00140h,0f8f8h,00844h	; 7780
+	defw 0f802h,048f8h,0f801h,04cf8h,00208h,0f8f8h,00850h,0f8f8h	; 7790
+	defw 00654h,0f802h,058f8h,0f808h,05cf8h	; 77a0
+	defb 006h	; 77aa
 
 ; ======================================================================
 ; CODIGO 0x77ab..0x77c5  (26 bytes)
@@ -7055,8 +7184,9 @@ L_77BF:
 	jr $+7		;77c3
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x77c5..0x77ca  (5 bytes)
-DATA_77C5:
+; DATOS sin_trazar_77C5: ld a,1; ld (0xC2FE): codigo que el trazado no alcanza
+;   0x77c5..0x77ca  (5 bytes)
+DATA_sin_trazar_77C5:
 	defb 03eh,001h,032h,0feh,0c2h	; 77c5
 
 ; ======================================================================
@@ -7199,10 +7329,13 @@ L_789B:
 	ret			;789f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x78a0..0x78c8  (40 bytes)
-DATA_78A0:
-	defb 070h,01eh,0c2h,0a4h,083h,0f9h,0b5h,0d6h,0f2h,0c7h,030h,0d6h,0b1h,085h,0aeh,049h	; 78a0  p.........0....I
-	defb 0b4h,0d2h,0a0h,0c3h,0e5h,091h,07fh,086h,093h,05eh,0bfh,06ch,07ah,002h,048h,01dh	; 78b0  .........^.lz.H.
+; DATOS nibbles_78a0: 5 filas de 8 bytes (0x7880: un nibble por entrada)
+;   0x78a0..0x78c8  (40 bytes)
+DATA_nibbles_78a0:
+	defb 070h,01eh,0c2h,0a4h,083h,0f9h,0b5h,0d6h	; 78a0  p.......
+	defb 0f2h,0c7h,030h,0d6h,0b1h,085h,0aeh,049h	; 78a8  ..0....I
+	defb 0b4h,0d2h,0a0h,0c3h,0e5h,091h,07fh,086h	; 78b0  ........
+	defb 093h,05eh,0bfh,06ch,07ah,002h,048h,01dh	; 78b8  .^.lz.H.
 	defb 093h,05eh,0bfh,06ch,07ah,002h,048h,01dh	; 78c0  .^.lz.H.
 
 ; ======================================================================
@@ -7567,26 +7700,26 @@ L_7B06:
 parte_bit7_quita:		; Si el primer enemigo no vuelve (0xA5C9) y tiene el bit 7 de su +1C: se quita y 0x7B46 en su sitio
 	ld ix,0c800h		;7b0b   ; el primero
 	call 0a5c9h		;7b0f   ; -> combate enemigo_5c9 | vuelve?
-	jr c,L_7B2B		;7b12   ; si
+	jr c,segundo_bit7_quita		;7b12   ; si
 	ld hl,0c81ch		;7b14   ; +1C
 	bit 7,(hl)		;7b17   ; bit 7?
-	jr z,L_7B2B		;7b19   ; no
+	jr z,segundo_bit7_quita		;7b19   ; no
 	res 7,(hl)		;7b1b   ; se quita
 	ld ix,0c800h		;7b1d   ; el primero
 	ld hl,(0c802h)		;7b21   ; su sitio
 	ld de,(0c808h)		;7b24   ; su tamano
 	call efecto_7b46		;7b28   ; 0x7B46
-L_7B2B:
-	ld ix,0ca40h		;7b2b
-	call 0a5c9h		;7b2f   ; -> combate enemigo_5c9
-	ret c			;7b32
-	ld hl,0ca5ch		;7b33
-	bit 7,(hl)		;7b36
-	ret z			;7b38
-	res 7,(hl)		;7b39
-	ld ix,0ca40h		;7b3b
-	ld hl,(0ca42h)		;7b3f
-	ld de,(0ca48h)		;7b42
+segundo_bit7_quita:		; Lo mismo que 0x7B0B con el segundo enemigo
+	ld ix,0ca40h		;7b2b   ; el segundo
+	call 0a5c9h		;7b2f   ; -> combate enemigo_5c9 | vuelve?
+	ret c			;7b32   ; si: vuelve
+	ld hl,0ca5ch		;7b33   ; +1C
+	bit 7,(hl)		;7b36   ; bit 7?
+	ret z			;7b38   ; no: vuelve
+	res 7,(hl)		;7b39   ; se quita
+	ld ix,0ca40h		;7b3b   ; el segundo
+	ld hl,(0ca42h)		;7b3f   ; su sitio
+	ld de,(0ca48h)		;7b42   ; su tamano
 efecto_7b46:		; 0x7CC9, 0x6E99 con 0x20 en (0, 0x6C) y el sprite en la esquina de abajo (HL + DE - 1) a 0x7B81
 	call caida_partes		;7b46   ; 0x7CC9
 	push hl			;7b49   ; se guardan
@@ -7868,8 +8001,9 @@ bits_de_lista:		; DE = 0xFFFF si no estaba; si estaba, D = el byte 3 mas alla y 
 	ret			;7cf9   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7cfa..0x7d03  (9 bytes)
-DATA_7CFA:
+; DATOS lista_7cfa: Los enemigos 0x12, 0x42, 0x43 y sus bits (0x7CC9)
+;   0x7cfa..0x7d03  (9 bytes)
+DATA_lista_7cfa:
 	defb 012h,042h,043h,0ffh,0efh,0efh,0efh,0ffh,0ffh	; 7cfa  .BC......
 
 ; ======================================================================
@@ -7894,26 +8028,27 @@ L_7D15:
 	jp 00a10h		;7d18   ; -> motor palabra_de_tabla_m
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7d1b..0x7e35  (282 bytes)
-DATA_7D1B:
-	defb 03dh,07dh,044h,07dh,04eh,07dh,05bh,07dh,068h,07dh,075h,07dh,088h,07dh,098h,07dh	; 7d1b  =}D}N}[}h}u}.}.}
-	defb 0a5h,07dh,0b2h,07dh,0c5h,07dh,0d8h,07dh,0ebh,07dh,0f8h,07dh,002h,07eh,00fh,07eh	; 7d2b  .}.}.}.}.}.}.~.~
-	defb 01ch,07eh,002h,000h,0fdh,002h,0fdh,002h,004h,003h,000h,003h,002h,0fdh,0f8h,008h	; 7d3b  .~..............
-	defb 0f8h,000h,0fah,004h,000h,002h,001h,0feh,0fah,0fbh,0fah,0feh,008h,0f7h,008h,0fah	; 7d4b  ................
-	defb 004h,000h,0f9h,001h,0fch,0ffh,006h,0fah,0f0h,002h,0f6h,0f6h,0f8h,004h,000h,0e0h	; 7d5b  ................
-	defb 004h,0feh,0ech,008h,0f9h,0e7h,0ffh,0f6h,0f0h,0fch,006h,000h,0fdh,0feh,0fdh,008h	; 7d6b  ................
-	defb 000h,0f9h,0f8h,008h,0f8h,00ch,0f4h,0f5h,00ah,00ch,0f3h,0f6h,0f6h,005h,000h,0fah	; 7d7b  ................
-	defb 001h,0fbh,007h,0f3h,0fbh,0ech,003h,0f7h,0f4h,0f4h,0f6h,003h,00eh,004h,000h,0f2h	; 7d8b  ................
-	defb 0fdh,0fch,0fah,007h,0f8h,007h,0fah,0f4h,00ch,004h,004h,000h,009h,0f9h,0ffh,000h	; 7d9b  ................
-	defb 0fbh,0fah,0f8h,001h,0f8h,0feh,0f1h,006h,000h,0fbh,0dbh,0fdh,00eh,0cch,0fah,0fch	; 7dab  ................
-	defb 0c3h,0f9h,0f3h,0d2h,0f5h,002h,0d0h,0f3h,006h,0ddh,006h,000h,0fah,026h,0fch,000h	; 7dbb  .............&..
-	defb 030h,0f8h,0f4h,034h,0f7h,00eh,03ch,0f4h,008h,028h,0f0h,0feh,03ch,006h,000h,0fdh	; 7dcb  0..4..<..(..<...
-	defb 0feh,0ffh,0f1h,0f2h,0fah,00ch,00dh,0f7h,00eh,0f4h,0f3h,0f0h,010h,0f2h,006h,002h	; 7ddb  ................
-	defb 004h,000h,0f4h,004h,0fch,000h,0f9h,0f8h,008h,006h,0f4h,010h,0fdh,003h,000h,000h	; 7deb  ................
-	defb 00ah,0fch,00eh,010h,0f8h,010h,004h,004h,000h,0feh,0feh,0fbh,003h,006h,0f7h,0f6h	; 7dfb  ................
-	defb 004h,0f5h,008h,0fbh,004h,000h,000h,002h,0fdh,0f4h,008h,0f8h,0f9h,0ffh,0f5h,0f0h	; 7e0b  ................
-	defb 0fch,008h,000h,008h,000h,0feh,018h,0e8h,0fbh,0fch,015h,0f7h,014h,0fch,0f3h,0e2h	; 7e1b  ................
-	defb 0fah,0f1h,0f4h,0ebh,0ech,0e8h,01ah,0e9h,010h,00ch	; 7e2b  ..........
+; DATOS tabla_7d1b: La tabla de palabras de 0x7D15 y sus listas
+;   0x7d1b..0x7e35  (282 bytes)
+DATA_tabla_7d1b:
+	defw 07d3dh,07d44h,07d4eh,07d5bh,07d68h,07d75h,07d88h,07d98h	; 7d1b
+	defw 07da5h,07db2h,07dc5h,07dd8h,07debh,07df8h,07e02h,07e0fh	; 7d2b
+	defw 07e1ch,00002h,002fdh,002fdh,00304h,00300h,0fd02h,008f8h	; 7d3b
+	defw 000f8h,004fah,00200h,0fe01h,0fbfah,0fefah,0f708h,0fa08h	; 7d4b
+	defw 00004h,001f9h,0fffch,0fa06h,002f0h,0f6f6h,004f8h,0e000h	; 7d5b
+	defw 0fe04h,008ech,0e7f9h,0f6ffh,0fcf0h,00006h,0fefdh,008fdh	; 7d6b
+	defw 0f900h,008f8h,00cf8h,0f5f4h,00c0ah,0f6f3h,005f6h,0fa00h	; 7d7b
+	defw 0fb01h,0f307h,0ecfbh,0f703h,0f4f4h,003f6h,0040eh,0f200h	; 7d8b
+	defw 0fcfdh,007fah,007f8h,0f4fah,0040ch,00004h,0f909h,000ffh	; 7d9b
+	defw 0fafbh,001f8h,0fef8h,006f1h,0fb00h,0fddbh,0cc0eh,0fcfah	; 7dab
+	defw 0f9c3h,0d2f3h,002f5h,0f3d0h,0dd06h,00006h,026fah,000fch	; 7dbb
+	defw 0f830h,034f4h,00ef7h,0f43ch,02808h,0fef0h,0063ch,0fd00h	; 7dcb
+	defw 0fffeh,0f2f1h,00cfah,0f70dh,0f40eh,0f0f3h,0f210h,00206h	; 7ddb
+	defw 00004h,004f4h,000fch,0f8f9h,00608h,010f4h,003fdh,00000h	; 7deb
+	defw 0fc0ah,0100eh,010f8h,00404h,0fe00h,0fbfeh,00603h,0f6f7h	; 7dfb
+	defw 0f504h,0fb08h,00004h,00200h,0f4fdh,0f808h,0fff9h,0f0f5h	; 7e0b
+	defw 008fch,00800h,0fe00h,0e818h,0fcfbh,0f715h,0fc14h,0e2f3h	; 7e1b
+	defw 0f1fah,0ebf4h,0e8ech,0e91ah,00c10h	; 7e2b
 
 ; ======================================================================
 ; CODIGO 0x7e35..0x7e51  (28 bytes)
@@ -7977,11 +8112,12 @@ DATA_arg_7E64:
 ; ======================================================================
 
 
-	call 09475h		;7e66   ; -> combate cuenta
+	call 09475h		;7e66   ; -> combate cuenta | r2 = r1 + r3
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7e69..0x7e6b  (2 bytes)
-DATA_7E69:
+; DATOS arg_7E69: Orden del interprete (0x9475): r2 = r1 + r3
+;   0x7e69..0x7e6b  (2 bytes)
+DATA_arg_7E69:
 	defb 032h,001h	; 7e69
 
 ; ======================================================================
@@ -8040,11 +8176,12 @@ DATA_arg_7E8C:
 ; ======================================================================
 
 
-	call 095afh		;7e8e   ; -> combate registro_a_byte
+	call 095afh		;7e8e   ; -> combate registro_a_byte | A = r3 (entero, 255 como mucho)
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7e91..0x7e92  (1 bytes)
-DATA_7E91:
+; DATOS arg_7E91: Registro del interprete: A = r3 (entero, 255 como mucho)
+;   0x7e91..0x7e92  (1 bytes)
+DATA_arg_7E91:
 	defb 003h	; 7e91
 
 ; ======================================================================
@@ -8075,11 +8212,12 @@ DATA_arg_7EA6:
 ; ======================================================================
 
 
-	call 095afh		;7ea8   ; -> combate registro_a_byte
+	call 095afh		;7ea8   ; -> combate registro_a_byte | A = r3 (entero, 255 como mucho)
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7eab..0x7eac  (1 bytes)
-DATA_7EAB:
+; DATOS arg_7EAB: Registro del interprete: A = r3 (entero, 255 como mucho)
+;   0x7eab..0x7eac  (1 bytes)
+DATA_arg_7EAB:
 	defb 003h	; 7eab
 
 ; ======================================================================
@@ -8106,11 +8244,12 @@ DATA_arg_7EBA:
 ; ======================================================================
 
 
-	call 095afh		;7ebc   ; -> combate registro_a_byte
+	call 095afh		;7ebc   ; -> combate registro_a_byte | A = r3 (entero, 255 como mucho)
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7ebf..0x7ec0  (1 bytes)
-DATA_7EBF:
+; DATOS arg_7EBF: Registro del interprete: A = r3 (entero, 255 como mucho)
+;   0x7ebf..0x7ec0  (1 bytes)
+DATA_arg_7EBF:
 	defb 003h	; 7ebf
 
 ; ======================================================================
@@ -8153,11 +8292,12 @@ DATA_arg_7ED8:
 ; ======================================================================
 
 
-	call 09475h		;7ed9   ; -> combate cuenta
+	call 09475h		;7ed9   ; -> combate cuenta | r2 = r1 - r0
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7edc..0x7ede  (2 bytes)
-DATA_7EDC:
+; DATOS arg_7EDC: Orden del interprete (0x9475): r2 = r1 - r0
+;   0x7edc..0x7ede  (2 bytes)
+DATA_arg_7EDC:
 	defb 002h,011h	; 7edc
 
 ; ======================================================================
@@ -8167,14 +8307,14 @@ DATA_7EDC:
 
 	or a			;7ede
 	ret			;7edf
-L_7EE0:
-	call enemigo_cambia		;7ee0
-	call L_504F		;7ee3
-	call L_7F29		;7ee6
-	ld a,080h		;7ee9
-	ld (0c2cbh),a		;7eeb
-	ld (0c2bch),a		;7eee
-	jp 09c8dh		;7ef1   ; -> combate apunta_elige
+enemigo_cambia_p:		; 0x7EE0: el enemigo cambia (0x7EF4), 0x504F, 0x7F29, 0xC2CB y 0xC2BC = 0x80 y a quien se apunta
+	call enemigo_cambia		;7ee0   ; cambia
+	call L_504F		;7ee3   ; 0x504F
+	call L_7F29		;7ee6   ; 0x7F29
+	ld a,080h		;7ee9   ; 0x80
+	ld (0c2cbh),a		;7eeb   ; 0xC2CB
+	ld (0c2bch),a		;7eee   ; 0xC2BC
+	jp 09c8dh		;7ef1   ; -> combate apunta_elige | a quien
 enemigo_cambia:		; El primer enemigo se quita (+0, +1 a 0) y en su sitio sale el enemigo A (0xC21E = 0xFF y 0xC21F = A, 0x4127)
 	push de			;7ef4   ; se guarda
 	ld ix,0c800h		;7ef5   ; el primero
@@ -8245,11 +8385,11 @@ L_7F5D:
 avisos_enemigos:		; Con C = 7, 0x7F83 sin mas; si no, 0x7F83 con el primero (si existe) y el segundo (si no son iguales y existe)
 	ld a,c			;7f65   ; C
 	cp 007h		;7f66   ; 7?
-	jr z,L_7F83		;7f68   ; si
+	jr z,ficha_bc		;7f68   ; si
 	ld a,(0c801h)		;7f6a   ; el primero
 	ld ix,0c800h		;7f6d   ; IX
 	or a			;7f71   ; existe?
-	call nz,L_7F83		;7f72   ; si: 0x7F83
+	call nz,ficha_bc		;7f72   ; si: 0x7F83
 	ld a,(0c766h)		;7f75   ; dos iguales?
 	or a			;7f78   ; 0?
 	ret nz			;7f79   ; si: vuelve
@@ -8257,17 +8397,17 @@ avisos_enemigos:		; Con C = 7, 0x7F83 sin mas; si no, 0x7F83 con el primero (si 
 	ld a,(0ca41h)		;7f7e   ; existe?
 	or a			;7f81   ; 0?
 	ret z			;7f82   ; no: vuelve
-L_7F83:
-	push bc			;7f83
-	call 08333h		;7f84   ; -> combate ficha_enemigo
-	ld h,b			;7f87
-	ld l,c			;7f88
-	pop bc			;7f89
-	ret c			;7f8a
-	ld a,h			;7f8b
-	or l			;7f8c
-	scf			;7f8d
-	ret z			;7f8e
+ficha_bc:		; HL = el BC de la ficha del enemigo A; acarreo si no esta o es 0
+	push bc			;7f83   ; se guarda
+	call 08333h		;7f84   ; -> combate ficha_enemigo | la ficha
+	ld h,b			;7f87   ; H = B
+	ld l,c			;7f88   ; L = C
+	pop bc			;7f89   ; BC
+	ret c			;7f8a   ; no esta
+	ld a,h			;7f8b   ; H...
+	or l			;7f8c   ; ...o L?
+	scf			;7f8d   ; acarreo
+	ret z			;7f8e   ; 0: vuelve
 lista_c:		; En la lista de HL (byte y palabra, hasta 0xFF): para cada byte C, 0x7FA2 con su palabra
 	ld a,(hl)			;7f8f   ; el byte
 	inc hl			;7f90   ; siguiente

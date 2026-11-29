@@ -327,7 +327,7 @@ L_8253:
 	pop iy		;8255
 	push ix		;8257   ; se guardan
 	push iy		;8259
-	call 04f75h		;825b   ; -> pagina1_d1 L_4F75 | 0x4F75
+	call 04f75h		;825b   ; -> pagina1_d1 arma_enemigo_mayor | 0x4F75
 	pop iy		;825e   ; se recuperan
 	pop ix		;8260
 	ld (ix+034h),a		;8262   ; +34
@@ -1998,7 +1998,7 @@ L_8ACE:
 	pop ix		;8ada   ; IX
 	push ix		;8adc   ; se guardan
 	push iy		;8ade
-	call 04f75h		;8ae0   ; -> pagina1_d1 L_4F75 | 0x4F75
+	call 04f75h		;8ae0   ; -> pagina1_d1 arma_enemigo_mayor | 0x4F75
 	pop iy		;8ae3   ; se recuperan
 	pop ix		;8ae5
 	ld (ix+034h),a		;8ae7   ; +34
