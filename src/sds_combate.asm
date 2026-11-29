@@ -171,53 +171,53 @@ enemigo_especial:		; 0x4403 con el enemigo (0xC801) y, segun cual sea, las bande
 	push af			;8116   ; se guarda
 	call 04403h		;8117   ; -> pagina1_d1 L_4403 | 0x4403
 	pop af			;811a   ; el enemigo
-	cp 009h		;811b
+	cp 009h		;811b   ; 0x09?
 	jp z,enemigo_comun		;811d
-	cp 00ah		;8120
+	cp 00ah		;8120   ; 0x0A?
 	jp z,enemigo_0a		;8122
-	cp 012h		;8125
+	cp 012h		;8125   ; 0x12?
 	jp z,enemigo_comun		;8127
-	cp 013h		;812a
+	cp 013h		;812a   ; 0x13?
 	jp z,enemigo_13		;812c
-	cp 035h		;812f
+	cp 035h		;812f   ; 0x35?
 	jp z,enemigo_35		;8131
-	cp 033h		;8134
+	cp 033h		;8134   ; 0x33?
 	jp z,enemigo_33		;8136
-	cp 027h		;8139
+	cp 027h		;8139   ; 0x27?
 	jp z,enemigo_comun		;813b
-	cp 028h		;813e
+	cp 028h		;813e   ; 0x28?
 	jp z,enemigo_fb		;8140
-	cp 029h		;8143
+	cp 029h		;8143   ; 0x29?
 	jp z,enemigo_29		;8145
-	cp 02ah		;8148
+	cp 02ah		;8148   ; 0x2A?
 	jp z,enemigo_fb		;814a
-	cp 02ch		;814d
+	cp 02ch		;814d   ; 0x2C?
 	jp z,enemigo_2c		;814f
-	cp 02bh		;8152
+	cp 02bh		;8152   ; 0x2B?
 	jp z,enemigo_2b		;8154
-	cp 02eh		;8157
+	cp 02eh		;8157   ; 0x2E?
 	jp z,enemigo_2e		;8159
-	cp 02fh		;815c
+	cp 02fh		;815c   ; 0x2F?
 	jp z,enemigo_fb		;815e
-	cp 030h		;8161
+	cp 030h		;8161   ; 0x30?
 	jp z,enemigo_30		;8163
-	cp 034h		;8166
+	cp 034h		;8166   ; 0x34?
 	jp z,enemigo_34		;8168
-	cp 03ah		;816b
+	cp 03ah		;816b   ; 0x3A?
 	jp z,enemigo_comun		;816d
-	cp 03bh		;8170
+	cp 03bh		;8170   ; 0x3B?
 	jp z,enemigo_comun		;8172
-	cp 03ch		;8175
+	cp 03ch		;8175   ; 0x3C?
 	jp z,enemigo_comun		;8177
-	cp 03eh		;817a
+	cp 03eh		;817a   ; 0x3E?
 	jp z,enemigo_comun		;817c
-	cp 043h		;817f
+	cp 043h		;817f   ; 0x43?
 	jp z,enemigo_comun		;8181
-	cp 045h		;8184
+	cp 045h		;8184   ; 0x45?
 	jp z,enemigo_fb		;8186
-	cp 047h		;8189
+	cp 047h		;8189   ; 0x47?
 	jp z,enemigo_fb		;818b
-	cp 02dh		;818e
+	cp 02dh		;818e   ; 0x2D?
 	jp z,enemigo_comun		;8190
 	ret			;8193   ; los demas: nada
 enemigo_34:		; El 0x34: 0xC2F0, 0xC2EE y 0xC2FB a 1
@@ -1874,7 +1874,7 @@ disparo_resuelve:		; Un disparo de IY: el menor de los dos (0x8826), 0x8A40; cad
 	or a			;89f2   ; 0?
 	ld ix,0ca40h		;89f3   ; el segundo
 	call z,enemigo_recibe		;89f7   ; no: recibe
-	call L_A5B8		;89fa   ; 0xA5B8
+	call alguno_5c9		;89fa   ; 0xA5B8
 	ret c			;89fd   ; acarreo: vuelve
 	call sumas_2		;89fe   ; 0x8A56
 	call danos_suma		;8a01   ; los danos
@@ -2518,22 +2518,22 @@ DATA_arg_8DCB:
 ; ======================================================================
 
 
-	ld a,(ix+00ah)		;8dcd
-	call L_8DFB		;8dd0
-	ld (ix+012h),a		;8dd3
-	ld a,(ix+008h)		;8dd6
-	call L_8DFB		;8dd9
-	ld (ix+010h),a		;8ddc
-	ld a,(ix+00ch)		;8ddf
-	call L_8DFB		;8de2
-	ld (ix+014h),a		;8de5
-	ld a,(ix+009h)		;8de8
-	call L_8DFB		;8deb
-	ld (ix+011h),a		;8dee
-	ld a,(ix+00fh)		;8df1
-	call L_8DFB		;8df4
-	ld (ix+017h),a		;8df7
-	ret			;8dfa
+	ld a,(ix+00ah)		;8dcd   ; +0A
+	call L_8DFB		;8dd0   ; 0x8DFB
+	ld (ix+012h),a		;8dd3   ; a +12
+	ld a,(ix+008h)		;8dd6   ; +8
+	call L_8DFB		;8dd9   ; 0x8DFB
+	ld (ix+010h),a		;8ddc   ; a +10
+	ld a,(ix+00ch)		;8ddf   ; +0C
+	call L_8DFB		;8de2   ; 0x8DFB
+	ld (ix+014h),a		;8de5   ; a +14
+	ld a,(ix+009h)		;8de8   ; +9
+	call L_8DFB		;8deb   ; 0x8DFB
+	ld (ix+011h),a		;8dee   ; a +11
+	ld a,(ix+00fh)		;8df1   ; +0F
+	call L_8DFB		;8df4   ; 0x8DFB
+	ld (ix+017h),a		;8df7   ; a +17
+	ret			;8dfa   ; vuelve
 L_8DFB:
 	call byte_a_registro		;8dfb   ; r0 = A (entero)
 
@@ -5236,11 +5236,11 @@ apunta_sitio:		; IX = el segundo (C = 1) o el primero (C = 0) segun la columna d
 	dec c			;9d28   ; C = 0
 	ret			;9d29   ; vuelve
 objetivo_elige:		; 0x9E44 (Z: nada); IX = HL; si 0x9EA9 no lo deja, 0x9DE6 con 0xFF; si no: la parte (0x9EFE), 0xC700/0xC705 = la parte, el sitio (0x4B9D a 0xC2A1), 0xC702 (0x9E19), y la lista de armas con balas (0xC150 a 0xC708)
-	call L_9E44		;9d2a   ; 0x9E44
+	call enemigos_hay		;9d2a   ; 0x9E44
 	ret z			;9d2d   ; 0: nada
 	push hl			;9d2e   ; HL...
 	pop ix		;9d2f   ; ...a IX
-	call L_9EA9		;9d31   ; 0x9EA9
+	call enemigo_vale		;9d31   ; 0x9EA9
 	ld a,0ffh		;9d34   ; 0xFF
 	jp nc,L_9DE6		;9d36   ; no
 	call L_9EFE		;9d39   ; C = la parte
@@ -5256,7 +5256,7 @@ L_9D49:
 	ld (0c705h),a		;9d4d   ; 0xC705
 	call 04b9dh		;9d50   ; -> pagina1_d1 L_4B9D | el sitio
 	ld (0c2a1h),hl		;9d53   ; 0xC2A1
-	call L_9E19		;9d56   ; 0x9E19
+	call enemigo_num		;9d56   ; 0x9E19
 	ld (0c702h),a		;9d59   ; 0xC702
 	push ix		;9d5c
 	pop de			;9d5e
@@ -5276,75 +5276,75 @@ L_9D49:
 	ld bc,00300h		;9d71
 	ld de,0c708h		;9d74
 L_9D77:
-	ld a,(hl)			;9d77
-	inc a			;9d78
-	jr z,L_9D8B		;9d79
-	ld a,(hl)			;9d7b
-	push de			;9d7c
+	ld a,(hl)			;9d77   ; la casilla
+	inc a			;9d78   ; vacia?
+	jr z,L_9D8B		;9d79   ; si
+	ld a,(hl)			;9d7b   ; el arma
+	push de			;9d7c   ; se guardan
 	push hl			;9d7d
-	call objeto_palabra		;9d7e
-	ld a,d			;9d81
-	or e			;9d82
-	pop hl			;9d83
+	call objeto_palabra		;9d7e   ; DE = sus balas
+	ld a,d			;9d81   ; D...
+	or e			;9d82   ; ...o E?
+	pop hl			;9d83   ; se recuperan
 	pop de			;9d84
-	jr z,L_9D8B		;9d85
-	inc c			;9d87
-	ld a,(hl)			;9d88
-	ld (de),a			;9d89
-	inc de			;9d8a
+	jr z,L_9D8B		;9d85   ; sin balas
+	inc c			;9d87   ; una mas
+	ld a,(hl)			;9d88   ; el arma
+	ld (de),a			;9d89   ; a la lista
+	inc de			;9d8a   ; siguiente
 L_9D8B:
-	inc hl			;9d8b
-	djnz L_9D77		;9d8c
-	pop de			;9d8e
-	ld a,c			;9d8f
-	and a			;9d90
-	jr z,L_9DF2		;9d91
-	dec a			;9d93
-	ld a,(0c708h)		;9d94
-	jr z,L_9DE6		;9d97
-	ld b,c			;9d99
-	ld hl,0c708h		;9d9a
-	exx			;9d9d
-	ld hl,0c720h		;9d9e
-	ld de,0c740h		;9da1
-	ld c,000h		;9da4
-	exx			;9da6
+	inc hl			;9d8b   ; la casilla siguiente
+	djnz L_9D77		;9d8c   ; quedan
+	pop de			;9d8e   ; DE
+	ld a,c			;9d8f   ; cuantas
+	and a			;9d90   ; 0?
+	jr z,L_9DF2		;9d91   ; ninguna
+	dec a			;9d93   ; una?
+	ld a,(0c708h)		;9d94   ; la primera
+	jr z,L_9DE6		;9d97   ; si: esa
+	ld b,c			;9d99   ; B = cuantas
+	ld hl,0c708h		;9d9a   ; la lista
+	exx			;9d9d   ; los alternos
+	ld hl,0c720h		;9d9e   ; los valores
+	ld de,0c740h		;9da1   ; los numeros
+	ld c,000h		;9da4   ; C = 0
+	exx			;9da6   ; los normales
 L_9DA7:
-	push bc			;9da7
-	ld a,(hl)			;9da8
-	push hl			;9da9
-	call L_9DF6		;9daa
-	exx			;9dad
-	ld (hl),a			;9dae
-	inc hl			;9daf
-	ld a,c			;9db0
-	ld (de),a			;9db1
-	inc de			;9db2
-	inc c			;9db3
-	exx			;9db4
-	pop hl			;9db5
-	inc hl			;9db6
-	pop bc			;9db7
-	djnz L_9DA7		;9db8
-	push bc			;9dba
-	call L_9F57		;9dbb
-	pop bc			;9dbe
-	ld hl,0c720h		;9dbf
-	ld de,0c740h		;9dc2
-	ld b,c			;9dc5
-	dec b			;9dc6
-	ld a,(de)			;9dc7
-	ld c,a			;9dc8
-	ld a,(hl)			;9dc9
+	push bc			;9da7   ; se guarda
+	ld a,(hl)			;9da8   ; el arma
+	push hl			;9da9   ; se guarda
+	call L_9DF6		;9daa   ; su valor
+	exx			;9dad   ; los alternos
+	ld (hl),a			;9dae   ; el valor
+	inc hl			;9daf   ; siguiente
+	ld a,c			;9db0   ; el numero
+	ld (de),a			;9db1   ; guardado
+	inc de			;9db2   ; siguiente
+	inc c			;9db3   ; + 1
+	exx			;9db4   ; los normales
+	pop hl			;9db5   ; la lista
+	inc hl			;9db6   ; siguiente
+	pop bc			;9db7   ; la cuenta
+	djnz L_9DA7		;9db8   ; quedan
+	push bc			;9dba   ; se guarda
+	call L_9F57		;9dbb   ; ordena
+	pop bc			;9dbe   ; la cuenta
+	ld hl,0c720h		;9dbf   ; los valores
+	ld de,0c740h		;9dc2   ; los numeros
+	ld b,c			;9dc5   ; B = cuantas
+	dec b			;9dc6   ; - 1
+	ld a,(de)			;9dc7   ; el primero
+	ld c,a			;9dc8   ; C
+	ld a,(hl)			;9dc9   ; su valor
 L_9DCA:
-	inc hl			;9dca
-	inc de			;9dcb
-	cp (hl)			;9dcc
-	jr z,L_9E25		;9dcd
-	jr c,L_9DD4		;9dcf
-	ld a,(de)			;9dd1
-	ld c,a			;9dd2
-	ld a,(hl)			;9dd3
+	inc hl			;9dca   ; el siguiente
+	inc de			;9dcb   ; siguiente
+	cp (hl)			;9dcc   ; igual?
+	jr z,L_9E25		;9dcd   ; si
+	jr c,L_9DD4		;9dcf   ; menor
+	ld a,(de)			;9dd1   ; el numero
+	ld c,a			;9dd2   ; C
+	ld a,(hl)			;9dd3   ; el valor
 L_9DD4:
 	djnz L_9DCA		;9dd4
 	ld a,c			;9dd6   ; A = lo que se suma a HL (suma_a_hl)
@@ -5381,15 +5381,15 @@ L_9DF6:
 	call 009f5h		;9e14   ; -> motor suma_a_hl_m
 	ld a,(hl)			;9e17
 	ret			;9e18
-L_9E19:
-	push ix		;9e19
-	pop hl			;9e1b
-	ld de,0c800h		;9e1c
-	xor a			;9e1f
-	sbc hl,de		;9e20
-	ret z			;9e22
-	inc a			;9e23
-	ret			;9e24
+enemigo_num:		; A = 0 si IX es el primero (0xC800), 1 si no
+	push ix		;9e19   ; IX...
+	pop hl			;9e1b   ; ...a HL
+	ld de,0c800h		;9e1c   ; el primero
+	xor a			;9e1f   ; 0
+	sbc hl,de		;9e20   ; compara
+	ret z			;9e22   ; el: 0
+	inc a			;9e23   ; 1
+	ret			;9e24   ; vuelve
 L_9E25:
 	push hl			;9e25
 	push de			;9e26
@@ -5412,17 +5412,17 @@ L_9E25:
 	ld a,(hl)			;9e40
 L_9E41:
 	jp L_9DD4		;9e41
-L_9E44:
-	call L_9E7D		;9e44
-	ld a,b			;9e47
-	ld (0c703h),a		;9e48
-	ld a,c			;9e4b
-	and a			;9e4c
-	ret z			;9e4d
-	cp 003h		;9e4e
-	jr z,L_9E58		;9e50
-	rra			;9e52
-	ret c			;9e53
+enemigos_hay:		; Cuantos enemigos hay (0x9E7D, 0xC703 = B) y cuales (C): ninguno, Z; los dos (3), 0x9E58; uno solo...
+	call enemigos_cuenta		;9e44   ; cuantos
+	ld a,b			;9e47   ; B
+	ld (0c703h),a		;9e48   ; 0xC703
+	ld a,c			;9e4b   ; cuales
+	and a			;9e4c   ; 0?
+	ret z			;9e4d   ; ninguno
+	cp 003h		;9e4e   ; los dos?
+	jr z,L_9E58		;9e50   ; si
+	rra			;9e52   ; el primero?
+	ret c			;9e53   ; si: acarreo
 L_9E54:
 	ex de,hl			;9e54
 	or 001h		;9e55
@@ -5450,48 +5450,48 @@ L_9E75:
 	rra			;9e79
 	ret c			;9e7a
 	jr L_9E54		;9e7b
-L_9E7D:
-	ld a,(0c766h)		;9e7d
-	push af			;9e80
-	xor a			;9e81
-	ld (0c766h),a		;9e82
-	call L_9E8D		;9e85
-	pop af			;9e88
-	ld (0c766h),a		;9e89
-	ret			;9e8c
-L_9E8D:
-	ld hl,0c800h		;9e8d
-	ld de,0ca40h		;9e90
-	ld bc,00000h		;9e93
-	ld a,(hl)			;9e96
-	and a			;9e97
-	jr z,L_9E9D		;9e98
-	inc b			;9e9a
-	set 0,c		;9e9b
+enemigos_cuenta:		; 0x9E8D sin contar a los dos iguales como uno (0xC766 a 0 mientras)
+	ld a,(0c766h)		;9e7d   ; dos iguales
+	push af			;9e80   ; se guarda
+	xor a			;9e81   ; 0
+	ld (0c766h),a		;9e82   ; 0xC766 = 0
+	call enemigos_que		;9e85   ; la cuenta
+	pop af			;9e88   ; lo de antes
+	ld (0c766h),a		;9e89   ; otra vez
+	ret			;9e8c   ; vuelve
+enemigos_que:		; B = cuantos enemigos hay y C = cuales (bit 0 el primero, bit 1 el segundo; con dos iguales, solo el primero)
+	ld hl,0c800h		;9e8d   ; el primero
+	ld de,0ca40h		;9e90   ; el segundo
+	ld bc,00000h		;9e93   ; B = C = 0
+	ld a,(hl)			;9e96   ; el primero
+	and a			;9e97   ; existe?
+	jr z,L_9E9D		;9e98   ; no
+	inc b			;9e9a   ; uno mas
+	set 0,c		;9e9b   ; el bit 0
 L_9E9D:
-	ld a,(0c766h)		;9e9d
-	or a			;9ea0
-	ret nz			;9ea1
-	ld a,(de)			;9ea2
-	and a			;9ea3
-	ret z			;9ea4
-	inc b			;9ea5
-	set 1,c		;9ea6
-	ret			;9ea8
-L_9EA9:
-	call L_9ED1		;9ea9
-	ret c			;9eac
-	ld a,(0c703h)		;9ead
-	dec a			;9eb0
-	jr z,L_9ECA		;9eb1
-	push ix		;9eb3
-	pop hl			;9eb5
-	ld de,0c800h		;9eb6
-	or a			;9eb9
-	sbc hl,de		;9eba
-	ld ix,0ca40h		;9ebc
-	jr z,L_9EC6		;9ec0
-	ld ix,0c800h		;9ec2
+	ld a,(0c766h)		;9e9d   ; dos iguales?
+	or a			;9ea0   ; 0?
+	ret nz			;9ea1   ; si: vuelve
+	ld a,(de)			;9ea2   ; el segundo
+	and a			;9ea3   ; existe?
+	ret z			;9ea4   ; no: vuelve
+	inc b			;9ea5   ; uno mas
+	set 1,c		;9ea6   ; el bit 1
+	ret			;9ea8   ; vuelve
+enemigo_vale:		; 0x9ED1 (acarreo: vale); si no y hay dos (0xC703), prueba con el otro
+	call L_9ED1		;9ea9   ; 0x9ED1
+	ret c			;9eac   ; vale: vuelve
+	ld a,(0c703h)		;9ead   ; cuantos
+	dec a			;9eb0   ; uno?
+	jr z,L_9ECA		;9eb1   ; si
+	push ix		;9eb3   ; IX...
+	pop hl			;9eb5   ; ...a HL
+	ld de,0c800h		;9eb6   ; el primero
+	or a			;9eb9   ; sin acarreo
+	sbc hl,de		;9eba   ; es el?
+	ld ix,0ca40h		;9ebc   ; el segundo
+	jr z,L_9EC6		;9ec0   ; si: el segundo
+	ld ix,0c800h		;9ec2   ; el primero
 L_9EC6:
 	call L_9ED1		;9ec6
 	ret c			;9ec9
@@ -5534,35 +5534,35 @@ L_9EE7:
 	ret			;9ef9
 L_9EFA:
 	ld a,046h		;9efa
-	jr L_9F00		;9efc
+	jr partes_lista		;9efc
 L_9EFE:
 	ld a,040h		;9efe
-L_9F00:
-	ld hl,0c720h		;9f00
-	ld de,0c721h		;9f03
-	ld bc,0003fh		;9f06
-	ld (hl),000h		;9f09
-	ldir		;9f0b
-	ld b,(ix+016h)		;9f0d
-	push ix		;9f10
-	pop de			;9f12
-	call 009fah		;9f13   ; -> motor suma_a_de_m
-	ld hl,0c720h		;9f16
-	exx			;9f19
-	ld hl,0c740h		;9f1a
-	exx			;9f1d
-	ld c,001h		;9f1e
+partes_lista:		; Las partes del enemigo IX desde +16 (B de ellas) que tienen algo: sus valores a 0xC720 y sus numeros (desde 1) a 0xC740 (antes, 64 bytes a 0)
+	ld hl,0c720h		;9f00   ; 0xC720...
+	ld de,0c721h		;9f03   ; DE = HL + 1
+	ld bc,0003fh		;9f06   ; ...64 bytes...
+	ld (hl),000h		;9f09   ; ...a 0
+	ldir		;9f0b   ; borrado
+	ld b,(ix+016h)		;9f0d   ; B = +16
+	push ix		;9f10   ; el enemigo...
+	pop de			;9f12   ; ...a DE
+	call 009fah		;9f13   ; -> motor suma_a_de_m | + B
+	ld hl,0c720h		;9f16   ; los valores
+	exx			;9f19   ; los alternos
+	ld hl,0c740h		;9f1a   ; los numeros
+	exx			;9f1d   ; los normales
+	ld c,001h		;9f1e   ; C = 1
 L_9F20:
-	ld a,(de)			;9f20
-	and a			;9f21
-	jr z,L_9F2B		;9f22
-	ld (hl),a			;9f24
-	inc hl			;9f25
-	ld a,c			;9f26
-	exx			;9f27
-	ld (hl),a			;9f28
-	inc hl			;9f29
-	exx			;9f2a
+	ld a,(de)			;9f20   ; el valor
+	and a			;9f21   ; 0?
+	jr z,L_9F2B		;9f22   ; si: se salta
+	ld (hl),a			;9f24   ; a la lista
+	inc hl			;9f25   ; siguiente
+	ld a,c			;9f26   ; el numero
+	exx			;9f27   ; los alternos
+	ld (hl),a			;9f28   ; a la lista
+	inc hl			;9f29   ; siguiente
+	exx			;9f2a   ; los normales
 L_9F2B:
 	ld a,020h		;9f2b
 	call 009fah		;9f2d   ; -> motor suma_a_de_m
@@ -5610,57 +5610,57 @@ L_9F77:
 	ld b,c			;9f88
 	dec b			;9f89
 L_9F8A:
-	call L_9F99		;9f8a
-	inc hl			;9f8d
-	inc de			;9f8e
-	exx			;9f8f
-	inc hl			;9f90
-	inc de			;9f91
-	exx			;9f92
-	djnz L_9F8A		;9f93
-	pop bc			;9f95
-	djnz L_9F77		;9f96
-	ret			;9f98
-L_9F99:
-	ld a,(0d688h)		;9f99
-	and a			;9f9c
-	ld a,(de)			;9f9d
-	jr nz,L_9FAB		;9f9e
-	cp (hl)			;9fa0
-	ret nc			;9fa1
+	call compara_cambia		;9f8a   ; compara y cambia
+	inc hl			;9f8d   ; siguiente
+	inc de			;9f8e   ; siguiente
+	exx			;9f8f   ; los alternos
+	inc hl			;9f90   ; siguiente
+	inc de			;9f91   ; siguiente
+	exx			;9f92   ; los normales
+	djnz L_9F8A		;9f93   ; quedan
+	pop bc			;9f95   ; la pasada
+	djnz L_9F77		;9f96   ; otra
+	ret			;9f98   ; vuelve
+compara_cambia:		; Con 0xD688 a 0, si (DE) es menor que (HL) los cambia (y sus numeros); con 0xD688, al reves
+	ld a,(0d688h)		;9f99   ; 0xD688
+	and a			;9f9c   ; 0?
+	ld a,(de)			;9f9d   ; (DE)
+	jr nz,L_9FAB		;9f9e   ; no: al reves
+	cp (hl)			;9fa0   ; contra (HL)
+	ret nc			;9fa1   ; mayor o igual: nada
 L_9FA2:
-	call L_9FAF		;9fa2
+	call cambia		;9fa2
 	exx			;9fa5
-	call L_9FAF		;9fa6
+	call cambia		;9fa6
 	exx			;9fa9
 	ret			;9faa
 L_9FAB:
 	cp (hl)			;9fab
 	ret c			;9fac
 	jr L_9FA2		;9fad
-L_9FAF:
-	ld c,(hl)			;9faf
-	ld a,(de)			;9fb0
-	ld (hl),a			;9fb1
-	ld a,c			;9fb2
-	ld (de),a			;9fb3
-	ret			;9fb4
-L_9FB5:
-	call enemigo_ataca		;9fb5
-	ld a,(ix+017h)		;9fb8
-	or a			;9fbb
-	jr nz,L_9FC5		;9fbc
-	call L_A039		;9fbe
-	call L_A2B4		;9fc1
-	ret			;9fc4
+cambia:		; Cambia (HL) y (DE)
+	ld c,(hl)			;9faf   ; C = (HL)
+	ld a,(de)			;9fb0   ; (DE)
+	ld (hl),a			;9fb1   ; a (HL)
+	ld a,c			;9fb2   ; C
+	ld (de),a			;9fb3   ; a (DE)
+	ret			;9fb4   ; vuelve
+turno_ataca:		; El enemigo que ataca (0x9245): si su +17 (la espera) es 0, elige (0xA039) y hace (0xA2B4); si no, una menos (0 con 0xC2FB)
+	call enemigo_ataca		;9fb5   ; el enemigo
+	ld a,(ix+017h)		;9fb8   ; +17
+	or a			;9fbb   ; 0?
+	jr nz,L_9FC5		;9fbc   ; no: espera
+	call ataque_elige		;9fbe   ; elige
+	call ataque_hace		;9fc1   ; hace
+	ret			;9fc4   ; vuelve
 L_9FC5:
-	dec a			;9fc5
-	ld (ix+017h),a		;9fc6
-	ld a,(0c2fbh)		;9fc9
-	or a			;9fcc
-	jr z,L_9FD3		;9fcd
-	xor a			;9fcf
-	ld (ix+017h),a		;9fd0
+	dec a			;9fc5   ; una menos
+	ld (ix+017h),a		;9fc6   ; +17
+	ld a,(0c2fbh)		;9fc9   ; 0xC2FB
+	or a			;9fcc   ; 0?
+	jr z,L_9FD3		;9fcd   ; si
+	xor a			;9fcf   ; 0
+	ld (ix+017h),a		;9fd0   ; +17 = 0
 L_9FD3:
 	ld (0c760h),a		;9fd3
 	ld (0c761h),a		;9fd6
@@ -5678,167 +5678,167 @@ DATA_9FDA:
 ; ======================================================================
 
 
-L_9FFC:
-	call L_9E8D		;9ffc
-	ld a,b			;9fff
-	dec a			;a000
-	jr z,L_A011		;a001
-	ld hl,0c763h		;a003
-	ld a,(hl)			;a006
-	and a			;a007
-	jr nz,L_A024		;a008
-	ld (hl),001h		;a00a
-	call azar_c		;a00c
-	jr L_A012		;a00f
+quien_ataca:		; Cual de los dos ataca (0xC762): si hay uno, ese; si hay dos, la primera vez al azar (0xC763) y luego por turnos
+	call enemigos_que		;9ffc   ; cuantos
+	ld a,b			;9fff   ; B
+	dec a			;a000   ; uno?
+	jr z,L_A011		;a001   ; si
+	ld hl,0c763h		;a003   ; 0xC763
+	ld a,(hl)			;a006   ; ya empezo?
+	and a			;a007   ; 0?
+	jr nz,quien_turno		;a008   ; si: por turnos
+	ld (hl),001h		;a00a   ; empieza
+	call azar_c		;a00c   ; al azar
+	jr quien_azar		;a00f   ; y sigue
 L_A011:
 	ld a,c			;a011
-L_A012:
-	ld ix,0c800h		;a012
-	rra			;a016
-	ld a,000h		;a017
-	jr c,L_A020		;a019
-	ld ix,0ca40h		;a01b
-	inc a			;a01f
+quien_azar:		; IX = el primero (acarreo de A) o el segundo, y A = 0 o 1
+	ld ix,0c800h		;a012   ; el primero
+	rra			;a016   ; un bit
+	ld a,000h		;a017   ; 0
+	jr c,L_A020		;a019   ; acarreo: el primero
+	ld ix,0ca40h		;a01b   ; el segundo
+	inc a			;a01f   ; 1
 L_A020:
 	ld (0c762h),a		;a020
 	ret			;a023
-L_A024:
-	ld hl,0c762h		;a024
-	ld a,(hl)			;a027
-	xor 001h		;a028
-	ld (hl),a			;a02a
-	ld ix,0c800h		;a02b
-	jr z,L_A035		;a02f
-	ld ix,0ca40h		;a031
+quien_turno:		; 0xC762 cambia de uno al otro; IX = el que toca
+	ld hl,0c762h		;a024   ; el de antes
+	ld a,(hl)			;a027   ; A
+	xor 001h		;a028   ; el otro
+	ld (hl),a			;a02a   ; guardado
+	ld ix,0c800h		;a02b   ; el primero
+	jr z,L_A035		;a02f   ; 0: el primero
+	ld ix,0ca40h		;a031   ; el segundo
 L_A035:
 	inc hl			;a035
 	ld (hl),000h		;a036
 	ret			;a038
-L_A039:
-	ld a,(ix+001h)		;a039
-	cp 02ah		;a03c
-	jr z,L_A072		;a03e
-	cp 028h		;a040
-	jr z,L_A08F		;a042
-	cp 029h		;a044
-	jr z,L_A08F		;a046
-	cp 02fh		;a048
-	jr z,L_A09E		;a04a
-	call L_A156		;a04c
-	ret c			;a04f
-	ld a,(ix+013h)		;a050
-	and a			;a053
-	ld a,000h		;a054
-	jp nz,L_A18F		;a056
+ataque_elige:		; Lo que hace el enemigo IX: los enemigos 0x2A, 0x28/0x29 (cada 0xC770 turnos el 0x0A) y 0x2F tienen lo suyo; los demas por su ficha (0xA156, 0xA1E0): un ataque fijo (bit 7), una de sus armas (0xA0AA) o lo de 0xA0DF
+	ld a,(ix+001h)		;a039   ; el enemigo
+	cp 02ah		;a03c   ; 0x2A?
+	jr z,L_A072		;a03e   ; si
+	cp 028h		;a040   ; 0x28?
+	jr z,ataque_cada		;a042   ; si
+	cp 029h		;a044   ; 0x29?
+	jr z,ataque_cada		;a046   ; si
+	cp 02fh		;a048   ; 0x2F?
+	jr z,L_A09E		;a04a   ; si
+	call ataque_fijo		;a04c   ; 0xA156
+	ret c			;a04f   ; acarreo: vuelve
+	ld a,(ix+013h)		;a050   ; +13
+	and a			;a053   ; 0?
+	ld a,000h		;a054   ; 0
+	jp nz,L_A18F		;a056   ; no: ese
 L_A059:
-	call L_A1E0		;a059
-	ld a,(hl)			;a05c
-	rla			;a05d
-	jr c,L_A077		;a05e
-	rla			;a060
-	jp c,L_A10A		;a061
-	ld a,(hl)			;a064
-	and 03fh		;a065
-	ld c,a			;a067
-	cp 004h		;a068
-	jr nc,L_A0DF		;a06a
-	call L_A0AA		;a06c
-	jp L_A18F		;a06f
+	call L_A1E0		;a059   ; la ficha
+	ld a,(hl)			;a05c   ; el byte
+	rla			;a05d   ; bit 7?
+	jr c,L_A077		;a05e   ; si
+	rla			;a060   ; bit 6?
+	jp c,L_A10A		;a061   ; si
+	ld a,(hl)			;a064   ; el byte
+	and 03fh		;a065   ; bits 0-5
+	ld c,a			;a067   ; C
+	cp 004h		;a068   ; 4 o mas?
+	jr nc,ataque_4		;a06a   ; si
+	call arma_prueba		;a06c   ; un arma
+	jp L_A18F		;a06f   ; se hace
 L_A072:
 	ld a,00bh		;a072
 	jp L_A18F		;a074
 L_A077:
 	call azar_c		;a077
 	and 003h		;a07a
-	jr nz,L_A07F		;a07c
+	jr nz,menor_de_armas		;a07c
 	inc a			;a07e
-L_A07F:
-	ld b,a			;a07f
-	call L_A138		;a080
-	ld a,c			;a083
-	cp b			;a084
-	jr nc,L_A088		;a085
-	ld b,c			;a087
+menor_de_armas:		; B = el menor de A y las armas que tiene (0xA138)
+	ld b,a			;a07f   ; B = A
+	call armas_cuantas		;a080   ; las armas
+	ld a,c			;a083   ; cuantas
+	cp b			;a084   ; contra B
+	jr nc,L_A088		;a085   ; mas: se queda
+	ld b,c			;a087   ; B = cuantas
 L_A088:
 	ld a,b			;a088
-	call L_A0AA		;a089
+	call arma_prueba		;a089
 	jp L_A18F		;a08c
-L_A08F:
-	ld hl,0c770h		;a08f
-	ld a,(hl)			;a092
-	and a			;a093
-	jr z,L_A059		;a094
-	dec (hl)			;a096
-	jr nz,L_A059		;a097
-	ld a,00ah		;a099
-	jp L_A18F		;a09b
+ataque_cada:		; Los 0x28/0x29: la cuenta 0xC770; al llegar a 0, el ataque 0x0A
+	ld hl,0c770h		;a08f   ; la cuenta
+	ld a,(hl)			;a092   ; A
+	and a			;a093   ; 0?
+	jr z,L_A059		;a094   ; si: lo normal
+	dec (hl)			;a096   ; una menos
+	jr nz,L_A059		;a097   ; aun no: lo normal
+	ld a,00ah		;a099   ; el 0x0A
+	jp L_A18F		;a09b   ; se hace
 L_A09E:
 	ld a,(ix+020h)		;a09e
 	cp 010h		;a0a1
 	jr nc,L_A059		;a0a3
 	ld a,00ah		;a0a5
 	jp L_A18F		;a0a7
-L_A0AA:
-	ld b,a			;a0aa
-	call L_A0C7		;a0ab
-	ret nz			;a0ae
-	push bc			;a0af
-	call L_A138		;a0b0
-	ld a,c			;a0b3
-	pop bc			;a0b4
-	dec a			;a0b5
-	ret z			;a0b6
-	call L_A0D7		;a0b7
-	call L_A0C7		;a0ba
-	ret nz			;a0bd
-	call L_A0D7		;a0be
-	call L_A0C7		;a0c1
-	ret nz			;a0c4
-	xor a			;a0c5
-	ret			;a0c6
-L_A0C7:
-	push bc			;a0c7
+arma_prueba:		; Prueba el arma B (0xA0C7); si no vale, las otras dos que tenga en orden (0xA0D7); NZ si alguna vale
+	ld b,a			;a0aa   ; B
+	call arma_vale		;a0ab   ; vale?
+	ret nz			;a0ae   ; si: vuelve
+	push bc			;a0af   ; se guarda
+	call armas_cuantas		;a0b0   ; cuantas armas
+	ld a,c			;a0b3   ; C
+	pop bc			;a0b4   ; B
+	dec a			;a0b5   ; una sola?
+	ret z			;a0b6   ; si: vuelve
+	call arma_siguiente		;a0b7   ; la siguiente
+	call arma_vale		;a0ba   ; vale?
+	ret nz			;a0bd   ; si: vuelve
+	call arma_siguiente		;a0be   ; la siguiente
+	call arma_vale		;a0c1   ; vale?
+	ret nz			;a0c4   ; si: vuelve
+	xor a			;a0c5   ; ninguna
+	ret			;a0c6   ; vuelve
+arma_vale:		; 0xC760 = B y lo que da 0x9265 (NZ si vale)
+	push bc			;a0c7   ; se guardan
 	push ix		;a0c8
-	ld a,b			;a0ca
-	ld (0c760h),a		;a0cb
-	call L_9265		;a0ce
-	pop ix		;a0d1
+	ld a,b			;a0ca   ; B
+	ld (0c760h),a		;a0cb   ; 0xC760
+	call L_9265		;a0ce   ; 0x9265
+	pop ix		;a0d1   ; se recuperan
 	pop bc			;a0d3
-	and a			;a0d4
-	ld a,b			;a0d5
-	ret			;a0d6
-L_A0D7:
-	inc b			;a0d7
-	ld a,b			;a0d8
-	cp 004h		;a0d9
-	ret c			;a0db
-	ld b,001h		;a0dc
-	ret			;a0de
-L_A0DF:
-	ld a,c			;a0df
-	sub 004h		;a0e0
-	cp 004h		;a0e2
-	jr nc,L_A0EE		;a0e4
-	ld a,(ix+03eh)		;a0e6
-	call parte_viva_g		;a0e9
-	jr c,L_A077		;a0ec
+	and a			;a0d4   ; 0?
+	ld a,b			;a0d5   ; A = B
+	ret			;a0d6   ; vuelve
+arma_siguiente:		; B + 1 (de 1 a 3)
+	inc b			;a0d7   ; + 1
+	ld a,b			;a0d8   ; A
+	cp 004h		;a0d9   ; 4?
+	ret c			;a0db   ; no: vuelve
+	ld b,001h		;a0dc   ; 1
+	ret			;a0de   ; vuelve
+ataque_4:		; Los ataques 4-7 de la ficha: con su parte +3E viva (0x85AC)...
+	ld a,c			;a0df   ; el ataque
+	sub 004h		;a0e0   ; - 4
+	cp 004h		;a0e2   ; 4 o mas?
+	jr nc,L_A0EE		;a0e4   ; si
+	ld a,(ix+03eh)		;a0e6   ; la parte +3E
+	call parte_viva_g		;a0e9   ; viva?
+	jr c,L_A077		;a0ec   ; no
 L_A0EE:
 	ld a,(hl)			;a0ee
 	sub 003h		;a0ef
 	ld b,a			;a0f1
 	ld a,(ix+010h)		;a0f2
 L_A0F5:
-	rra			;a0f5
-	djnz L_A0F5		;a0f6
-	jp nc,L_A077		;a0f8
-	ld a,(hl)			;a0fb
-	push hl			;a0fc
-	call L_A234		;a0fd
-	pop hl			;a100
-	jp nz,L_A077		;a101
-	ld a,(hl)			;a104
-	and 07fh		;a105
-	jp L_A18F		;a107
+	rra			;a0f5   ; el bit
+	djnz L_A0F5		;a0f6   ; quedan
+	jp nc,L_A077		;a0f8   ; sin el
+	ld a,(hl)			;a0fb   ; el byte
+	push hl			;a0fc   ; se guarda
+	call L_A234		;a0fd   ; 0xA234
+	pop hl			;a100   ; HL
+	jp nz,L_A077		;a101   ; no vale
+	ld a,(hl)			;a104   ; el byte
+	and 07fh		;a105   ; sin el bit 7
+	jp L_A18F		;a107   ; se hace
 L_A10A:
 	ld a,(ix+03eh)		;a10a
 	call parte_viva_g		;a10d
@@ -5855,50 +5855,50 @@ L_A11F:
 	inc d			;a123
 	inc hl			;a124
 L_A125:
-	inc c			;a125
-	djnz L_A11F		;a126
-	ld a,d			;a128
-	dec a			;a129
-	ld hl,0d680h		;a12a   ; HL apunta a 0xD680 op_primero (la orden en curso: el primer operando (nibble))
-	jr z,L_A0EE		;a12d
-	call azar_c		;a12f
-	rra			;a132
-	jr c,L_A0EE		;a133
-	inc hl			;a135
-	jr L_A0EE		;a136
-L_A138:
-	ld c,000h		;a138
-	ld d,c			;a13a
-	ld a,(ix+038h)		;a13b
-	and a			;a13e
-	jr z,L_A144		;a13f
-	inc c			;a141
-	set 0,d		;a142
+	inc c			;a125   ; + 1
+	djnz L_A11F		;a126   ; quedan
+	ld a,d			;a128   ; D
+	dec a			;a129   ; - 1
+	ld hl,0d680h		;a12a   ; 0xD680
+	jr z,L_A0EE		;a12d   ; 0
+	call azar_c		;a12f   ; al azar
+	rra			;a132   ; un bit
+	jr c,L_A0EE		;a133   ; acarreo
+	inc hl			;a135   ; el siguiente
+	jr L_A0EE		;a136   ; y sigue
+armas_cuantas:		; C = cuantas armas tiene el enemigo (+38, +3A, +3C no 0) y D = cuales (bits 0-2)
+	ld c,000h		;a138   ; C = 0
+	ld d,c			;a13a   ; D = 0
+	ld a,(ix+038h)		;a13b   ; la 1
+	and a			;a13e   ; 0?
+	jr z,L_A144		;a13f   ; si
+	inc c			;a141   ; una mas
+	set 0,d		;a142   ; bit 0
 L_A144:
 	ld a,(ix+03ah)		;a144
 	and a			;a147
-	jr z,L_A14D		;a148
+	jr z,arma_3		;a148
 	inc c			;a14a
 	set 1,d		;a14b
-L_A14D:
-	ld a,(ix+03ch)		;a14d
-	and a			;a150
-	ret z			;a151
-	inc c			;a152
-	set 1,d		;a153
-	ret			;a155
-L_A156:
-	ld a,(ix+013h)		;a156
-	and a			;a159
-	jr nz,L_A188		;a15a
-	ld a,(ix+024h)		;a15c
-	and a			;a15f
-	ret nz			;a160
-	ld a,(ix+001h)		;a161
-	cp 002h		;a164
-	ld b,007h		;a166
-	jr nz,L_A16C		;a168
-	ld b,001h		;a16a
+arma_3:		; Con la 3 (+3C): C + 1 y el bit 1 de D
+	ld a,(ix+03ch)		;a14d   ; la 3
+	and a			;a150   ; 0?
+	ret z			;a151   ; si: vuelve
+	inc c			;a152   ; una mas
+	set 1,d		;a153   ; bit 1
+	ret			;a155   ; vuelve
+ataque_fijo:		; Si el enemigo tiene +13, 0xA188; si no, con +24 a 0: ...
+	ld a,(ix+013h)		;a156   ; +13
+	and a			;a159   ; 0?
+	jr nz,L_A188		;a15a   ; no
+	ld a,(ix+024h)		;a15c   ; +24
+	and a			;a15f   ; 0?
+	ret nz			;a160   ; no: vuelve
+	ld a,(ix+001h)		;a161   ; el enemigo
+	cp 002h		;a164   ; 2?
+	ld b,007h		;a166   ; 7
+	jr nz,L_A16C		;a168   ; no
+	ld b,001h		;a16a   ; 1
 L_A16C:
 	ld hl,0a197h		;a16c
 	call 009f5h		;a16f   ; -> motor suma_a_hl_m
@@ -5954,39 +5954,39 @@ L_A1E0:
 L_A1F9:
 	ld (ix+011h),a		;a1f9
 	ret			;a1fc
-L_A1FD:
-	ld a,(ix+001h)		;a1fd
-	dec a			;a200
-	ld hl,0a71ah		;a201
-	ld e,a			;a204
-	ld d,000h		;a205
-	add hl,de			;a207
+enemigo_tamano_azar:		; +12 del enemigo = el byte de antes de su lista (tabla 0xA71A por el enemigo); luego un numero al azar menor que ese (con 1, 3, 7 o 15 de mascara)
+	ld a,(ix+001h)		;a1fd   ; el enemigo
+	dec a			;a200   ; desde 0
+	ld hl,0a71ah		;a201   ; la tabla
+	ld e,a			;a204   ; E
+	ld d,000h		;a205   ; D = 0
+	add hl,de			;a207   ; x 2
 	add hl,de			;a208
-	ld e,(hl)			;a209
+	ld e,(hl)			;a209   ; la lista...
 	inc hl			;a20a
-	ld d,(hl)			;a20b
-	dec de			;a20c
-	ld a,(de)			;a20d
-	ld (ix+012h),a		;a20e
-	cp 009h		;a211
-	ld d,00fh		;a213
-	jr nc,L_A225		;a215
-	cp 004h		;a217
-	ld d,007h		;a219
-	jr nc,L_A225		;a21b
-	cp 002h		;a21d
-	ld d,003h		;a21f
-	jr nc,L_A225		;a221
-	ld d,001h		;a223
+	ld d,(hl)			;a20b   ; ...en DE
+	dec de			;a20c   ; el byte de antes
+	ld a,(de)			;a20d   ; A
+	ld (ix+012h),a		;a20e   ; +12
+	cp 009h		;a211   ; 9 o mas?
+	ld d,00fh		;a213   ; 15
+	jr nc,L_A225		;a215   ; si
+	cp 004h		;a217   ; 4 o mas?
+	ld d,007h		;a219   ; 7
+	jr nc,L_A225		;a21b   ; si
+	cp 002h		;a21d   ; 2 o mas?
+	ld d,003h		;a21f   ; 3
+	jr nc,L_A225		;a221   ; si
+	ld d,001h		;a223   ; 1
 L_A225:
-	push af			;a225
-	call azar_c		;a226
-	pop bc			;a229
-	and d			;a22a
-	cp b			;a22b
-	jr c,L_A230		;a22c
-	ld a,b			;a22e
-	dec a			;a22f
+	push af			;a225   ; se guarda
+	call azar_c		;a226   ; al azar
+	pop bc			;a229   ; B = el limite
+	and d			;a22a   ; con la mascara
+	cp b			;a22b   ; menor?
+	jr c,L_A230		;a22c   ; si
+	ld a,b			;a22e   ; el limite...
+	dec a			;a22f   ; ...- 1
 L_A230:
 	ld (ix+011h),a		;a230
 	ret			;a233
@@ -6008,13 +6008,13 @@ DATA_saltos_A23C:
 ; ======================================================================
 
 
-L_A246:
-	ld hl,0c218h		;a246
-	ld a,(hl)			;a249
-	and a			;a24a
-	ret nz			;a24b
-	xor a			;a24c
-	ret			;a24d
+c218_lee:		; NZ si 0xC218 no es 0
+	ld hl,0c218h		;a246   ; 0xC218
+	ld a,(hl)			;a249   ; A
+	and a			;a24a   ; 0?
+	ret nz			;a24b   ; no: vuelve
+	xor a			;a24c   ; 0
+	ret			;a24d   ; vuelve
 L_A24E:
 	ld hl,0c765h		;a24e
 L_A251:
@@ -6029,13 +6029,13 @@ L_A256:
 L_A25B:
 	ld hl,0c767h		;a25b
 	jr L_A251		;a25e
-L_A260:
-	ld a,(0c800h)		;a260
-	and a			;a263
-	jr z,L_A26B		;a264
-	ld a,(0ca40h)		;a266
-	and a			;a269
-	ret nz			;a26a
+alguno_vivo:		; Mira si queda el primero o el segundo enemigo
+	ld a,(0c800h)		;a260   ; el primero
+	and a			;a263   ; existe?
+	jr z,L_A26B		;a264   ; no
+	ld a,(0ca40h)		;a266   ; el segundo
+	and a			;a269   ; existe?
+	ret nz			;a26a   ; si: vuelve
 L_A26B:
 	ld a,(ix+001h)		;a26b   ; A = la entrada (palabra_de_tabla)
 	ld hl,0a876h		;a26e   ; HL = la tabla de palabras (palabra_de_tabla)
@@ -6058,39 +6058,39 @@ L_A288:
 	ld (0c764h),a		;a288
 	xor a			;a28b
 	ret			;a28c
-L_A28D:
-	ld hl,0c765h		;a28d
-	call L_A2AD		;a290
-	ld hl,0c766h		;a293
-	call L_A2AD		;a296
-	ld hl,0c767h		;a299
-	call L_A2AD		;a29c
-	call c,L_A2A3		;a29f
-	ret			;a2a2
+cuentas_baja:		; Las cuentas 0xC765, 0xC766 y 0xC767 bajan una (0xA2AD); si 0xC767 llega a 0, 0xA2A3
+	ld hl,0c765h		;a28d   ; 0xC765
+	call cuenta_baja		;a290   ; baja
+	ld hl,0c766h		;a293   ; 0xC766
+	call cuenta_baja		;a296   ; baja
+	ld hl,0c767h		;a299   ; 0xC767
+	call cuenta_baja		;a29c   ; baja
+	call c,L_A2A3		;a29f   ; llego: 0xA2A3
+	ret			;a2a2   ; vuelve
 L_A2A3:
 	ld a,02bh		;a2a3
 	call 059c3h		;a2a5   ; -> pagina1_d1 L_59C3
 	ld a,081h		;a2a8
 	jp 04fd6h		;a2aa   ; -> pagina1_d1 L_4FD6
-L_A2AD:
-	ld a,(hl)			;a2ad
-	and a			;a2ae
-	ret z			;a2af
-	dec (hl)			;a2b0
-	ret nz			;a2b1
-	scf			;a2b2
-	ret			;a2b3
-L_A2B4:
-	ld a,(0c760h)		;a2b4
-	cp 009h		;a2b7
-	jp z,L_A2D7		;a2b9
-	sub 004h		;a2bc
-	cp 005h		;a2be
-	jp nc,L_A2D7		;a2c0
-	ld a,(0c760h)		;a2c3
-	cp 008h		;a2c6
-	jp z,L_A2CE		;a2c8
-	jp L_A2D7		;a2cb
+cuenta_baja:		; (HL) - 1 si no era 0; acarreo si llega a 0
+	ld a,(hl)			;a2ad   ; la cuenta
+	and a			;a2ae   ; 0?
+	ret z			;a2af   ; si: vuelve
+	dec (hl)			;a2b0   ; una menos
+	ret nz			;a2b1   ; no llego: vuelve
+	scf			;a2b2   ; acarreo
+	ret			;a2b3   ; vuelve
+ataque_hace:		; Segun el ataque elegido (0xC760): el 9, el 8 y los 4-8...
+	ld a,(0c760h)		;a2b4   ; el ataque
+	cp 009h		;a2b7   ; 9?
+	jp z,L_A2D7		;a2b9   ; si
+	sub 004h		;a2bc   ; - 4
+	cp 005h		;a2be   ; 5 o mas?
+	jp nc,L_A2D7		;a2c0   ; si
+	ld a,(0c760h)		;a2c3   ; el ataque
+	cp 008h		;a2c6   ; 8?
+	jp z,L_A2CE		;a2c8   ; si
+	jp L_A2D7		;a2cb   ; los demas
 L_A2CE:
 	call azar_c7ff		;a2ce
 	ret c			;a2d1
@@ -6113,65 +6113,65 @@ DATA_A2DD:
 ; ======================================================================
 
 
-L_A2F2:
-	ld a,(0c800h)		;a2f2
-	and a			;a2f5
-	jr z,L_A2FD		;a2f6
-	ld a,(0ca40h)		;a2f8
-	and a			;a2fb
-	ret nz			;a2fc
+refuerzo_cuenta:		; Si falta alguno de los dos enemigos, la cuenta 0xC771 baja una (acarreo) si no era 0
+	ld a,(0c800h)		;a2f2   ; el primero
+	and a			;a2f5   ; existe?
+	jr z,L_A2FD		;a2f6   ; no
+	ld a,(0ca40h)		;a2f8   ; el segundo
+	and a			;a2fb   ; existe?
+	ret nz			;a2fc   ; los dos: vuelve
 L_A2FD:
-	ld hl,0c771h		;a2fd
-	ld a,(hl)			;a300
-	and a			;a301
-	ret z			;a302
-	dec (hl)			;a303
-	scf			;a304
-	ret			;a305
-L_A306:
-	ld a,(0c2aah)		;a306
-	cp 002h		;a309
-	ret nc			;a30b
-	ld ix,0c800h		;a30c
-	call L_A31C		;a310
-	ld a,(0c766h)		;a313
-	or a			;a316
-	ret nz			;a317
-	ld ix,0ca40h		;a318
-L_A31C:
-	ld a,(ix+001h)		;a31c
-	and a			;a31f
-	ret z			;a320
-	ld a,(ix+017h)		;a321
-	or a			;a324
-	ret nz			;a325
-	ld a,(ix+001h)		;a326
-	cp 034h		;a329
-	jp z,L_A625		;a32b
-	ld h,(ix+003h)		;a32e
-	ld l,(ix+002h)		;a331
-	ld (0c768h),hl		;a334
-	push ix		;a337
+	ld hl,0c771h		;a2fd   ; la cuenta
+	ld a,(hl)			;a300   ; A
+	and a			;a301   ; 0?
+	ret z			;a302   ; si: vuelve
+	dec (hl)			;a303   ; una menos
+	scf			;a304   ; acarreo
+	ret			;a305   ; vuelve
+enemigos_mueven:		; Con las acciones 0 y 1 (0xC2AA): el primero y (si no son iguales) el segundo se mueven (0xA31C)
+	ld a,(0c2aah)		;a306   ; la accion
+	cp 002h		;a309   ; 2 o mas?
+	ret nc			;a30b   ; si: nada
+	ld ix,0c800h		;a30c   ; el primero
+	call enemigo_mueve		;a310   ; se mueve
+	ld a,(0c766h)		;a313   ; dos iguales?
+	or a			;a316   ; 0?
+	ret nz			;a317   ; si: vuelve
+	ld ix,0ca40h		;a318   ; el segundo
+enemigo_mueve:		; El enemigo IX (si existe y no espera +17): el 0x34 a lo suyo (0xA625); los demas: su sitio (+2/+3) a 0xC768 y, segun 0x8EDC, 0xA5E1 y 0xA54F, a donde va
+	ld a,(ix+001h)		;a31c   ; existe?
+	and a			;a31f   ; 0?
+	ret z			;a320   ; no: vuelve
+	ld a,(ix+017h)		;a321   ; espera?
+	or a			;a324   ; 0?
+	ret nz			;a325   ; si: vuelve
+	ld a,(ix+001h)		;a326   ; el enemigo
+	cp 034h		;a329   ; 0x34?
+	jp z,mueve_34		;a32b   ; si
+	ld h,(ix+003h)		;a32e   ; +3
+	ld l,(ix+002h)		;a331   ; +2
+	ld (0c768h),hl		;a334   ; 0xC768 = el sitio
+	push ix		;a337   ; se guardan
 	push iy		;a339
-	call L_8EDC		;a33b
-	pop iy		;a33e
+	call L_8EDC		;a33b   ; 0x8EDC
+	pop iy		;a33e   ; se recuperan
 	pop ix		;a340
-	jp nc,L_A3EC		;a342
-	call L_A5E1		;a345
-	jp nc,L_A3EC		;a348
-	call L_A54F		;a34b
-	ld b,002h		;a34e
-	ld de,0c728h		;a350
+	jp nc,L_A3EC		;a342   ; no
+	call L_A5E1		;a345   ; 0xA5E1
+	jp nc,L_A3EC		;a348   ; no
+	call L_A54F		;a34b   ; 0xA54F
+	ld b,002h		;a34e   ; 2
+	ld de,0c728h		;a350   ; 0xC728
 	ld a,004h		;a353
-	call L_A3F1		;a355
+	call enemigo_prueba		;a355
 	ld b,0feh		;a358
 	ld de,0c730h		;a35a
 	ld a,002h		;a35d
-	call L_A3F1		;a35f
+	call enemigo_prueba		;a35f
 	ld b,000h		;a362
 	ld de,0c738h		;a364
 	ld a,001h		;a367
-	call L_A3F1		;a369
+	call enemigo_prueba		;a369
 	push ix		;a36c
 	pop hl			;a36e
 	ld a,028h		;a36f   ; A = lo que se suma a HL (suma_a_hl)
@@ -6190,82 +6190,82 @@ L_A389:
 	push de			;a38a
 	ld b,008h		;a38b
 L_A38D:
-	ld a,004h		;a38d
-	cp b			;a38f
-	jr z,L_A395		;a390
-	ld a,(de)			;a392
-	sub (hl)			;a393
-	ld (hl),a			;a394
+	ld a,004h		;a38d   ; 4?
+	cp b			;a38f   ; contra B
+	jr z,L_A395		;a390   ; si
+	ld a,(de)			;a392   ; el de DE...
+	sub (hl)			;a393   ; ...- el de HL
+	ld (hl),a			;a394   ; a HL
 L_A395:
-	inc hl			;a395
-	inc de			;a396
-	djnz L_A38D		;a397
-	pop de			;a399
-	pop bc			;a39a
-	djnz L_A389		;a39b
-	ld hl,0c728h		;a39d
-	ld de,0c76ah		;a3a0
-	ld b,002h		;a3a3
-	call L_A448		;a3a5
-	ld hl,0c730h		;a3a8
-	ld de,0c76ch		;a3ab
-	ld b,001h		;a3ae
-	call L_A448		;a3b0
-	ld hl,0c738h		;a3b3
-	ld de,0c76eh		;a3b6
-	ld b,000h		;a3b9
-	call L_A448		;a3bb
-	call L_A4C8		;a3be
-	ld b,a			;a3c1
-	ld c,a			;a3c2
-	ld a,(ix+014h)		;a3c3
-	inc b			;a3c6
+	inc hl			;a395   ; siguiente
+	inc de			;a396   ; siguiente
+	djnz L_A38D		;a397   ; quedan
+	pop de			;a399   ; DE
+	pop bc			;a39a   ; BC
+	djnz L_A389		;a39b   ; quedan
+	ld hl,0c728h		;a39d   ; 0xC728
+	ld de,0c76ah		;a3a0   ; a 0xC76A
+	ld b,002h		;a3a3   ; B = 2
+	call menor_pon		;a3a5   ; el menor
+	ld hl,0c730h		;a3a8   ; 0xC730
+	ld de,0c76ch		;a3ab   ; a 0xC76C
+	ld b,001h		;a3ae   ; B = 1
+	call menor_pon		;a3b0   ; el menor
+	ld hl,0c738h		;a3b3   ; 0xC738
+	ld de,0c76eh		;a3b6   ; a 0xC76E
+	ld b,000h		;a3b9   ; B = 0
+	call menor_pon		;a3bb   ; el menor
+	call sitio_elige		;a3be   ; el elegido
+	ld b,a			;a3c1   ; B
+	ld c,a			;a3c2   ; C
+	ld a,(ix+014h)		;a3c3   ; +14
+	inc b			;a3c6   ; + 1
 L_A3C7:
 	rra			;a3c7
 	djnz L_A3C7		;a3c8
 	ld a,c			;a3ca
-	jr c,L_A3CE		;a3cb
+	jr c,paso_x		;a3cb
 	xor a			;a3cd
-L_A3CE:
-	cp 001h		;a3ce
-	ld de,0fe00h		;a3d0
-	jr z,L_A3DB		;a3d3
-	ld d,000h		;a3d5
-	jr c,L_A3DB		;a3d7
-	ld d,002h		;a3d9
-L_A3DB:
-	ld hl,(0c768h)		;a3db
-	ld (ix+002h),l		;a3de
-	ld (ix+003h),h		;a3e1
-	add hl,de			;a3e4
-	ld (ix+006h),l		;a3e5
-	ld (ix+007h),h		;a3e8
-	ret			;a3eb
+paso_x:		; DE = -2, 0 o 2 en x segun A (1, menos, mas)
+	cp 001h		;a3ce   ; 1?
+	ld de,0fe00h		;a3d0   ; -2
+	jr z,enemigo_al_sitio		;a3d3   ; si
+	ld d,000h		;a3d5   ; 0
+	jr c,enemigo_al_sitio		;a3d7   ; menos
+	ld d,002h		;a3d9   ; 2
+enemigo_al_sitio:		; +2/+3 = el sitio 0xC768 y +6/+7 = el sitio + DE
+	ld hl,(0c768h)		;a3db   ; el sitio
+	ld (ix+002h),l		;a3de   ; +2
+	ld (ix+003h),h		;a3e1   ; +3
+	add hl,de			;a3e4   ; + DE
+	ld (ix+006h),l		;a3e5   ; +6
+	ld (ix+007h),h		;a3e8   ; +7
+	ret			;a3eb   ; vuelve
 L_A3EC:
 	ld de,00000h		;a3ec
-	jr L_A3DB		;a3ef
-L_A3F1:
-	ld c,000h		;a3f1
-	ld hl,(0c768h)		;a3f3
-	add hl,bc			;a3f6
-	and (ix+014h)		;a3f7
-	jr z,L_A43D		;a3fa
-	ld (ix+002h),l		;a3fc
-	ld (ix+003h),h		;a3ff
-	ld (ix+006h),l		;a402
-	ld (ix+007h),h		;a405
-	push de			;a408
+	jr enemigo_al_sitio		;a3ef
+enemigo_prueba:		; Prueba el sitio 0xC768 + B: si vale (A y +14), lo pone y mira lo que tapa con el disparo 0xC780...
+	ld c,000h		;a3f1   ; C = 0
+	ld hl,(0c768h)		;a3f3   ; el sitio
+	add hl,bc			;a3f6   ; + B
+	and (ix+014h)		;a3f7   ; vale?
+	jr z,ocho_a_cero		;a3fa   ; no
+	ld (ix+002h),l		;a3fc   ; +2
+	ld (ix+003h),h		;a3ff   ; +3
+	ld (ix+006h),l		;a402   ; +6
+	ld (ix+007h),h		;a405   ; +7
+	push de			;a408   ; se guardan
 	push ix		;a409
 	push iy		;a40b
-	ld iy,0c780h		;a40d
-	ld c,001h		;a411
-	call partes_suma4		;a413
-	call disparo_menor		;a416
-	call resta_sumas		;a419
-	pop iy		;a41c
+	ld iy,0c780h		;a40d   ; el disparo del jugador
+	ld c,001h		;a411   ; C = 1
+	call partes_suma4		;a413   ; sumas
+	call disparo_menor		;a416   ; el menor
+	call resta_sumas		;a419   ; resta
+	pop iy		;a41c   ; se recuperan
 	pop ix		;a41e
-	push ix		;a420
-	pop hl			;a422
+	push ix		;a420   ; el enemigo...
+	pop hl			;a422   ; ...a HL
 	ld a,030h		;a423   ; A = lo que se suma a HL (suma_a_hl)
 	call 009f5h		;a425   ; -> motor suma_a_hl_m
 	pop de			;a428
@@ -6281,101 +6281,101 @@ L_A3F1:
 L_A43B:
 	ld (de),a			;a43b
 	ret			;a43c
-L_A43D:
-	ld h,d			;a43d
+ocho_a_cero:		; 8 bytes de DE a 0
+	ld h,d			;a43d   ; HL = DE
 	ld l,e			;a43e
-	inc de			;a43f
-	ld bc,00007h		;a440
-	ld (hl),000h		;a443
-	ldir		;a445
-	ret			;a447
-L_A448:
-	push bc			;a448
+	inc de			;a43f   ; DE + 1
+	ld bc,00007h		;a440   ; 7 mas
+	ld (hl),000h		;a443   ; a 0
+	ldir		;a445   ; borrado
+	ret			;a447   ; vuelve
+menor_pon:		; (DE) = lo que da 0xA453 con HL y (DE + 1) = B
+	push bc			;a448   ; se guardan
 	push de			;a449
-	call L_A453		;a44a
-	pop hl			;a44d
-	pop bc			;a44e
-	ld (hl),a			;a44f
-	inc hl			;a450
-	ld (hl),b			;a451
-	ret			;a452
-L_A453:
-	push hl			;a453
-	call L_A479		;a454
-	pop de			;a457
-	push de			;a458
-	call L_A49E		;a459
-	pop hl			;a45c
-	ld b,005h		;a45d
-	ld c,b			;a45f
+	call ordena_5		;a44a   ; el valor
+	pop hl			;a44d   ; HL = DE
+	pop bc			;a44e   ; B
+	ld (hl),a			;a44f   ; el valor
+	inc hl			;a450   ; siguiente
+	ld (hl),b			;a451   ; B
+	ret			;a452   ; vuelve
+ordena_5:		; 0xA479 y 0xA49E y ordena los 5 bytes de HL de mayor a menor; A = el primero
+	push hl			;a453   ; se guarda
+	call L_A479		;a454   ; 0xA479
+	pop de			;a457   ; DE
+	push de			;a458   ; se guarda
+	call L_A49E		;a459   ; 0xA49E
+	pop hl			;a45c   ; HL
+	ld b,005h		;a45d   ; 5
+	ld c,b			;a45f   ; C = 5
 L_A460:
-	push hl			;a460
+	push hl			;a460   ; se guardan
 	push bc			;a461
-	ld d,h			;a462
+	ld d,h			;a462   ; DE = HL
 	ld e,l			;a463
-	inc hl			;a464
-	ld b,c			;a465
+	inc hl			;a464   ; el siguiente
+	ld b,c			;a465   ; B = C
 L_A466:
-	ld a,(de)			;a466
-	cp (hl)			;a467
-	jr nc,L_A46F		;a468
-	ld a,(de)			;a46a
-	ld c,(hl)			;a46b
-	ld (hl),a			;a46c
-	ld a,c			;a46d
-	ld (de),a			;a46e
+	ld a,(de)			;a466   ; (DE)
+	cp (hl)			;a467   ; contra (HL)
+	jr nc,L_A46F		;a468   ; mayor o igual: nada
+	ld a,(de)			;a46a   ; (DE)
+	ld c,(hl)			;a46b   ; C = (HL)
+	ld (hl),a			;a46c   ; a (HL)
+	ld a,c			;a46d   ; C
+	ld (de),a			;a46e   ; a (DE)
 L_A46F:
-	inc hl			;a46f
-	inc de			;a470
-	djnz L_A466		;a471
-	pop bc			;a473
+	inc hl			;a46f   ; siguiente
+	inc de			;a470   ; siguiente
+	djnz L_A466		;a471   ; quedan
+	pop bc			;a473   ; se recuperan
 	pop hl			;a474
-	djnz L_A460		;a475
-	ld a,(hl)			;a477
-	ret			;a478
+	djnz L_A460		;a475   ; otra pasada
+	ld a,(hl)			;a477   ; el primero
+	ret			;a478   ; vuelve
 L_A479:
 	ld de,0c748h		;a479
 	ld b,006h		;a47c
-L_A47E:
-	push hl			;a47e
+divide_b:		; B veces: (HL) = (HL) x 256 / (DE) (0x0AB2), 255 como mucho y 0 si es 0
+	push hl			;a47e   ; se guardan
 	push de			;a47f
 	push bc			;a480
-	ld h,(hl)			;a481
-	ld l,000h		;a482
-	ld a,(de)			;a484
-	ld e,a			;a485
-	ld d,l			;a486
-	call 00ab2h		;a487   ; -> motor L_0AB2
-	ld a,000h		;a48a
-	jr z,L_A495		;a48c
-	ld a,h			;a48e
-	and a			;a48f
-	ld a,l			;a490
-	jr z,L_A495		;a491
-	ld a,0ffh		;a493
+	ld h,(hl)			;a481   ; H = (HL)
+	ld l,000h		;a482   ; L = 0
+	ld a,(de)			;a484   ; (DE)
+	ld e,a			;a485   ; E
+	ld d,l			;a486   ; D = 0
+	call 00ab2h		;a487   ; -> motor L_0AB2 | divide
+	ld a,000h		;a48a   ; 0
+	jr z,L_A495		;a48c   ; 0: ese
+	ld a,h			;a48e   ; el alto
+	and a			;a48f   ; 0?
+	ld a,l			;a490   ; el bajo
+	jr z,L_A495		;a491   ; si
+	ld a,0ffh		;a493   ; 255
 L_A495:
-	pop bc			;a495
+	pop bc			;a495   ; se recuperan
 	pop de			;a496
 	pop hl			;a497
-	ld (hl),a			;a498
-	inc hl			;a499
-	inc de			;a49a
-	djnz L_A47E		;a49b
-	ret			;a49d
+	ld (hl),a			;a498   ; guardado
+	inc hl			;a499   ; siguiente
+	inc de			;a49a   ; siguiente
+	djnz divide_b		;a49b   ; quedan
+	ret			;a49d   ; vuelve
 L_A49E:
 	ld hl,0a4c0h		;a49e
 	ld b,006h		;a4a1
-L_A4A3:
-	push bc			;a4a3
-	ld b,(hl)			;a4a4
-	ld a,b			;a4a5
-	and a			;a4a6
-	jr z,L_A4B9		;a4a7
-	ld a,(de)			;a4a9
-	srl a		;a4aa
-	adc a,000h		;a4ac
-	ld c,a			;a4ae
-	xor a			;a4af
+mitad_b:		; B veces: si (HL) no es 0, (DE) = la mitad de (DE) redondeada...; si es 0, (DE) = 0
+	push bc			;a4a3   ; se guarda
+	ld b,(hl)			;a4a4   ; B = (HL)
+	ld a,b			;a4a5   ; A
+	and a			;a4a6   ; 0?
+	jr z,L_A4B9		;a4a7   ; si: 0
+	ld a,(de)			;a4a9   ; (DE)
+	srl a		;a4aa   ; la mitad
+	adc a,000h		;a4ac   ; redondeada
+	ld c,a			;a4ae   ; C
+	xor a			;a4af   ; 0
 L_A4B0:
 	add a,c			;a4b0
 	jr c,L_A4B7		;a4b1
@@ -6384,12 +6384,12 @@ L_A4B0:
 L_A4B7:
 	ld a,0ffh		;a4b7
 L_A4B9:
-	ld (de),a			;a4b9
-	inc de			;a4ba
-	inc hl			;a4bb
-	pop bc			;a4bc
-	djnz L_A4A3		;a4bd
-	ret			;a4bf
+	ld (de),a			;a4b9   ; a (DE)
+	inc de			;a4ba   ; siguiente
+	inc hl			;a4bb   ; siguiente
+	pop bc			;a4bc   ; B
+	djnz mitad_b		;a4bd   ; quedan
+	ret			;a4bf   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xa4c0..0xa4c8  (8 bytes)
@@ -6401,32 +6401,32 @@ DATA_A4C0:
 ; ======================================================================
 
 
-L_A4C8:
-	ld hl,0c76ah		;a4c8
-	ld de,0c720h		;a4cb
-	exx			;a4ce
-	ld de,0c740h		;a4cf
-	exx			;a4d2
-	ld bc,00300h		;a4d3
+sitio_elige:		; Los 3 valores de 0xC76A (y sus segundos bytes) a 0xC720/0xC740, ordenados (0x9F3C); elige uno (empates al azar)
+	ld hl,0c76ah		;a4c8   ; los valores
+	ld de,0c720h		;a4cb   ; a 0xC720
+	exx			;a4ce   ; los alternos
+	ld de,0c740h		;a4cf   ; a 0xC740
+	exx			;a4d2   ; los normales
+	ld bc,00300h		;a4d3   ; 3
 L_A4D6:
-	ld a,(hl)			;a4d6
-	ld (de),a			;a4d7
-	inc hl			;a4d8
-	ld a,(hl)			;a4d9
-	exx			;a4da
-	ld (de),a			;a4db
-	inc de			;a4dc
-	exx			;a4dd
-	inc hl			;a4de
-	inc de			;a4df
-	djnz L_A4D6		;a4e0
-	ld c,003h		;a4e2
-	call L_9F3C		;a4e4
-	ld hl,0c720h		;a4e7
-	ld d,h			;a4ea
+	ld a,(hl)			;a4d6   ; el valor
+	ld (de),a			;a4d7   ; copiado
+	inc hl			;a4d8   ; siguiente
+	ld a,(hl)			;a4d9   ; el otro
+	exx			;a4da   ; los alternos
+	ld (de),a			;a4db   ; copiado
+	inc de			;a4dc   ; siguiente
+	exx			;a4dd   ; los normales
+	inc hl			;a4de   ; siguiente
+	inc de			;a4df   ; siguiente
+	djnz L_A4D6		;a4e0   ; quedan
+	ld c,003h		;a4e2   ; 3
+	call L_9F3C		;a4e4   ; ordena
+	ld hl,0c720h		;a4e7   ; los valores
+	ld d,h			;a4ea   ; DE = HL
 	ld e,l			;a4eb
-	inc hl			;a4ec
-	ld bc,00200h		;a4ed
+	inc hl			;a4ec   ; siguiente
+	ld bc,00200h		;a4ed   ; 2
 L_A4F0:
 	ld a,(de)			;a4f0
 	cp (hl)			;a4f1
@@ -6436,32 +6436,32 @@ L_A4F0:
 L_A4F7:
 	scf			;a4f7
 L_A4F8:
-	rl c		;a4f8
-	inc hl			;a4fa
-	djnz L_A4F0		;a4fb
-	ld a,c			;a4fd
-	and a			;a4fe
-	jr nz,L_A50C		;a4ff
-	ld a,(0c721h)		;a501
-	ld hl,0c722h		;a504
-	cp (hl)			;a507
-	jr nz,L_A50C		;a508
-	ld c,001h		;a50a
+	rl c		;a4f8   ; el bit
+	inc hl			;a4fa   ; siguiente
+	djnz L_A4F0		;a4fb   ; quedan
+	ld a,c			;a4fd   ; los iguales
+	and a			;a4fe   ; 0?
+	jr nz,L_A50C		;a4ff   ; no
+	ld a,(0c721h)		;a501   ; el segundo
+	ld hl,0c722h		;a504   ; el tercero
+	cp (hl)			;a507   ; iguales?
+	jr nz,L_A50C		;a508   ; no
+	ld c,001h		;a50a   ; 1
 L_A50C:
-	ld a,c			;a50c
-	cp 004h		;a50d
-	ld hl,0c742h		;a50f
-	jr nc,L_A529		;a512
-	and a			;a514
-	jr z,L_A529		;a515
-	dec a			;a517
-	jr z,$+36		;a518
-	dec a			;a51a
-	jr z,L_A529		;a51b
-	call azar_c		;a51d
-	and 001h		;a520
-	ret z			;a522
-	jr L_A52B		;a523
+	ld a,c			;a50c   ; los iguales
+	cp 004h		;a50d   ; 4 o mas?
+	ld hl,0c742h		;a50f   ; 0xC742
+	jr nc,L_A529		;a512   ; si
+	and a			;a514   ; 0?
+	jr z,L_A529		;a515   ; si
+	dec a			;a517   ; 1?
+	jr z,$+36		;a518   ; si
+	dec a			;a51a   ; 2?
+	jr z,L_A529		;a51b   ; si
+	call azar_c		;a51d   ; al azar
+	and 001h		;a520   ; un bit
+	ret z			;a522   ; 0: vuelve
+	jr L_A52B		;a523   ; el otro
 L_A525:
 	ld b,a			;a525
 	ld a,l			;a526
@@ -6487,101 +6487,101 @@ DATA_A532:
 
 
 L_A53C:
-	ld a,(0c740h)		;a53c
-	and a			;a53f
-	jr nz,L_A549		;a540
-	call azar_c		;a542
-	and 001h		;a545
-	jr $-34		;a547
+	ld a,(0c740h)		;a53c   ; el primero
+	and a			;a53f   ; 0?
+	jr nz,L_A549		;a540   ; no
+	call azar_c		;a542   ; al azar
+	and 001h		;a545   ; un bit
+	jr $-34		;a547   ; y sigue
 L_A549:
-	ld a,(hl)			;a549
-	and a			;a54a
-	ret nz			;a54b
-	dec hl			;a54c
-	ld a,(hl)			;a54d
-	ret			;a54e
+	ld a,(hl)			;a549   ; el elegido
+	and a			;a54a   ; 0?
+	ret nz			;a54b   ; no: vuelve
+	dec hl			;a54c   ; el de antes
+	ld a,(hl)			;a54d   ; A
+	ret			;a54e   ; vuelve
 L_A54F:
-	call L_9E8D		;a54f
+	call enemigos_que		;a54f
 	ld a,b			;a552
 	dec a			;a553
-	jr nz,L_A574		;a554
+	jr nz,lados_mitad		;a554
 	ld de,0001fh		;a556
-L_A559:
-	ld c,007h		;a559
-	ld a,(ix+003h)		;a55b
-	ld b,a			;a55e
-	cp d			;a55f
-	jr z,L_A564		;a560
-	jr nc,L_A566		;a562
+lados_libres:		; C = los lados (bits 0-2) a los que puede ir el enemigo segun su columna (+3) y su ancho entre D y E
+	ld c,007h		;a559   ; los tres
+	ld a,(ix+003h)		;a55b   ; la columna
+	ld b,a			;a55e   ; B
+	cp d			;a55f   ; D?
+	jr z,L_A564		;a560   ; igual
+	jr nc,lado_derecho		;a562   ; mayor
 L_A564:
 	res 1,c		;a564
-L_A566:
-	ld a,(ix+009h)		;a566
-	add a,a			;a569
-	add a,b			;a56a
-	cp e			;a56b
-	jr c,L_A570		;a56c
-	res 2,c		;a56e
+lado_derecho:		; Si la columna + 2 x ancho llega a E, sin el bit 2
+	ld a,(ix+009h)		;a566   ; el ancho...
+	add a,a			;a569   ; ...x 2
+	add a,b			;a56a   ; + la columna
+	cp e			;a56b   ; contra E
+	jr c,L_A570		;a56c   ; menos: vale
+	res 2,c		;a56e   ; sin el bit 2
 L_A570:
 	ld (ix+014h),c		;a570
 	ret			;a573
-L_A574:
-	ld c,003h		;a574
-	ld a,(ix+003h)		;a576
-	cp 010h		;a579
-	jr nc,L_A582		;a57b
-	ld de,0000fh		;a57d
-	jr L_A559		;a580
+lados_mitad:		; C = 3; los limites segun la mitad del campo en que este (columna 16)
+	ld c,003h		;a574   ; 3
+	ld a,(ix+003h)		;a576   ; la columna
+	cp 010h		;a579   ; 16 o mas?
+	jr nc,L_A582		;a57b   ; si
+	ld de,0000fh		;a57d   ; 0 y 15
+	jr lados_libres		;a580   ; los lados
 L_A582:
 	ld de,0101fh		;a582
-	jr L_A559		;a585
-L_A587:
-	ld ix,0c800h		;a587
-	call L_A599		;a58b
-	ld a,(0c766h)		;a58e
-	or a			;a591
-	jp nz,gemelo_y		;a592
-	ld ix,0ca40h		;a595
-L_A599:
-	call L_A5C9		;a599
-	ret nc			;a59c
-	ld a,(ix+00ah)		;a59d
-	and 07fh		;a5a0
-	ld b,a			;a5a2
-	and a			;a5a3
-	ret z			;a5a4
-	ld (ix+00ah),000h		;a5a5
-	ld a,(ix+003h)		;a5a9
-	ld (ix+007h),a		;a5ac
-	ld a,(ix+002h)		;a5af
-	add a,b			;a5b2
+	jr lados_libres		;a585
+enemigos_vuelven:		; El primero y (si no son iguales) el segundo vuelven a su sitio (0xA599); con dos iguales, 0x8069
+	ld ix,0c800h		;a587   ; el primero
+	call enemigo_vuelve		;a58b   ; vuelve
+	ld a,(0c766h)		;a58e   ; dos iguales?
+	or a			;a591   ; 0?
+	jp nz,gemelo_y		;a592   ; si: 0x8069
+	ld ix,0ca40h		;a595   ; el segundo
+enemigo_vuelve:		; Si 0xA5C9 lo pide: +0A a 0 y +6/+7 = +2 + 2 x +0A y +3
+	call enemigo_5c9		;a599   ; lo pide?
+	ret nc			;a59c   ; no: vuelve
+	ld a,(ix+00ah)		;a59d   ; +0A
+	and 07fh		;a5a0   ; sin el bit 7
+	ld b,a			;a5a2   ; B
+	and a			;a5a3   ; 0?
+	ret z			;a5a4   ; si: vuelve
+	ld (ix+00ah),000h		;a5a5   ; +0A = 0
+	ld a,(ix+003h)		;a5a9   ; +3
+	ld (ix+007h),a		;a5ac   ; a +7
+	ld a,(ix+002h)		;a5af   ; +2...
+	add a,b			;a5b2   ; ...+ 2 x B
 	add a,b			;a5b3
-	ld (ix+006h),a		;a5b4
-	ret			;a5b7
-L_A5B8:
-	ld ix,0c800h		;a5b8
-	call L_A5C9		;a5bc
-	ret c			;a5bf
-	ld a,(0c766h)		;a5c0
-	or a			;a5c3
-	ret nz			;a5c4
-	ld ix,0ca40h		;a5c5
-L_A5C9:
-	ld a,(ix+001h)		;a5c9
-	and a			;a5cc
-	ret z			;a5cd
-	ld a,(ix+00ah)		;a5ce
-	and a			;a5d1
-	ret z			;a5d2
-	ld a,(ix+021h)		;a5d3
-	and a			;a5d6
-	scf			;a5d7
-	ret z			;a5d8
-	or a			;a5d9
-	bit 7,(ix+01ch)		;a5da
-	ret z			;a5de
-	scf			;a5df
-	ret			;a5e0
+	ld (ix+006h),a		;a5b4   ; a +6
+	ret			;a5b7   ; vuelve
+alguno_5c9:		; 0xA5C9 del primero; si no, del segundo (si no son iguales)
+	ld ix,0c800h		;a5b8   ; el primero
+	call enemigo_5c9		;a5bc   ; 0xA5C9
+	ret c			;a5bf   ; acarreo: vuelve
+	ld a,(0c766h)		;a5c0   ; dos iguales?
+	or a			;a5c3   ; 0?
+	ret nz			;a5c4   ; si: vuelve
+	ld ix,0ca40h		;a5c5   ; el segundo
+enemigo_5c9:		; Acarreo si el enemigo existe, tiene +0A y (+21 es 0 o tiene el bit 7 de +1C)
+	ld a,(ix+001h)		;a5c9   ; existe?
+	and a			;a5cc   ; 0?
+	ret z			;a5cd   ; no: vuelve
+	ld a,(ix+00ah)		;a5ce   ; +0A
+	and a			;a5d1   ; 0?
+	ret z			;a5d2   ; si: vuelve
+	ld a,(ix+021h)		;a5d3   ; +21
+	and a			;a5d6   ; 0?
+	scf			;a5d7   ; acarreo
+	ret z			;a5d8   ; si: vuelve
+	or a			;a5d9   ; sin acarreo
+	bit 7,(ix+01ch)		;a5da   ; bit 7 de +1C?
+	ret z			;a5de   ; no: vuelve
+	scf			;a5df   ; acarreo
+	ret			;a5e0   ; vuelve
 L_A5E1:
 	ld iy,0c780h		;a5e1
 	ld hl,(0c768h)		;a5e5
@@ -6603,32 +6603,32 @@ L_A5E1:
 	call 009fah		;a607   ; -> motor suma_a_de_m
 	ld b,006h		;a60a
 L_A60C:
-	ld a,002h		;a60c
-	cp b			;a60e
-	jr z,L_A615		;a60f
-	ld a,(de)			;a611
-	cp (hl)			;a612
-	jr nz,L_A623		;a613
+	ld a,002h		;a60c   ; 2?
+	cp b			;a60e   ; contra B
+	jr z,L_A615		;a60f   ; si
+	ld a,(de)			;a611   ; (DE)
+	cp (hl)			;a612   ; contra (HL)
+	jr nz,L_A623		;a613   ; distinto
 L_A615:
-	inc hl			;a615
-	inc de			;a616
-	djnz L_A60C		;a617
-	ld a,(ix+01ah)		;a619
-	or (ix+01bh)		;a61c
-	jr nz,L_A623		;a61f
-	or a			;a621
-	ret			;a622
+	inc hl			;a615   ; siguiente
+	inc de			;a616   ; siguiente
+	djnz L_A60C		;a617   ; quedan
+	ld a,(ix+01ah)		;a619   ; +1A...
+	or (ix+01bh)		;a61c   ; ...o +1B?
+	jr nz,L_A623		;a61f   ; si
+	or a			;a621   ; sin acarreo
+	ret			;a622   ; vuelve
 L_A623:
 	scf			;a623
 	ret			;a624
-L_A625:
-	ld a,(0c2a2h)		;a625
-	cp 00fh		;a628
-	ld a,(ix+003h)		;a62a
-	jr c,L_A63B		;a62d
-	cp 00fh		;a62f
-	ret c			;a631
-	ld a,004h		;a632
+mueve_34:		; El 0x34: segun la columna del jugador (0xC2A2) y la suya (+3)...
+	ld a,(0c2a2h)		;a625   ; el jugador
+	cp 00fh		;a628   ; 15?
+	ld a,(ix+003h)		;a62a   ; la columna
+	jr c,L_A63B		;a62d   ; menos
+	cp 00fh		;a62f   ; 15?
+	ret c			;a631   ; menos: vuelve
+	ld a,004h		;a632   ; 4
 L_A634:
 	ld (ix+007h),a		;a634
 	ld (ix+003h),a		;a637
@@ -6640,7 +6640,7 @@ L_A63B:
 	jr L_A634		;a640
 L_A642:
 	call apunta_elige		;a642
-	call L_A69E		;a645
+	call c21f_baja		;a645
 	call L_A65F		;a648
 	call 057ddh		;a64b   ; -> pagina1_d1 L_57DD
 	call 04127h		;a64e   ; -> pagina1_d1 L_4127
@@ -6651,49 +6651,49 @@ L_A642:
 	jp apunta_elige		;a65c
 L_A65F:
 	ld ix,0c800h		;a65f
-	call L_A66A		;a663
+	call enemigo_x		;a663
 	ld ix,0ca40h		;a666
-L_A66A:
-	ld a,(ix+001h)		;a66a
-	and a			;a66d
-	ret z			;a66e
-	call L_A67C		;a66f
-	ld (ix+007h),a		;a672
-	ld a,(ix+002h)		;a675
-	ld (ix+006h),a		;a678
-	ret			;a67b
-L_A67C:
-	ld a,(ix+009h)		;a67c
-	add a,(ix+003h)		;a67f
-	cp 010h		;a682
-	ld a,008h		;a684
-	jr c,L_A68A		;a686
-	ld a,018h		;a688
+enemigo_x:		; Si existe: +7 = la columna que da 0xA67C y +6 = +2
+	ld a,(ix+001h)		;a66a   ; existe?
+	and a			;a66d   ; 0?
+	ret z			;a66e   ; no
+	call columna_lado		;a66f   ; la columna
+	ld (ix+007h),a		;a672   ; +7
+	ld a,(ix+002h)		;a675   ; +2
+	ld (ix+006h),a		;a678   ; +6
+	ret			;a67b   ; vuelve
+columna_lado:		; A = 8 (o 24 si su columna + ancho pasa de 16) menos el ancho, par; si queda del lado de la columna, la columna
+	ld a,(ix+009h)		;a67c   ; el ancho...
+	add a,(ix+003h)		;a67f   ; ...+ la columna
+	cp 010h		;a682   ; 16?
+	ld a,008h		;a684   ; 8
+	jr c,L_A68A		;a686   ; menos
+	ld a,018h		;a688   ; 24
 L_A68A:
-	sub (ix+009h)		;a68a
-	and 0feh		;a68d
-	ld b,(ix+003h)		;a68f
-	cp 010h		;a692
-	jr nc,L_A69A		;a694
-	cp b			;a696
-	ret c			;a697
-	ld a,b			;a698
-	ret			;a699
+	sub (ix+009h)		;a68a   ; - el ancho
+	and 0feh		;a68d   ; par
+	ld b,(ix+003h)		;a68f   ; la columna
+	cp 010h		;a692   ; 16 o mas?
+	jr nc,L_A69A		;a694   ; si
+	cp b			;a696   ; contra la columna
+	ret c			;a697   ; menor: vuelve
+	ld a,b			;a698   ; la columna
+	ret			;a699   ; vuelve
 L_A69A:
 	cp b			;a69a
 	ret nc			;a69b
 	ld a,b			;a69c
 	ret			;a69d
-L_A69E:
-	ld a,(0c771h)		;a69e
-	or a			;a6a1
-	ret nz			;a6a2
-	ld a,(0c21fh)		;a6a3
-	cp 02eh		;a6a6
-	ret nz			;a6a8
-	dec a			;a6a9
-	ld (0c21fh),a		;a6aa
-	ret			;a6ad
+c21f_baja:		; Sin 0xC771 y con 0xC21F = 0x2E: 0xC21F = 0x2D
+	ld a,(0c771h)		;a69e   ; 0xC771
+	or a			;a6a1   ; 0?
+	ret nz			;a6a2   ; no: vuelve
+	ld a,(0c21fh)		;a6a3   ; 0xC21F
+	cp 02eh		;a6a6   ; 0x2E?
+	ret nz			;a6a8   ; no: vuelve
+	dec a			;a6a9   ; 0x2D
+	ld (0c21fh),a		;a6aa   ; 0xC21F
+	ret			;a6ad   ; vuelve
 L_A6AE:
 	ld hl,0c21eh		;a6ae
 	ld (hl),0ffh		;a6b1
@@ -6726,16 +6726,16 @@ L_A6CB:
 L_A6E1:
 	ld b,a			;a6e1
 	ld hl,0a701h		;a6e2
-L_A6E5:
-	ld a,(hl)			;a6e5
-	inc a			;a6e6
-	jr z,L_A6FA		;a6e7
-	ld a,(hl)			;a6e9
-	cp b			;a6ea
-	inc hl			;a6eb
-	jr z,L_A6F1		;a6ec
-	inc hl			;a6ee
-	jr L_A6E5		;a6ef
+lista_busca:		; Busca B en la lista de parejas de HL (0xFF al final)
+	ld a,(hl)			;a6e5   ; el byte
+	inc a			;a6e6   ; 0xFF?
+	jr z,L_A6FA		;a6e7   ; el final
+	ld a,(hl)			;a6e9   ; el byte
+	cp b			;a6ea   ; B?
+	inc hl			;a6eb   ; siguiente
+	jr z,L_A6F1		;a6ec   ; si
+	inc hl			;a6ee   ; se salta el otro
+	jr lista_busca		;a6ef   ; otra
 L_A6F1:
 	call azar_c		;a6f1
 	cp (hl)			;a6f4

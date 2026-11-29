@@ -275,10 +275,10 @@ L_41E6:
 	ld (ix+002h),a		;41e6
 	ld (ix+006h),a		;41e9
 L_41EC:
-	call 0a1fdh		;41ec   ; -> combate L_A1FD
+	call 0a1fdh		;41ec   ; -> combate enemigo_tamano_azar
 	ret			;41ef
 L_41F0:
-	call 09e8dh		;41f0   ; -> combate L_9E8D
+	call 09e8dh		;41f0   ; -> combate enemigos_que
 	ld a,b			;41f3
 	cp 002h		;41f4
 	jr z,L_4200		;41f6
@@ -671,7 +671,7 @@ L_4475:
 	ld c,c			;44a6
 	jp c,L_460C		;44a7
 	ld c,c			;44aa
-	call 0a306h		;44ab   ; -> combate L_A306
+	call 0a306h		;44ab   ; -> combate enemigos_mueven
 	call 080fch		;44ae   ; -> combate gemelo_x
 	ld c,c			;44b1
 	call L_57E6		;44b2
@@ -686,11 +686,11 @@ L_4475:
 	or a			;44c7
 	call nz,L_4637		;44c8
 	ld c,c			;44cb
-	call 0a5b8h		;44cc   ; -> combate L_A5B8
+	call 0a5b8h		;44cc   ; -> combate alguno_5c9
 	ld c,c			;44cf
 	jp nc,L_44E9		;44d0
 	ld c,c			;44d3
-	call 0a587h		;44d4   ; -> combate L_A587
+	call 0a587h		;44d4   ; -> combate enemigos_vuelven
 	ld c,c			;44d7
 	call L_57E6		;44d8
 	ld a,099h		;44db
@@ -731,7 +731,7 @@ L_44E9:
 	call nz,L_59C3		;4521
 L_4524:
 	ld c,c			;4524
-	call 0a2f2h		;4525   ; -> combate L_A2F2
+	call 0a2f2h		;4525   ; -> combate refuerzo_cuenta
 	ld c,c			;4528
 	call c,L_47C0		;4529
 	ld c,c			;452c
@@ -762,10 +762,10 @@ L_4553:
 	ld c,c			;455d
 	call L_5D3E		;455e
 	ld c,c			;4561
-	call 0a5b8h		;4562   ; -> combate L_A5B8
+	call 0a5b8h		;4562   ; -> combate alguno_5c9
 	jp nc,L_457E		;4565
 	ld c,c			;4568
-	call 0a587h		;4569   ; -> combate L_A587
+	call 0a587h		;4569   ; -> combate enemigos_vuelven
 	ld c,c			;456c
 	call L_57E6		;456d
 	ld a,099h		;4570
@@ -912,7 +912,7 @@ L_466A:
 	ld a,(0c2eeh)		;466a
 	or a			;466d
 	ret z			;466e
-	call 09e8dh		;466f   ; -> combate L_9E8D
+	call 09e8dh		;466f   ; -> combate enemigos_que
 	ld a,b			;4672
 	or a			;4673
 	ret z			;4674
@@ -952,7 +952,7 @@ L_469B:
 	scf			;46a2
 	ret			;46a3
 L_46A4:
-	call 09ffch		;46a4   ; -> combate L_9FFC
+	call 09ffch		;46a4   ; -> combate quien_ataca
 	ld a,(ix+001h)		;46a7
 	or a			;46aa
 	ret z			;46ab
@@ -968,14 +968,14 @@ L_46A4:
 	ld a,01ah		;46c0
 	call nz,L_59C3		;46c2
 	ld c,c			;46c5
-	call 0a28dh		;46c6   ; -> combate L_A28D
+	call 0a28dh		;46c6   ; -> combate cuentas_baja
 	ld c,c			;46c9
 	ld a,001h		;46ca
 	ld (0c761h),a		;46cc
 	ld a,(0c218h)		;46cf
 	push af			;46d2
 	call L_484E		;46d3
-	call 09fb5h		;46d6   ; -> combate L_9FB5
+	call 09fb5h		;46d6   ; -> combate turno_ataca
 	ld c,c			;46d9
 	call L_4729		;46da
 	pop af			;46dd
@@ -1024,7 +1024,7 @@ L_470D:
 	ld (0c380h),a		;4717
 	ret			;471a
 L_471B:
-	call 0a2f2h		;471b   ; -> combate L_A2F2
+	call 0a2f2h		;471b   ; -> combate refuerzo_cuenta
 	push af			;471e
 	ld a,09fh		;471f
 	call c,00257h		;4721   ; -> motor L_0257
@@ -1081,9 +1081,9 @@ L_4771:
 	ld c,c			;4789
 	call L_7B0B		;478a
 	ld c,c			;478d
-	call 0a5b8h		;478e   ; -> combate L_A5B8
+	call 0a5b8h		;478e   ; -> combate alguno_5c9
 	jp nc,L_479A		;4791
-	call 0a587h		;4794   ; -> combate L_A587
+	call 0a587h		;4794   ; -> combate enemigos_vuelven
 	call L_7B0B		;4797
 L_479A:
 	call L_42C9		;479a
@@ -7505,7 +7505,7 @@ L_7B06:
 	ret			;7b0a
 L_7B0B:
 	ld ix,0c800h		;7b0b
-	call 0a5c9h		;7b0f   ; -> combate L_A5C9
+	call 0a5c9h		;7b0f   ; -> combate enemigo_5c9
 	jr c,L_7B2B		;7b12
 	ld hl,0c81ch		;7b14
 	bit 7,(hl)		;7b17
@@ -7517,7 +7517,7 @@ L_7B0B:
 	call L_7B46		;7b28
 L_7B2B:
 	ld ix,0ca40h		;7b2b
-	call 0a5c9h		;7b2f   ; -> combate L_A5C9
+	call 0a5c9h		;7b2f   ; -> combate enemigo_5c9
 	ret c			;7b32
 	ld hl,0ca5ch		;7b33
 	bit 7,(hl)		;7b36
