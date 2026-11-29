@@ -34,6 +34,12 @@ MODISMOS = [
     (("titulo", "juego"), [(r"ld a,0c9h", "0x38 = ret: la interrupcion no hace nada..."),
                            (r"ld \(00038h\),a", "...mientras se usa el disco")]),
     (("titulo", "juego"), [(r"ld a,0c3h", "0x38 = jp: la interrupcion otra vez"), (r"ld \(00038h\),a", None)]),
+    # controlador de sonido: un registro del SCC+ que cambio respecto de lo escrito (marca su bit y lo apunta)
+    (("juego",), [(r"inc de", "el registro siguiente"), (r"inc hl", None),
+                  (r"ld a,\((de|bc)\)", "lo escrito antes"), (r"res [0-7],\(ix\+00[01]h\)", "sin cambio..."),
+                  (r"cp \(hl\)", "igual que lo nuevo?"), (r"jp z,.*", None),
+                  (r"set [0-7],\(ix\+00[01]h\)", "...cambio: se escribira"), (r"ld a,\(hl\)", "el nuevo"),
+                  (r"ld \((de|bc)\),a", "apuntado")]),
     # guardar y recuperar registros alrededor de una llamada
     (("titulo", "juego"), [(r"push hl", "HL, DE y BC se guardan"), (r"push de", None), (r"push bc", None),
                            (r"call .*", None), (r"pop bc", "de vuelta"), (r"pop de", None), (r"pop hl", None)]),

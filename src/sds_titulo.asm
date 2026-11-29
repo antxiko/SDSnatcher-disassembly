@@ -383,7 +383,7 @@ carga_sonido:		; Lee el controlador de sonido (0x80 x14) al banco 8 + 0x400 y su
 	ld c,02fh		;2293   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;2295   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	call 00831h		;2298   ; -> nucleo bancos_8_11 | bancos 8-11 en las 4 ventanas
-	call 04400h		;229b   ; -> sonido L_4400 | el controlador: arranque
+	call 04400h		;229b   ; -> sonido sonido_arranca | el controlador: arranque
 	jp 00810h		;229e   ; -> nucleo ram_en_1_y_2 | la RAM otra vez
 
 ; ----------------------------------------------------------------------

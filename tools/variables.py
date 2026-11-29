@@ -44,6 +44,31 @@ def variables():
     return v
 
 
+def campos():
+    """Secciones [ix:modulo] de src/variables.txt: los campos de la estructura que IX apunta en ese modulo."""
+    c, actual = {}, None
+    for ln in open(os.path.join(RAIZ, "src", "variables.txt"), encoding="utf-8"):
+        ln = ln.split("#", 1)[0].rstrip()
+        if ln.startswith("["):
+            actual = ln.strip("[] ")[3:] if ln.strip("[] ").startswith("ix:") else None
+            continue
+        if actual and ln.strip():
+            a, n, nombre, *resto = ln.split(None, 3)
+            c.setdefault(actual, {})[int(a, 0)] = (nombre, " ".join(resto))
+    return c
+
+
+def comenta_ix(instr, tabla):
+    m = re.search(r"\(ix\+0?([0-9a-f]+)h\)", instr)
+    if not m:
+        return None
+    off = int(m.group(1), 16)
+    if off not in tabla:
+        return None
+    nombre, que = tabla[off]
+    return "+%02X %s (%s)" % (off, nombre, que)
+
+
 def grupo(m):
     return GRUPO_DE.get(m, "juego" if MODULOS[m][4] in ("juego", None) else MODULOS[m][4])
 
@@ -75,10 +100,12 @@ def comenta(instr, tabla):
 
 def main():
     tablas = variables()
+    estructuras = campos()
     mods = sys.argv[1:] or list(MODULOS)
     for m in mods:
         tabla = dict(tablas.get("todos", {}))
         tabla.update(tablas.get(grupo(m), {}))
+        tabla.update(tablas.get("m:" + m, {}))     # las de un solo modulo
         p = os.path.join(RAIZ, "src", m + ".notes")
         txt = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
         if MARCA_I in txt:
@@ -93,7 +120,8 @@ def main():
             a = int(mm.group(2), 16)
             if a in a_mano:
                 continue
-            c = comenta(re.sub(r"\s+", " ", mm.group(1).strip()), tabla)
+            ins = re.sub(r"\s+", " ", mm.group(1).strip())
+            c = comenta(ins, tabla) or (comenta_ix(ins, estructuras[m]) if m in estructuras else None)
             if c:
                 nuevas.append("C 0x%04X %s" % (a, c))
         out = txt.rstrip("\n") + "\n" + MARCA_I + "\n" + "\n".join(nuevas) + "\n" + MARCA_F + "\n"

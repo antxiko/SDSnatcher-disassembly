@@ -203,7 +203,7 @@ L_035C:
 	ld c,02fh		;03b5
 	call 0f37dh		;03b7   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	call bancos_8_11_nucleo		;03ba
-	call 04400h		;03bd   ; -> sonido L_4400
+	call 04400h		;03bd   ; -> sonido sonido_arranca
 	jp ram_en_1_y_2_nucleo		;03c0
 	di			;03c3
 	push af			;03c4
@@ -356,7 +356,7 @@ sonido_cuadro_nucleo:		; Cada cuadro (desde la interrupcion): pone el cartucho c
 	ld (0b000h),a		;049d   ; 0xB000 = banco 11
 	call L_04EE		;04a0   ; modo 0x3F: toda la RAM del cartucho se escribe
 	ei			;04a3   ; con interrupciones: el controlador puede tardar
-	call 04406h		;04a4   ; -> sonido L_4406 | el controlador: un cuadro de musica y efectos
+	call 04406h		;04a4   ; -> sonido sonido_cuadro | el controlador: un cuadro de musica y efectos
 	di			;04a7   ; sin interrupciones otra vez
 	call L_04EA		;04a8   ; otra vez modo 0x20 para cambiar de banco
 	pop hl			;04ab   ; los bancos de antes
@@ -2387,7 +2387,7 @@ L_1121:
 	call cartucho_12_15_nucleo		;1156
 	pop af			;1159
 	ei			;115a
-	call 04403h		;115b   ; -> sonido L_4403
+	call 04403h		;115b   ; -> sonido sonido_pide
 	di			;115e
 	call modo_20_nucleo		;115f
 	ld a,(0dd0ch)		;1162

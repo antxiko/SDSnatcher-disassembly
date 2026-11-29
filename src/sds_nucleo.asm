@@ -118,7 +118,7 @@ sonido_cuadro:		; Cada cuadro (desde la interrupcion): pone el cartucho con los 
 	ld (0b000h),a		;0293   ; 0xB000 = banco 11
 	call modo_scc_3f		;0296   ; modo 0x3F: toda la RAM del cartucho se escribe
 	ei			;0299   ; con interrupciones: el controlador puede tardar
-	call 04406h		;029a   ; -> sonido L_4406 | el controlador: un cuadro de musica y efectos
+	call 04406h		;029a   ; -> sonido sonido_cuadro | el controlador: un cuadro de musica y efectos
 	di			;029d   ; sin interrupciones otra vez
 	call modo_scc_20		;029e   ; otra vez modo 0x20 para cambiar de banco
 	pop hl			;02a1   ; los bancos de antes
@@ -192,7 +192,7 @@ pide_sonido:		; Pide al controlador el sonido A (0x4403), con el cartucho puesto
 	call cartucho_en_1_y_2		;0308   ; el cartucho en las paginas 1 y 2...
 	call bancos_8_11		;030b   ; ...con los bancos 8-11 y la RAM escribible
 	pop af			;030e   ; el sonido
-	call 04403h		;030f   ; -> sonido L_4403 | el controlador: A = el sonido
+	call 04403h		;030f   ; -> sonido sonido_pide | el controlador: A = el sonido
 	call ram_en_1_y_2		;0312   ; la RAM otra vez en las paginas 1 y 2
 	xor a			;0315   ; peticion acabada
 	ld (0c037h),a		;0316   ; 0xC037 pidiendo_sonido = A (1 mientras pide_sonido habla con el controlador)

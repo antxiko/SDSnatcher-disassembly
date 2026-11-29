@@ -113,3 +113,94 @@
 0xC939 1 opcion_antes  la opcion de antes
 0xDD19 1 cargar_partida  0 empezar, 1 cargar
 0xC817 1 fin_presentacion  distinto de 0: acaba la presentacion
+
+[ix:sonido]
+# el canal del controlador de sonido: 64 bytes en 0x4000 + n * 0x40 (n = 0-7)
+0x00 1 en_marcha  0 = canal libre
+0x01 1 prioridad  la prioridad del sonido que suena
+0x02 2 datos  por donde van los datos del canal
+0x04 1 espera  cuadros que quedan de la nota
+0x05 1 repeticiones  veces hechas de la repeticion 0xFB
+0x06 1 saltos  veces hechas del salto 0xFC
+0x07 2 marca  la marca de la repeticion (0xF5)
+0x09 2 vuelta  la vuelta de la llamada 0xF9
+0x0B 1 modo  modo del canal (bit 7 arpegio, bit 1 leyendo arpegio, 0xFE)
+0x0C 2 periodo  el periodo que va a los chips
+0x0E 1 volumen  el volumen que va a los chips
+0x0F 1 salida  bits 0-1 que lleva la nota directa, bit 1 con tono, bit 2 envolvente del PSG
+0x10 1 banderas  bit 0 arpegio, 1 desafinado, 5 y 6 tipo de nota directa
+0x11 2 periodo_nota  el periodo de la nota (sin efectos)
+0x13 1 volumen_nota  el volumen de la nota
+0x14 1 espera_fija  la espera de las notas directas y del arpegio
+0x15 1 tempo  cuadros por unidad de duracion
+0x16 1 atenuacion  lo que se le quita al volumen
+0x17 1 octava  octava (0 = la mas alta)
+0x18 2 arpegio  por donde va el arpegio
+0x1A 1 arpegio_espera  cuadros del paso del arpegio
+0x1B 2 onda  la onda del canal (SCC)
+0x1D 1 guarda_10  copia de +10 (orden 0xFE)
+0x1E 1 guarda_2b  copia de +2B (orden 0xFE)
+0x1F 1 espera_alta  parte alta de la espera
+0x21 1 volumen_minimo  el volumen no baja de aqui
+0x22 1 env_paso  paso de la envolvente
+0x23 1 env_marca  marca de la envolvente
+0x24 1 env_cuenta  repeticiones de la envolvente
+0x25 1 env_espera  cuadros del paso de la envolvente
+0x26 1 escala  escala de la duracion (punto de soltar)
+0x27 1 relaja_espera  cuadros de la relajacion
+0x28 1 relajacion  ritmo (nibble alto) y bajada (bajo) al soltar
+0x29 1 soltar  cuando se suelta la nota
+0x2A 1 envolvente  la envolvente por tabla (0 = ninguna; bit 7 acabada)
+0x2B 1 env_propia  envolvente propia: bit 0 en marcha, 1 ataque, 2 quieta, 3 sostenido, 4 bajada lenta, 7 onda por escribir
+0x2C 1 env_caida  cuadros de caida
+0x2D 1 ataque_espera  cuadros del paso de ataque
+0x2E 1 ataque  ritmo del ataque
+0x2F 1 vib_paso  paso del vibrato
+0x30 1 vib_espera  cuadros del paso del vibrato
+0x31 1 vibrato  la tabla de vibrato (bit 7 en marcha)
+0x32 1 vib_inicio  la espera inicial del vibrato
+0x33 1 vib_amplitud  la amplitud del vibrato
+0x34 1 vib_marca  marca de la tabla de vibrato
+0x35 1 vib_cuenta  repeticiones de la tabla de vibrato
+0x36 1 desafinado  cuanto se desafina (bit 7 hacia abajo)
+0x37 1 desliza_paso  paso del deslizamiento o portamento
+0x38 1 desliza_cuenta  cuadros que quedan de deslizamiento
+0x39 1 desliza_total  cuadros del deslizamiento
+0x3A 1 desliza  bits del deslizamiento y portamento (5 en marcha, 6 acabado, 7 hacia arriba, 0 portamento)
+0x3B 1 ondas  bit 4 ondas por momentos (5, 6, 7 ya puestas)
+0x3C 1 onda_empieza  onda al empezar la nota
+0x3D 1 onda_ataque  onda en el ataque
+0x3E 1 onda_acaba  onda al acabar la envolvente
+0x3F 1 onda_suelta  onda al soltar
+
+[m:sonido]
+0x4200 64 musica_guardada  el canal 4 guardado mientras suena una melodia corta (orden 0xF2)
+0x4240 1 estado_sonido  bit 0 fundido en marcha, 1 melodia corta, 2 fundido pendiente, 4-7 que fundido
+0x4241 1 fundido_cuenta  cuadros del paso del fundido (hasta 0x25)
+0x4242 1 fundido_paso  paso del fundido (hasta 15): lo que se resta al volumen
+0x4243 1 mezclador  lo escrito en el registro 7 del PSG
+0x4244 1 canal_bit  el bit del canal que se procesa (1, 2, 4... 0x80)
+0x4245 1 ruido_c  periodo del ruido del canal C
+0x4246 1 ruido_b  periodo del ruido del canal B
+0x4247 1 psg_cambios  bits de ruido y envolvente del PSG por escribir
+0x4248 1 env_forma  forma de la envolvente del PSG
+0x4249 1 env_alto  periodo alto de la envolvente
+0x424A 1 env_bajo  periodo bajo de la envolvente
+0x424B 2 scc_cambios  bits de los 16 registros del SCC+ por escribir
+0x424D 10 scc_frec  frecuencias escritas en el SCC+
+0x4257 5 scc_vol  volumenes escritos en el SCC+
+0x425C 1 scc_canales  canales del SCC+ en marcha (lo escrito en 0xB8AF)
+0x425D 3 vol_guardados  volumenes de los canales 1-3 guardados (orden 0xF2)
+0x4261 1 sonido_pedido  el ultimo sonido pedido
+0x4262 1 byte_tabla  el byte leido de una tabla de envolvente o vibrato
+0x4263 32 onda_trabajo  la onda que cambia poco a poco (canal 5)
+0x4283 2 onda_origen  puntero a la onda de origen
+0x4285 2 onda_destino  puntero a la onda de destino
+0x4287 1 onda_paso  paso del cambio de onda (hasta 16)
+0x4288 1 onda_pasos  pasos del cambio
+0x4289 1 onda_espera  cuadros que quedan del paso
+0x428A 1 onda_cuadros  cuadros por paso
+0x428B 1 onda_modo  bit 0 en marcha, 1 parado, 2 ida y vuelta, 3 tambien el canal 6, 5 sentido, 6 una vez, 7 empezado
+0xDD18 1 musica_sonando  la musica que suena (para volver a ella)
+0xDD21 1 sonido_parado  1: todo en silencio (orden 0xF8)
+0xDD22 1 musica_guardada_f  bit 0: hay musica guardada
