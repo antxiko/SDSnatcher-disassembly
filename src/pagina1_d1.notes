@@ -1,4 +1,22 @@
 # notas de pagina1_d1
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0x42E3 0x42EF saltos_42E3  Tabla de saltos (6 destinos de codigo), tras el call de 0x42E0
+F 0x42E3 w6
+D 0x531F 0x5329 saltos_531F  Tabla de saltos (5 destinos de codigo), tras el call de 0x531C
+F 0x531F w5
+D 0x5D8A 0x5DB6 saltos_5D8A  Tabla de saltos (22 destinos de codigo), tras el call de 0x5D87
+F 0x5D8A w8
+D 0x6236 0x6250 saltos_6236  Tabla de saltos (13 destinos de codigo), tras el call de 0x6233
+F 0x6236 w8
+D 0x6274 0x6288 saltos_6274  Tabla de saltos (10 destinos de codigo), tras el call de 0x6271
+F 0x6274 w8
+D 0x6753 0x6757 saltos_6753  Tabla de saltos (2 destinos de codigo), tras el call de 0x6750
+F 0x6753 w2
+D 0x6902 0x6914 saltos_6902  Tabla de saltos (9 destinos de codigo), tras el call de 0x68FF
+F 0x6902 w8
+D 0x6C98 0x6C9E saltos_6C98  Tabla de saltos (3 destinos de codigo), tras el call de 0x6C95
+F 0x6C98 w3
+# --- fin de tablas_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x4880 0xD682 sectores_trozo = A (sectores del trozo que se lee (lee_al_cartucho))
 C 0x4983 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)

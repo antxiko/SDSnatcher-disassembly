@@ -1896,9 +1896,11 @@ L_8BBD:
 	call 009ffh		;8bc0   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8bc3..0x8bd3  (16 bytes)
-DATA_8BC3:
-	defb 0d3h,08bh,0d3h,08bh,000h,08ch,000h,08ch,0d4h,08bh,000h,08ch,0d4h,08bh,0f3h,08bh	; 8bc3  ................
+; DATOS saltos_8BC3: Tabla de saltos (8 destinos de codigo), tras el call de
+;   0x8BC0
+;   0x8bc3..0x8bd3  (16 bytes)
+DATA_saltos_8BC3:
+	defw 08bd3h,08bd3h,08c00h,08c00h,08bd4h,08c00h,08bd4h,08bf3h	; 8bc3
 
 ; ======================================================================
 ; CODIGO 0x8bd3..0x8ce6  (275 bytes)
@@ -2572,9 +2574,11 @@ L_907A:
 	call 009ffh		;9081   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9084..0x9094  (16 bytes)
-DATA_9084:
-	defb 094h,090h,094h,090h,0a2h,090h,0a2h,090h,095h,090h,0a2h,090h,095h,090h,095h,090h	; 9084  ................
+; DATOS saltos_9084: Tabla de saltos (8 destinos de codigo), tras el call de
+;   0x9081
+;   0x9084..0x9094  (16 bytes)
+DATA_saltos_9084:
+	defw 09094h,09094h,090a2h,090a2h,09095h,090a2h,09095h,09095h	; 9084
 
 ; ======================================================================
 ; CODIGO 0x9094..0x912b  (151 bytes)
@@ -4385,10 +4389,12 @@ L_9BA6:
 	call 009ffh		;9bab   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9bae..0x9bc4  (22 bytes)
-DATA_9BAE:
-	defb 0c4h,09bh,0c9h,09bh,0ceh,09bh,0d3h,09bh,0d8h,09bh,0dch,09bh,0e1h,09bh,0e7h,09bh	; 9bae  ................
-	defb 0ebh,09bh,0f1h,09bh,0f8h,09bh	; 9bbe
+; DATOS saltos_9BAE: Tabla de saltos (11 destinos de codigo), tras el call de
+;   0x9BAB
+;   0x9bae..0x9bc4  (22 bytes)
+DATA_saltos_9BAE:
+	defw 09bc4h,09bc9h,09bceh,09bd3h,09bd8h,09bdch,09be1h,09be7h	; 9bae
+	defw 09bebh,09bf1h,09bf8h	; 9bbe  -> L_9BEB L_9BF1 L_9BF8
 
 ; ======================================================================
 ; CODIGO 0x9bc4..0x9deb  (551 bytes)

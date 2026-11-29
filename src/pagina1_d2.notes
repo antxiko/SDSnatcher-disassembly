@@ -1,4 +1,10 @@
 # notas de pagina1_d2
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0x6059 0x6073 saltos_6059  Tabla de saltos (13 destinos de codigo), ld hl en 0x6052 y call 0x0A00
+F 0x6059 w8
+D 0x69CC 0x69D4 saltos_69CC  Tabla de saltos (4 destinos de codigo), tras el call de 0x69C9
+F 0x69CC w4
+# --- fin de tablas_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

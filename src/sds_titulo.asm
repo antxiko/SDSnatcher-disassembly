@@ -974,11 +974,13 @@ escena_estado:		; Salta por la tabla de 0x2BD2 segun el estado 0xC92E
 	call 00333h		;2bcf   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2bd2..0x2bf8  (38 bytes)
-DATA_2BD2:
-	defb 0f8h,02bh,03ah,02ch,065h,02ch,073h,02ch,08ah,02ch,098h,02ch,0afh,02ch,0bdh,02ch	; 2bd2  .+:,e,s,.,.,.,.,
-	defb 0dah,02ch,0e2h,02ch,0fbh,02ch,003h,02dh,02ch,02dh,044h,02dh,051h,02dh,06ah,02dh	; 2be2  .,.,.,.-,-D-Q-j-
-	defb 076h,02dh,0a1h,02dh,0bch,02dh	; 2bf2
+; DATOS saltos_2BD2: Tabla de saltos (19 destinos de codigo), tras el call de
+;   0x2BCF
+;   0x2bd2..0x2bf8  (38 bytes)
+DATA_saltos_2BD2:
+	defw 02bf8h,02c3ah,02c65h,02c73h,02c8ah,02c98h,02cafh,02cbdh	; 2bd2
+	defw 02cdah,02ce2h,02cfbh,02d03h,02d2ch,02d44h,02d51h,02d6ah	; 2be2
+	defw 02d76h,02da1h,02dbch	; 2bf2  -> escena_sube_b escena_fin escena_acaba
 
 ; ======================================================================
 ; CODIGO 0x2bf8..0x2e58  (608 bytes)
@@ -1609,10 +1611,12 @@ presentacion_cuadro:		; El texto y salta por la tabla de 0x3179 segun 0xC800
 	call 00333h		;3176   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3179..0x318f  (22 bytes)
-DATA_3179:
-	defb 08fh,031h,0a8h,031h,0aeh,031h,0b4h,031h,0feh,031h,0a4h,032h,0eeh,032h,04ch,033h	; 3179  .1.1.1.1.1.2.2L3
-	defb 08ah,033h,0a7h,033h,0beh,033h	; 3189
+; DATOS saltos_3179: Tabla de saltos (11 destinos de codigo), tras el call de
+;   0x3176
+;   0x3179..0x318f  (22 bytes)
+DATA_saltos_3179:
+	defw 0318fh,031a8h,031aeh,031b4h,031feh,032a4h,032eeh,0334ch	; 3179
+	defw 0338ah,033a7h,033beh	; 3189  -> estado_8 estado_9 estado_10
 
 ; ======================================================================
 ; CODIGO 0x318f..0x3204  (117 bytes)
@@ -1674,9 +1678,11 @@ estado_4:		; Salta por la tabla de 0x3204 segun el subestado 0xC801
 	call 00333h		;3201   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3204..0x3214  (16 bytes)
-DATA_3204:
-	defb 014h,032h,01ch,032h,036h,032h,045h,032h,05bh,032h,072h,032h,084h,032h,099h,032h	; 3204  .2.262E2[2r2.2.2
+; DATOS saltos_3204: Tabla de saltos (8 destinos de codigo), tras el call de
+;   0x3201
+;   0x3204..0x3214  (16 bytes)
+DATA_saltos_3204:
+	defw 03214h,0321ch,03236h,03245h,0325bh,03272h,03284h,03299h	; 3204
 
 ; ======================================================================
 ; CODIGO 0x3214..0x32aa  (150 bytes)
@@ -2031,9 +2037,11 @@ prologo_cuadro:		; El texto y el estado 0xC800 por la tabla de 0x34A2
 	call 00333h		;349f   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x34a2..0x34aa  (8 bytes)
-DATA_34A2:
-	defb 0aah,034h,0cah,034h,0fbh,034h,048h,035h	; 34a2  .4.4.4H5
+; DATOS saltos_34A2: Tabla de saltos (4 destinos de codigo), tras el call de
+;   0x349F
+;   0x34a2..0x34aa  (8 bytes)
+DATA_saltos_34A2:
+	defw 034aah,034cah,034fbh,03548h	; 34a2  -> prologo_0 prologo_1 prologo_2 prologo_3
 
 ; ======================================================================
 ; CODIGO 0x34aa..0x35fd  (339 bytes)
@@ -2548,8 +2556,10 @@ tira_bloques:		; B bloques (HMMM con paginas 7) uno al lado de otro
 	ret			;3836
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3837..0x384b  (20 bytes)
-DATA_3837:
+; DATOS tiras_fondo: Tablas de la tira de bloques (pon_tira): 0x3837 desde
+;   0x37FF y 0x3840 desde 0x3D41
+;   0x3837..0x384b  (20 bytes)
+DATA_tiras_fondo:
 	defb 010h,010h,010h,010h,008h,020h,020h,008h,008h,020h,020h,008h,008h,020h,008h,020h	; 3837  .....  ..  .. .
 	defb 040h,004h,008h,020h	; 3847
 
@@ -2574,8 +2584,11 @@ piezas_quietas:		; B piezas de 6 bytes: velocidad 0x8080 (parada)
 	ret			;385c
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x385d..0x3a2c  (463 bytes)
-DATA_385D:
+; DATOS escena_prologo: Datos de las escenas del prologo: paleta de 0x385D
+;   (lista), paleta de 0x3882, piezas de 0x38B2-0x38EC (6 bytes: velocidad y
+;   posicion), y los patrones de sprites de 0x38EC (0x140 bytes)
+;   0x385d..0x3a2c  (463 bytes)
+DATA_escena_prologo:
 	defb 001h,077h,007h,003h,027h,005h,004h,006h,002h,005h,023h,004h,008h,030h,002h,009h	; 385d  .w..'.....#..0..
 	defb 052h,004h,00ah,021h,001h,00bh,075h,006h,00ch,063h,004h,00dh,041h,003h,00eh,031h	; 386d  R..!..u..c..A..1
 	defb 002h,00fh,000h,000h,0ffh,001h,077h,007h,002h,006h,004h,003h,005h,000h,004h,006h	; 387d  ......w.........
@@ -2750,8 +2763,10 @@ L_3B39:
 	ret			;3b51
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3b52..0x3b7e  (44 bytes)
-DATA_3B52:
+; DATOS paletas_texto: Paletas de la escena del texto: 0x3B52 (lista para la
+;   animacion) y 0x3B77
+;   0x3b52..0x3b7e  (44 bytes)
+DATA_paletas_texto:
 	defb 001h,077h,007h,002h,000h,000h,003h,010h,000h,004h,021h,000h,005h,031h,000h,006h	; 3b52  .w........!..1..
 	defb 042h,000h,007h,000h,000h,008h,010h,000h,009h,077h,007h,00ah,007h,007h,00bh,070h	; 3b62  B........w.....p
 	defb 007h,00fh,000h,000h,0ffh,007h,060h,000h,008h,070h,000h,0ffh	; 3b72  ......`..p..
@@ -3007,10 +3022,16 @@ L_3D4A:
 	ret			;3d6f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3d70..0x3d88  (24 bytes)
-DATA_3D70:
-	defb 040h,060h,00ch,000h,040h,070h,010h,000h,050h,060h,014h,000h,050h,070h,018h,000h	; 3d70  @`..@p..P`..Pp..
-	defb 060h,060h,01ch,000h,060h,070h,020h,000h	; 3d80  ``..`p .
+; DATOS rectangulos_d70: 6 rectangulos de 4 bytes (x, y, ancho, alto) que
+;   pinta 0x3D55
+;   0x3d70..0x3d88  (24 bytes)
+DATA_rectangulos_d70:
+	defb 040h,060h,00ch,000h	; 3d70
+	defb 040h,070h,010h,000h	; 3d74
+	defb 050h,060h,014h,000h	; 3d78
+	defb 050h,070h,018h,000h	; 3d7c
+	defb 060h,060h,01ch,000h	; 3d80
+	defb 060h,070h,020h,000h	; 3d84
 
 ; ======================================================================
 ; CODIGO 0x3d88..0x3e23  (155 bytes)
@@ -3114,8 +3135,11 @@ L_3E14:
 	ret			;3e22
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3e23..0x3eea  (199 bytes)
-DATA_3E23:
+; DATOS partes_escena: La entrada vacia de 6 bytes (0x3E23) y las 22 partes de
+;   la escena (entrada_parte: 6 bytes cada una desde 0x3E29: tamano y sitio),
+;   mas la lista de 0x3EBF
+;   0x3e23..0x3eea  (199 bytes)
+DATA_partes_escena:
 	defb 000h,000h,000h,000h,000h,000h,0f8h,0e0h,008h,008h,054h,064h,0f8h,0e0h,008h,008h	; 3e23  ..........Td....
 	defb 055h,063h,0f8h,0e0h,008h,008h,056h,062h,0f8h,0e0h,008h,008h,057h,061h,0f8h,0e0h	; 3e33  Uc....Vb....Wa..
 	defb 008h,008h,058h,060h,0f8h,0e8h,008h,008h,059h,05eh,0f8h,0e8h,008h,008h,05ah,05dh	; 3e43  ..X`....Y^....Z]
@@ -3177,8 +3201,10 @@ L_3F31:
 	ret			;3f36
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3f37..0x3f65  (46 bytes)
-DATA_3F37:
+; DATOS paleta_f37: Lista de colores (numero, RB, G hasta 0xFF) que pone
+;   0x3EFB
+;   0x3f37..0x3f65  (46 bytes)
+DATA_paleta_f37:
 	defb 001h,077h,007h,002h,002h,000h,003h,027h,005h,004h,016h,003h,005h,023h,004h,006h	; 3f37  .w.....'.....#..
 	defb 005h,001h,007h,073h,007h,008h,060h,004h,009h,070h,000h,00ah,021h,001h,00bh,075h	; 3f47  ...s..`..p..!..u
 	defb 006h,00ch,063h,004h,00dh,041h,003h,00eh,031h,002h,00fh,000h,000h,0ffh	; 3f57  ..c..A..1.....
@@ -3200,9 +3226,11 @@ L_3F72:
 	call 00333h		;3f75   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x3f78..0x3f86  (14 bytes)
-DATA_3F78:
-	defb 086h,03fh,093h,03fh,09ah,03fh,0a8h,03fh,0b5h,03fh,0c2h,03fh,0d5h,03fh	; 3f78  .?.?.?.?.?.?.?
+; DATOS saltos_3F78: Tabla de saltos (7 destinos de codigo), tras el call de
+;   0x3F75
+;   0x3f78..0x3f86  (14 bytes)
+DATA_saltos_3F78:
+	defw 03f86h,03f93h,03f9ah,03fa8h,03fb5h,03fc2h,03fd5h	; 3f78
 
 ; ======================================================================
 ; CODIGO 0x3f86..0x4169  (483 bytes)
@@ -3448,8 +3476,10 @@ L_414C:
 	ret			;4168
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4169..0x4197  (46 bytes)
-DATA_4169:
+; DATOS paleta_capas: Lista de colores del fundido de las capas
+;   (prepara_capas)
+;   0x4169..0x4197  (46 bytes)
+DATA_paleta_capas:
 	defb 001h,077h,007h,002h,006h,000h,003h,006h,005h,004h,006h,003h,005h,070h,000h,006h	; 4169  .w...........p..
 	defb 074h,005h,007h,055h,005h,008h,070h,004h,009h,022h,002h,00ah,033h,003h,00bh,072h	; 4179  t..U..p.."..3..r
 	defb 005h,00ch,060h,003h,00dh,050h,002h,00eh,040h,001h,00fh,000h,000h,0ffh	; 4189  ..`..P..@.....
@@ -3488,9 +3518,11 @@ L_41C4:
 	call 00333h		;41cb   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x41ce..0x41de  (16 bytes)
-DATA_41CE:
-	defb 0eah,041h,00fh,042h,05eh,042h,096h,042h,0aah,042h,0f1h,042h,03bh,043h,084h,043h	; 41ce  .A.B^B.B.B.B.C.C
+; DATOS saltos_41CE: Tabla de saltos (8 destinos de codigo), tras el call de
+;   0x41CB
+;   0x41ce..0x41de  (16 bytes)
+DATA_saltos_41CE:
+	defw 041eah,0420fh,0425eh,04296h,042aah,042f1h,0433bh,04384h	; 41ce
 
 ; ======================================================================
 ; CODIGO 0x41de..0x42f7  (281 bytes)
@@ -3657,12 +3689,14 @@ L_42F1:
 	call 00333h		;42f4   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x42f7..0x4301  (10 bytes)
-DATA_42F7:
-	defb 001h,043h,007h,043h,017h,043h,025h,043h,033h,043h	; 42f7  .C.C.C%C3C
+; DATOS saltos_42F7: Tabla de saltos (5 destinos de codigo), tras el call de
+;   0x42F4
+;   0x42f7..0x4301  (10 bytes)
+DATA_saltos_42F7:
+	defw 04301h,04307h,04317h,04325h,04333h	; 42f7
 
 ; ======================================================================
-; CODIGO 0x4301..0x43fd  (252 bytes)
+; CODIGO 0x4301..0x4455  (340 bytes)
 ; ======================================================================
 
 
@@ -3797,26 +3831,18 @@ figura_cuadro:		; 0xC918 = A * 2, 0xC911 = 5, 0xC912 y 0xC919 a 0
 L_43E5:
 	ld hl,07fffh		;43e5
 	ld de,0ff20h		;43e8
-	jr $+24		;43eb
+	jr L_4403		;43eb
 L_43ED:
 	ld hl,0f000h		;43ed
 	ld de,000e0h		;43f0
-	jr $+16		;43f3
+	jr L_4403		;43f3
 L_43F5:
 	ld hl,0f000h		;43f5
 	ld de,001c0h		;43f8
-	jr $+8		;43fb
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x43fd..0x4403  (6 bytes)
-DATA_43FD:
-	defb 021h,0ffh,07fh,011h,040h,0feh	; 43fd
-
-; ======================================================================
-; CODIGO 0x4403..0x4455  (82 bytes)
-; ======================================================================
-
-
+	jr L_4403		;43fb
+figura_salta:		; HL = 0x7FFF, DE = 0xFE40 y sigue en 0x4403. Ningun call ni jp la nombra (buscado en todos los modulos)
+	ld hl,07fffh		;43fd
+	ld de,0fe40h		;4400
 L_4403:
 	ld (0c923h),hl		;4403
 L_4406:
@@ -3860,9 +3886,11 @@ L_4446:
 	call 00333h		;4452   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4455..0x4461  (12 bytes)
-DATA_4455:
-	defb 061h,044h,062h,044h,068h,044h,08fh,044h,0abh,044h,0afh,044h	; 4455  aDbDhD.D.D.D
+; DATOS saltos_4455: Tabla de saltos (6 destinos de codigo), tras el call de
+;   0x4452
+;   0x4455..0x4461  (12 bytes)
+DATA_saltos_4455:
+	defw 04461h,04462h,04468h,0448fh,044abh,044afh	; 4455
 
 ; ======================================================================
 ; CODIGO 0x4461..0x44d3  (114 bytes)
@@ -3931,8 +3959,10 @@ anima_pieza_b:		; Cada 4 cuadros el cuadro siguiente (alterna dos desde C); al a
 	ret			;44d2
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x44d3..0x44db  (8 bytes)
-DATA_44D3:
+; DATOS cuadros_pieza: 8 cuadros de animacion de una pieza (8, 9, 8, 9, 10,
+;   11, 10, 11)
+;   0x44d3..0x44db  (8 bytes)
+DATA_cuadros_pieza:
 	defb 008h,009h,008h,009h,00ah,00bh,00ah,00bh	; 44d3  ........
 
 ; ======================================================================
@@ -3986,8 +4016,9 @@ pieza_sale:		; Pieza IX: si su x pasa de 0x10 y no llega a 0xD0, sigue; si no, s
 	ret			;4534
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4535..0x4539  (4 bytes)
-DATA_4535:
+; DATOS cuadros_mueve: 4 cuadros de mueve_y_anima
+;   0x4535..0x4539  (4 bytes)
+DATA_cuadros_mueve:
 	defb 000h,001h,002h,001h	; 4535
 
 ; ======================================================================
@@ -4087,8 +4118,10 @@ L_45D1:
 	ret			;45dd
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x45de..0x4606  (40 bytes)
-DATA_45DE:
+; DATOS cuadros_piezas: Los cuadros de las piezas (palabras: de donde salen)
+;   para pinta_pieza_t
+;   0x45de..0x4606  (40 bytes)
+DATA_cuadros_piezas:
 	defb 080h,000h,080h,020h,080h,040h,080h,060h,080h,080h,080h,0a0h,080h,0c0h,080h,0e0h	; 45de  ... .@.`........
 	defb 0a0h,000h,0a0h,020h,0a0h,040h,0a0h,060h,0a0h,080h,0a0h,0a0h,0a0h,0c0h,0a0h,0e0h	; 45ee  ... .@.`........
 	defb 0c0h,000h,0c0h,020h,0c0h,040h,0c0h,060h	; 45fe  ... .@.`
@@ -4128,9 +4161,11 @@ L_4643:
 	call 00333h		;4646   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4649..0x4651  (8 bytes)
-DATA_4649:
-	defb 051h,046h,05dh,046h,063h,046h,075h,046h	; 4649  QF]FcFuF
+; DATOS saltos_4649: Tabla de saltos (4 destinos de codigo), tras el call de
+;   0x4646
+;   0x4649..0x4651  (8 bytes)
+DATA_saltos_4649:
+	defw 04651h,0465dh,04663h,04675h	; 4649  -> L_4651 L_465D rotulo_cuadro rotulo_paso
 
 ; ======================================================================
 ; CODIGO 0x4651..0x46c2  (113 bytes)
@@ -4206,10 +4241,10 @@ L_46B9:
 	ret			;46c1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x46c2..0x46d4  (18 bytes)
-DATA_46C2:
-	defb 004h,005h,000h,001h,001h,020h,002h,004h,003h,004h,002h,004h,001h,020h,000h,001h	; 46c2  ..... ....... ..
-	defb 004h,001h	; 46d2
+; DATOS tabla_rotulo: 9 palabras del rotulo (rotulo_paso: 0xC93B y 0xC80F)
+;   0x46c2..0x46d4  (18 bytes)
+DATA_tabla_rotulo:
+	defw 00504h,00100h,02001h,00402h,00403h,00402h,02001h,00100h,00104h	; 46c2
 
 ; ======================================================================
 ; CODIGO 0x46d4..0x473a  (102 bytes)
@@ -4260,8 +4295,9 @@ L_471F:
 	ret			;4739
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x473a..0x473e  (4 bytes)
-DATA_473A:
+; DATOS filas_y: 4 y (0x30, 0x48, 0x60, 0x78) que usa 0x4725
+;   0x473a..0x473e  (4 bytes)
+DATA_filas_y:
 	defb 030h,048h,060h,078h	; 473a
 
 ; ======================================================================
@@ -4498,8 +4534,12 @@ rotulo:		; Borra la franja del rotulo y escribe el de la parte 0xC93A (cadena de
 	ret			;48a5
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x48a6..0x4dfb  (1365 bytes)
-DATA_48A6:
+; DATOS textos_rotulos: Rotulos de la presentacion: tabla de punteros (0x48A6)
+;   a cadenas acabadas en 0xFF, la tabla de x (0x491F), las letras de sprite
+;   (0x4927, 8 bytes cada una) y los textos de 0x4AC7 y 0x4C44 (el aviso de
+;   falta de cartucho)
+;   0x48a6..0x4dfb  (1365 bytes)
+DATA_textos_rotulos:
 	defb 0b6h,048h,0beh,048h,0c7h,048h,0d7h,048h,0e8h,048h,0f7h,048h,004h,049h,011h,049h	; 48a6  .H.H.H.H.H.H.I.I
 	defb 069h,06bh,068h,05dh,06eh,05ch,05eh,0ffh,069h,065h,05ah,067h,067h,062h,067h,060h	; 48b6  ikh]n\^.ieZggbg`
 	defb 0ffh,066h,05eh,05ch,061h,05ah,067h,062h,05ch,0feh,05dh,05eh,06ch,062h,060h,067h	; 48c6  .f^\aZgb\.]^lb`g
@@ -4611,9 +4651,11 @@ L_4E15:
 	call 00333h		;4e18   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4e1b..0x4e25  (10 bytes)
-DATA_4E1B:
-	defb 025h,04eh,09dh,04eh,0bch,04eh,013h,04fh,08ch,04fh	; 4e1b  %N.N.N.O.O
+; DATOS saltos_4E1B: Tabla de saltos (5 destinos de codigo), tras el call de
+;   0x4E18
+;   0x4e1b..0x4e25  (10 bytes)
+DATA_saltos_4E1B:
+	defw 04e25h,04e9dh,04ebch,04f13h,04f8ch	; 4e1b
 
 ; ======================================================================
 ; CODIGO 0x4e25..0x4efd  (216 bytes)
@@ -4726,8 +4768,10 @@ L_4EF4:
 	ret			;4efc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4efd..0x4f13  (22 bytes)
-DATA_4EFD:
+; DATOS nombre_defecto: El nombre que se pone si se deja vacio (0x4F02, 17
+;   bytes) y la cadena de 0x4EFD
+;   0x4efd..0x4f13  (22 bytes)
+DATA_nombre_defecto:
 	defb 0b1h,0fch,0d2h,0abh,0d8h,0e7h,0b6h,0ech,0beh,0fch,0ffh,000h,087h,076h,09eh,07bh	; 4efd  .............v.{
 	defb 07fh,092h,07fh,083h,0ffh,000h	; 4f0d
 
@@ -4791,8 +4835,10 @@ centra:		; 0x4F79 = 0x80 - ancho / 2 (la x para que la cadena quede centrada)
 	ret			;4f77
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4f78..0x4f8c  (20 bytes)
-DATA_4F78:
+; DATOS cadenas_centradas: Dos cadenas con su posicion (0x4F78 y 0x4F82); la x
+;   de la primera (0x4F79) la escribe centra
+;   0x4f78..0x4f8c  (20 bytes)
+DATA_cadenas_centradas:
 	defb 028h,000h,002h,001h,001h,080h,008h,008h,020h,0c8h,038h,060h,002h,001h,001h,080h	; 4f78  (....... .8`....
 	defb 008h,008h,009h,04fh	; 4f88
 
@@ -4982,8 +5028,11 @@ L_5096:
 	ret			;50bc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x50bd..0x5191  (212 bytes)
-DATA_50BD:
+; DATOS rejilla_letras: La pantalla del nombre: "ENTRY YOUR NAME" (0x50BD), la
+;   rejilla de letras (0x50E7), END y las flechas (0x5155, 0x515B) y el nombre
+;   de partida (0x515F)
+;   0x50bd..0x5191  (212 bytes)
+DATA_rejilla_letras:
 	defb 0abh,0ach,0adh,0aeh,0afh,0f4h,0b0h,0b1h,0b2h,0b3h,0b4h,0f4h,0b5h,0b6h,0b7h,0b8h	; 50bd  ................
 	defb 0b9h,0f4h,0bah,0bbh,0bch,0bdh,0beh,0f4h,0bfh,0c0h,0c1h,0c2h,0c3h,0f4h,0c4h,0c5h	; 50cd  ................
 	defb 0c6h,0c7h,0c8h,0f4h,0c9h,0cah,0cbh,0cch,0cdh,0ffh,0ceh,0feh,0cfh,0feh,0d0h,0f4h	; 50dd  ................
@@ -5045,9 +5094,11 @@ L_51CA:
 	call 00333h		;51d2   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x51d5..0x51df  (10 bytes)
-DATA_51D5:
-	defb 0dfh,051h,0fah,051h,003h,052h,00bh,052h,02ch,052h	; 51d5  .Q.Q.R.R,R
+; DATOS saltos_51D5: Tabla de saltos (5 destinos de codigo), tras el call de
+;   0x51D2
+;   0x51d5..0x51df  (10 bytes)
+DATA_saltos_51D5:
+	defw 051dfh,051fah,05203h,0520bh,0522ch	; 51d5
 
 ; ======================================================================
 ; CODIGO 0x51df..0x5226  (71 bytes)
@@ -5097,8 +5148,9 @@ L_520B:
 	jp 00c5bh		;5223   ; -> nucleo estado_siguiente
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5226..0x522c  (6 bytes)
-DATA_5226:
+; DATOS tabla_5226: 6 bytes que lee 0x5218
+;   0x5226..0x522c  (6 bytes)
+DATA_tabla_5226:
 	defb 0b1h,0fch,0d2h,0abh,0d8h,0ffh	; 5226
 
 ; ======================================================================
@@ -5221,8 +5273,10 @@ busca_letra:		; Busca C en la lista DE (0 fin): Z si esta, acarreo si no
 	ret			;52d8
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x52d9..0x52f5  (28 bytes)
-DATA_52D9:
+; DATOS listas_letras: Dos listas de letras acabadas en 0 (0x52D9 y 0x52EF)
+;   para busca_letra
+;   0x52d9..0x52f5  (28 bytes)
+DATA_listas_letras:
 	defb 0adh,0b0h,0b1h,0b2h,0b3h,0b4h,0b5h,0b6h,0b7h,0b8h,0b9h,0bah,0bbh,0bch,0bdh,0beh	; 52d9  ................
 	defb 0c4h,0c5h,0c6h,0c7h,0c8h,000h,0c4h,0c5h,0c6h,0c7h,0c8h,000h	; 52e9  ............
 
@@ -5434,9 +5488,11 @@ L_5437:
 	call 00333h		;543a   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x543d..0x544d  (16 bytes)
-DATA_543D:
-	defb 04dh,054h,07eh,054h,08fh,054h,0aah,054h,0d3h,054h,0d6h,054h,0e8h,054h,0f5h,054h	; 543d  MT~T.T.T.T.T.T.T
+; DATOS saltos_543D: Tabla de saltos (8 destinos de codigo), tras el call de
+;   0x543A
+;   0x543d..0x544d  (16 bytes)
+DATA_saltos_543D:
+	defw 0544dh,0547eh,0548fh,054aah,054d3h,054d6h,054e8h,054f5h	; 543d
 
 ; ======================================================================
 ; CODIGO 0x544d..0x5530  (227 bytes)
@@ -5566,8 +5622,10 @@ destello:		; Cada 9 llamadas un paso (hasta 5): la paleta del paso (7 bytes cada
 	ret			;552f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5530..0x5665  (309 bytes)
-DATA_5530:
+; DATOS paletas_destello: Las paletas de destello (7 bytes por paso desde
+;   0x5530), las de destello_b (0x5553) y la de 0x563D
+;   0x5530..0x5665  (309 bytes)
+DATA_paletas_destello:
 	defb 002h,036h,003h,003h,057h,006h,0ffh,002h,047h,004h,003h,067h,006h,0ffh,002h,057h	; 5530  .6..W...G..g...W
 	defb 005h,003h,077h,007h,0ffh,002h,067h,006h,003h,077h,007h,0ffh,002h,077h,007h,003h	; 5540  ..w...g..w...w..
 	defb 077h,007h,0ffh,061h,055h,086h,055h,0abh,055h,0cah,055h,0e9h,055h,005h,056h,021h	; 5550  w..aU.U.U.U.U.V!
@@ -5816,8 +5874,12 @@ L_57D4:
 	ret			;57ef
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x57f0..0x633f  (2895 bytes)
-DATA_57F0:
+; DATOS ventanas_textos: Ventanas y textos de la presentacion y del prologo:
+;   bloques de 11 bytes para lee_ventana (0x5830, 0x583A, 0x5844, 0x584E,
+;   0x5858, 0x586C, 0x5876, 0x5880...) y los textos con sus ordenes 0xFF;
+;   0x601E es la posicion y tamano de la ventana del menu
+;   0x57f0..0x633f  (2895 bytes)
+DATA_ventanas_textos:
 	defb 000h,000h,000h,000h,000h,000h,000h,001h,001h,000h,000h,000h,000h,000h,000h,000h	; 57f0  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,080h,080h,000h,000h,000h,000h,000h,000h,000h	; 5800  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 5810  ................
@@ -6017,21 +6079,35 @@ L_634B:
 	ret			;634f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6350..0x6428  (216 bytes)
-DATA_6350:
-	defb 03ch,01ch,02ch,04ch,0fch,08ch,08eh,000h,07ch,026h,026h,07ch,046h,0c6h,0fch,000h	; 6350  <.,L....|&&|F...
-	defb 01ch,032h,062h,0e0h,0c0h,0c6h,07ch,000h,078h,02ch,026h,066h,046h,0cch,0f8h,000h	; 6360  .2b...|.x,&fF...
-	defb 07eh,020h,020h,07ch,060h,0e0h,0fch,000h,07eh,020h,020h,07ch,060h,0e0h,0c0h,000h	; 6370  ~  |`...~  |`...
-	defb 01ch,022h,060h,0ceh,0c6h,0cch,076h,000h,026h,026h,04ch,07ch,04ch,098h,098h,000h	; 6380  ."`...v.&&L|L...
-	defb 03eh,018h,018h,030h,030h,070h,0f8h,000h,03eh,00ch,00ch,018h,018h,0b0h,0e0h,000h	; 6390  >..00p..>.......
-	defb 032h,034h,068h,078h,0d8h,0cch,0c6h,000h,070h,030h,030h,060h,060h,0c2h,0feh,000h	; 63a0  24hx....p00``...
-	defb 024h,024h,06ch,07ch,0b4h,0b6h,096h,000h,022h,022h,074h,074h,0bch,098h,098h,000h	; 63b0  $$l|....""tt....
-	defb 03ch,066h,046h,0c6h,0c6h,0cch,078h,000h,07ch,036h,022h,066h,07ch,0c0h,0c0h,000h	; 63c0  <fF...x.|6"f|...
-	defb 03ch,066h,046h,0c6h,0dch,0cch,076h,000h,07ch,026h,026h,07ch,058h,0cch,0cch,000h	; 63d0  <fF...v.|&&|X...
-	defb 03ah,064h,070h,03ch,00eh,046h,0bch,000h,07eh,018h,030h,030h,030h,060h,060h,000h	; 63e0  :dp<.F..~.000``.
-	defb 0f2h,032h,064h,064h,0c8h,0c8h,070h,000h,0e2h,064h,064h,068h,068h,070h,060h,000h	; 63f0  .2dd..p..ddhhp`.
-	defb 0dah,0dah,05ch,07ch,06ch,048h,048h,000h,062h,034h,038h,010h,038h,05ch,08ch,000h	; 6400  ..\|lHH.b48.8\..
-	defb 062h,062h,034h,018h,018h,030h,030h,000h,07eh,04ch,018h,030h,060h,0c4h,0fch,000h	; 6410  bb4..00.~L.0`...
+; DATOS letras_6350: 27 letras de 8 x 8 a 1 bit (las de 0x633F)
+;   0x6350..0x6428  (216 bytes)
+DATA_letras_6350:
+	defb 03ch,01ch,02ch,04ch,0fch,08ch,08eh,000h	; 6350  <.,L....
+	defb 07ch,026h,026h,07ch,046h,0c6h,0fch,000h	; 6358  |&&|F...
+	defb 01ch,032h,062h,0e0h,0c0h,0c6h,07ch,000h	; 6360  .2b...|.
+	defb 078h,02ch,026h,066h,046h,0cch,0f8h,000h	; 6368  x,&fF...
+	defb 07eh,020h,020h,07ch,060h,0e0h,0fch,000h	; 6370  ~  |`...
+	defb 07eh,020h,020h,07ch,060h,0e0h,0c0h,000h	; 6378  ~  |`...
+	defb 01ch,022h,060h,0ceh,0c6h,0cch,076h,000h	; 6380  ."`...v.
+	defb 026h,026h,04ch,07ch,04ch,098h,098h,000h	; 6388  &&L|L...
+	defb 03eh,018h,018h,030h,030h,070h,0f8h,000h	; 6390  >..00p..
+	defb 03eh,00ch,00ch,018h,018h,0b0h,0e0h,000h	; 6398  >.......
+	defb 032h,034h,068h,078h,0d8h,0cch,0c6h,000h	; 63a0  24hx....
+	defb 070h,030h,030h,060h,060h,0c2h,0feh,000h	; 63a8  p00``...
+	defb 024h,024h,06ch,07ch,0b4h,0b6h,096h,000h	; 63b0  $$l|....
+	defb 022h,022h,074h,074h,0bch,098h,098h,000h	; 63b8  ""tt....
+	defb 03ch,066h,046h,0c6h,0c6h,0cch,078h,000h	; 63c0  <fF...x.
+	defb 07ch,036h,022h,066h,07ch,0c0h,0c0h,000h	; 63c8  |6"f|...
+	defb 03ch,066h,046h,0c6h,0dch,0cch,076h,000h	; 63d0  <fF...v.
+	defb 07ch,026h,026h,07ch,058h,0cch,0cch,000h	; 63d8  |&&|X...
+	defb 03ah,064h,070h,03ch,00eh,046h,0bch,000h	; 63e0  :dp<.F..
+	defb 07eh,018h,030h,030h,030h,060h,060h,000h	; 63e8  ~.000``.
+	defb 0f2h,032h,064h,064h,0c8h,0c8h,070h,000h	; 63f0  .2dd..p.
+	defb 0e2h,064h,064h,068h,068h,070h,060h,000h	; 63f8  .ddhhp`.
+	defb 0dah,0dah,05ch,07ch,06ch,048h,048h,000h	; 6400  ..\|lHH.
+	defb 062h,034h,038h,010h,038h,05ch,08ch,000h	; 6408  b48.8\..
+	defb 062h,062h,034h,018h,018h,030h,030h,000h	; 6410  bb4..00.
+	defb 07eh,04ch,018h,030h,060h,0c4h,0fch,000h	; 6418  ~L.0`...
 	defb 000h,000h,000h,000h,000h,000h,018h,018h	; 6420  ........
 
 ; ======================================================================
@@ -6043,8 +6119,9 @@ L_6428:
 	jr L_6428		;6428
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x642a..0x6800  (982 bytes)
-DATA_642A:
+; DATOS relleno_titulo: Ceros hasta el final de los 36 sectores leidos
+;   0x642a..0x6800  (982 bytes)
+DATA_relleno_titulo:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 642a  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 643a  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 644a  ................

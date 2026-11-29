@@ -134,10 +134,12 @@ L_210F:
 	call 00333h		;2112   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2115..0x2127  (18 bytes)
-DATA_2115:
-	defb 027h,021h,03ch,021h,07fh,021h,0afh,021h,0dfh,021h,015h,022h,08ch,022h,0aeh,022h	; 2115  '!<!.!.!.!."."."
-	defb 0c4h,022h	; 2125
+; DATOS saltos_2115: Tabla de saltos (9 destinos de codigo), tras el call de
+;   0x2112
+;   0x2115..0x2127  (18 bytes)
+DATA_saltos_2115:
+	defw 02127h,0213ch,0217fh,021afh,021dfh,02215h,0228ch,022aeh	; 2115
+	defw 022c4h	; 2125  -> L_22C4
 
 ; ======================================================================
 ; CODIGO 0x2127..0x212d  (6 bytes)
@@ -149,9 +151,11 @@ L_2127:
 	call 00333h		;212a   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x212d..0x2131  (4 bytes)
-DATA_212D:
-	defb 031h,021h,039h,021h	; 212d
+; DATOS saltos_212D: Tabla de saltos (2 destinos de codigo), tras el call de
+;   0x212A
+;   0x212d..0x2131  (4 bytes)
+DATA_saltos_212D:
+	defw 02131h,02139h	; 212d  -> L_2131 L_2139
 
 ; ======================================================================
 ; CODIGO 0x2131..0x2142  (17 bytes)
@@ -169,9 +173,11 @@ L_213C:
 	call 00333h		;213f   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2142..0x2148  (6 bytes)
-DATA_2142:
-	defb 048h,021h,053h,021h,067h,021h	; 2142
+; DATOS saltos_2142: Tabla de saltos (3 destinos de codigo), tras el call de
+;   0x213F
+;   0x2142..0x2148  (6 bytes)
+DATA_saltos_2142:
+	defw 02148h,02153h,02167h	; 2142  -> L_2148 L_2153 L_2167
 
 ; ======================================================================
 ; CODIGO 0x2148..0x2175  (45 bytes)
@@ -215,9 +221,11 @@ L_217F:
 	call 00333h		;2182   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2185..0x218b  (6 bytes)
-DATA_2185:
-	defb 08bh,021h,096h,021h,0a4h,021h	; 2185
+; DATOS saltos_2185: Tabla de saltos (3 destinos de codigo), tras el call de
+;   0x2182
+;   0x2185..0x218b  (6 bytes)
+DATA_saltos_2185:
+	defw 0218bh,02196h,021a4h	; 2185  -> L_218B L_2196 L_21A4
 
 ; ======================================================================
 ; CODIGO 0x218b..0x21b5  (42 bytes)
@@ -247,9 +255,11 @@ L_21AF:
 	call 00333h		;21b2   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x21b5..0x21bb  (6 bytes)
-DATA_21B5:
-	defb 0bbh,021h,0c6h,021h,0d4h,021h	; 21b5
+; DATOS saltos_21B5: Tabla de saltos (3 destinos de codigo), tras el call de
+;   0x21B2
+;   0x21b5..0x21bb  (6 bytes)
+DATA_saltos_21B5:
+	defw 021bbh,021c6h,021d4h	; 21b5  -> L_21BB L_21C6 L_21D4
 
 ; ======================================================================
 ; CODIGO 0x21bb..0x21e5  (42 bytes)
@@ -279,9 +289,11 @@ L_21DF:
 	call 00333h		;21e2   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x21e5..0x21eb  (6 bytes)
-DATA_21E5:
-	defb 0ebh,021h,0f6h,021h,007h,022h	; 21e5
+; DATOS saltos_21E5: Tabla de saltos (3 destinos de codigo), tras el call de
+;   0x21E2
+;   0x21e5..0x21eb  (6 bytes)
+DATA_saltos_21E5:
+	defw 021ebh,021f6h,02207h	; 21e5  -> L_21EB L_21F6 L_2207
 
 ; ======================================================================
 ; CODIGO 0x21eb..0x2278  (141 bytes)
@@ -362,9 +374,11 @@ L_228C:
 	call 00333h		;228f   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2292..0x2296  (4 bytes)
-DATA_2292:
-	defb 096h,022h,0a6h,022h	; 2292
+; DATOS saltos_2292: Tabla de saltos (2 destinos de codigo), tras el call de
+;   0x228F
+;   0x2292..0x2296  (4 bytes)
+DATA_saltos_2292:
+	defw 02296h,022a6h	; 2292  -> L_2296 L_22A6
 
 ; ======================================================================
 ; CODIGO 0x2296..0x22b4  (30 bytes)
@@ -388,9 +402,11 @@ L_22AE:
 	call 00333h		;22b1   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x22b4..0x22b8  (4 bytes)
-DATA_22B4:
-	defb 0b8h,022h,0beh,022h	; 22b4
+; DATOS saltos_22B4: Tabla de saltos (2 destinos de codigo), tras el call de
+;   0x22B1
+;   0x22b4..0x22b8  (4 bytes)
+DATA_saltos_22B4:
+	defw 022b8h,022beh	; 22b4  -> L_22B8 L_22BE
 
 ; ======================================================================
 ; CODIGO 0x22b8..0x24a4  (492 bytes)
@@ -674,9 +690,11 @@ L_24F6:
 	call 00333h		;24fa   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x24fd..0x2503  (6 bytes)
-DATA_24FD:
-	defb 003h,025h,020h,025h,022h,025h	; 24fd
+; DATOS saltos_24FD: Tabla de saltos (3 destinos de codigo), tras el call de
+;   0x24FA
+;   0x24fd..0x2503  (6 bytes)
+DATA_saltos_24FD:
+	defw 02503h,02520h,02522h	; 24fd  -> L_2503 L_2520 L_2522
 
 ; ======================================================================
 ; CODIGO 0x2503..0x26c2  (447 bytes)

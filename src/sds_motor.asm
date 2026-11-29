@@ -771,9 +771,11 @@ L_0756:
 	call L_09FF		;075b
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x075e..0x076a  (12 bytes)
-DATA_075E:
-	defb 0b3h,008h,0beh,008h,029h,01ah,06dh,01ah,0c4h,008h,0c5h,008h	; 075e  ....).m.....
+; DATOS saltos_075E: Tabla de saltos (6 destinos de codigo), tras el call de
+;   0x075B
+;   0x075e..0x076a  (12 bytes)
+DATA_saltos_075E:
+	defw 008b3h,008beh,01a29h,01a6dh,008c4h,008c5h	; 075e
 
 ; ======================================================================
 ; CODIGO 0x076a..0x07ba  (80 bytes)
@@ -6832,10 +6834,12 @@ L_35CF:
 	call L_09FF		;35dc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x35df..0x35f7  (24 bytes)
-DATA_35DF:
-	defb 0f7h,035h,006h,036h,00fh,036h,05ch,036h,05ch,036h,05ch,036h,05dh,036h,081h,036h	; 35df  .5.6.6\6\6\6]6.6
-	defb 089h,036h,098h,036h,0b1h,036h,0bdh,036h	; 35ef  .6.6.6.6
+; DATOS saltos_35DF: Tabla de saltos (12 destinos de codigo), tras el call de
+;   0x35DC
+;   0x35df..0x35f7  (24 bytes)
+DATA_saltos_35DF:
+	defw 035f7h,03606h,0360fh,0365ch,0365ch,0365ch,0365dh,03681h	; 35df
+	defw 03689h,03698h,036b1h,036bdh	; 35ef  -> L_3689 L_3698 L_36B1 L_36BD
 
 ; ======================================================================
 ; CODIGO 0x35f7..0x37cf  (472 bytes)

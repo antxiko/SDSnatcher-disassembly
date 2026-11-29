@@ -1,4 +1,12 @@
 # notas de partida
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0x8BC3 0x8BD3 saltos_8BC3  Tabla de saltos (8 destinos de codigo), tras el call de 0x8BC0
+F 0x8BC3 w8
+D 0x9084 0x9094 saltos_9084  Tabla de saltos (8 destinos de codigo), tras el call de 0x9081
+F 0x9084 w8
+D 0x9BAE 0x9BC4 saltos_9BAE  Tabla de saltos (11 destinos de codigo), tras el call de 0x9BAB
+F 0x9BAE w8
+# --- fin de tablas_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x82FB A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 C 0x8308 A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)

@@ -57,10 +57,12 @@ L_6052:
 	ret			;6058
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6059..0x6073  (26 bytes)
-DATA_6059:
-	defb 073h,060h,0e9h,060h,0f5h,060h,037h,062h,052h,062h,0feh,060h,00fh,061h,040h,061h	; 6059  s`.`.`7bRb.`.a@a
-	defb 037h,062h,052h,062h,05fh,061h,032h,062h,052h,062h	; 6069  7bRb_a2bRb
+; DATOS saltos_6059: Tabla de saltos (13 destinos de codigo), ld hl en 0x6052
+;   y call 0x0A00
+;   0x6059..0x6073  (26 bytes)
+DATA_saltos_6059:
+	defw 06073h,060e9h,060f5h,06237h,06252h,060feh,0610fh,06140h	; 6059
+	defw 06237h,06252h,0615fh,06232h,06252h	; 6069
 
 ; ======================================================================
 ; CODIGO 0x6073..0x60e3  (112 bytes)
@@ -1047,9 +1049,11 @@ L_69B7:
 	call 009ffh		;69c9   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x69cc..0x69d4  (8 bytes)
-DATA_69CC:
-	defb 0d4h,069h,0d4h,069h,0f3h,069h,0fdh,069h	; 69cc  .i.i.i.i
+; DATOS saltos_69CC: Tabla de saltos (4 destinos de codigo), tras el call de
+;   0x69C9
+;   0x69cc..0x69d4  (8 bytes)
+DATA_saltos_69CC:
+	defw 069d4h,069d4h,069f3h,069fdh	; 69cc  -> L_69D4 L_69D4 L_69F3 L_69FD
 
 ; ======================================================================
 ; CODIGO 0x69d4..0x69fe  (42 bytes)

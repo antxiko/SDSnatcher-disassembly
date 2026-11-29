@@ -1,4 +1,10 @@
 # notas de motor
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0x075E 0x076A saltos_075E  Tabla de saltos (6 destinos de codigo), tras el call de 0x075B
+F 0x075E w6
+D 0x35DF 0x35F7 saltos_35DF  Tabla de saltos (12 destinos de codigo), tras el call de 0x35DC
+F 0x35DF w8
+# --- fin de tablas_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0479 HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
 C 0x047D A = 0xDD01 modo_cartucho (el ultimo valor puesto en el registro de modo 0xBFFE)

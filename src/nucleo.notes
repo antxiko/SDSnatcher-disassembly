@@ -1328,6 +1328,9 @@ C 0x1D0A DE = a (x, y) (copia_hmmm)
 C 0x1D10 BC = ancho x alto (copia_hmmm)
 C 0x1D16 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 # --- fin de argumentos.py ---
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+
+# --- fin de tablas_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0218 0xC016 cuenta_hl = HL (cuenta de cuadros que baja (espera_hl))
 C 0x021F 0xC0D5 cuadros_contados = HL (cuadros desde pon_cuenta_a_cero)

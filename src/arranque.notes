@@ -50,6 +50,9 @@ C 0xC0B5 H = 0x0F sectores, L = 0
 C 0xC0B8 desde el sector 0x570
 C 0xC0BB 0x570-0x57E -> 0x0200-0x1FFF
 D 0xC0C1 0xC200 relleno  Ceros hasta el final del sector
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+
+# --- fin de tablas_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

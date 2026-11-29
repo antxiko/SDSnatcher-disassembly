@@ -62,6 +62,9 @@ C 0xC2B8 C = 0: el MSX-DOS ignora el error y sigue
 L 0xC2BB no_original  0xC4CA = 0 (copia) y C = 0 (ignorar el error)
 D 0xC2C2 0xC2CA firma  "HPR-0006": la firma que el sector protegido lleva en +0xF0
 D 0xC2CA 0xC600 dta  Ceros: aqui (0xC2CA) se lee el sector protegido; en 0xC4CA queda el resultado y en 0xC4CB el puntero al gestor
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+
+# --- fin de tablas_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

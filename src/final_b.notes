@@ -99,6 +99,26 @@ C 0x266E A = byte de color (rect_lleno)
 C 0x266F D = pagina (rect_lleno)
 C 0x33CD HL = las 80 letras que van delante (fuente_a_ram)
 # --- fin de argumentos.py ---
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0x2115 0x2127 saltos_2115  Tabla de saltos (9 destinos de codigo), tras el call de 0x2112
+F 0x2115 w8
+D 0x212D 0x2131 saltos_212D  Tabla de saltos (2 destinos de codigo), tras el call de 0x212A
+F 0x212D w2
+D 0x2142 0x2148 saltos_2142  Tabla de saltos (3 destinos de codigo), tras el call de 0x213F
+F 0x2142 w3
+D 0x2185 0x218B saltos_2185  Tabla de saltos (3 destinos de codigo), tras el call de 0x2182
+F 0x2185 w3
+D 0x21B5 0x21BB saltos_21B5  Tabla de saltos (3 destinos de codigo), tras el call de 0x21B2
+F 0x21B5 w3
+D 0x21E5 0x21EB saltos_21E5  Tabla de saltos (3 destinos de codigo), tras el call de 0x21E2
+F 0x21E5 w3
+D 0x2292 0x2296 saltos_2292  Tabla de saltos (2 destinos de codigo), tras el call de 0x228F
+F 0x2292 w2
+D 0x22B4 0x22B8 saltos_22B4  Tabla de saltos (2 destinos de codigo), tras el call de 0x22B1
+F 0x22B4 w2
+D 0x24FD 0x2503 saltos_24FD  Tabla de saltos (3 destinos de codigo), tras el call de 0x24FA
+F 0x24FD w3
+# --- fin de tablas_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x200B 0xC93E escena = A (escena del titulo)
 C 0x201E 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)

@@ -2045,6 +2045,58 @@ C 0x5693 en marcha?
 C 0x5695 libre: al azar
 C 0x5697 la siguiente
 C 0x5698 B piezas
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0x2BD2 0x2BF8 saltos_2BD2  Tabla de saltos (19 destinos de codigo), tras el call de 0x2BCF
+F 0x2BD2 w8
+D 0x3179 0x318F saltos_3179  Tabla de saltos (11 destinos de codigo), tras el call de 0x3176
+F 0x3179 w8
+D 0x3204 0x3214 saltos_3204  Tabla de saltos (8 destinos de codigo), tras el call de 0x3201
+F 0x3204 w8
+D 0x34A2 0x34AA saltos_34A2  Tabla de saltos (4 destinos de codigo), tras el call de 0x349F
+F 0x34A2 w4
+D 0x3F78 0x3F86 saltos_3F78  Tabla de saltos (7 destinos de codigo), tras el call de 0x3F75
+F 0x3F78 w7
+D 0x41CE 0x41DE saltos_41CE  Tabla de saltos (8 destinos de codigo), tras el call de 0x41CB
+F 0x41CE w8
+D 0x42F7 0x4301 saltos_42F7  Tabla de saltos (5 destinos de codigo), tras el call de 0x42F4
+F 0x42F7 w5
+D 0x4455 0x4461 saltos_4455  Tabla de saltos (6 destinos de codigo), tras el call de 0x4452
+F 0x4455 w6
+D 0x4649 0x4651 saltos_4649  Tabla de saltos (4 destinos de codigo), tras el call de 0x4646
+F 0x4649 w4
+D 0x4E1B 0x4E25 saltos_4E1B  Tabla de saltos (5 destinos de codigo), tras el call de 0x4E18
+F 0x4E1B w5
+D 0x51D5 0x51DF saltos_51D5  Tabla de saltos (5 destinos de codigo), tras el call de 0x51D2
+F 0x51D5 w5
+D 0x543D 0x544D saltos_543D  Tabla de saltos (8 destinos de codigo), tras el call de 0x543A
+F 0x543D w8
+# --- fin de tablas_notas.py ---
+L 0x43FD figura_salta  HL = 0x7FFF, DE = 0xFE40 y sigue en 0x4403. Ningun call ni jp la nombra (buscado en todos los modulos)
+D 0x3837 0x384B tiras_fondo  Tablas de la tira de bloques (pon_tira): 0x3837 desde 0x37FF y 0x3840 desde 0x3D41
+D 0x385D 0x3A2C escena_prologo  Datos de las escenas del prologo: paleta de 0x385D (lista), paleta de 0x3882, piezas de 0x38B2-0x38EC (6 bytes: velocidad y posicion), y los patrones de sprites de 0x38EC (0x140 bytes)
+D 0x3B52 0x3B7E paletas_texto  Paletas de la escena del texto: 0x3B52 (lista para la animacion) y 0x3B77
+D 0x3D70 0x3D88 rectangulos_d70  6 rectangulos de 4 bytes (x, y, ancho, alto) que pinta 0x3D55
+F 0x3D70 4
+D 0x3E23 0x3EEA partes_escena  La entrada vacia de 6 bytes (0x3E23) y las 22 partes de la escena (entrada_parte: 6 bytes cada una desde 0x3E29: tamano y sitio), mas la lista de 0x3EBF
+D 0x3F37 0x3F65 paleta_f37  Lista de colores (numero, RB, G hasta 0xFF) que pone 0x3EFB
+D 0x4169 0x4197 paleta_capas  Lista de colores del fundido de las capas (prepara_capas)
+D 0x44D3 0x44DB cuadros_pieza  8 cuadros de animacion de una pieza (8, 9, 8, 9, 10, 11, 10, 11)
+D 0x4535 0x4539 cuadros_mueve  4 cuadros de mueve_y_anima
+D 0x45DE 0x4606 cuadros_piezas  Los cuadros de las piezas (palabras: de donde salen) para pinta_pieza_t
+D 0x46C2 0x46D4 tabla_rotulo  9 palabras del rotulo (rotulo_paso: 0xC93B y 0xC80F)
+F 0x46C2 w9
+D 0x473A 0x473E filas_y  4 y (0x30, 0x48, 0x60, 0x78) que usa 0x4725
+D 0x48A6 0x4DFB textos_rotulos  Rotulos de la presentacion: tabla de punteros (0x48A6) a cadenas acabadas en 0xFF, la tabla de x (0x491F), las letras de sprite (0x4927, 8 bytes cada una) y los textos de 0x4AC7 y 0x4C44 (el aviso de falta de cartucho)
+D 0x4EFD 0x4F13 nombre_defecto  El nombre que se pone si se deja vacio (0x4F02, 17 bytes) y la cadena de 0x4EFD
+D 0x4F78 0x4F8C cadenas_centradas  Dos cadenas con su posicion (0x4F78 y 0x4F82); la x de la primera (0x4F79) la escribe centra
+D 0x50BD 0x5191 rejilla_letras  La pantalla del nombre: "ENTRY YOUR NAME" (0x50BD), la rejilla de letras (0x50E7), END y las flechas (0x5155, 0x515B) y el nombre de partida (0x515F)
+D 0x5226 0x522C tabla_5226  6 bytes que lee 0x5218
+D 0x52D9 0x52F5 listas_letras  Dos listas de letras acabadas en 0 (0x52D9 y 0x52EF) para busca_letra
+D 0x5530 0x5665 paletas_destello  Las paletas de destello (7 bytes por paso desde 0x5530), las de destello_b (0x5553) y la de 0x563D
+D 0x57F0 0x633F ventanas_textos  Ventanas y textos de la presentacion y del prologo: bloques de 11 bytes para lee_ventana (0x5830, 0x583A, 0x5844, 0x584E, 0x5858, 0x586C, 0x5876, 0x5880...) y los textos con sus ordenes 0xFF; 0x601E es la posicion y tamano de la ventana del menu
+D 0x6350 0x6428 letras_6350  27 letras de 8 x 8 a 1 bit (las de 0x633F)
+F 0x6350 8
+D 0x642A 0x6800 relleno_titulo  Ceros hasta el final de los 36 sectores leidos
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x2043 0xC93E escena = A (escena del titulo)
 C 0x2046 0xC90C c90c = A (a 0 al empezar)

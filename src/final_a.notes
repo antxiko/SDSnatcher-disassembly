@@ -275,6 +275,64 @@ C 0x63AD HL = las 80 letras que van delante (fuente_a_ram)
 C 0x6633 HL = las 80 letras que van delante (fuente_a_ram)
 C 0x68B9 HL = las 80 letras que van delante (fuente_a_ram)
 # --- fin de argumentos.py ---
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0x2314 0x2348 saltos_2314  Tabla de saltos (26 destinos de codigo), tras el call de 0x2311
+F 0x2314 w8
+D 0x234E 0x2352 saltos_234E  Tabla de saltos (2 destinos de codigo), tras el call de 0x234B
+F 0x234E w2
+D 0x2363 0x2379 saltos_2363  Tabla de saltos (11 destinos de codigo), tras el call de 0x2360
+F 0x2363 w8
+D 0x2419 0x241F saltos_2419  Tabla de saltos (3 destinos de codigo), tras el call de 0x2416
+F 0x2419 w3
+D 0x243F 0x2447 saltos_243F  Tabla de saltos (4 destinos de codigo), tras el call de 0x243C
+F 0x243F w4
+D 0x247E 0x2486 saltos_247E  Tabla de saltos (4 destinos de codigo), tras el call de 0x247B
+F 0x247E w4
+D 0x24B4 0x24C0 saltos_24B4  Tabla de saltos (6 destinos de codigo), tras el call de 0x24B1
+F 0x24B4 w6
+D 0x2549 0x2553 saltos_2549  Tabla de saltos (5 destinos de codigo), tras el call de 0x2546
+F 0x2549 w5
+D 0x258F 0x2599 saltos_258F  Tabla de saltos (5 destinos de codigo), tras el call de 0x258C
+F 0x258F w5
+D 0x25D5 0x25DD saltos_25D5  Tabla de saltos (4 destinos de codigo), tras el call de 0x25D2
+F 0x25D5 w4
+D 0x260B 0x2611 saltos_260B  Tabla de saltos (3 destinos de codigo), tras el call de 0x2608
+F 0x260B w3
+D 0x2637 0x2645 saltos_2637  Tabla de saltos (7 destinos de codigo), tras el call de 0x2634
+F 0x2637 w7
+D 0x26C0 0x26C8 saltos_26C0  Tabla de saltos (4 destinos de codigo), tras el call de 0x26BD
+F 0x26C0 w4
+D 0x26FF 0x2707 saltos_26FF  Tabla de saltos (4 destinos de codigo), tras el call de 0x26FC
+F 0x26FF w4
+D 0x2735 0x273B saltos_2735  Tabla de saltos (3 destinos de codigo), tras el call de 0x2732
+F 0x2735 w3
+D 0x275B 0x2767 saltos_275B  Tabla de saltos (6 destinos de codigo), tras el call de 0x2758
+F 0x275B w6
+D 0x27B1 0x27B9 saltos_27B1  Tabla de saltos (4 destinos de codigo), tras el call de 0x27AE
+F 0x27B1 w4
+D 0x27E2 0x27E8 saltos_27E2  Tabla de saltos (3 destinos de codigo), tras el call de 0x27DF
+F 0x27E2 w3
+D 0x2808 0x2816 saltos_2808  Tabla de saltos (7 destinos de codigo), tras el call de 0x2805
+F 0x2808 w7
+D 0x28AD 0x28B5 saltos_28AD  Tabla de saltos (4 destinos de codigo), tras el call de 0x28AA
+F 0x28AD w4
+D 0x28F7 0x291F saltos_28F7  Tabla de saltos (20 destinos de codigo), tras el call de 0x28F4
+F 0x28F7 w8
+D 0x2A70 0x2A86 saltos_2A70  Tabla de saltos (11 destinos de codigo), tras el call de 0x2A6D
+F 0x2A70 w8
+D 0x2B38 0x2B42 saltos_2B38  Tabla de saltos (5 destinos de codigo), tras el call de 0x2B35
+F 0x2B38 w5
+D 0x2B7E 0x2B8E saltos_2B7E  Tabla de saltos (8 destinos de codigo), tras el call de 0x2B7B
+F 0x2B7E w8
+D 0x2C47 0x2C5D saltos_2C47  Tabla de saltos (11 destinos de codigo), tras el call de 0x2C44
+F 0x2C47 w8
+D 0x2D22 0x2D34 saltos_2D22  Tabla de saltos (9 destinos de codigo), tras el call de 0x2D1F
+F 0x2D22 w8
+D 0x2DFA 0x2E00 saltos_2DFA  Tabla de saltos (3 destinos de codigo), tras el call de 0x2DF7
+F 0x2DFA w3
+D 0x2FF3 0x2FFB saltos_2FF3  Tabla de saltos (4 destinos de codigo), tras el call de 0x2FF0
+F 0x2FF3 w4
+# --- fin de tablas_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x200B 0xC93E escena = A (escena del titulo)
 C 0x2024 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)

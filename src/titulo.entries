@@ -1,3 +1,4 @@
+0x43FD   # ld hl,0x7FFF / ld de,0xFE40 y sigue en 0x4403 (ningun call/jp la nombra)
 !ajeno 0x229B   # call 0x4400 con el cartucho y los bancos 8-11 puestos: es el controlador de sonido
 # rutinas que ningun call/jp del codigo trazado nombra (revisadas a mano)
 0x21DE   # jp 0x0000: destino escrito en marcha

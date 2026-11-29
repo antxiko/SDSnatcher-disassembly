@@ -415,9 +415,11 @@ L_42DD:
 	call 009ffh		;42e0   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x42e3..0x42ef  (12 bytes)
-DATA_42E3:
-	defb 0efh,042h,004h,043h,00bh,043h,01ch,043h,04ch,043h,060h,043h	; 42e3  .B.C.C.CLC`C
+; DATOS saltos_42E3: Tabla de saltos (6 destinos de codigo), tras el call de
+;   0x42E0
+;   0x42e3..0x42ef  (12 bytes)
+DATA_saltos_42E3:
+	defw 042efh,04304h,0430bh,0431ch,0434ch,04360h	; 42e3
 
 ; ======================================================================
 ; CODIGO 0x42ef..0x4374  (133 bytes)
@@ -2618,9 +2620,11 @@ L_5319:
 	call 009ffh		;531c   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x531f..0x5329  (10 bytes)
-DATA_531F:
-	defb 034h,053h,070h,053h,017h,055h,029h,053h,0b6h,053h	; 531f  4SpS.U)S.S
+; DATOS saltos_531F: Tabla de saltos (5 destinos de codigo), tras el call de
+;   0x531C
+;   0x531f..0x5329  (10 bytes)
+DATA_saltos_531F:
+	defw 05334h,05370h,05517h,05329h,053b6h	; 531f
 
 ; ======================================================================
 ; CODIGO 0x5329..0x54ce  (421 bytes)
@@ -4192,11 +4196,13 @@ L_5D81:
 	call 009ffh		;5d87   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x5d8a..0x5db6  (44 bytes)
-DATA_5D8A:
-	defb 0d0h,05dh,0dch,05dh,0e8h,05dh,0f0h,05dh,010h,05eh,01bh,05eh,027h,05eh,043h,05eh	; 5d8a  .].].].].^.^'^C^
-	defb 052h,05eh,05dh,05eh,06ch,05eh,074h,05eh,083h,05eh,08bh,05eh,093h,05eh,0c3h,05eh	; 5d9a  R^]^l^t^.^.^.^.^
-	defb 0d0h,05eh,0ddh,05eh,02dh,067h,031h,067h,0e5h,068h,02ch,05fh	; 5daa  .^.^-g1g.h,_
+; DATOS saltos_5D8A: Tabla de saltos (22 destinos de codigo), tras el call de
+;   0x5D87
+;   0x5d8a..0x5db6  (44 bytes)
+DATA_saltos_5D8A:
+	defw 05dd0h,05ddch,05de8h,05df0h,05e10h,05e1bh,05e27h,05e43h	; 5d8a
+	defw 05e52h,05e5dh,05e6ch,05e74h,05e83h,05e8bh,05e93h,05ec3h	; 5d9a
+	defw 05ed0h,05eddh,0672dh,06731h,068e5h,05f2ch	; 5daa
 
 ; ======================================================================
 ; CODIGO 0x5db6..0x5dcf  (25 bytes)
@@ -4815,10 +4821,12 @@ L_6221:
 	call 009ffh		;6233   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6236..0x6250  (26 bytes)
-DATA_6236:
-	defb 050h,062h,055h,062h,05ah,062h,05fh,062h,031h,063h,04bh,063h,090h,063h,0f0h,063h	; 6236  PbUbZb_b1cKc.c.c
-	defb 013h,064h,013h,064h,013h,064h,013h,064h,013h,064h	; 6246  .d.d.d.d.d
+; DATOS saltos_6236: Tabla de saltos (13 destinos de codigo), tras el call de
+;   0x6233
+;   0x6236..0x6250  (26 bytes)
+DATA_saltos_6236:
+	defw 06250h,06255h,0625ah,0625fh,06331h,0634bh,06390h,063f0h	; 6236
+	defw 06413h,06413h,06413h,06413h,06413h	; 6246
 
 ; ======================================================================
 ; CODIGO 0x6250..0x6274  (36 bytes)
@@ -4849,10 +4857,12 @@ L_626E:
 	call 009ffh		;6271   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6274..0x6288  (20 bytes)
-DATA_6274:
-	defb 08dh,062h,0abh,062h,0bch,062h,0f1h,062h,088h,062h,0a6h,062h,003h,063h,0eah,062h	; 6274  .b.b.b.b.b.b.c.b
-	defb 0dch,063h,0e6h,063h	; 6284
+; DATOS saltos_6274: Tabla de saltos (10 destinos de codigo), tras el call de
+;   0x6271
+;   0x6274..0x6288  (20 bytes)
+DATA_saltos_6274:
+	defw 0628dh,062abh,062bch,062f1h,06288h,062a6h,06303h,062eah	; 6274
+	defw 063dch,063e6h	; 6284  -> L_63DC L_63E6
 
 ; ======================================================================
 ; CODIGO 0x6288..0x638b  (259 bytes)
@@ -5512,9 +5522,11 @@ L_674D:
 	call 009ffh		;6750   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6753..0x6757  (4 bytes)
-DATA_6753:
-	defb 057h,067h,0aeh,067h	; 6753
+; DATOS saltos_6753: Tabla de saltos (2 destinos de codigo), tras el call de
+;   0x6750
+;   0x6753..0x6757  (4 bytes)
+DATA_saltos_6753:
+	defw 06757h,067aeh	; 6753  -> L_6757 L_67AE
 
 ; ======================================================================
 ; CODIGO 0x6757..0x689e  (327 bytes)
@@ -5760,10 +5772,12 @@ L_68FC:
 	call 009ffh		;68ff   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6902..0x6914  (18 bytes)
-DATA_6902:
-	defb 03bh,069h,070h,069h,089h,069h,0dah,069h,00eh,06ah,070h,069h,089h,069h,0dah,069h	; 6902  .ipi.i.i.jpi.i.i
-	defb 00eh,06ah	; 6912
+; DATOS saltos_6902: Tabla de saltos (9 destinos de codigo), tras el call de
+;   0x68FF
+;   0x6902..0x6914  (18 bytes)
+DATA_saltos_6902:
+	defw 0693bh,06970h,06989h,069dah,06a0eh,06970h,06989h,069dah	; 6902
+	defw 06a0eh	; 6912  -> L_6A0E
 
 ; ======================================================================
 ; CODIGO 0x6914..0x69c8  (180 bytes)
@@ -6227,9 +6241,11 @@ L_6C92:
 	call 009ffh		;6c95   ; -> motor L_09FF
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6c98..0x6c9e  (6 bytes)
-DATA_6C98:
-	defb 09eh,06ch,0bfh,06ch,0e7h,06ch	; 6c98
+; DATOS saltos_6C98: Tabla de saltos (3 destinos de codigo), tras el call de
+;   0x6C95
+;   0x6c98..0x6c9e  (6 bytes)
+DATA_saltos_6C98:
+	defw 06c9eh,06cbfh,06ce7h	; 6c98  -> L_6C9E L_6CBF L_6CE7
 
 ; ======================================================================
 ; CODIGO 0x6c9e..0x6d27  (137 bytes)
