@@ -1,0 +1,17 @@
+# Entradas del nucleo que ningun call/jp del codigo trazado nombra (buscado en todos los modulos), pero que son
+# codigo entero (acaban en ret o en un salto a otra rutina): la biblioteca trae rutinas que este programa no usa.
+0x0248   # ld (0xC016),hl / ret
+0x024C   # ld hl,(0xC016) / ld a,h / or l / ret
+0x0259   # ld hl,(0xC0D5) / or a / sbc hl,de / ret
+0x02EC   # ld a,0xF4 / jr 0x02F0
+0x05C9   # ld (0xC02B),a y linea_h
+0x0606   # ld (0xC02B),a y linea_v
+0x0672   # HMMC
+0x07DC   # cartucho con los bancos 12-15
+0x07E4
+0x07F2
+0x082C   # bancos 12-15
+0x0859
+0x085E
+0x0886   # banco de 0x6000
+0x08B0   # modo segun el bit 0 de A

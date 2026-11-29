@@ -28,4 +28,4 @@ L_DB15:
 	call 0fd9fh		;db16
 	pop bc			;db19
 	djnz L_DB15		;db1a
-	jp 00200h		;db1c   ; -> nucleo L_0200
+	jp 00200h		;db1c   ; -> nucleo cuenta_cuadro

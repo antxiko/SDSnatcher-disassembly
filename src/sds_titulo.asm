@@ -22,7 +22,7 @@ L_2000:
 	call L_209D		;2009
 	call L_20C4		;200c
 	call L_2112		;200f
-	call 00c6fh		;2012   ; -> nucleo L_0C6F
+	call 00c6fh		;2012   ; -> nucleo busca_cartucho
 	ld a,(0dd00h)		;2015
 	cp 0ffh		;2018
 	jr z,L_2054		;201a
@@ -31,9 +31,9 @@ L_2000:
 	call L_2126		;2022
 	call L_2170		;2025
 	call L_223A		;2028
-	call 009dch		;202b   ; -> nucleo L_09DC
+	call 009dch		;202b   ; -> nucleo lee_480
 	call L_3A2C		;202e
-	call 009d2h		;2031   ; -> nucleo L_09D2
+	call 009d2h		;2031   ; -> nucleo espera_256_ganchos
 	ld hl,021bch		;2034
 	ld (00039h),hl		;2037
 	ld a,0c3h		;203a
@@ -52,7 +52,7 @@ L_2054:
 	call L_20F4		;2054
 	call L_2126		;2057
 	call L_2170		;205a
-	call 009d2h		;205d   ; -> nucleo L_09D2
+	call 009d2h		;205d   ; -> nucleo espera_256_ganchos
 	call 01625h		;2060   ; -> nucleo L_1625
 	call 00eb0h		;2063   ; -> nucleo L_0EB0
 	ld hl,04c44h		;2066
@@ -62,7 +62,7 @@ L_2054:
 	ld hl,02080h		;2072
 	ld bc,00102h		;2075
 	call 014b8h		;2078   ; -> nucleo L_14B8
-	call 00473h		;207b   ; -> nucleo L_0473
+	call 00473h		;207b   ; -> nucleo pantalla_on
 L_207E:
 	jr L_207E		;207e
 
@@ -112,13 +112,13 @@ L_20C4:
 	ldir		;20cf
 	ret			;20d1
 L_20D2:
-	call 00800h		;20d2   ; -> nucleo L_0800
+	call 00800h		;20d2   ; -> nucleo cartucho_en_1_y_2
 	ld a,008h		;20d5
 	ld b,008h		;20d7
 L_20D9:
 	push bc			;20d9
 	push af			;20da
-	call 00878h		;20db   ; -> nucleo L_0878
+	call 00878h		;20db   ; -> nucleo banco_4000
 	ld hl,04000h		;20de
 	ld de,04001h		;20e1
 	ld bc,01fffh		;20e4
@@ -128,7 +128,7 @@ L_20D9:
 	inc a			;20ec
 	pop bc			;20ed
 	djnz L_20D9		;20ee
-	call 00810h		;20f0   ; -> nucleo L_0810
+	call 00810h		;20f0   ; -> nucleo ram_en_1_y_2
 	ret			;20f3
 L_20F4:
 	ld d,000h		;20f4
@@ -146,7 +146,7 @@ L_2109:
 	ld l,a			;210b
 	ld b,a			;210c
 	ld c,a			;210d
-	call 006c3h		;210e   ; -> nucleo L_06C3
+	call 006c3h		;210e   ; -> nucleo rect_lleno
 	ret			;2111
 L_2112:
 	xor a			;2112
@@ -300,13 +300,13 @@ L_21E1:
 	ret			;21e8
 L_21E9:
 	call L_21E1		;21e9
-	call 00260h		;21ec   ; -> nucleo L_0260
+	call 00260h		;21ec   ; -> nucleo sonido_cuadro
 	ld hl,0c018h		;21ef
 	ld a,(hl)			;21f2
 	and a			;21f3
 	ret nz			;21f4
 	inc (hl)			;21f5
-	call 00200h		;21f6   ; -> nucleo L_0200
+	call 00200h		;21f6   ; -> nucleo cuenta_cuadro
 	call L_2209		;21f9
 	xor a			;21fc
 	ld (0c018h),a		;21fd
@@ -320,18 +320,18 @@ L_2209:
 	and a			;220c
 	ret nz			;220d
 	ld a,008h		;220e
-	call 003ceh		;2210   ; -> nucleo L_03CE
+	call 003ceh		;2210   ; -> nucleo fila_teclado_di
 	bit 0,a		;2213
 	jp z,L_3024		;2215
 	ld a,007h		;2218
-	call 003ceh		;221a   ; -> nucleo L_03CE
+	call 003ceh		;221a   ; -> nucleo fila_teclado_di
 	bit 7,a		;221d
 	jp z,L_3024		;221f
 	ld e,08fh		;2222
 	ld a,00fh		;2224
-	call 003b5h		;2226   ; -> nucleo L_03B5
+	call 003b5h		;2226   ; -> nucleo psg_escribe_di
 	ld a,00eh		;2229
-	call 003c3h		;222b   ; -> nucleo L_03C3
+	call 003c3h		;222b   ; -> nucleo psg_lee_di
 	ld b,a			;222e
 	bit 4,b		;222f
 	jp z,L_3024		;2231
@@ -339,16 +339,16 @@ L_2209:
 	jp z,L_3024		;2236
 	ret			;2239
 L_223A:
-	call 00800h		;223a   ; -> nucleo L_0800
-	call 007d5h		;223d   ; -> nucleo L_07D5
-	call 008c0h		;2240   ; -> nucleo L_08C0
+	call 00800h		;223a   ; -> nucleo cartucho_en_1_y_2
+	call 007d5h		;223d   ; -> nucleo cartucho_8_11
+	call 008c0h		;2240   ; -> nucleo modo_3f
 	ld hl,04000h		;2243
 	ld de,04001h		;2246
 	ld bc,003ffh		;2249
 	ld (hl),000h		;224c
 	ldir		;224e
 	ld a,008h		;2250
-	call 00894h		;2252   ; -> nucleo L_0894
+	call 00894h		;2252   ; -> nucleo banco_8000
 	ld de,08400h		;2255
 	ld c,01ah		;2258
 	call 0f37dh		;225a   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -357,7 +357,7 @@ L_223A:
 	ld c,02fh		;2263
 	call 0f37dh		;2265   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld a,009h		;2268
-	call 00894h		;226a   ; -> nucleo L_0894
+	call 00894h		;226a   ; -> nucleo banco_8000
 	ld de,08000h		;226d
 	ld c,01ah		;2270
 	call 0f37dh		;2272   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -366,7 +366,7 @@ L_223A:
 	ld c,02fh		;227b
 	call 0f37dh		;227d   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld a,00ah		;2280
-	call 00894h		;2282   ; -> nucleo L_0894
+	call 00894h		;2282   ; -> nucleo banco_8000
 	ld de,08000h		;2285
 	ld c,01ah		;2288
 	call 0f37dh		;228a   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -374,24 +374,24 @@ L_223A:
 	ld de,0009eh		;2290
 	ld c,02fh		;2293
 	call 0f37dh		;2295   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	call 00831h		;2298   ; -> nucleo L_0831
+	call 00831h		;2298   ; -> nucleo bancos_8_11
 	call L_4400		;229b
-	jp 00810h		;229e   ; -> nucleo L_0810
+	jp 00810h		;229e   ; -> nucleo ram_en_1_y_2
 L_22A1:
 	di			;22a1
 	ld a,0c9h		;22a2
 	ld (00038h),a		;22a4
-	call 0047fh		;22a7   ; -> nucleo L_047F
-	call 0048eh		;22aa   ; -> nucleo L_048E
+	call 0047fh		;22a7   ; -> nucleo pantalla_off
+	call 0048eh		;22aa   ; -> nucleo sprites_off
 	ld a,(0dd1eh)		;22ad
 	or a			;22b0
 	push af			;22b1
-	call z,00c1ch		;22b2   ; -> nucleo L_0C1C
+	call z,00c1ch		;22b2   ; -> nucleo paleta_negra
 	pop af			;22b5
-	call nz,004c7h		;22b6   ; -> nucleo L_04C7
-	call 00450h		;22b9   ; -> nucleo L_0450
+	call nz,004c7h		;22b6   ; -> nucleo paleta_titulo
+	call 00450h		;22b9   ; -> nucleo limpia_pantalla
 	xor a			;22bc
-	call 004a4h		;22bd   ; -> nucleo L_04A4
+	call 004a4h		;22bd   ; -> nucleo color_borde
 	ld a,(0dd1eh)		;22c0
 	or a			;22c3
 	call z,L_23A4		;22c4
@@ -419,7 +419,7 @@ L_22A1:
 	ld bc,00200h		;2301
 	xor a			;2304
 	ld (0faf6h),a		;2305
-	call 003e1h		;2308   ; -> nucleo L_03E1
+	call 003e1h		;2308   ; -> nucleo ram_a_vram
 	ld de,0d700h		;230b
 	ld c,01ah		;230e
 	call 0f37dh		;2310   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -432,7 +432,7 @@ L_22A1:
 	ld bc,00200h		;2324
 	xor a			;2327
 	ld (0faf6h),a		;2328
-	call 003e1h		;232b   ; -> nucleo L_03E1
+	call 003e1h		;232b   ; -> nucleo ram_a_vram
 	ld de,08000h		;232e
 	ld c,01ah		;2331
 	call 0f37dh		;2333   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -478,7 +478,7 @@ DATA_2385:
 
 
 L_23A4:
-	call 00810h		;23a4   ; -> nucleo L_0810
+	call 00810h		;23a4   ; -> nucleo ram_en_1_y_2
 	ld hl,0c000h		;23a7
 	ld de,0c001h		;23aa
 	ld bc,01affh		;23ad
@@ -486,13 +486,13 @@ L_23A4:
 	ldir		;23b2
 	ret			;23b4
 L_23B5:
-	call 00800h		;23b5   ; -> nucleo L_0800
+	call 00800h		;23b5   ; -> nucleo cartucho_en_1_y_2
 	ld a,008h		;23b8
 	ld b,008h		;23ba
 L_23BC:
 	push bc			;23bc
 	push af			;23bd
-	call 00878h		;23be   ; -> nucleo L_0878
+	call 00878h		;23be   ; -> nucleo banco_4000
 	ld hl,04000h		;23c1
 	ld de,04001h		;23c4
 	ld bc,01fffh		;23c7
@@ -502,7 +502,7 @@ L_23BC:
 	inc a			;23cf
 	pop bc			;23d0
 	djnz L_23BC		;23d1
-	jp 00810h		;23d3   ; -> nucleo L_0810
+	jp 00810h		;23d3   ; -> nucleo ram_en_1_y_2
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x23d6..0x23d7  (1 bytes)
@@ -515,14 +515,14 @@ DATA_23D6:
 
 
 L_23D7:
-	call 00800h		;23d7   ; -> nucleo L_0800
+	call 00800h		;23d7   ; -> nucleo cartucho_en_1_y_2
 	ld ix,023d6h		;23da
 	ld a,020h		;23de
 	ld bc,00020h		;23e0
 	ld de,04000h		;23e3
-	jp 008dfh		;23e6   ; -> nucleo L_08DF
+	jp 008dfh		;23e6   ; -> nucleo lee_al_cartucho
 L_23E9:
-	call 00810h		;23e9   ; -> nucleo L_0810
+	call 00810h		;23e9   ; -> nucleo ram_en_1_y_2
 	ld de,08000h		;23ec
 	ld c,01ah		;23ef
 	call 0f37dh		;23f1   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -535,13 +535,13 @@ L_23E9:
 	ld bc,01000h		;2405
 	xor a			;2408
 	ld (0faf6h),a		;2409
-	call 003e1h		;240c   ; -> nucleo L_03E1
+	call 003e1h		;240c   ; -> nucleo ram_a_vram
 	ld hl,09000h		;240f
 	ld de,08000h		;2412
 	ld bc,02000h		;2415
 	ld a,002h		;2418
 	ld (0faf6h),a		;241a
-	jp 003e1h		;241d   ; -> nucleo L_03E1
+	jp 003e1h		;241d   ; -> nucleo ram_a_vram
 L_2420:
 	ld hl,02426h		;2420
 	jp 0161dh		;2423   ; -> nucleo L_161D
@@ -657,13 +657,13 @@ DATA_28C2:
 
 
 L_28E2:
-	call 0047fh		;28e2   ; -> nucleo L_047F
-	call 00450h		;28e5   ; -> nucleo L_0450
-	call 004ech		;28e8   ; -> nucleo L_04EC
+	call 0047fh		;28e2   ; -> nucleo pantalla_off
+	call 00450h		;28e5   ; -> nucleo limpia_pantalla
+	call 004ech		;28e8   ; -> nucleo paleta_b
 	ld hl,029b7h		;28eb
-	call 00520h		;28ee   ; -> nucleo L_0520
+	call 00520h		;28ee   ; -> nucleo paleta_lista
 	ld a,00fh		;28f1
-	call 004a4h		;28f3   ; -> nucleo L_04A4
+	call 004a4h		;28f3   ; -> nucleo color_borde
 	call 00e74h		;28f6   ; -> nucleo L_0E74
 	ld hl,029b7h		;28f9
 	call 00e88h		;28fc   ; -> nucleo L_0E88
@@ -671,38 +671,38 @@ L_28E2:
 	ld bc,0a848h		;2902
 	xor a			;2905
 	ld d,001h		;2906
-	call 006c3h		;2908   ; -> nucleo L_06C3
+	call 006c3h		;2908   ; -> nucleo rect_lleno
 	ld a,001h		;290b
 	ld (0faf6h),a		;290d
 	ld hl,02a08h		;2910
 	ld de,00800h		;2913
 	ld bc,00d01h		;2916
-	call 0052eh		;2919   ; -> nucleo L_052E
+	call 0052eh		;2919   ; -> nucleo letras
 	ld hl,02a70h		;291c
 	ld de,07000h		;291f
 	ld bc,00d02h		;2922
-	call 0052eh		;2925   ; -> nucleo L_052E
+	call 0052eh		;2925   ; -> nucleo letras
 	ld hl,02ad8h		;2928
 	ld de,0d800h		;292b
 	ld bc,01a03h		;292e
-	call 0052eh		;2931   ; -> nucleo L_052E
+	call 0052eh		;2931   ; -> nucleo letras
 	ld de,04040h		;2934
 	ld hl,029c7h		;2937
 	call L_2977		;293a
-	call 00473h		;293d   ; -> nucleo L_0473
+	call 00473h		;293d   ; -> nucleo pantalla_on
 	ld hl,0c029h		;2940
 	ld (hl),031h		;2943
 	call L_295A		;2945
 	ld hl,0012ch		;2948
-	call 0023dh		;294b   ; -> nucleo L_023D
+	call 0023dh		;294b   ; -> nucleo espera_hl
 	ld a,006h		;294e
 	call 00d20h		;2950   ; -> nucleo L_0D20
-	call 00450h		;2953   ; -> nucleo L_0450
-	call 0045dh		;2956   ; -> nucleo L_045D
+	call 00450h		;2953   ; -> nucleo limpia_pantalla
+	call 0045dh		;2956   ; -> nucleo limpia_pagina1
 	ret			;2959
 L_295A:
 	ld a,002h		;295a
-	call 00233h		;295c   ; -> nucleo L_0233
+	call 00233h		;295c   ; -> nucleo espera_n
 	ld hl,0c029h		;295f
 	dec (hl)			;2962
 	ret z			;2963
@@ -713,7 +713,7 @@ L_295A:
 	ld hl,02840h		;296a
 	ld de,02840h		;296d
 	ld a,001h		;2970
-	call 006ffh		;2972   ; -> nucleo L_06FF
+	call 006ffh		;2972   ; -> nucleo copia_hmmm
 	jr L_295A		;2975
 L_2977:
 	push de			;2977
@@ -737,7 +737,7 @@ L_2978:
 L_298C:
 	ld a,c			;298c
 	call L_2997		;298d
-	call 00595h		;2990   ; -> nucleo L_0595
+	call 00595h		;2990   ; -> nucleo siguiente_letra
 	jr L_2978		;2993
 L_2995:
 	pop de			;2995
@@ -749,7 +749,7 @@ L_2997:
 	call L_29A9		;299a
 	ld bc,00808h		;299d
 	ld a,005h		;29a0
-	call 006ffh		;29a2   ; -> nucleo L_06FF
+	call 006ffh		;29a2   ; -> nucleo copia_hmmm
 	pop de			;29a5
 	pop hl			;29a6
 	pop bc			;29a7
@@ -816,7 +816,7 @@ L_2BC5:
 	ret			;2bcb
 L_2BCC:
 	ld a,(0c92eh)		;2bcc
-	call 00333h		;2bcf   ; -> nucleo L_0333
+	call 00333h		;2bcf   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x2bd2..0x2bf8  (38 bytes)
@@ -836,21 +836,21 @@ L_2BF8:
 	ld a,007h		;2bfc
 	call 00e96h		;2bfe   ; -> nucleo L_0E96
 	xor a			;2c01
-	call 004a4h		;2c02   ; -> nucleo L_04A4
+	call 004a4h		;2c02   ; -> nucleo color_borde
 	call L_2E9C		;2c05
-	call 00461h		;2c08   ; -> nucleo L_0461
-	call 0045dh		;2c0b   ; -> nucleo L_045D
+	call 00461h		;2c08   ; -> nucleo limpia_pagina0
+	call 0045dh		;2c0b   ; -> nucleo limpia_pagina1
 	ld hl,03820h		;2c0e
 	ld de,03820h		;2c11
 	ld bc,0a080h		;2c14
 	ld a,002h		;2c17
-	call 006ffh		;2c19   ; -> nucleo L_06FF
+	call 006ffh		;2c19   ; -> nucleo copia_hmmm
 	ld hl,02f0eh		;2c1c
 	call 00e88h		;2c1f   ; -> nucleo L_0E88
 	ld a,005h		;2c22
 	call 00d4bh		;2c24   ; -> nucleo L_0D4B
 	ld a,006h		;2c27
-	call 002f0h		;2c29   ; -> nucleo L_02F0
+	call 002f0h		;2c29   ; -> nucleo pide_sonido
 	xor a			;2c2c
 	ld (0c936h),a		;2c2d
 	ld a,001h		;2c30
@@ -876,12 +876,12 @@ L_2C4A:
 	jr L_2C4A		;2c50
 L_2C52:
 	ld hl,02eb3h		;2c52
-	call 0033dh		;2c55   ; -> nucleo L_033D
-	call 00520h		;2c58   ; -> nucleo L_0520
+	call 0033dh		;2c55   ; -> nucleo palabra_de_tabla
+	call 00520h		;2c58   ; -> nucleo paleta_lista
 	ret			;2c5b
 L_2C5C:
 	ld hl,02f0eh		;2c5c
-	call 00520h		;2c5f   ; -> nucleo L_0520
+	call 00520h		;2c5f   ; -> nucleo paleta_lista
 	jp L_2C35		;2c62
 L_2C65:
 	ld a,001h		;2c65
@@ -1029,7 +1029,7 @@ L_2D76:
 	inc (hl)			;2d82
 	and 003h		;2d83
 	ld hl,02bc1h		;2d85
-	call 00348h		;2d88   ; -> nucleo L_0348
+	call 00348h		;2d88   ; -> nucleo byte_de_tabla
 	ld (0c932h),a		;2d8b
 	pop af			;2d8e
 	sub 0d0h		;2d8f
@@ -1048,7 +1048,7 @@ L_2DA1:
 	call 00e88h		;2da9   ; -> nucleo L_0E88
 	ld a,005h		;2dac
 	call 00d20h		;2dae   ; -> nucleo L_0D20
-	call 00450h		;2db1   ; -> nucleo L_0450
+	call 00450h		;2db1   ; -> nucleo limpia_pantalla
 	ld a,00ah		;2db4
 	ld (0c935h),a		;2db6
 	jp L_2C35		;2db9
@@ -1079,7 +1079,7 @@ L_2DD8:
 	cp c			;2de3
 	ret z			;2de4
 	ex de,hl			;2de5
-	call 00348h		;2de6   ; -> nucleo L_0348
+	call 00348h		;2de6   ; -> nucleo byte_de_tabla
 	ld (0c932h),a		;2de9
 	or 001h		;2dec
 	ret			;2dee
@@ -1096,19 +1096,19 @@ L_2DFE:
 	ld de,00018h		;2e01
 	ld bc,000a0h		;2e04
 	ld a,001h		;2e07
-	call 006ffh		;2e09   ; -> nucleo L_06FF
+	call 006ffh		;2e09   ; -> nucleo copia_hmmm
 	ret			;2e0c
 L_2E0D:
 	ld hl,00098h		;2e0d
 	ld bc,00020h		;2e10
 	xor a			;2e13
 	ld d,001h		;2e14
-	call 006c3h		;2e16   ; -> nucleo L_06C3
+	call 006c3h		;2e16   ; -> nucleo rect_lleno
 	ld hl,03018h		;2e19
 	ld de,03018h		;2e1c
 	ld bc,0a888h		;2e1f
 	ld a,006h		;2e22
-	call 006ffh		;2e24   ; -> nucleo L_06FF
+	call 006ffh		;2e24   ; -> nucleo copia_hmmm
 	ret			;2e27
 L_2E28:
 	ld a,(0c932h)		;2e28
@@ -1117,7 +1117,7 @@ L_2E28:
 	add a,a			;2e2e
 	add a,a			;2e2f
 	ld hl,02e58h		;2e30
-	call 00329h		;2e33   ; -> nucleo L_0329
+	call 00329h		;2e33   ; -> nucleo suma_a_hl
 	ld c,(hl)			;2e36
 	inc hl			;2e37
 	ld b,(hl)			;2e38
@@ -1129,7 +1129,7 @@ L_2E28:
 	ld de,(0c933h)		;2e3e
 	call L_2E4B		;2e42
 	ld a,098h		;2e45
-	call 00743h		;2e47   ; -> nucleo L_0743
+	call 00743h		;2e47   ; -> nucleo copia_lmmm
 	ret			;2e4a
 L_2E4B:
 	ld a,d			;2e4b
@@ -1159,14 +1159,14 @@ DATA_2E58:
 
 
 L_2E9C:
-	call 00804h		;2e9c   ; -> nucleo L_0804
+	call 00804h		;2e9c   ; -> nucleo cartucho_en_2
 	ld a,00ch		;2e9f
-	call 00894h		;2ea1   ; -> nucleo L_0894
+	call 00894h		;2ea1   ; -> nucleo banco_8000
 	ld a,00dh		;2ea4
-	call 008a2h		;2ea6   ; -> nucleo L_08A2
+	call 008a2h		;2ea6   ; -> nucleo banco_a000
 	ld hl,08000h		;2ea9
-	call 00a30h		;2eac   ; -> nucleo L_0A30
-	call 00810h		;2eaf   ; -> nucleo L_0810
+	call 00a30h		;2eac   ; -> nucleo descomprime_vram
+	call 00810h		;2eaf   ; -> nucleo ram_en_1_y_2
 	ret			;2eb2
 
 ; ----------------------------------------------------------------------
@@ -1188,13 +1188,13 @@ DATA_2EB3:
 
 
 L_2F3F:
-	call 0047fh		;2f3f   ; -> nucleo L_047F
-	call 00450h		;2f42   ; -> nucleo L_0450
+	call 0047fh		;2f3f   ; -> nucleo pantalla_off
+	call 00450h		;2f42   ; -> nucleo limpia_pantalla
 	xor a			;2f45
-	call 004a4h		;2f46   ; -> nucleo L_04A4
-	call 00c1ch		;2f49   ; -> nucleo L_0C1C
+	call 004a4h		;2f46   ; -> nucleo color_borde
+	call 00c1ch		;2f49   ; -> nucleo paleta_negra
 	call 00e57h		;2f4c   ; -> nucleo L_0E57
-	call 0059fh		;2f4f   ; -> nucleo L_059F
+	call 0059fh		;2f4f   ; -> nucleo espera_orden
 	ld hl,07008h		;2f52
 	ld de,02fc7h		;2f55
 	ld bc,00008h		;2f58
@@ -1209,30 +1209,30 @@ L_2F3F:
 	call 014b0h		;2f71   ; -> nucleo L_14B0
 	ld hl,03015h		;2f74
 	call 014b5h		;2f77   ; -> nucleo L_14B5
-	call 00473h		;2f7a   ; -> nucleo L_0473
+	call 00473h		;2f7a   ; -> nucleo pantalla_on
 	ld c,001h		;2f7d
 	ld de,07707h		;2f7f
 	ld a,006h		;2f82
 	call 00dc3h		;2f84   ; -> nucleo L_0DC3
 	ld hl,000b4h		;2f87
-	call 0023dh		;2f8a   ; -> nucleo L_023D
+	call 0023dh		;2f8a   ; -> nucleo espera_hl
 	ld c,002h		;2f8d
 	ld de,07707h		;2f8f
 	ld a,006h		;2f92
 	call 00dc3h		;2f94   ; -> nucleo L_0DC3
 	ld hl,000b4h		;2f97
-	call 0023dh		;2f9a   ; -> nucleo L_023D
+	call 0023dh		;2f9a   ; -> nucleo espera_hl
 	ld c,003h		;2f9d
 	ld de,07707h		;2f9f
 	ld a,006h		;2fa2
 	call 00dc3h		;2fa4   ; -> nucleo L_0DC3
 	ld hl,000b4h		;2fa7
-	call 0023dh		;2faa   ; -> nucleo L_023D
+	call 0023dh		;2faa   ; -> nucleo espera_hl
 	ld hl,02fd7h		;2fad
 	call 00e88h		;2fb0   ; -> nucleo L_0E88
 	ld a,006h		;2fb3
 	call 00d20h		;2fb5   ; -> nucleo L_0D20
-	call 00450h		;2fb8   ; -> nucleo L_0450
+	call 00450h		;2fb8   ; -> nucleo limpia_pantalla
 	ld hl,02fc7h		;2fbb
 	ld de,07008h		;2fbe
 	ld bc,00008h		;2fc1
@@ -1263,25 +1263,25 @@ L_3024:
 	ld (0c219h),a		;302e
 	ld sp,0dd00h		;3031
 	ei			;3034
-	call 002d7h		;3035   ; -> nucleo L_02D7
+	call 002d7h		;3035   ; -> nucleo sonido_f5_y_1
 	xor a			;3038
 	ld (0c938h),a		;3039
 	ld (0c939h),a		;303c
-	call 0047fh		;303f   ; -> nucleo L_047F
-	call 00450h		;3042   ; -> nucleo L_0450
+	call 0047fh		;303f   ; -> nucleo pantalla_off
+	call 00450h		;3042   ; -> nucleo limpia_pantalla
 	xor a			;3045
-	call 004a4h		;3046   ; -> nucleo L_04A4
+	call 004a4h		;3046   ; -> nucleo color_borde
 	call L_28BC		;3049
 	call 00eb0h		;304c   ; -> nucleo L_0EB0
 	call L_30E6		;304f
-	call 00473h		;3052   ; -> nucleo L_0473
-	call 0035ch		;3055   ; -> nucleo L_035C
+	call 00473h		;3052   ; -> nucleo pantalla_on
+	call 0035ch		;3055   ; -> nucleo lee_mandos
 L_3058:
-	call 00227h		;3058   ; -> nucleo L_0227
+	call 00227h		;3058   ; -> nucleo espera_cuadro
 	call L_3060		;305b
 	jr L_3058		;305e
 L_3060:
-	call 0035ch		;3060   ; -> nucleo L_035C
+	call 0035ch		;3060   ; -> nucleo lee_mandos
 	ld a,(0c01ah)		;3063
 	rrca			;3066
 	jr c,L_3075		;3067
@@ -1302,7 +1302,7 @@ L_307D:
 	ld (0c938h),a		;307d
 	call L_3113		;3080
 	ld a,064h		;3083
-	call 002f0h		;3085   ; -> nucleo L_02F0
+	call 002f0h		;3085   ; -> nucleo pide_sonido
 	ret			;3088
 L_3089:
 	ld a,(0c938h)		;3089
@@ -1311,9 +1311,9 @@ L_3089:
 	jr L_307D		;3091
 L_3093:
 	ld a,065h		;3093
-	call 002f0h		;3095   ; -> nucleo L_02F0
+	call 002f0h		;3095   ; -> nucleo pide_sonido
 	ld a,03ch		;3098
-	call 00233h		;309a   ; -> nucleo L_0233
+	call 00233h		;309a   ; -> nucleo espera_n
 	ld a,(0c938h)		;309d
 	bit 0,a		;30a0
 	ld a,000h		;30a2
@@ -1326,7 +1326,7 @@ L_30A8:
 	jr z,L_30CB		;30b0
 	call L_30D2		;30b2
 L_30B5:
-	call 002d7h		;30b5   ; -> nucleo L_02D7
+	call 002d7h		;30b5   ; -> nucleo sonido_f5_y_1
 	di			;30b8
 	ld a,0c9h		;30b9
 	ld (00038h),a		;30bb
@@ -1340,7 +1340,7 @@ L_30CB:
 	ld (0dd11h),a		;30cd
 	jr L_30B5		;30d0
 L_30D2:
-	call 002d7h		;30d2   ; -> nucleo L_02D7
+	call 002d7h		;30d2   ; -> nucleo sonido_f5_y_1
 	xor a			;30d5
 	ld (0c018h),a		;30d6
 	ld (0c800h),a		;30d9
@@ -1353,12 +1353,12 @@ L_30E6:
 	ld bc,0601eh		;30e9
 	ld a,022h		;30ec
 	ld d,000h		;30ee
-	call 006c3h		;30f0   ; -> nucleo L_06C3
+	call 006c3h		;30f0   ; -> nucleo rect_lleno
 	ld hl,05053h		;30f3
 	ld de,0601eh		;30f6
 	ld c,003h		;30f9
 	ld a,000h		;30fb
-	call 00644h		;30fd   ; -> nucleo L_0644
+	call 00644h		;30fd   ; -> nucleo marco
 	ld hl,03136h		;3100
 	ld bc,00102h		;3103
 	call 014b8h		;3106   ; -> nucleo L_14B8
@@ -1369,12 +1369,12 @@ L_30E6:
 L_3113:
 	ld a,(0c939h)		;3113
 	ld hl,03132h		;3116
-	call 0033dh		;3119   ; -> nucleo L_033D
+	call 0033dh		;3119   ; -> nucleo palabra_de_tabla
 	ld bc,00f02h		;311c
 	call 014b8h		;311f   ; -> nucleo L_14B8
 	ld a,(0c938h)		;3122
 	ld hl,03132h		;3125
-	call 0033dh		;3128   ; -> nucleo L_033D
+	call 0033dh		;3128   ; -> nucleo palabra_de_tabla
 	ld bc,00102h		;312b
 	call 014b8h		;312e   ; -> nucleo L_14B8
 	ret			;3131
@@ -1398,7 +1398,7 @@ L_314F:
 	ei			;3153
 	call L_3170		;3154
 	ei			;3157
-	call 00227h		;3158   ; -> nucleo L_0227
+	call 00227h		;3158   ; -> nucleo espera_cuadro
 	ld a,(0c817h)		;315b
 	or a			;315e
 	jr z,L_314F		;315f
@@ -1413,7 +1413,7 @@ L_3162:
 L_3170:
 	call 00f51h		;3170   ; -> nucleo L_0F51
 	ld a,(0c800h)		;3173
-	call 00333h		;3176   ; -> nucleo L_0333
+	call 00333h		;3176   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x3179..0x318f  (22 bytes)
@@ -1427,21 +1427,21 @@ DATA_3179:
 
 
 L_318F:
-	call 0047fh		;318f   ; -> nucleo L_047F
-	call 00450h		;3192   ; -> nucleo L_0450
+	call 0047fh		;318f   ; -> nucleo pantalla_off
+	call 00450h		;3192   ; -> nucleo limpia_pantalla
 	xor a			;3195
-	call 004a4h		;3196   ; -> nucleo L_04A4
-	call 004ech		;3199   ; -> nucleo L_04EC
+	call 004a4h		;3196   ; -> nucleo color_borde
+	call 004ech		;3199   ; -> nucleo paleta_b
 	call 00e74h		;319c   ; -> nucleo L_0E74
-	call 00473h		;319f   ; -> nucleo L_0473
-	call 00252h		;31a2   ; -> nucleo L_0252
-	jp 00c56h		;31a5   ; -> nucleo L_0C56
+	call 00473h		;319f   ; -> nucleo pantalla_on
+	call 00252h		;31a2   ; -> nucleo pon_cuenta_a_cero
+	jp 00c56h		;31a5   ; -> nucleo estado_a_cero
 L_31A8:
 	call L_28E2		;31a8
-	jp 00c5bh		;31ab   ; -> nucleo L_0C5B
+	jp 00c5bh		;31ab   ; -> nucleo estado_siguiente
 L_31AE:
 	call L_2F3F		;31ae
-	jp 00c5bh		;31b1   ; -> nucleo L_0C5B
+	jp 00c5bh		;31b1   ; -> nucleo estado_siguiente
 L_31B4:
 	ld a,(0c801h)		;31b4
 	dec a			;31b7
@@ -1449,36 +1449,36 @@ L_31B4:
 	dec a			;31ba
 	jr z,L_31EE		;31bb
 	ld a,004h		;31bd
-	call 002f0h		;31bf   ; -> nucleo L_02F0
-	call 0047fh		;31c2   ; -> nucleo L_047F
-	call 00450h		;31c5   ; -> nucleo L_0450
+	call 002f0h		;31bf   ; -> nucleo pide_sonido
+	call 0047fh		;31c2   ; -> nucleo pantalla_off
+	call 00450h		;31c5   ; -> nucleo limpia_pantalla
 	xor a			;31c8
-	call 004a4h		;31c9   ; -> nucleo L_04A4
+	call 004a4h		;31c9   ; -> nucleo color_borde
 	call 00eb0h		;31cc   ; -> nucleo L_0EB0
 	call 00ea9h		;31cf   ; -> nucleo L_0EA9
-	call 00473h		;31d2   ; -> nucleo L_0473
+	call 00473h		;31d2   ; -> nucleo pantalla_on
 	ld hl,05830h		;31d5
 	call 00edch		;31d8   ; -> nucleo L_0EDC
 	call 00f04h		;31db   ; -> nucleo L_0F04
-	jp 00c66h		;31de   ; -> nucleo L_0C66
+	jp 00c66h		;31de   ; -> nucleo subestado_siguiente
 L_31E1:
 	ld a,(0ca10h)		;31e1
 	or a			;31e4
 	ret nz			;31e5
 	ld a,001h		;31e6
 	ld (0c807h),a		;31e8
-	jp 00c66h		;31eb   ; -> nucleo L_0C66
+	jp 00c66h		;31eb   ; -> nucleo subestado_siguiente
 L_31EE:
 	ld hl,0c807h		;31ee
 	dec (hl)			;31f1
 	ret nz			;31f2
 	ld a,006h		;31f3
 	call 00d20h		;31f5   ; -> nucleo L_0D20
-	call 00450h		;31f8   ; -> nucleo L_0450
-	jp 00c5bh		;31fb   ; -> nucleo L_0C5B
+	call 00450h		;31f8   ; -> nucleo limpia_pantalla
+	jp 00c5bh		;31fb   ; -> nucleo estado_siguiente
 L_31FE:
 	ld a,(0c801h)		;31fe
-	call 00333h		;3201   ; -> nucleo L_0333
+	call 00333h		;3201   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x3204..0x3214  (16 bytes)
@@ -1493,34 +1493,34 @@ DATA_3204:
 L_3214:
 	ld a,01eh		;3214
 	ld (0c807h),a		;3216
-	jp 00c66h		;3219   ; -> nucleo L_0C66
+	jp 00c66h		;3219   ; -> nucleo subestado_siguiente
 L_321C:
 	call L_3ABE		;321c
 	ld a,001h		;321f
 	ld de,07707h		;3221
-	call 004adh		;3224   ; -> nucleo L_04AD
+	call 004adh		;3224   ; -> nucleo paleta_color
 	ld hl,0583ah		;3227
 	call 00edch		;322a   ; -> nucleo L_0EDC
 	call 00f04h		;322d   ; -> nucleo L_0F04
-	call 00252h		;3230   ; -> nucleo L_0252
-	jp 00c66h		;3233   ; -> nucleo L_0C66
+	call 00252h		;3230   ; -> nucleo pon_cuenta_a_cero
+	jp 00c66h		;3233   ; -> nucleo subestado_siguiente
 L_3236:
 	ld a,(0ca10h)		;3236
 	and a			;3239
 	jp nz,L_3AF3		;323a
 	ld a,001h		;323d
 	ld (0c807h),a		;323f
-	jp 00c66h		;3242   ; -> nucleo L_0C66
+	jp 00c66h		;3242   ; -> nucleo subestado_siguiente
 L_3245:
 	call L_3AF3		;3245
 	ld hl,0c807h		;3248
 	dec (hl)			;324b
 	ret nz			;324c
 	call L_3B39		;324d
-	call 00450h		;3250   ; -> nucleo L_0450
+	call 00450h		;3250   ; -> nucleo limpia_pantalla
 	ld a,001h		;3253
 	ld (0c807h),a		;3255
-	jp 00c66h		;3258   ; -> nucleo L_0C66
+	jp 00c66h		;3258   ; -> nucleo subestado_siguiente
 L_325B:
 	ld hl,0c807h		;325b
 	dec (hl)			;325e
@@ -1530,35 +1530,35 @@ L_325B:
 	ld hl,05844h		;3266
 	call 00edch		;3269   ; -> nucleo L_0EDC
 	call 00f04h		;326c   ; -> nucleo L_0F04
-	jp 00c66h		;326f   ; -> nucleo L_0C66
+	jp 00c66h		;326f   ; -> nucleo subestado_siguiente
 L_3272:
 	ld a,(0ca10h)		;3272
 	or a			;3275
 	ret nz			;3276
 	ld a,0f5h		;3277
-	call 002f0h		;3279   ; -> nucleo L_02F0
+	call 002f0h		;3279   ; -> nucleo pide_sonido
 	ld a,078h		;327c
 	ld (0c807h),a		;327e
-	jp 00c66h		;3281   ; -> nucleo L_0C66
+	jp 00c66h		;3281   ; -> nucleo subestado_siguiente
 L_3284:
 	ld hl,0c807h		;3284
 	dec (hl)			;3287
 	ret nz			;3288
 	ld a,006h		;3289
 	call 00d20h		;328b   ; -> nucleo L_0D20
-	call 00450h		;328e   ; -> nucleo L_0450
+	call 00450h		;328e   ; -> nucleo limpia_pantalla
 	ld a,078h		;3291
 	ld (0c807h),a		;3293
-	jp 00c66h		;3296   ; -> nucleo L_0C66
+	jp 00c66h		;3296   ; -> nucleo subestado_siguiente
 L_3299:
 	ld hl,0c807h		;3299
 	dec (hl)			;329c
 	ret nz			;329d
-	call 002e1h		;329e   ; -> nucleo L_02E1
-	jp 00c5bh		;32a1   ; -> nucleo L_0C5B
+	call 002e1h		;329e   ; -> nucleo sonido_1
+	jp 00c5bh		;32a1   ; -> nucleo estado_siguiente
 L_32A4:
 	ld a,(0c801h)		;32a4
-	call 00333h		;32a7   ; -> nucleo L_0333
+	call 00333h		;32a7   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x32aa..0x32b4  (10 bytes)
@@ -1572,36 +1572,36 @@ DATA_32AA:
 
 L_32B4:
 	ld a,005h		;32b4
-	call 002f0h		;32b6   ; -> nucleo L_02F0
+	call 002f0h		;32b6   ; -> nucleo pide_sonido
 	call L_3EEA		;32b9
-	jp 00c66h		;32bc   ; -> nucleo L_0C66
+	jp 00c66h		;32bc   ; -> nucleo subestado_siguiente
 L_32BF:
 	call L_3F07		;32bf
 	ld hl,0584eh		;32c2
 	call 00edch		;32c5   ; -> nucleo L_0EDC
 	call 00f04h		;32c8   ; -> nucleo L_0F04
-	jp 00c66h		;32cb   ; -> nucleo L_0C66
+	jp 00c66h		;32cb   ; -> nucleo subestado_siguiente
 L_32CE:
 	call L_3F12		;32ce
 	ld a,(0c804h)		;32d1
 	and a			;32d4
 	ret z			;32d5
-	jp 00c66h		;32d6   ; -> nucleo L_0C66
+	jp 00c66h		;32d6   ; -> nucleo subestado_siguiente
 L_32D9:
 	ld a,(0ca10h)		;32d9
 	or a			;32dc
 	ret nz			;32dd
 	ld a,001h		;32de
 	ld (0c807h),a		;32e0
-	jp 00c66h		;32e3   ; -> nucleo L_0C66
+	jp 00c66h		;32e3   ; -> nucleo subestado_siguiente
 L_32E6:
 	ld hl,0c807h		;32e6
 	dec (hl)			;32e9
 	ret nz			;32ea
-	jp 00c5bh		;32eb   ; -> nucleo L_0C5B
+	jp 00c5bh		;32eb   ; -> nucleo estado_siguiente
 L_32EE:
 	ld a,(0c801h)		;32ee
-	call 00333h		;32f1   ; -> nucleo L_0333
+	call 00333h		;32f1   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x32f4..0x32fe  (10 bytes)
@@ -1618,7 +1618,7 @@ L_32FE:
 	ld hl,05858h		;3301
 	call 00edch		;3304   ; -> nucleo L_0EDC
 	call 00f04h		;3307   ; -> nucleo L_0F04
-	jp 00c66h		;330a   ; -> nucleo L_0C66
+	jp 00c66h		;330a   ; -> nucleo subestado_siguiente
 L_330D:
 	call L_3BB3		;330d
 	ld a,(0c952h)		;3310
@@ -1628,7 +1628,7 @@ L_330D:
 	ret nz			;3318
 	ld a,001h		;3319
 	ld (0c807h),a		;331b
-	jp 00c66h		;331e   ; -> nucleo L_0C66
+	jp 00c66h		;331e   ; -> nucleo subestado_siguiente
 L_3321:
 	call L_3BB3		;3321
 	ld hl,0c807h		;3324
@@ -1636,7 +1636,7 @@ L_3321:
 	ret nz			;3328
 	ld a,001h		;3329
 	ld (0c807h),a		;332b
-	jp 00c66h		;332e   ; -> nucleo L_0C66
+	jp 00c66h		;332e   ; -> nucleo subestado_siguiente
 L_3331:
 	call L_3BB3		;3331
 	ld hl,0c807h		;3334
@@ -1645,12 +1645,12 @@ L_3331:
 	call L_3CC6		;3339
 	ld a,014h		;333c
 	ld (0c807h),a		;333e
-	jp 00c66h		;3341   ; -> nucleo L_0C66
+	jp 00c66h		;3341   ; -> nucleo subestado_siguiente
 L_3344:
 	ld hl,0c807h		;3344
 	dec (hl)			;3347
 	ret nz			;3348
-	jp 00c5bh		;3349   ; -> nucleo L_0C5B
+	jp 00c5bh		;3349   ; -> nucleo estado_siguiente
 L_334C:
 	ld a,(0c801h)		;334c
 	dec a			;334f
@@ -1660,9 +1660,9 @@ L_334C:
 	dec a			;3355
 	jr z,L_3382		;3356
 	ld a,03fh		;3358
-	call 002f0h		;335a   ; -> nucleo L_02F0
+	call 002f0h		;335a   ; -> nucleo pide_sonido
 	call L_3CDD		;335d
-	jp 00c66h		;3360   ; -> nucleo L_0C66
+	jp 00c66h		;3360   ; -> nucleo subestado_siguiente
 L_3363:
 	call L_3D00		;3363
 	ld a,(0c804h)		;3366
@@ -1670,7 +1670,7 @@ L_3363:
 	ret z			;336a
 	xor a			;336b
 	ld (0c807h),a		;336c
-	jp 00c66h		;336f   ; -> nucleo L_0C66
+	jp 00c66h		;336f   ; -> nucleo subestado_siguiente
 L_3372:
 	call L_3D88		;3372
 	ld a,(0c804h)		;3375
@@ -1678,12 +1678,12 @@ L_3372:
 	ret z			;3379
 	ld a,01eh		;337a
 	ld (0c807h),a		;337c
-	jp 00c66h		;337f   ; -> nucleo L_0C66
+	jp 00c66h		;337f   ; -> nucleo subestado_siguiente
 L_3382:
 	ld hl,0c807h		;3382
 	dec (hl)			;3385
 	ret nz			;3386
-	jp 00c5bh		;3387   ; -> nucleo L_0C5B
+	jp 00c5bh		;3387   ; -> nucleo estado_siguiente
 L_338A:
 	ld a,(0c801h)		;338a
 	dec a			;338d
@@ -1692,28 +1692,28 @@ L_338A:
 	ld (0c92dh),a		;3392
 	xor a			;3395
 	ld (0c92eh),a		;3396
-	jp 00c66h		;3399   ; -> nucleo L_0C66
+	jp 00c66h		;3399   ; -> nucleo subestado_siguiente
 L_339C:
 	call L_2BC5		;339c
 	ld a,(0c92dh)		;339f
 	or a			;33a2
 	ret nz			;33a3
-	jp 00c5bh		;33a4   ; -> nucleo L_0C5B
+	jp 00c5bh		;33a4   ; -> nucleo estado_siguiente
 L_33A7:
 	ld a,(0c801h)		;33a7
 	dec a			;33aa
 	jr z,L_33B3		;33ab
 	call L_3F65		;33ad
-	jp 00c66h		;33b0   ; -> nucleo L_0C66
+	jp 00c66h		;33b0   ; -> nucleo subestado_siguiente
 L_33B3:
 	call L_3F72		;33b3
 	ld a,(0c961h)		;33b6
 	or a			;33b9
 	ret nz			;33ba
-	jp 00c5bh		;33bb   ; -> nucleo L_0C5B
+	jp 00c5bh		;33bb   ; -> nucleo estado_siguiente
 L_33BE:
 	ld a,(0c801h)		;33be
-	call 00333h		;33c1   ; -> nucleo L_0333
+	call 00333h		;33c1   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x33c4..0x33d2  (14 bytes)
@@ -1731,7 +1731,7 @@ L_33D2:
 	ld (0c931h),a		;33d6
 	call L_4606		;33d9
 	call L_4197		;33dc
-	jp 00c66h		;33df   ; -> nucleo L_0C66
+	jp 00c66h		;33df   ; -> nucleo subestado_siguiente
 L_33E2:
 	call L_4643		;33e2
 	ld a,(0c984h)		;33e5
@@ -1741,12 +1741,12 @@ L_33E2:
 	inc (hl)			;33ed
 	ld a,00ah		;33ee
 	ld (0c807h),a		;33f0
-	jp 00c66h		;33f3   ; -> nucleo L_0C66
+	jp 00c66h		;33f3   ; -> nucleo subestado_siguiente
 L_33F6:
 	ld hl,0c807h		;33f6
 	dec (hl)			;33f9
 	ret nz			;33fa
-	jp 00c66h		;33fb   ; -> nucleo L_0C66
+	jp 00c66h		;33fb   ; -> nucleo subestado_siguiente
 L_33FE:
 	call L_41AC		;33fe
 	ld a,(0c985h)		;3401
@@ -1765,29 +1765,29 @@ L_33FE:
 L_341B:
 	ld a,03ch		;341b
 	ld (0c807h),a		;341d
-	jp 00c66h		;3420   ; -> nucleo L_0C66
+	jp 00c66h		;3420   ; -> nucleo subestado_siguiente
 L_3423:
 	ld hl,0c807h		;3423
 	dec (hl)			;3426
 	ret nz			;3427
 	ld a,0f5h		;3428
-	call 002f0h		;342a   ; -> nucleo L_02F0
+	call 002f0h		;342a   ; -> nucleo pide_sonido
 	ld a,06eh		;342d
 	ld (0c807h),a		;342f
-	jp 00c66h		;3432   ; -> nucleo L_0C66
+	jp 00c66h		;3432   ; -> nucleo subestado_siguiente
 L_3435:
 	ld hl,0c807h		;3435
 	dec (hl)			;3438
 	ret nz			;3439
 	ld a,008h		;343a
 	call 00d20h		;343c   ; -> nucleo L_0D20
-	call 00450h		;343f   ; -> nucleo L_0450
+	call 00450h		;343f   ; -> nucleo limpia_pantalla
 	ld a,032h		;3442
-	call 00233h		;3444   ; -> nucleo L_0233
-	call 002e1h		;3447   ; -> nucleo L_02E1
+	call 00233h		;3444   ; -> nucleo espera_n
+	call 002e1h		;3447   ; -> nucleo sonido_1
 	ld a,028h		;344a
 	ld (0c807h),a		;344c
-	jp 00c66h		;344f   ; -> nucleo L_0C66
+	jp 00c66h		;344f   ; -> nucleo subestado_siguiente
 L_3452:
 	ld hl,0c807h		;3452
 	dec (hl)			;3455
@@ -1800,7 +1800,7 @@ L_345D:
 	ld h,00eh		;3460
 	call L_3A83		;3462
 	call L_26A6		;3465
-	call 009eeh		;3468   ; -> nucleo L_09EE
+	call 009eeh		;3468   ; -> nucleo lee_470
 	xor a			;346b
 	ld (0c800h),a		;346c
 	ld (0c801h),a		;346f
@@ -1811,7 +1811,7 @@ L_3479:
 	ld a,001h		;3479
 	ld (0c93eh),a		;347b
 	call L_345D		;347e
-	call 009d2h		;3481   ; -> nucleo L_09D2
+	call 009d2h		;3481   ; -> nucleo espera_256_ganchos
 L_3484:
 	ei			;3484
 	xor a			;3485
@@ -1828,7 +1828,7 @@ L_348C:
 L_3499:
 	call 00f51h		;3499   ; -> nucleo L_0F51
 	ld a,(0c800h)		;349c
-	call 00333h		;349f   ; -> nucleo L_0333
+	call 00333h		;349f   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x34a2..0x34aa  (8 bytes)
@@ -1848,55 +1848,55 @@ L_34AA:
 	ld hl,0586ch		;34b3
 	call 00edch		;34b6   ; -> nucleo L_0EDC
 	call 00f04h		;34b9   ; -> nucleo L_0F04
-	jp 00c66h		;34bc   ; -> nucleo L_0C66
+	jp 00c66h		;34bc   ; -> nucleo subestado_siguiente
 L_34BF:
 	call L_5437		;34bf
 	ld a,(0c92fh)		;34c2
 	or a			;34c5
 	ret nz			;34c6
-	jp 00c5bh		;34c7   ; -> nucleo L_0C5B
+	jp 00c5bh		;34c7   ; -> nucleo estado_siguiente
 L_34CA:
 	ld a,(0c801h)		;34ca
 	dec a			;34cd
 	jr z,L_34EE		;34ce
-	call 0047fh		;34d0   ; -> nucleo L_047F
-	call 00450h		;34d3   ; -> nucleo L_0450
-	call 0059fh		;34d6   ; -> nucleo L_059F
+	call 0047fh		;34d0   ; -> nucleo pantalla_off
+	call 00450h		;34d3   ; -> nucleo limpia_pantalla
+	call 0059fh		;34d6   ; -> nucleo espera_orden
 	call 00eb0h		;34d9   ; -> nucleo L_0EB0
 	call 00ea9h		;34dc   ; -> nucleo L_0EA9
-	call 00473h		;34df   ; -> nucleo L_0473
+	call 00473h		;34df   ; -> nucleo pantalla_on
 	ld hl,05876h		;34e2
 	call 00edch		;34e5   ; -> nucleo L_0EDC
 	call 00f04h		;34e8   ; -> nucleo L_0F04
-	jp 00c66h		;34eb   ; -> nucleo L_0C66
+	jp 00c66h		;34eb   ; -> nucleo subestado_siguiente
 L_34EE:
 	ld a,(0ca10h)		;34ee
 	or a			;34f1
 	ret nz			;34f2
 	ld a,005h		;34f3
 	call 00d20h		;34f5   ; -> nucleo L_0D20
-	jp 00c5bh		;34f8   ; -> nucleo L_0C5B
+	jp 00c5bh		;34f8   ; -> nucleo estado_siguiente
 L_34FB:
 	ld a,(0c801h)		;34fb
 	dec a			;34fe
 	jr z,L_352F		;34ff
-	call 0047fh		;3501   ; -> nucleo L_047F
-	call 00450h		;3504   ; -> nucleo L_0450
+	call 0047fh		;3501   ; -> nucleo pantalla_off
+	call 00450h		;3504   ; -> nucleo limpia_pantalla
 	ld hl,0385dh		;3507
 	push hl			;350a
-	call 00520h		;350b   ; -> nucleo L_0520
+	call 00520h		;350b   ; -> nucleo paleta_lista
 	pop hl			;350e
 	call 00e88h		;350f   ; -> nucleo L_0E88
 	ld hl,08000h		;3512
 	ld de,02030h		;3515
 	ld bc,03860h		;3518
 	ld a,003h		;351b
-	call 006ffh		;351d   ; -> nucleo L_06FF
-	call 00473h		;3520   ; -> nucleo L_0473
+	call 006ffh		;351d   ; -> nucleo copia_hmmm
+	call 00473h		;3520   ; -> nucleo pantalla_on
 	ld hl,05880h		;3523
 	call 00edch		;3526   ; -> nucleo L_0EDC
 	call 00f04h		;3529   ; -> nucleo L_0F04
-	jp 00c66h		;352c   ; -> nucleo L_0C66
+	jp 00c66h		;352c   ; -> nucleo subestado_siguiente
 L_352F:
 	ld a,(0ca10h)		;352f
 	and a			;3532
@@ -1907,25 +1907,25 @@ L_352F:
 	ld (035fdh),hl		;353c
 	ld hl,00100h		;353f
 	ld (035ffh),hl		;3542
-	jp 00c5bh		;3545   ; -> nucleo L_0C5B
+	jp 00c5bh		;3545   ; -> nucleo estado_siguiente
 L_3548:
 	ld a,(0c801h)		;3548
 	dec a			;354b
 	jr z,L_3587		;354c
 	ld a,001h		;354e
 	ld (0c802h),a		;3550
-	call 0047fh		;3553   ; -> nucleo L_047F
-	call 00450h		;3556   ; -> nucleo L_0450
+	call 0047fh		;3553   ; -> nucleo pantalla_off
+	call 00450h		;3556   ; -> nucleo limpia_pantalla
 	ld hl,03882h		;3559
 	push hl			;355c
-	call 00520h		;355d   ; -> nucleo L_0520
+	call 00520h		;355d   ; -> nucleo paleta_lista
 	pop hl			;3560
 	call 00e88h		;3561   ; -> nucleo L_0E88
 	call L_37FC		;3564
 	call L_384B		;3567
 	call L_36DF		;356a
-	call 00473h		;356d   ; -> nucleo L_0473
-	call 00499h		;3570   ; -> nucleo L_0499
+	call 00473h		;356d   ; -> nucleo pantalla_on
+	call 00499h		;3570   ; -> nucleo sprites_on
 	xor a			;3573
 	ld (0c804h),a		;3574
 	ld (0c940h),a		;3577
@@ -1933,7 +1933,7 @@ L_3548:
 	ld (0c941h),a		;357b
 	ld hl,00000h		;357e
 	ld (0c807h),hl		;3581
-	jp 00c66h		;3584   ; -> nucleo L_0C66
+	jp 00c66h		;3584   ; -> nucleo subestado_siguiente
 L_3587:
 	call L_35AF		;3587
 	call L_37E6		;358a
@@ -1945,7 +1945,7 @@ L_3587:
 	ld a,(0c804h)		;359c
 	and a			;359f
 	ret z			;35a0
-	call 0048eh		;35a1   ; -> nucleo L_048E
+	call 0048eh		;35a1   ; -> nucleo sprites_off
 	ld a,005h		;35a4
 	call 00d20h		;35a6   ; -> nucleo L_0D20
 	ld a,001h		;35a9
@@ -1956,19 +1956,19 @@ L_35AF:
 	inc hl			;35b2
 	ld (0c807h),hl		;35b3
 	ld de,00040h		;35b6
-	call 00b84h		;35b9   ; -> nucleo L_0B84
+	call 00b84h		;35b9   ; -> nucleo compara_hl_de
 	jr z,L_35EA		;35bc
 	ld de,000c2h		;35be
-	call 00b84h		;35c1   ; -> nucleo L_0B84
+	call 00b84h		;35c1   ; -> nucleo compara_hl_de
 	jr z,$+61		;35c4
 	ld de,000c8h		;35c6
-	call 00b84h		;35c9   ; -> nucleo L_0B84
+	call 00b84h		;35c9   ; -> nucleo compara_hl_de
 	jr z,L_35E5		;35cc
 	ld de,000e8h		;35ce
-	call 00b84h		;35d1   ; -> nucleo L_0B84
+	call 00b84h		;35d1   ; -> nucleo compara_hl_de
 	jr z,L_35EA		;35d4
 	ld de,000f8h		;35d6
-	call 00b84h		;35d9   ; -> nucleo L_0B84
+	call 00b84h		;35d9   ; -> nucleo compara_hl_de
 	jr z,L_35DF		;35dc
 	ret			;35de
 L_35DF:
@@ -2027,7 +2027,7 @@ L_3622:
 	cp 003h		;3627
 	jr z,L_3636		;3629
 	ld hl,03640h		;362b
-	call 00329h		;362e   ; -> nucleo L_0329
+	call 00329h		;362e   ; -> nucleo suma_a_hl
 	ld a,(hl)			;3631
 	ld (0c944h),a		;3632
 	ret			;3635
@@ -2070,7 +2070,7 @@ L_3658:
 	ld hl,0d600h		;3658
 	ld de,06e00h		;365b
 	ld bc,00080h		;365e
-	call 003e1h		;3661   ; -> nucleo L_03E1
+	call 003e1h		;3661   ; -> nucleo ram_a_vram
 	ret			;3664
 L_3665:
 	ld hl,035feh		;3665
@@ -2090,7 +2090,7 @@ L_3665:
 	ld c,a			;3683
 	add a,a			;3684
 	add a,c			;3685
-	call 00329h		;3686   ; -> nucleo L_0329
+	call 00329h		;3686   ; -> nucleo suma_a_hl
 L_3689:
 	ld de,0d600h		;3689
 	ld b,004h		;368c
@@ -2133,23 +2133,23 @@ L_36DF:
 	ld hl,038ech		;36e3
 	ld de,07800h		;36e6
 	ld bc,00140h		;36e9
-	call 003e1h		;36ec   ; -> nucleo L_03E1
+	call 003e1h		;36ec   ; -> nucleo ram_a_vram
 	ld hl,06c00h		;36ef
 	ld bc,00010h		;36f2
 	ld a,001h		;36f5
-	call 00c33h		;36f7   ; -> nucleo L_0C33
+	call 00c33h		;36f7   ; -> nucleo vram_relleno
 	ld hl,06c10h		;36fa
 	ld bc,00010h		;36fd
 	ld a,042h		;3700
-	call 00c33h		;3702   ; -> nucleo L_0C33
+	call 00c33h		;3702   ; -> nucleo vram_relleno
 	ld hl,06c20h		;3705
 	ld bc,00010h		;3708
 	ld a,001h		;370b
-	call 00c33h		;370d   ; -> nucleo L_0C33
+	call 00c33h		;370d   ; -> nucleo vram_relleno
 	ld hl,06c30h		;3710
 	ld bc,00010h		;3713
 	ld a,042h		;3716
-	call 00c33h		;3718   ; -> nucleo L_0C33
+	call 00c33h		;3718   ; -> nucleo vram_relleno
 	ld hl,0d600h		;371b
 	ld b,080h		;371e
 	ld a,0e0h		;3720
@@ -2195,12 +2195,12 @@ L_372A:
 	ld hl,0c000h		;3764
 	ld bc,04020h		;3767
 	ld a,0d8h		;376a
-	call 00743h		;376c   ; -> nucleo L_0743
+	call 00743h		;376c   ; -> nucleo copia_lmmm
 	ld hl,05050h		;376f
 	ld de,04038h		;3772
 	ld bc,08020h		;3775
 	ld a,001h		;3778
-	call 006ffh		;377a   ; -> nucleo L_06FF
+	call 006ffh		;377a   ; -> nucleo copia_hmmm
 	ret			;377d
 L_377E:
 	push bc			;377e
@@ -2238,7 +2238,7 @@ L_379B:
 	ld d,a			;37a9
 	ld bc,08008h		;37aa
 	ld a,(0d700h)		;37ad
-	call 006ffh		;37b0   ; -> nucleo L_06FF
+	call 006ffh		;37b0   ; -> nucleo copia_hmmm
 	ret			;37b3
 L_37B4:
 	ld h,a			;37b4
@@ -2258,7 +2258,7 @@ L_37B4:
 	push de			;37c9
 	push bc			;37ca
 	ld a,(0d700h)		;37cb
-	call 006ffh		;37ce   ; -> nucleo L_06FF
+	call 006ffh		;37ce   ; -> nucleo copia_hmmm
 	pop bc			;37d1
 	pop de			;37d2
 	pop hl			;37d3
@@ -2270,7 +2270,7 @@ L_37B4:
 	sub b			;37dd
 	ld b,a			;37de
 	ld a,(0d700h)		;37df
-	call 006ffh		;37e2   ; -> nucleo L_06FF
+	call 006ffh		;37e2   ; -> nucleo copia_hmmm
 	ret			;37e5
 L_37E6:
 	ld hl,038b0h		;37e6
@@ -2330,7 +2330,7 @@ L_3824:
 	push hl			;3826
 	push de			;3827
 	ld a,007h		;3828
-	call 006ffh		;382a   ; -> nucleo L_06FF
+	call 006ffh		;382a   ; -> nucleo copia_hmmm
 	pop de			;382d
 	pop hl			;382e
 	pop bc			;382f
@@ -2416,33 +2416,33 @@ L_3A2C:
 	ld a,080h		;3a3f
 	ld (08002h),a		;3a41
 	ld hl,08000h		;3a44
-	call 00a30h		;3a47   ; -> nucleo L_0A30
+	call 00a30h		;3a47   ; -> nucleo descomprime_vram
 	ld de,004d0h		;3a4a
 	ld h,00fh		;3a4d
 	call L_3A8C		;3a4f
-	call 00804h		;3a52   ; -> nucleo L_0804
+	call 00804h		;3a52   ; -> nucleo cartucho_en_2
 	ld a,00eh		;3a55
-	call 00894h		;3a57   ; -> nucleo L_0894
+	call 00894h		;3a57   ; -> nucleo banco_8000
 	ld a,00fh		;3a5a
-	call 008a2h		;3a5c   ; -> nucleo L_08A2
-	call 008c0h		;3a5f   ; -> nucleo L_08C0
+	call 008a2h		;3a5c   ; -> nucleo banco_a000
+	call 008c0h		;3a5f   ; -> nucleo modo_3f
 	ld de,004b6h		;3a62
 	ld h,019h		;3a65
 	call L_3A8C		;3a67
 	ld a,00ch		;3a6a
-	call 00894h		;3a6c   ; -> nucleo L_0894
+	call 00894h		;3a6c   ; -> nucleo banco_8000
 	ld a,00dh		;3a6f
-	call 008a2h		;3a71   ; -> nucleo L_08A2
-	call 008c0h		;3a74   ; -> nucleo L_08C0
+	call 008a2h		;3a71   ; -> nucleo banco_a000
+	call 008c0h		;3a74   ; -> nucleo modo_3f
 	ld de,0051ah		;3a77
 	ld h,01ch		;3a7a
 	call L_3A8C		;3a7c
-	call 00810h		;3a7f   ; -> nucleo L_0810
+	call 00810h		;3a7f   ; -> nucleo ram_en_1_y_2
 	ret			;3a82
 L_3A83:
 	call L_3A8C		;3a83
 	ld hl,08000h		;3a86
-	jp 00a30h		;3a89   ; -> nucleo L_0A30
+	jp 00a30h		;3a89   ; -> nucleo descomprime_vram
 L_3A8C:
 	push hl			;3a8c
 	push de			;3a8d
@@ -2456,7 +2456,7 @@ L_3A8C:
 	ld l,000h		;3a9d
 	ld c,02fh		;3a9f
 	call 0f37dh		;3aa1   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	call 009d2h		;3aa4   ; -> nucleo L_09D2
+	call 009d2h		;3aa4   ; -> nucleo espera_256_ganchos
 	ld a,0c3h		;3aa7
 	ld (00038h),a		;3aa9
 	ret			;3aac
@@ -2466,13 +2466,13 @@ L_3AAD:
 	ld hl,0621fh		;3ab1
 	ld de,07800h		;3ab4
 	ld bc,00120h		;3ab7
-	call 003e1h		;3aba   ; -> nucleo L_03E1
+	call 003e1h		;3aba   ; -> nucleo ram_a_vram
 	ret			;3abd
 L_3ABE:
 	ld a,(0c93eh)		;3abe
 	cp 002h		;3ac1
 	call z,L_6428		;3ac3
-	call 00c1ch		;3ac6   ; -> nucleo L_0C1C
+	call 00c1ch		;3ac6   ; -> nucleo paleta_negra
 	call 00e57h		;3ac9   ; -> nucleo L_0E57
 	ld hl,08000h		;3acc
 	ld de,04020h		;3acf
@@ -2483,7 +2483,7 @@ L_3ABE:
 	jr z,L_3AE0		;3adc
 	ld a,003h		;3ade
 L_3AE0:
-	call 006ffh		;3ae0   ; -> nucleo L_06FF
+	call 006ffh		;3ae0   ; -> nucleo copia_hmmm
 	ld hl,03b52h		;3ae3
 	call 00e88h		;3ae6   ; -> nucleo L_0E88
 	ld a,006h		;3ae9
@@ -2504,14 +2504,14 @@ L_3AFF:
 	ret			;3b03
 L_3B04:
 	ld hl,03b77h		;3b04
-	call 00bdeh		;3b07   ; -> nucleo L_0BDE
+	call 00bdeh		;3b07   ; -> nucleo fundido_desde_negro
 	call L_3B2F		;3b0a
 	ret nz			;3b0d
 	call L_3B25		;3b0e
 	jr L_3AFF		;3b11
 L_3B13:
 	ld hl,03b77h		;3b13
-	call 00bcah		;3b16   ; -> nucleo L_0BCA
+	call 00bcah		;3b16   ; -> nucleo fundido_a_negro
 	call L_3B2F		;3b19
 	ret nz			;3b1c
 	call L_3B25		;3b1d
@@ -2519,7 +2519,7 @@ L_3B13:
 	dec (hl)			;3b23
 	ret			;3b24
 L_3B25:
-	call 00bc3h		;3b25   ; -> nucleo L_0BC3
+	call 00bc3h		;3b25   ; -> nucleo fundido_empieza
 	ld hl,00058h		;3b28
 	ld (0c92bh),hl		;3b2b
 	ret			;3b2e
@@ -2533,7 +2533,7 @@ L_3B2F:
 L_3B39:
 	ld hl,03b52h		;3b39
 	push hl			;3b3c
-	call 00520h		;3b3d   ; -> nucleo L_0520
+	call 00520h		;3b3d   ; -> nucleo paleta_lista
 	pop hl			;3b40
 	call 00e88h		;3b41   ; -> nucleo L_0E88
 	ld a,001h		;3b44
@@ -2560,7 +2560,7 @@ L_3B7E:
 	ld de,00000h		;3b81
 	ld bc,08050h		;3b84
 	ld a,004h		;3b87
-	call 006ffh		;3b89   ; -> nucleo L_06FF
+	call 006ffh		;3b89   ; -> nucleo copia_hmmm
 	xor a			;3b8c
 	ld (0c953h),a		;3b8d
 	ld (0c955h),a		;3b90
@@ -2647,14 +2647,14 @@ L_3C29:
 	ld de,04020h		;3c2c
 	ld bc,08050h		;3c2f
 	ld a,001h		;3c32
-	call 006ffh		;3c34   ; -> nucleo L_06FF
+	call 006ffh		;3c34   ; -> nucleo copia_hmmm
 	ret			;3c37
 L_3C38:
 	ld hl,00000h		;3c38
 	ld de,00050h		;3c3b
 	ld bc,08050h		;3c3e
 	ld a,005h		;3c41
-	call 006ffh		;3c43   ; -> nucleo L_06FF
+	call 006ffh		;3c43   ; -> nucleo copia_hmmm
 	ret			;3c46
 L_3C47:
 	ld hl,000a0h		;3c47
@@ -2664,7 +2664,7 @@ L_3C47:
 	ld e,050h		;3c50
 	ld bc,05850h		;3c52
 	ld a,0d8h		;3c55
-	call 00743h		;3c57   ; -> nucleo L_0743
+	call 00743h		;3c57   ; -> nucleo copia_lmmm
 	ret			;3c5a
 L_3C5B:
 	ld a,(0c955h)		;3c5b
@@ -2679,7 +2679,7 @@ L_3C68:
 	ld e,050h		;3c6e
 	ld bc,01828h		;3c70
 	ld a,0d8h		;3c73
-	call 00743h		;3c75   ; -> nucleo L_0743
+	call 00743h		;3c75   ; -> nucleo copia_lmmm
 	ret			;3c78
 L_3C79:
 	ld a,(0c955h)		;3c79
@@ -2694,7 +2694,7 @@ L_3C86:
 	ld e,060h		;3c8c
 	ld bc,00818h		;3c8e
 	ld a,0d8h		;3c91
-	call 00743h		;3c93   ; -> nucleo L_0743
+	call 00743h		;3c93   ; -> nucleo copia_lmmm
 	ret			;3c96
 L_3C97:
 	ld a,(0c955h)		;3c97
@@ -2707,7 +2707,7 @@ L_3C97:
 	ld hl,088e8h		;3ca6
 	ld bc,01810h		;3ca9
 	ld a,0d8h		;3cac
-	call 00743h		;3cae   ; -> nucleo L_0743
+	call 00743h		;3cae   ; -> nucleo copia_lmmm
 	ret			;3cb1
 L_3CB2:
 	ld a,(0c951h)		;3cb2
@@ -2717,7 +2717,7 @@ L_3CB2:
 	ld hl,088f8h		;3cba
 	ld bc,02008h		;3cbd
 	ld a,0d8h		;3cc0
-	call 00743h		;3cc2   ; -> nucleo L_0743
+	call 00743h		;3cc2   ; -> nucleo copia_lmmm
 	ret			;3cc5
 L_3CC6:
 	ld hl,058a0h		;3cc6
@@ -2727,18 +2727,18 @@ L_3CC6:
 	ld e,058h		;3ccf
 	ld bc,02028h		;3cd1
 	ld a,0d8h		;3cd4
-	call 00743h		;3cd6   ; -> nucleo L_0743
+	call 00743h		;3cd6   ; -> nucleo copia_lmmm
 	call L_3C29		;3cd9
 	ret			;3cdc
 L_3CDD:
 	xor a			;3cdd
 	ld (0c815h),a		;3cde
-	call 0047fh		;3ce1   ; -> nucleo L_047F
-	call 00450h		;3ce4   ; -> nucleo L_0450
+	call 0047fh		;3ce1   ; -> nucleo pantalla_off
+	call 00450h		;3ce4   ; -> nucleo limpia_pantalla
 	ld hl,03ebfh		;3ce7
-	call 00520h		;3cea   ; -> nucleo L_0520
+	call 00520h		;3cea   ; -> nucleo paleta_lista
 	call L_3D32		;3ced
-	call 00473h		;3cf0   ; -> nucleo L_0473
+	call 00473h		;3cf0   ; -> nucleo pantalla_on
 	ld a,008h		;3cf3
 	ld (0c807h),a		;3cf5
 	xor a			;3cf8
@@ -2764,8 +2764,8 @@ L_3D18:
 	ld de,00050h		;3d1b
 	ld bc,08050h		;3d1e
 	ld a,004h		;3d21
-	call 006ffh		;3d23   ; -> nucleo L_06FF
-	call 0048eh		;3d26   ; -> nucleo L_048E
+	call 006ffh		;3d23   ; -> nucleo copia_hmmm
+	call 0048eh		;3d26   ; -> nucleo sprites_off
 	xor a			;3d29
 	ld (0c816h),a		;3d2a
 	inc a			;3d2d
@@ -2782,22 +2782,22 @@ L_3D3C:
 	ld de,06030h		;3d3e
 	ld bc,03840h		;3d41
 	ld a,003h		;3d44
-	call 006ffh		;3d46   ; -> nucleo L_06FF
+	call 006ffh		;3d46   ; -> nucleo copia_hmmm
 	ret			;3d49
 L_3D4A:
 	ld hl,06c00h		;3d4a
 	ld a,001h		;3d4d
 	ld bc,00060h		;3d4f
-	call 00c33h		;3d52   ; -> nucleo L_0C33
+	call 00c33h		;3d52   ; -> nucleo vram_relleno
 	ld hl,03d70h		;3d55
 	ld de,06e00h		;3d58
 	ld bc,00018h		;3d5b
-	call 003e1h		;3d5e   ; -> nucleo L_03E1
+	call 003e1h		;3d5e   ; -> nucleo ram_a_vram
 	ld hl,06e18h		;3d61
 	ld bc,00068h		;3d64
 	ld a,0e0h		;3d67
-	call 00c33h		;3d69   ; -> nucleo L_0C33
-	call 00499h		;3d6c   ; -> nucleo L_0499
+	call 00c33h		;3d69   ; -> nucleo vram_relleno
+	call 00499h		;3d6c   ; -> nucleo sprites_on
 	ret			;3d6f
 
 ; ----------------------------------------------------------------------
@@ -2827,7 +2827,7 @@ L_3D9D:
 	ld de,(03e27h)		;3da0
 	ld bc,(03e25h)		;3da4
 	ld a,0c8h		;3da8
-	call 00743h		;3daa   ; -> nucleo L_0743
+	call 00743h		;3daa   ; -> nucleo copia_lmmm
 	ret			;3dad
 L_3DAE:
 	ld l,a			;3dae
@@ -2860,7 +2860,7 @@ L_3DBE:
 	ld d,(hl)			;3dd1
 	ld hl,00000h		;3dd2
 	ld a,040h		;3dd5
-	call 00743h		;3dd7   ; -> nucleo L_0743
+	call 00743h		;3dd7   ; -> nucleo copia_lmmm
 	ret			;3dda
 L_3DDB:
 	ld a,(0c816h)		;3ddb
@@ -2879,7 +2879,7 @@ L_3DDB:
 	ex de,hl			;3ded
 	ld de,00000h		;3dee
 	ld a,010h		;3df1
-	call 00743h		;3df3   ; -> nucleo L_0743
+	call 00743h		;3df3   ; -> nucleo copia_lmmm
 	ret			;3df6
 L_3DF7:
 	ld hl,0c816h		;3df7
@@ -2900,8 +2900,8 @@ L_3E11:
 	ret			;3e13
 L_3E14:
 	ld a,001h		;3e14
-	call 004a4h		;3e16   ; -> nucleo L_04A4
-	call 00450h		;3e19   ; -> nucleo L_0450
+	call 004a4h		;3e16   ; -> nucleo color_borde
+	call 00450h		;3e19   ; -> nucleo limpia_pantalla
 	ld a,001h		;3e1c
 	ld (0c804h),a		;3e1e
 	or a			;3e21
@@ -2930,12 +2930,12 @@ DATA_3E23:
 
 
 L_3EEA:
-	call 00c1ch		;3eea   ; -> nucleo L_0C1C
+	call 00c1ch		;3eea   ; -> nucleo paleta_negra
 	ld hl,00000h		;3eed
 	ld de,04020h		;3ef0
 	ld bc,08050h		;3ef3
 	ld a,003h		;3ef6
-	call 006ffh		;3ef8   ; -> nucleo L_06FF
+	call 006ffh		;3ef8   ; -> nucleo copia_hmmm
 	ld hl,03f37h		;3efb
 	call 00e88h		;3efe   ; -> nucleo L_0E88
 	ld a,010h		;3f01
@@ -2963,7 +2963,7 @@ L_3F12:
 	ld de,04020h		;3f25
 	ld bc,08050h		;3f28
 	ld a,003h		;3f2b
-	call 006ffh		;3f2d   ; -> nucleo L_06FF
+	call 006ffh		;3f2d   ; -> nucleo copia_hmmm
 	ret			;3f30
 L_3F31:
 	ld a,001h		;3f31
@@ -2991,7 +2991,7 @@ L_3F65:
 	ret			;3f71
 L_3F72:
 	ld a,(0c962h)		;3f72
-	call 00333h		;3f75   ; -> nucleo L_0333
+	call 00333h		;3f75   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x3f78..0x3f86  (14 bytes)
@@ -3123,7 +3123,7 @@ L_4041:
 	ld de,02040h		;4070
 	ld bc,0c020h		;4073
 	ld a,001h		;4076
-	call 006ffh		;4078   ; -> nucleo L_06FF
+	call 006ffh		;4078   ; -> nucleo copia_hmmm
 	ld a,(0c80ah)		;407b
 	ld h,a			;407e
 	ld l,068h		;407f
@@ -3172,36 +3172,36 @@ L_40BB:
 	dec a			;40c1
 	jr z,L_40CE		;40c2
 	ld a,050h		;40c4
-	jp 00743h		;40c6   ; -> nucleo L_0743
+	jp 00743h		;40c6   ; -> nucleo copia_lmmm
 L_40C9:
 	ld a,058h		;40c9
-	jp 00743h		;40cb   ; -> nucleo L_0743
+	jp 00743h		;40cb   ; -> nucleo copia_lmmm
 L_40CE:
 	ld a,040h		;40ce
-	jp 00743h		;40d0   ; -> nucleo L_0743
+	jp 00743h		;40d0   ; -> nucleo copia_lmmm
 L_40D3:
 	ld hl,00000h		;40d3
 	ld de,02018h		;40d6
 	ld bc,0c048h		;40d9
 	ld a,002h		;40dc
-	call 006ffh		;40de   ; -> nucleo L_06FF
+	call 006ffh		;40de   ; -> nucleo copia_hmmm
 	ld hl,00048h		;40e1
 	ld de,02040h		;40e4
 	ld bc,0c038h		;40e7
 	ld a,088h		;40ea
-	call 00743h		;40ec   ; -> nucleo L_0743
+	call 00743h		;40ec   ; -> nucleo copia_lmmm
 	ret			;40ef
 L_40F0:
 	ld hl,00000h		;40f0
 	ld de,00000h		;40f3
 	ld bc,00048h		;40f6
 	ld a,006h		;40f9
-	call 006ffh		;40fb   ; -> nucleo L_06FF
+	call 006ffh		;40fb   ; -> nucleo copia_hmmm
 	ld hl,00048h		;40fe
 	ld de,00048h		;4101
 	ld bc,00038h		;4104
 	ld a,006h		;4107
-	call 006ffh		;4109   ; -> nucleo L_06FF
+	call 006ffh		;4109   ; -> nucleo copia_hmmm
 	ret			;410c
 
 ; ----------------------------------------------------------------------
@@ -3216,13 +3216,13 @@ DATA_410D:
 
 
 L_4128:
-	call 0047fh		;4128   ; -> nucleo L_047F
-	call 00450h		;412b   ; -> nucleo L_0450
+	call 0047fh		;4128   ; -> nucleo pantalla_off
+	call 00450h		;412b   ; -> nucleo limpia_pantalla
 	call L_414C		;412e
-	call 00c1ch		;4131   ; -> nucleo L_0C1C
+	call 00c1ch		;4131   ; -> nucleo paleta_negra
 	call L_40D3		;4134
 	call L_40F0		;4137
-	call 00473h		;413a   ; -> nucleo L_0473
+	call 00473h		;413a   ; -> nucleo pantalla_on
 	call 00e57h		;413d   ; -> nucleo L_0E57
 	ld hl,04169h		;4140
 	call 00e88h		;4143   ; -> nucleo L_0E88
@@ -3230,16 +3230,16 @@ L_4128:
 	call 00d4fh		;4148   ; -> nucleo L_0D4F
 	ret			;414b
 L_414C:
-	call 00804h		;414c   ; -> nucleo L_0804
+	call 00804h		;414c   ; -> nucleo cartucho_en_2
 	ld a,00eh		;414f
-	call 00894h		;4151   ; -> nucleo L_0894
+	call 00894h		;4151   ; -> nucleo banco_8000
 	ld a,00fh		;4154
-	call 008a2h		;4156   ; -> nucleo L_08A2
+	call 008a2h		;4156   ; -> nucleo banco_a000
 	ld hl,08000h		;4159
-	call 00a30h		;415c   ; -> nucleo L_0A30
-	call 00810h		;415f   ; -> nucleo L_0810
+	call 00a30h		;415c   ; -> nucleo descomprime_vram
+	call 00810h		;415f   ; -> nucleo ram_en_1_y_2
 	ld hl,08000h		;4162
-	call 00a30h		;4165   ; -> nucleo L_0A30
+	call 00a30h		;4165   ; -> nucleo descomprime_vram
 	ret			;4168
 
 ; ----------------------------------------------------------------------
@@ -3280,7 +3280,7 @@ L_41C4:
 	call L_41DE		;41c4
 	ret nz			;41c7
 	ld a,(0c931h)		;41c8
-	call 00333h		;41cb   ; -> nucleo L_0333
+	call 00333h		;41cb   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x41ce..0x41de  (16 bytes)
@@ -3449,7 +3449,7 @@ L_42E9:
 	jp L_43AE		;42ee
 L_42F1:
 	ld a,(0c930h)		;42f1
-	call 00333h		;42f4   ; -> nucleo L_0333
+	call 00333h		;42f4   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x42f7..0x4301  (10 bytes)
@@ -3661,7 +3661,7 @@ L_4446:
 	and a			;444d
 	ret z			;444e
 	ld a,(ix+001h)		;444f
-	call 00333h		;4452   ; -> nucleo L_0333
+	call 00333h		;4452   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x4455..0x4461  (12 bytes)
@@ -3766,7 +3766,7 @@ L_44EA:
 	ld a,(ix+008h)		;4506
 	and 003h		;4509
 	ld hl,04535h		;450b
-	call 00329h		;450e   ; -> nucleo L_0329
+	call 00329h		;450e   ; -> nucleo suma_a_hl
 	ld a,(hl)			;4511
 	bit 7,(ix+006h)		;4512
 	jr z,L_451A		;4516
@@ -3825,7 +3825,7 @@ L_4556:
 	ld b,a			;456c
 	ld hl,045deh		;456d
 	ld a,(ix+007h)		;4570
-	call 0033dh		;4573   ; -> nucleo L_033D
+	call 0033dh		;4573   ; -> nucleo palabra_de_tabla
 	ld a,020h		;4576
 	sub b			;4578
 	add a,h			;4579
@@ -3844,12 +3844,12 @@ L_457F:
 L_458B:
 	ld hl,045deh		;458b
 	ld a,(ix+007h)		;458e
-	call 0033dh		;4591   ; -> nucleo L_033D
+	call 0033dh		;4591   ; -> nucleo palabra_de_tabla
 L_4594:
 	ld c,020h		;4594
 	ld e,0a0h		;4596
 	ld a,080h		;4598
-	call 00743h		;459a   ; -> nucleo L_0743
+	call 00743h		;459a   ; -> nucleo copia_lmmm
 	ret			;459d
 L_459E:
 	ld a,(ix+000h)		;459e
@@ -3887,7 +3887,7 @@ L_45D1:
 	ld c,020h		;45d3
 	ld hl,080c0h		;45d5
 	ld a,080h		;45d8
-	call 00743h		;45da   ; -> nucleo L_0743
+	call 00743h		;45da   ; -> nucleo copia_lmmm
 	ret			;45dd
 
 ; ----------------------------------------------------------------------
@@ -3908,17 +3908,17 @@ L_4606:
 	xor a			;460a
 	ld hl,08000h		;460b
 	ld bc,08000h		;460e
-	call 00c33h		;4611   ; -> nucleo L_0C33
+	call 00c33h		;4611   ; -> nucleo vram_relleno
 	ld hl,02030h		;4614
 	ld de,02018h		;4617
 	ld bc,0c016h		;461a
 	ld a,004h		;461d
-	call 006ffh		;461f   ; -> nucleo L_06FF
+	call 006ffh		;461f   ; -> nucleo copia_hmmm
 	ld hl,02020h		;4622
 	ld de,020a0h		;4625
 	ld bc,0c008h		;4628
 	ld a,004h		;462b
-	call 006ffh		;462d   ; -> nucleo L_06FF
+	call 006ffh		;462d   ; -> nucleo copia_hmmm
 	xor a			;4630
 	ld (0c80dh),a		;4631
 	ld (0c810h),a		;4634
@@ -3929,7 +3929,7 @@ L_4606:
 	ret			;4642
 L_4643:
 	ld a,(0c80dh)		;4643
-	call 00333h		;4646   ; -> nucleo L_0333
+	call 00333h		;4646   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x4649..0x4651  (8 bytes)
@@ -3994,7 +3994,7 @@ L_46A0:
 	cp 009h		;46a5
 	jr nc,L_46B9		;46a7
 	ld hl,046c2h		;46a9
-	call 0033dh		;46ac   ; -> nucleo L_033D
+	call 0033dh		;46ac   ; -> nucleo palabra_de_tabla
 	ld a,l			;46af
 	ld (0c93bh),a		;46b0
 	ld a,h			;46b3
@@ -4025,7 +4025,7 @@ L_46D4:
 	ld de,02000h		;46d7
 	ld bc,0c016h		;46da
 	ld a,005h		;46dd
-	jp 006ffh		;46df   ; -> nucleo L_06FF
+	jp 006ffh		;46df   ; -> nucleo copia_hmmm
 L_46E2:
 	call L_47B3		;46e2
 	ld hl,09800h		;46e5
@@ -4054,13 +4054,13 @@ L_471F:
 	cp 004h		;4722
 	ret nc			;4724
 	ld hl,0473ah		;4725
-	call 00329h		;4728   ; -> nucleo L_0329
+	call 00329h		;4728   ; -> nucleo suma_a_hl
 	ld l,(hl)			;472b
 	ld h,020h		;472c
 	ld de,02000h		;472e
 	ld bc,0c016h		;4731
 	ld a,058h		;4734
-	call 00743h		;4736   ; -> nucleo L_0743
+	call 00743h		;4736   ; -> nucleo copia_lmmm
 	ret			;4739
 
 ; ----------------------------------------------------------------------
@@ -4078,7 +4078,7 @@ L_473E:
 	ld de,02030h		;4741
 	ld bc,0c016h		;4744
 	ld a,001h		;4747
-	call 006ffh		;4749   ; -> nucleo L_06FF
+	call 006ffh		;4749   ; -> nucleo copia_hmmm
 	ret			;474c
 L_474D:
 	ld hl,0a100h		;474d
@@ -4150,7 +4150,7 @@ L_4793:
 	inc hl			;4794
 	ret			;4795
 L_4796:
-	call 00402h		;4796   ; -> nucleo L_0402
+	call 00402h		;4796   ; -> nucleo vram_dir_escribe
 	ld a,(00007h)		;4799
 	ld c,a			;479c
 	ld hl,0a000h		;479d
@@ -4184,7 +4184,7 @@ L_47C3:
 	sub 004h		;47c7
 	inc hl			;47c9
 	ld de,0a300h		;47ca
-	call 0032eh		;47cd   ; -> nucleo L_032E
+	call 0032eh		;47cd   ; -> nucleo suma_a_de
 	ld bc,00000h		;47d0
 	call L_47FA		;47d3
 	ld bc,00008h		;47d6
@@ -4197,9 +4197,9 @@ L_47C3:
 L_47EA:
 	ld a,(0c93ah)		;47ea
 	ld hl,04ac7h		;47ed
-	call 0033dh		;47f0   ; -> nucleo L_033D
+	call 0033dh		;47f0   ; -> nucleo palabra_de_tabla
 	ld a,(0c80eh)		;47f3
-	call 0033dh		;47f6   ; -> nucleo L_033D
+	call 0033dh		;47f6   ; -> nucleo palabra_de_tabla
 	ret			;47f9
 L_47FA:
 	push de			;47fa
@@ -4263,7 +4263,7 @@ L_483D:
 	ld de,02020h		;4840
 	ld bc,0c008h		;4843
 	ld a,001h		;4846
-	call 006ffh		;4848   ; -> nucleo L_06FF
+	call 006ffh		;4848   ; -> nucleo copia_hmmm
 	ret			;484b
 L_484C:
 	call L_633F		;484c
@@ -4271,20 +4271,20 @@ L_484C:
 	ld de,02090h		;4852
 	ld bc,0c008h		;4855
 	ld a,005h		;4858
-	call 006ffh		;485a   ; -> nucleo L_06FF
+	call 006ffh		;485a   ; -> nucleo copia_hmmm
 	ld hl,02098h		;485d
 	ld bc,0c008h		;4860
 	ld d,001h		;4863
 	xor a			;4865
-	call 006c3h		;4866   ; -> nucleo L_06C3
+	call 006c3h		;4866   ; -> nucleo rect_lleno
 	ld a,(0c93ah)		;4869
 	ld hl,0491fh		;486c
-	call 00348h		;486f   ; -> nucleo L_0348
+	call 00348h		;486f   ; -> nucleo byte_de_tabla
 	ld d,a			;4872
 	ld e,098h		;4873
 	ld a,(0c93ah)		;4875
 	ld hl,048a6h		;4878
-	call 0033dh		;487b   ; -> nucleo L_033D
+	call 0033dh		;487b   ; -> nucleo palabra_de_tabla
 	ld bc,00100h		;487e
 	ld a,001h		;4881
 	call 014c8h		;4883   ; -> nucleo L_14C8
@@ -4292,12 +4292,12 @@ L_484C:
 	ld de,02090h		;4889
 	ld bc,0c008h		;488c
 	ld a,058h		;488f
-	call 00743h		;4891   ; -> nucleo L_0743
+	call 00743h		;4891   ; -> nucleo copia_lmmm
 	ld hl,02090h		;4894
 	ld de,02020h		;4897
 	ld bc,0c008h		;489a
 	ld a,001h		;489d
-	call 006ffh		;489f   ; -> nucleo L_06FF
+	call 006ffh		;489f   ; -> nucleo copia_hmmm
 	call L_634B		;48a2
 	ret			;48a5
 
@@ -4400,7 +4400,7 @@ L_4DFB:
 	xor a			;4dfb
 	ld (0c805h),a		;4dfc
 	ld (0c817h),a		;4dff
-	call 0035ch		;4e02   ; -> nucleo L_035C
+	call 0035ch		;4e02   ; -> nucleo lee_mandos
 	call L_4E15		;4e05
 L_4E08:
 	ld a,(0c805h)		;4e08
@@ -4412,7 +4412,7 @@ L_4E08:
 	jr L_4DFB		;4e13
 L_4E15:
 	ld a,(0c800h)		;4e15
-	call 00333h		;4e18   ; -> nucleo L_0333
+	call 00333h		;4e18   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x4e1b..0x4e25  (10 bytes)
@@ -4425,10 +4425,10 @@ DATA_4E1B:
 
 
 L_4E25:
-	call 0047fh		;4e25   ; -> nucleo L_047F
+	call 0047fh		;4e25   ; -> nucleo pantalla_off
 	xor a			;4e28
-	call 004a4h		;4e29   ; -> nucleo L_04A4
-	call 00450h		;4e2c   ; -> nucleo L_0450
+	call 004a4h		;4e29   ; -> nucleo color_borde
+	call 00450h		;4e2c   ; -> nucleo limpia_pantalla
 	call 00eb0h		;4e2f   ; -> nucleo L_0EB0
 	call 01631h		;4e32   ; -> nucleo L_1631
 	call L_5096		;4e35
@@ -4469,9 +4469,9 @@ L_4E8D:
 	inc hl			;4e8e
 	djnz L_4E8D		;4e8f
 	call L_4FD6		;4e91
-	call 00499h		;4e94   ; -> nucleo L_0499
-	call 00473h		;4e97   ; -> nucleo L_0473
-	jp 00c5bh		;4e9a   ; -> nucleo L_0C5B
+	call 00499h		;4e94   ; -> nucleo sprites_on
+	call 00473h		;4e97   ; -> nucleo pantalla_on
+	jp 00c5bh		;4e9a   ; -> nucleo estado_siguiente
 L_4E9D:
 	ld hl,0c807h		;4e9d
 	inc (hl)			;4ea0
@@ -4489,7 +4489,7 @@ L_4EB5:
 	call L_4FAD		;4eb8
 	ret			;4ebb
 L_4EBC:
-	call 0048eh		;4ebc   ; -> nucleo L_048E
+	call 0048eh		;4ebc   ; -> nucleo sprites_off
 	call L_507C		;4ebf
 	xor a			;4ec2
 	ld (0c81dh),a		;4ec3
@@ -4497,7 +4497,7 @@ L_4EBC:
 	ld a,008h		;4ec9
 	ld (0c807h),a		;4ecb
 	call L_4ED4		;4ece
-	jp 00c5bh		;4ed1   ; -> nucleo L_0C5B
+	jp 00c5bh		;4ed1   ; -> nucleo estado_siguiente
 L_4ED4:
 	ld hl,0dd11h		;4ed4
 	ld de,0c820h		;4ed7
@@ -4547,7 +4547,7 @@ L_4F13:
 	call 00f04h		;4f25   ; -> nucleo L_0F04
 L_4F28:
 	call 00f51h		;4f28   ; -> nucleo L_0F51
-	call 00227h		;4f2b   ; -> nucleo L_0227
+	call 00227h		;4f2b   ; -> nucleo espera_cuadro
 	ld a,(0ca10h)		;4f2e
 	or a			;4f31
 	jr nz,L_4F28		;4f32
@@ -4556,7 +4556,7 @@ L_4F28:
 	call 00f04h		;4f3a   ; -> nucleo L_0F04
 L_4F3D:
 	call 00f51h		;4f3d   ; -> nucleo L_0F51
-	call 00227h		;4f40   ; -> nucleo L_0227
+	call 00227h		;4f40   ; -> nucleo espera_cuadro
 	ld a,(0ca10h)		;4f43
 	or a			;4f46
 	jr nz,L_4F3D		;4f47
@@ -4564,7 +4564,7 @@ L_4F3D:
 	call 01314h		;4f4a   ; -> nucleo L_1314
 	ld a,0b4h		;4f4d
 	ld (0c807h),a		;4f4f
-	jp 00c5bh		;4f52   ; -> nucleo L_0C5B
+	jp 00c5bh		;4f52   ; -> nucleo estado_siguiente
 L_4F55:
 	ld hl,0c820h		;4f55
 	ld b,000h		;4f58
@@ -4618,7 +4618,7 @@ L_4F97:
 	ret			;4fa4
 L_4FA5:
 	ld hl,05111h		;4fa5
-	call 00329h		;4fa8   ; -> nucleo L_0329
+	call 00329h		;4fa8   ; -> nucleo suma_a_hl
 	ld a,(hl)			;4fab
 	ret			;4fac
 L_4FAD:
@@ -4642,7 +4642,7 @@ L_4FBB:
 	ld hl,0d600h		;4fc9
 	ld de,06e00h		;4fcc
 	ld bc,00004h		;4fcf
-	call 003e1h		;4fd2   ; -> nucleo L_03E1
+	call 003e1h		;4fd2   ; -> nucleo ram_a_vram
 	ret			;4fd5
 L_4FD6:
 	ld a,(0c819h)		;4fd6
@@ -4737,7 +4737,7 @@ L_5054:
 	ld l,a			;5055
 	ld a,003h		;5056
 	ld bc,00808h		;5058
-	call 006ffh		;505b   ; -> nucleo L_06FF
+	call 006ffh		;505b   ; -> nucleo copia_hmmm
 	ret			;505e
 L_505F:
 	call L_507C		;505f
@@ -4745,24 +4745,24 @@ L_505F:
 	ld bc,0a058h		;5065
 	ld a,022h		;5068
 	ld d,000h		;506a
-	call 006c3h		;506c   ; -> nucleo L_06C3
+	call 006c3h		;506c   ; -> nucleo rect_lleno
 	ld hl,03050h		;506f
 	ld de,0a058h		;5072
 	ld c,003h		;5075
 	xor a			;5077
-	call 00644h		;5078   ; -> nucleo L_0644
+	call 00644h		;5078   ; -> nucleo marco
 	ret			;507b
 L_507C:
 	ld hl,03020h		;507c
 	ld bc,0a028h		;507f
 	ld a,022h		;5082
 	ld d,000h		;5084
-	call 006c3h		;5086   ; -> nucleo L_06C3
+	call 006c3h		;5086   ; -> nucleo rect_lleno
 	ld hl,03020h		;5089
 	ld de,0a028h		;508c
 	ld c,003h		;508f
 	xor a			;5091
-	call 00644h		;5092   ; -> nucleo L_0644
+	call 00644h		;5092   ; -> nucleo marco
 	ret			;5095
 L_5096:
 	xor a			;5096
@@ -4770,15 +4770,15 @@ L_5096:
 	ld hl,05171h		;509a
 	ld de,07800h		;509d
 	ld bc,00020h		;50a0
-	call 003e1h		;50a3   ; -> nucleo L_03E1
+	call 003e1h		;50a3   ; -> nucleo ram_a_vram
 	ld hl,06c00h		;50a6
 	ld a,001h		;50a9
 	ld bc,00020h		;50ab
-	call 00c33h		;50ae   ; -> nucleo L_0C33
+	call 00c33h		;50ae   ; -> nucleo vram_relleno
 	ld hl,06e00h		;50b1
 	ld a,0d8h		;50b4
 	ld bc,00080h		;50b6
-	call 00c33h		;50b9   ; -> nucleo L_0C33
+	call 00c33h		;50b9   ; -> nucleo vram_relleno
 	ret			;50bc
 
 ; ----------------------------------------------------------------------
@@ -4827,7 +4827,7 @@ L_51B3:
 	ld a,(0c81ch)		;51b3
 	ld c,a			;51b6
 	ld hl,0dd11h		;51b7
-	call 00329h		;51ba   ; -> nucleo L_0329
+	call 00329h		;51ba   ; -> nucleo suma_a_hl
 	ld e,l			;51bd
 	ld d,h			;51be
 	inc hl			;51bf
@@ -4840,9 +4840,9 @@ L_51B3:
 	ret			;51c9
 L_51CA:
 	ld a,065h		;51ca
-	call 002f0h		;51cc   ; -> nucleo L_02F0
+	call 002f0h		;51cc   ; -> nucleo pide_sonido
 	call L_5249		;51cf
-	call 00333h		;51d2   ; -> nucleo L_0333
+	call 00333h		;51d2   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x51d5..0x51df  (10 bytes)
@@ -4861,7 +4861,7 @@ L_51DF:
 	ld hl,0dd11h		;51e6
 	ld de,0c81ch		;51e9
 	ld a,(de)			;51ec
-	call 00329h		;51ed   ; -> nucleo L_0329
+	call 00329h		;51ed   ; -> nucleo suma_a_hl
 	ld (hl),c			;51f0
 	ld a,(de)			;51f1
 	cp 005h		;51f2
@@ -4885,16 +4885,16 @@ L_5203:
 	ret			;520a
 L_520B:
 	ld a,078h		;520b
-	call 00233h		;520d   ; -> nucleo L_0233
+	call 00233h		;520d   ; -> nucleo espera_n
 	ld de,0dd11h		;5210
 	ld a,(de)			;5213
 	inc a			;5214
-	jp nz,00c5bh		;5215   ; -> nucleo L_0C5B
+	jp nz,00c5bh		;5215   ; -> nucleo estado_siguiente
 	ld hl,05226h		;5218
 	ld bc,00006h		;521b
 	ldir		;521e
 	call L_522D		;5220
-	jp 00c5bh		;5223   ; -> nucleo L_0C5B
+	jp 00c5bh		;5223   ; -> nucleo estado_siguiente
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x5226..0x522c  (6 bytes)
@@ -4968,7 +4968,7 @@ L_5282:
 	cp 005h		;5285
 	jr z,L_527F		;5287
 	ld hl,0dd11h		;5289
-	call 00329h		;528c   ; -> nucleo L_0329
+	call 00329h		;528c   ; -> nucleo suma_a_hl
 	ld a,(hl)			;528f
 	inc a			;5290
 	jr z,L_527F		;5291
@@ -4986,7 +4986,7 @@ L_529E:
 	jr z,L_527F		;52a2
 	dec a			;52a4
 	ld hl,0dd11h		;52a5
-	call 00329h		;52a8   ; -> nucleo L_0329
+	call 00329h		;52a8   ; -> nucleo suma_a_hl
 	ld a,(hl)			;52ab
 	cp 0e1h		;52ac
 	jr z,L_527F		;52ae
@@ -5003,7 +5003,7 @@ L_52BA:
 	jr z,L_527F		;52be
 	dec a			;52c0
 	ld hl,0dd11h		;52c1
-	call 00329h		;52c4   ; -> nucleo L_0329
+	call 00329h		;52c4   ; -> nucleo suma_a_hl
 	ld c,(hl)			;52c7
 	call L_52CF		;52c8
 	jr c,L_527F		;52cb
@@ -5047,7 +5047,7 @@ L_5303:
 	ret nz			;530c
 	and 00fh		;530d
 	ld a,064h		;530f
-	call nz,002f0h		;5311   ; -> nucleo L_02F0
+	call nz,002f0h		;5311   ; -> nucleo pide_sonido
 	bit 0,c		;5314
 	call nz,L_534D		;5316
 	bit 1,c		;5319
@@ -5196,7 +5196,7 @@ L_53F9:
 	ret z			;53fd
 	cp 0f4h		;53fe
 	jr z,L_5419		;5400
-	call 00b8ah		;5402   ; -> nucleo L_0B8A
+	call 00b8ah		;5402   ; -> nucleo copia_bloque
 	ld a,(0d702h)		;5405
 	ld b,008h		;5408
 	and a			;540a
@@ -5231,7 +5231,7 @@ L_542D:
 	ret			;5436
 L_5437:
 	ld a,(0c93fh)		;5437
-	call 00333h		;543a   ; -> nucleo L_0333
+	call 00333h		;543a   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x543d..0x544d  (16 bytes)
@@ -5244,20 +5244,20 @@ DATA_543D:
 
 
 L_544D:
-	call 00450h		;544d   ; -> nucleo L_0450
+	call 00450h		;544d   ; -> nucleo limpia_pantalla
 	call 00e57h		;5450   ; -> nucleo L_0E57
-	call 00c1ch		;5453   ; -> nucleo L_0C1C
+	call 00c1ch		;5453   ; -> nucleo paleta_negra
 	ld hl,0563dh		;5456
 	call 00e88h		;5459   ; -> nucleo L_0E88
 	ld hl,00000h		;545c
 	ld de,04020h		;545f
 	ld bc,08050h		;5462
 	ld a,003h		;5465
-	call 006ffh		;5467   ; -> nucleo L_06FF
+	call 006ffh		;5467   ; -> nucleo copia_hmmm
 	ld a,00ch		;546a
 	call 00d4fh		;546c   ; -> nucleo L_0D4F
 	ld a,03eh		;546f
-	call 002f0h		;5471   ; -> nucleo L_02F0
+	call 002f0h		;5471   ; -> nucleo pide_sonido
 	ld a,0b4h		;5474
 	ld (0c946h),a		;5476
 L_5479:
@@ -5277,7 +5277,7 @@ L_548F:
 	call L_550D		;548f
 	ret nc			;5492
 	call L_5665		;5493
-	call 00499h		;5496   ; -> nucleo L_0499
+	call 00499h		;5496   ; -> nucleo sprites_on
 	ld a,032h		;5499
 	ld (0c946h),a		;549b
 	xor a			;549e
@@ -5303,9 +5303,9 @@ L_54B3:
 	jp nc,L_5479		;54c0
 	inc (hl)			;54c3
 	ld hl,05553h		;54c4
-	call 0033dh		;54c7   ; -> nucleo L_033D
+	call 0033dh		;54c7   ; -> nucleo palabra_de_tabla
 	push hl			;54ca
-	call 00520h		;54cb   ; -> nucleo L_0520
+	call 00520h		;54cb   ; -> nucleo paleta_lista
 	pop hl			;54ce
 	call 00e88h		;54cf   ; -> nucleo L_0E88
 	ret			;54d2
@@ -5332,11 +5332,11 @@ L_54F2:
 L_54F5:
 	ld a,005h		;54f5
 	call 00d20h		;54f7   ; -> nucleo L_0D20
-	call 00450h		;54fa   ; -> nucleo L_0450
+	call 00450h		;54fa   ; -> nucleo limpia_pantalla
 	ld a,0d8h		;54fd
 	ld hl,06e00h		;54ff
-	call 003f4h		;5502   ; -> nucleo L_03F4
-	call 0048eh		;5505   ; -> nucleo L_048E
+	call 003f4h		;5502   ; -> nucleo vram_pon_byte
+	call 0048eh		;5505   ; -> nucleo sprites_off
 	xor a			;5508
 	ld (0c92fh),a		;5509
 	ret			;550c
@@ -5357,9 +5357,9 @@ L_550D:
 	add a,a			;551e
 	sub c			;551f
 	ld hl,05530h		;5520
-	call 00329h		;5523   ; -> nucleo L_0329
+	call 00329h		;5523   ; -> nucleo suma_a_hl
 	push hl			;5526
-	call 00520h		;5527   ; -> nucleo L_0520
+	call 00520h		;5527   ; -> nucleo paleta_lista
 	pop hl			;552a
 	call 00e88h		;552b   ; -> nucleo L_0E88
 	and a			;552e
@@ -5497,7 +5497,7 @@ L_5704:
 	ld a,r		;570c
 	and 00fh		;570e
 	ld hl,00060h		;5710
-	call 00329h		;5713   ; -> nucleo L_0329
+	call 00329h		;5713   ; -> nucleo suma_a_hl
 	ld (ix+006h),l		;5716
 	ld (ix+007h),h		;5719
 	ret			;571c
@@ -5580,9 +5580,9 @@ L_57A8:
 	ld hl,0d600h		;57a8
 	ld de,06e00h		;57ab
 	ld bc,00080h		;57ae
-	call 003e1h		;57b1   ; -> nucleo L_03E1
+	call 003e1h		;57b1   ; -> nucleo ram_a_vram
 	ld hl,06c00h		;57b4
-	call 00402h		;57b7   ; -> nucleo L_0402
+	call 00402h		;57b7   ; -> nucleo vram_dir_escribe
 	ld a,(00007h)		;57ba
 	ld c,a			;57bd
 	ld hl,0d603h		;57be
@@ -5608,11 +5608,11 @@ L_57D4:
 	ld hl,057f0h		;57d8
 	ld de,07800h		;57db
 	ld bc,00040h		;57de
-	call 003e1h		;57e1   ; -> nucleo L_03E1
+	call 003e1h		;57e1   ; -> nucleo ram_a_vram
 	ld hl,06e00h		;57e4
 	ld a,0d8h		;57e7
 	ld bc,00080h		;57e9
-	call 00c33h		;57ec   ; -> nucleo L_0C33
+	call 00c33h		;57ec   ; -> nucleo vram_relleno
 	ret			;57ef
 
 ; ----------------------------------------------------------------------

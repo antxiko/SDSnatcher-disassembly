@@ -29,7 +29,10 @@ os.chdir(RAIZ)
 ASIGNADAS = {
     "proteccion": {("arranque", 0xC036)},          # call 0xC200 tras leer 0x59A x2 en 0xC200
     "titulo": {("arranque", 0xC053)},              # jp 0x2000 tras leer 0x490 x36 en 0x2000
-    "motor": {("carga_motor", 0xDB1D)},            # jp 0x0200 tras leer 0x1E1 x31 en 0x0200
+    "motor": {("carga_motor", 0xDB1D)},
+    # nucleo 0x027F/0x0308: call 0x0800 (cartucho en las paginas 1 y 2) y bancos 8-11 (0x0285 / 0x0831)
+    # antes de llamar 0x4406 (cada cuadro) y 0x4403 (pedir un sonido): es el controlador del banco 8
+    "sonido": {("nucleo", 0x029A), ("nucleo", 0x030F)},            # jp 0x0200 tras leer 0x1E1 x31 en 0x0200
     "final_a": {("carga_d3", 0xD00F)},             # jp 0x2000 tras leer d3 0x530 x40 en 0x2000
     "final_b": {("carga_d3", 0xD01B)},             # jp 0x2000 tras leer d3 0x558 x24 en 0x2000
 }

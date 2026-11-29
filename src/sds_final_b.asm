@@ -23,9 +23,9 @@ L_2000:
 	ld (0c93eh),a		;200b
 	call L_203C		;200e
 	call L_33CD		;2011
-	call 00a0dh		;2014   ; -> nucleo L_0A0D
+	call 00a0dh		;2014   ; -> nucleo lee_130
 	call L_2055		;2017
-	call 009d2h		;201a   ; -> nucleo L_09D2
+	call 009d2h		;201a   ; -> nucleo espera_256_ganchos
 	xor a			;201d
 	ld (0c986h),a		;201e
 	ld (0c028h),a		;2021
@@ -50,7 +50,7 @@ L_2041:
 	ld b,(hl)			;2044
 	inc hl			;2045
 	push hl			;2046
-	call 00429h		;2047   ; -> nucleo L_0429
+	call 00429h		;2047   ; -> nucleo vdp_registro
 	pop hl			;204a
 	pop bc			;204b
 	djnz L_2041		;204c
@@ -80,7 +80,7 @@ L_2055:
 L_206E:
 	call L_2078		;206e
 	ld hl,08000h		;2071
-	call 00a30h		;2074   ; -> nucleo L_0A30
+	call 00a30h		;2074   ; -> nucleo descomprime_vram
 	ret			;2077
 L_2078:
 	push hl			;2078
@@ -131,7 +131,7 @@ L_2102:
 	ret			;210e
 L_210F:
 	ld a,(0c800h)		;210f
-	call 00333h		;2112   ; -> nucleo L_0333
+	call 00333h		;2112   ; -> nucleo salta_tabla
 	daa			;2115
 	ld hl,0213ch		;2116
 	ld a,a			;2119
@@ -146,8 +146,8 @@ L_210F:
 	inc bc			;212c
 	ld sp,03921h		;212d
 	ld hl,02c3eh		;2130
-	call 002f0h		;2133   ; -> nucleo L_02F0
-	jp 00c66h		;2136   ; -> nucleo L_0C66
+	call 002f0h		;2133   ; -> nucleo pide_sonido
+	jp 00c66h		;2136   ; -> nucleo subestado_siguiente
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x2139..0x33cd  (4756 bytes)

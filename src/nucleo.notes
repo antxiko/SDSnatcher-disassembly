@@ -1,1 +1,407 @@
-# notas de nucleo
+# notas del nucleo del titulo: disco 1 sectores 0x570-0x57E (y el disco 3 en el mismo sitio), en 0x0200-0x1FFF.
+# Lo usan el titulo (0x2000) y los dos programas del disco 3 (final_a, final_b). Es una biblioteca: contadores
+# de la interrupcion, esperas, sonido, mandos, PSG, VDP (registros, paleta, ordenes, fuente), disco, texto.
+B 0x0200 =====  Contadores que la interrupcion (titulo 0x21E9) mueve cada cuadro  =====
+L 0x0200 cuenta_cuadro  Un cuadro mas: sube 0xC03C y 0xC014, baja 0xC042 y la palabra 0xC016 si no son cero, sube 0xC0D5 y 0xC93D
+C 0x0200 0xC03C: el cuadro (lo mira espera_cuadro)
+C 0x0204 0xC014: otro contador de cuadros
+C 0x0208 0xC042: la cuenta de espera_n
+C 0x020C ya en cero: no baja
+C 0x0210 0xC016: la cuenta (de 16 bits) de espera_hl
+C 0x021B 0xC0D5: cuadros desde pon_cuenta_a_cero (16 bits)
+C 0x0222 0xC93D: otro contador de cuadros del titulo
+L 0x0227 espera_cuadro  Espera a que cambie 0xC03C (la siguiente interrupcion); no toca registros
+C 0x0229 el cuadro de ahora...
+C 0x022D ...hasta que la interrupcion lo suba
+L 0x0233 espera_n  Espera A cuadros (0xC042 baja en cada interrupcion)
+C 0x0233 la cuenta
+C 0x0236 hasta que llegue a cero
+L 0x023D espera_hl  Espera HL cuadros (0xC016, de 16 bits)
+L 0x0248 pon_cuenta_hl  0xC016 = HL (sin esperar). Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x024C mira_cuenta_hl  Z si la cuenta 0xC016 llego a cero. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x0252 pon_cuenta_a_cero  0xC0D5 = 0: empieza a contar cuadros
+L 0x0259 compara_cuenta  Compara los cuadros contados (0xC0D5) con DE (acarreo: menos). Ningun call ni jp la nombra (buscado en todos los modulos)
+B 0x0260 =====  Sonido: el controlador del banco 8 del cartucho (modulo sonido, en 0x4400)  =====
+L 0x0260 sonido_cuadro  Cada cuadro (desde la interrupcion): pone el cartucho con los bancos 8-11 y llama al controlador (0x4406); deja todo como estaba
+C 0x0260 0xC037: hay una peticion de sonido a medias (pide_sonido): este cuadro no
+C 0x0265 0xC019: ya dentro (no se reentra)
+C 0x026A dentro
+C 0x026F 0xDD02/0xDD03: los slots de las paginas 1 y 2 de ahora
+C 0x0273 0xDD01: el modo del cartucho de ahora
+C 0x0277 0xDD04/0xDD05: los bancos de 0x4000 y 0x6000
+C 0x027B 0xDD06/0xDD07: los de 0x8000 y 0xA000
+C 0x027F el cartucho en las paginas 1 y 2
+C 0x0282 modo 0x20: SCC+ sin escribir la RAM (los registros de banco mandan)
+C 0x0285 bancos 8, 9, 10 y 11 en 0x4000, 0x6000, 0x8000 y 0xA000
+C 0x0296 modo 0x3F: toda la RAM del cartucho se escribe
+C 0x0299 con interrupciones: el controlador puede tardar
+C 0x029A el controlador: un cuadro de musica y efectos
+C 0x029E otra vez modo 0x20 para cambiar de banco
+C 0x02A1 los bancos de antes
+C 0x02B3 el modo de antes: bit 0 de 0xDD01 (0x3F o 0x20)
+C 0x02BD los slots de antes en las paginas 1...
+C 0x02C3 ...y 2
+C 0x02C8 fuera
+L 0x02CD modo_scc_20  Registro de modo del cartucho (0xBFFE) = 0x20: SCC+, la RAM no se escribe
+L 0x02D1 modo_scc_3f  Registro de modo (0xBFFE) = 0x3F: SCC+, toda la RAM se escribe
+L 0x02D7 sonido_f5_y_1  Pide el sonido 0xF5, espera 60 cuadros y pide el 1 (y espera 1 cuadro)
+L 0x02E1 sonido_1  Pide el sonido 1 y espera un cuadro
+L 0x02EC pide_f4  Pide el sonido 0xF4. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x02F0 pide_sonido  Pide al controlador el sonido A (0x4403), con el cartucho puesto; guarda todos los registros
+C 0x02F2 0xC037 = 1: que sonido_cuadro no entre a la vez
+C 0x0308 el cartucho en las paginas 1 y 2...
+C 0x030B ...con los bancos 8-11 y la RAM escribible
+C 0x030F el controlador: A = el sonido
+C 0x0312 la RAM otra vez en las paginas 1 y 2
+C 0x0315 peticion acabada
+B 0x0329 =====  Tablas  =====
+L 0x0329 suma_a_hl  HL = HL + A
+L 0x032E suma_a_de  DE = DE + A
+L 0x0333 salta_tabla  Salta a la entrada A de la tabla de palabras que va detras del call (la vuelta no se usa)
+C 0x0333 HL = la tabla (la direccion de vuelta)
+C 0x0334 2 bytes por entrada
+C 0x033C a la rutina
+L 0x033D palabra_de_tabla  HL = la palabra A de la tabla HL
+L 0x0348 byte_de_tabla  A = el byte A de la tabla HL
+L 0x034F palabra_de_tabla_de  HL = la palabra A de la tabla HL, sin tocar DE
+B 0x035C =====  Mandos y teclado  =====
+L 0x035C lee_mandos  Lee mando y teclado (lee_entrada): 0xC01B = lo pulsado ahora, 0xC01A y A = lo que se acaba de pulsar
+C 0x035F 0xC01B: lo pulsado el cuadro anterior
+C 0x0363 lo de ahora
+C 0x0364 lo que cambio...
+C 0x0365 ...y esta pulsado ahora: recien pulsado
+C 0x0367 0xC01A
+L 0x036A lee_entrada  A = bits 0-3 arriba, abajo, izquierda, derecha; 4 disparo A (o espacio); 5 disparo B (o GRAPH); 6 F4; 7 F5 (mando 1 o cursores)
+C 0x036A PSG R15 = 0x8F: el puerto de mando 1
+C 0x0371 PSG R14: el mando (0 = pulsado)
+C 0x0376 1 = pulsado; bits 0-5
+C 0x037A fila 6 del teclado: el bit 2 es GRAPH
+C 0x0380 GRAPH al bit 5 (disparo B)
+C 0x0386 fila 7: bit 0 F4, bit 1 F5
+C 0x038C F4 al bit 6 y F5 al 7
+C 0x0392 fila 8: espacio, cursores...
+C 0x0398 dos a la derecha: la izquierda (bit 4) al bit 2
+C 0x03A0 dos mas: la derecha (bit 7) al bit 3 y el espacio (bit 0) al 4
+C 0x03A8 una mas: arriba (bit 5) al 0 y abajo (bit 6) al 1
+C 0x03AC con lo del mando
+L 0x03AF psg_escribe  PSG: registro A = E (sin interrupciones)
+L 0x03B5 psg_escribe_di  PSG: registro A = E (quien llama ya quito las interrupciones)
+L 0x03BD psg_lee  A = el registro A del PSG (sin interrupciones)
+L 0x03C3 psg_lee_di  A = el registro A del PSG
+L 0x03C8 fila_teclado  A = la fila A del teclado (0 = pulsada), sin interrupciones
+L 0x03CE fila_teclado_di  A = la fila A del teclado por el PPI (0xAA elige la fila, 0xA9 la lee)
+C 0x03CF los bits altos del puerto C del PPI se dejan
+B 0x03D9 =====  VDP: VRAM, registros, paleta, ordenes  =====
+L 0x03D9 cuenta_otir  Pasa la cuenta BC a A vueltas de B bytes para otir (B = 0 son 256)
+C 0x03D9 HL = la fuente (venia en DE)
+C 0x03DE C = 0: B vueltas de 256
+C 0x03DF si no, una vuelta mas con C bytes
+L 0x03E1 ram_a_vram  Copia BC bytes de la RAM (HL) a la VRAM (DE; 0xFAF6 = el bit 16)
+C 0x03E2 la direccion de escritura de la VRAM
+C 0x03E9 el puerto de datos del VDP (de la BIOS)
+C 0x03EE B bytes cada vez
+L 0x03F4 vram_pon_byte  Escribe A en la VRAM HL (0xFAF6 = el bit 16)
+L 0x0402 vram_dir_escribe  Pone la direccion de escritura de la VRAM: HL, con el bit 16 en 0xFAF6
+C 0x0403 0xFAF6: el banco de 64 KB de la VRAM
+C 0x0408 el puerto de control del VDP
+C 0x040D los dos bits altos de HL...
+C 0x0412 ...y el banco: los 3 bits altos de la direccion de 17 bits
+C 0x0418 a R#14
+C 0x041C los 8 bits bajos
+C 0x041F los 6 siguientes, con el bit 6: escribir
+L 0x0429 vdp_registro  Escribe B en el registro C del VDP y en su copia de la BIOS (0xF3DF+C hasta R#7, 0xFFDF+C hasta R#23)
+C 0x0433 bit 7: es un registro
+C 0x043D del 32 en adelante no hay copia
+C 0x0441 R#0-R#7: RG0SAV (0xF3DF)
+C 0x0449 R#8-R#23: RG8SAV (0xFFE7) - 8
+L 0x0450 limpia_pantalla  Pagina 0 a negro, scroll a 0, sprites fuera y espera a que acabe la orden
+L 0x045D limpia_pagina1  D = 1: la pagina 1 (0x8000) a color 0
+L 0x0461 limpia_pagina0  D = 0: la pagina 0 a color 0 (rectangulo de 256 x 212)
+C 0x0463 desde (0, 0)...
+C 0x0466 ...212 lineas
+L 0x046D scroll_a_cero  R#23 = 0 (scroll vertical)
+L 0x0473 pantalla_on  R#1 bit 6 (BL): se ve la pantalla
+L 0x047F pantalla_off  R#1 sin el bit 6: pantalla apagada; y los sprites fuera
+L 0x048E sprites_off  R#8 bit 1 (SPD): sin sprites
+L 0x0499 sprites_on  R#8 sin el bit 1: con sprites
+L 0x04A4 color_borde  R#7 = A (y su copia en 0xF3EB)
+L 0x04AD paleta_color  El color A de la paleta = D (0RRR0BBB), E (00000GGG)
+C 0x04B8 R#16 = A: el color que se escribe
+C 0x04BC el puerto de la paleta (0x9A)
+L 0x04C7 paleta_titulo  Pone los 16 colores de 0x04CC
+D 0x04CC 0x04EC paleta_a  16 colores de 2 bytes (0RRR0BBB, 00000GGG) para paleta_16
+L 0x04EC paleta_b  Pone los 16 colores de 0x0500
+L 0x04EF paleta_16  Pone los 16 colores de la paleta desde HL (2 bytes cada uno)
+D 0x0500 0x0520 paleta_b_datos  16 colores de 2 bytes (0RRR0BBB, 00000GGG)
+L 0x0520 paleta_lista  Lista de colores (numero, RB, G) hasta 0xFF
+B 0x052E =====  Letras de 8 x 8 (1 bit por punto) a SCREEN 5  =====
+L 0x052E letras  B letras desde HL (8 bytes cada una) en la VRAM desde DE (D = y, E = x), colores C
+L 0x0537 letra_a_4bits  Pasa 8 bytes de 1 bit (HL) a 32 de SCREEN 5 en 0xCC90: el bit puesto = color C bajo, sin poner = C alto
+C 0x053F la fila de la letra
+C 0x0541 el color del fondo: el nibble alto de C
+C 0x0549 el de la tinta
+C 0x054A el bit de la izquierda...
+C 0x054E ...a 0: fondo
+C 0x054F el nibble entra por la derecha de (HL)
+L 0x0563 pon_letra  Una letra (HL) en la VRAM (D = y, E = x) y HL a la siguiente
+C 0x056B D <-> E
+C 0x056E (y * 256 + x) / 2: la direccion en SCREEN 5 (128 bytes por linea)
+L 0x0580 bloque_8x8  8 filas de 4 bytes de 0xCC90 a la VRAM DE (128 bytes entre filas)
+L 0x0595 siguiente_letra  x + 8; al pasar de 255, y + 8
+L 0x059F espera_orden  Espera a que el VDP acabe la orden (S#2 bit 0, CE)
+L 0x05A9 lee_estado  A = el registro de estado A del VDP (y deja puesto el S#0)
+C 0x05AB los puertos del VDP de la BIOS (0x0006/0x0007) + 1: el de control
+C 0x05B2 R#15 = A
+C 0x05B9 se lee
+C 0x05BC R#15 = 0 otra vez
+L 0x05C9 linea_h_pagina  linea_h en la pagina A. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x05CC linea_h  LINE horizontal: desde (H, L) de la pagina 0xC02B, B puntos, color C
+C 0x05D5 R#17 = 36 con autoincremento: R#36-R#46 seguidos por el puerto 0x9B
+C 0x05E0 DX = H
+C 0x05E5 DY = L...
+C 0x05E7 ...y su parte alta: la pagina (0xC02B)
+C 0x05EC H = B (largo), L = C (color)
+C 0x05F2 NX (lado largo) = largo - 1 (B = 0: 256)
+C 0x05FC R#44 = el color
+C 0x05FE R#45 = 0: a la derecha
+C 0x0600 R#46 = 0x70: LINE
+L 0x0606 linea_v_pagina  linea_v en la pagina A. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x0609 linea_v  LINE vertical: desde (H, L) de la pagina 0xC02B, B puntos, color C
+C 0x063E R#46 = 0x70: LINE
+C 0x063B R#45 = 1: el lado largo es el vertical
+L 0x0644 marco  Marco de un rectangulo con LINE en la pagina A: esquina (H = x, L = y), D de ancho, E de alto, color C
+C 0x0644 la pagina, para linea_h y linea_v
+C 0x0647 el lado izquierdo: E puntos hacia abajo
+C 0x064B el de arriba: D puntos a la derecha
+C 0x0650 y + alto - 1...
+C 0x0654 ...el de abajo
+C 0x0659 x + ancho - 1...
+C 0x065D ...y el de la derecha (sigue en linea_v_guarda)
+L 0x065E linea_v_guarda  linea_v sin tocar HL, DE ni BC
+L 0x0668 linea_h_guarda  linea_h sin tocar HL, DE ni BC
+L 0x06C3 rect_lleno  HMMV: rectangulo lleno desde (H, L) de la pagina D, B x C puntos (0 = 256), byte de color A
+C 0x06C3 el color, a A'
+C 0x06CD R#17 = 36 con autoincremento
+C 0x06D8 DX = H
+C 0x06DD DY = L, pagina D
+C 0x06E1 H = ancho, L = alto
+C 0x06E2 NX = B (0: 256, con el bit 8)
+C 0x06EB NY = C (0: 256)
+C 0x06F4 R#44 = el byte de color
+C 0x06F7 R#45 = 0
+C 0x06F9 R#46 = 0xC0: HMMV
+L 0x06FF copia_hmmm  HMMM: copia (H, L) de la pagina A bits 0-1 a (D, E) de la pagina A bits 2-3, B x C puntos
+C 0x06FF A (las paginas) a A'
+C 0x0709 R#17 = 32: desde SX, con autoincremento
+C 0x0714 SX = H
+C 0x0719 SY = L...
+C 0x071C ...y la pagina de la fuente (bits 0-1)
+C 0x0721 DX = D
+C 0x0726 DY = E...
+C 0x0728 ...y la pagina del destino (bits 2-3)
+C 0x072F H = ancho, L = alto
+C 0x0730 NX
+C 0x0735 NY
+C 0x073D R#46 = 0xD0: HMMM
+L 0x0743 copia_lmmm  LMMM: como copia_hmmm pero punto a punto con operacion logica; A = fuente (bits 7-6), destino (5-4), operacion (3-0)
+C 0x0760 los bits 7-6 abajo: la pagina de la fuente
+C 0x0765 SY alto
+C 0x0767 DX = D
+C 0x0770 los bits 5-4: la pagina del destino
+C 0x0784 la operacion logica (bits 3-0)...
+C 0x0789 ...con 0x90: LMMM
+L 0x078F rect_logico  LMMV: rectangulo lleno con operacion logica; A = operacion (nibble alto) y color (bajo)
+C 0x07C0 el color: nibble bajo
+C 0x07C3 R#44
+C 0x07C8 la operacion: nibble alto...
+C 0x07CF ...con 0x80: LMMV
+B 0x07D5 =====  Slots y bancos del cartucho  =====
+L 0x07D5 cartucho_8_11  El cartucho en las paginas 1 y 2 con los bancos 8-11
+L 0x0800 cartucho_en_1_y_2  El slot del cartucho (0xDD00) en las paginas 1 y 2
+L 0x0804 cartucho_en_2  El cartucho en la pagina 2
+L 0x080A cartucho_en_1  El cartucho en la pagina 1
+L 0x0810 ram_en_1_y_2  La RAM (RAMAD1, RAMAD2) en las paginas 1 y 2
+L 0x0818 slot_pagina2  ENASLT de A en la pagina 2 (apuntado en 0xDD03)
+L 0x0820 ram_en_1  La RAM (RAMAD1) en la pagina 1
+L 0x0824 slot_pagina1  ENASLT de A en la pagina 1 (apuntado en 0xDD02)
+L 0x0831 bancos_8_11  Bancos 8, 9, 10 y 11 en 0x4000, 0x6000, 0x8000 y 0xA000 (apuntados en 0xDD04-0xDD07) y la RAM escribible
+C 0x0832 el primero: 8...
+C 0x0834 ...escrito en el ld a,n de 0x083A
+C 0x0837 modo 0x20 para cambiar los bancos
+C 0x083C 0x5000: el banco de 0x4000
+C 0x0843 0x7000: el de 0x6000
+C 0x084A 0x9000: el de 0x8000
+C 0x0851 0xB000: el de 0xA000
+C 0x0857 y modo 0x3F
+L 0x0878 banco_4000  A = el banco de 0x4000
+L 0x0894 banco_8000  A = el banco de 0x8000
+L 0x08A2 banco_a000  A = el banco de 0xA000
+L 0x08BB modo_20  Modo del cartucho 0x20 (la RAM no se escribe; los registros de banco mandan); apuntado en 0xDD01
+L 0x08C0 modo_3f  Modo del cartucho 0x3F (toda la RAM se escribe); apuntado en 0xDD01
+B 0x08CA =====  Disco  =====
+L 0x08CA lee_sectores  Lee A sectores desde el BC en DE (BDOS 1Ah y 2Fh, unidad por defecto)
+C 0x08CE DTA = DE
+C 0x08D3 DE = el primer sector
+C 0x08D4 H = cuantos
+C 0x08D5 L = 0: la unidad por defecto
+C 0x08D7 BDOS 2Fh: leer sectores
+L 0x08DF lee_al_cartucho  Lee A sectores desde el BC a la RAM del cartucho; DE = direccion virtual (bits 13-15 de D: banco 8+, IX+0 = banderas del directorio)
+L 0x0672 hmmc  HMMC: rectangulo de bytes desde la RAM (HL) a (D, E) de la pagina A, B x C puntos. Ningun call ni jp la nombra (buscado en todos los modulos)
+C 0x0672 la pagina, a A'
+C 0x0687 DX = D
+C 0x068C DY = E...
+C 0x068F ...y la pagina
+C 0x0691 D = ancho, E = alto
+C 0x069B el primer byte va en R#44 con la orden
+C 0x06A2 R#46 = 0xF0: HMMC
+C 0x06A8 R#17 = 44 sin autoincremento: cada byte a R#44
+C 0x06B2 S#2: bit 0 (CE) orden en marcha, bit 7 (TR) listo para otro byte
+C 0x06B8 CE a 0: acabo
+C 0x06BB TR a 0: aun no
+C 0x06BD el siguiente byte
+L 0x07DC cartucho_12_15  El cartucho en las paginas 1 y 2 con los bancos 12-15. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x07E4 cartucho_12_13_p1  Bancos 12-13 del cartucho en la pagina 1; la pagina 2 vuelve a su slot. Ningun call ni jp la nombra (buscado en todos los modulos)
+C 0x07E5 el slot de la pagina 2 de ahora
+C 0x07EC bancos 12 y 13 en 0x4000 y 0x6000
+C 0x07F0 la pagina 2 como estaba
+L 0x07F2 cartucho_14_15_p1  Bancos 14-15 en la pagina 1; la pagina 2 vuelve a su slot. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x082C bancos_12_15  Bancos 12-15 en las cuatro ventanas (bancos_8_11 desde 12). Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x0859 bancos_12_13  Bancos 12 y 13 en 0x4000 y 0x6000. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x085E bancos_14_15  Bancos 14 y 15 en 0x4000 y 0x6000 (el primero se escribe en el ld a,n de 0x0867)
+L 0x0886 banco_6000  A = el banco de 0x6000. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x08B0 modo_por_bit0  Bit 0 de A: 1 = modo 0x3F, 0 = modo 0x20. Ningun call ni jp la nombra (buscado en todos los modulos)
+C 0x08DF 0xC031: el sector
+C 0x08E3 0xC033: cuantos quedan
+C 0x08E6 0xC034: la direccion virtual
+L 0x08EA lee_al_cartucho_trozo  Un trozo: los sectores que caben en lo que queda del banco de 8 KB; repite hasta acabar
+C 0x08EA bits 1-4 de la parte alta: el sitio dentro del banco...
+C 0x08EF ...visto en 0x8000-0x9FFF
+C 0x08F4 0xD680: donde se lee
+C 0x08FA sectores que caben hasta el final del banco: 16 - (bits 1-4)
+C 0x0902 los que quedan...
+C 0x0905 ...si son menos, esos
+C 0x0909 0xD682: los de este trozo
+C 0x090C bits 5-7: el banco (0x40 = el primero)...
+C 0x0918 ...desde el 8
+C 0x091A bit 3 de las banderas del fichero: 4 bancos mas
+C 0x0922 bit 5: 2 mas
+C 0x092A 0xCC88: el banco elegido
+C 0x092D en 0x8000
+C 0x093B lee el trozo
+C 0x0942 quedan menos
+C 0x0949 acabado
+C 0x094A el sector siguiente
+C 0x0954 la direccion virtual + 512 por sector
+L 0x0962 pide_disco  Espera a que este metido el disco A: lee el sector 0 y compara su "NO.n" (byte 0x1D); si no, pide el cambio
+C 0x0962 0xD680: el disco que se quiere
+C 0x0966 0: cualquiera
+C 0x096A el sector 0...
+C 0x096F ...en 0xD700
+C 0x0976 el numero del disco: "NO.1" en 0x1A-0x1D
+C 0x097B es el que se queria
+C 0x097E si no, el aviso de cambiar de disco
+L 0x0984 aviso_disco  Escribe el aviso de meter el disco (letra 0x50 + n) y espera a que se pulse un disparo
+C 0x0985 la letra del numero (0x50 + disco)
+C 0x098A espera...
+C 0x098D ...un disparo (bits 4 y 5)
+C 0x0994 borra la pantalla
+L 0x0998 texto_aviso_disco  Pone en el texto de 0x09B1 la letra A (en 0x09B8) y lo escribe en una ventana
+C 0x0998 la letra, dentro del texto
+C 0x099B la ventana: posicion...
+C 0x099E ...tamano
+C 0x09A4 el marco
+C 0x09A7 el texto del aviso
+L 0x09D2 espera_256_ganchos  Llama 256 veces al gancho H.TIMI (0xFD9F): lo que la interrupcion haria en 256 cuadros
+L 0x09DC lee_480  Lee 16 sectores desde 0x480 al banco 11 del cartucho (0x8000)
+L 0x09EE lee_470  Lee 16 sectores desde 0x470 al banco 11, con la interrupcion parada (0x38 = ret)
+C 0x09EF 0x38 = ret mientras se lee
+C 0x0A06 0x38 = jp otra vez
+L 0x0A0D lee_130  Lee 16 sectores desde 0x130 al banco 11
+L 0x0A1F dta_banco_11  El cartucho en la pagina 2 con el banco 11 en 0x8000, y el DTA ahi
+B 0x0A30 =====  Graficos comprimidos a la VRAM (formato de 0x80 + tipo)  =====
+L 0x0A30 descomprime_vram  Graficos desde HL a la VRAM: 0x80, tipo (0, 1 o 2), cabecera con el destino y los datos (RLE o en bruto)
+C 0x0A30 tiene que empezar por 0x80
+C 0x0A35 el tipo
+C 0x0A37 1: RLE con cabecera larga
+C 0x0A3B 2: en bruto
+C 0x0A3F tipo 0: la cabecera (destino y modo)
+C 0x0A43 HL + 32: los datos
+C 0x0A47 modo 0: RLE seguido
+C 0x0A4A modo distinto: RLE por filas (A / 2 bytes por fila)
+L 0x0A54 rle_desde_aqui  RLE a la VRAM desde el destino de la cabecera
+L 0x0A5C en_bruto  Tipo 2: copia sin comprimir; el largo es (HL+3) * 128
+C 0x0A6C las filas...
+C 0x0A6F ...por 128 bytes
+C 0x0A76 a la VRAM tal cual
+L 0x0A7B rle_cabecera_8  Tipo 1: cabecera, 8 bytes mas y RLE
+L 0x0A83 lee_cabecera  DE = el destino (D = x, E = y), 0xFAF6 = la media VRAM (bit 16), A = el modo; HL a lo siguiente
+C 0x0A87 el bit 16 de la VRAM
+C 0x0A8D el modo
+L 0x0A91 vram_baja  0xFAF6 = 0: los primeros 64 KB de la VRAM
+L 0x0A96 punto_a_vram  HL = la direccion de SCREEN 5/7 del punto (x = D, y = E, 0xFAF6 = bit 8 de y): (y * 256 + x) / 2
+L 0x0AA5 salta_32  HL + 32
+L 0x0AAC salta_8  HL + 8
+L 0x0AB3 rle_otro_sitio  0x80 en el RLE: la palabra siguiente es el nuevo destino
+L 0x0AB9 rle  RLE a la VRAM HL desde DE: 0 fin; 0x01-0x7F n bytes tal cual; 0x81-0xFF (n & 0x7F) veces el siguiente; 0x80 + palabra = otro destino
+C 0x0ABD el puerto de datos del VDP, en el C de los registros alternos
+C 0x0AC2 el byte de control
+C 0x0AC5 0: fin
+C 0x0AC7 sin el bit 7...
+C 0x0ACA ...bit 7 puesto: repetir
+C 0x0ACC 0x80: otro destino
+C 0x0AD0 n bytes tal cual
+C 0x0ADA el byte que se repite...
+C 0x0ADC ...n veces
+L 0x0AE4 rle_filas_otro  Como rle_otro_sitio para rle_filas: palabra y ancho
+L 0x0AEC rle_filas  RLE a la VRAM en un rectangulo de A bytes de ancho (al llenar una fila baja 128 bytes)
+C 0x0AF7 C = el ancho: bytes que quedan en la fila
+C 0x0AFC 0: fin
+C 0x0B04 0x80: otro destino y otro ancho
+C 0x0B07 n bytes tal cual
+C 0x0B14 n veces el siguiente
+L 0x0B24 siguiente_byte_fila  Un byte menos en la fila; al acabarla, HL + 128 (la fila de abajo) y el ancho otra vez
+C 0x0B27 128 bytes: una linea de SCREEN 5
+L 0x0B84 compara_hl_de  Z si HL = DE (A = L - E)
+L 0x0B8A copia_bloque  Copia el bloque de 8 x 8 numero A a (D, E) con HMMM
+C 0x0B90 8 x 8 puntos
+L 0x0B9A bloque_a_punto  HL = el punto de la VRAM del bloque A: x = (A y 0x1F) * 8, y = (A y 0xE0) / 4, mas el desplazamiento de la tabla 0x0BB9 segun 0xC802
+C 0x0B9C columna: 32 bloques por fila...
+C 0x0B9E ...por 8 puntos
+C 0x0BA3 fila: los 3 bits altos * 8
+C 0x0BA8 0xC802: cual de las hojas de bloques
+L 0x0BC3 fundido_empieza  0xC901 = 12 cuadros por paso, paso 0
+L 0x0BCA fundido_a_negro  Cada 12 llamadas un paso: la paleta HL con cada componente como mucho 7 - paso
+C 0x0BCE cuenta de 12
+C 0x0BD3 el paso siguiente
+C 0x0BD5 a los 8 pasos, acabado (acarreo a 0)
+C 0x0BD8 el tope: 7 - paso
+L 0x0BDE fundido_desde_negro  Cada 12 llamadas un paso: la paleta HL con cada componente como mucho el paso
+L 0x0BEF paleta_tope  La lista de colores HL (numero, RB, G hasta 0xFF) con cada componente como mucho C
+C 0x0BF3 0xFF: fin
+C 0x0BF6 el rojo (nibble alto)...
+C 0x0BFB ...con tope
+C 0x0C03 el azul
+C 0x0C0A el verde
+C 0x0C10 al color B
+L 0x0C16 con_tope  A = el nibble bajo de A, como mucho C
+L 0x0C1C paleta_negra  Los 16 colores a negro
+L 0x0C33 vram_relleno  Llena BC bytes de la VRAM desde HL con A
+L 0x0C56 estado_a_cero  Estado del titulo (0xC800) a 1 y subestado (0xC801) a 0
+L 0x0C5B estado_siguiente  0xC800 + 1, subestado 0xC801 = 0 y 0xC804 = 0
+L 0x0C66 subestado_siguiente  0xC801 + 1 y 0xC804 = 0
+B 0x0C6F =====  Buscar el cartucho de sonido (con RAM en los bancos 8-15)  =====
+L 0x0C6F busca_cartucho  Prueba los 4 slots (y sus subslots si estan expandidos): el que tenga RAM en los bancos 8-15 queda en 0xDD00 (0xFF si ninguno)
+C 0x0C72 EXPTBL: bit 7 = slot expandido
+C 0x0C7C slot sin expandir: se prueba tal cual
+C 0x0C82 expandido: sus 4 subslots
+C 0x0C87 acarreo: encontrado
+C 0x0C8C ninguno: 0xDD00 = 0xFF
+L 0x0C92 prueba_subslots  Prueba los 4 subslots del slot C (0x80 + slot + 4 * subslot)
+L 0x0CA2 prueba_slot  Pone el slot A en la pagina 2 y mira si es el cartucho; acarreo = si; deja la RAM otra vez
+C 0x0CA9 la RAM otra vez en la pagina 2
+L 0x0CBE prueba_ram  Escribe una marca en los bancos 8-15 y mira si se lee (acarreo = RAM en los 8)
+L 0x0CCA mira_marcas  Modo 0x20 y banco a banco (8-15) en 0x8000: cada uno tiene que tener su numero en 0x9000-0x9003
+C 0x0CCF 8 bancos desde el 8
+C 0x0CD3 el banco C en 0x8000
+L 0x0CDF mira_marca  Acarreo si 0x9000/0x9001 (o 0x9002/0x9003) son los dos el numero del banco
+L 0x0CF4 pon_marcas  Escribe en 0x9000-0x9003 de cada banco 8-15 su propio numero

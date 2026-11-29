@@ -27,13 +27,13 @@ L_2000:
 	ld sp,0dd00h		;2006
 	ld a,002h		;2009
 	ld (0c93eh),a		;200b
-	call 00450h		;200e   ; -> nucleo L_0450
+	call 00450h		;200e   ; -> nucleo limpia_pantalla
 	call L_2057		;2011
 	call 00eb0h		;2014   ; -> nucleo L_0EB0
 	call L_6127		;2017
-	call 00a0dh		;201a   ; -> nucleo L_0A0D
+	call 00a0dh		;201a   ; -> nucleo lee_130
 	call L_2070		;201d
-	call 009d2h		;2020   ; -> nucleo L_09D2
+	call 009d2h		;2020   ; -> nucleo espera_256_ganchos
 	xor a			;2023
 	ld (0c986h),a		;2024
 	ld (0c94eh),a		;2027
@@ -44,13 +44,13 @@ L_2000:
 	ld a,0c3h		;2034
 	ld (00038h),a		;2036
 	ei			;2039
-	call 00473h		;203a   ; -> nucleo L_0473
+	call 00473h		;203a   ; -> nucleo pantalla_on
 	call L_22EA		;203d
-	call 0047fh		;2040   ; -> nucleo L_047F
-	call 00450h		;2043   ; -> nucleo L_0450
-	call 0045dh		;2046   ; -> nucleo L_045D
+	call 0047fh		;2040   ; -> nucleo pantalla_off
+	call 00450h		;2043   ; -> nucleo limpia_pantalla
+	call 0045dh		;2046   ; -> nucleo limpia_pagina1
 	call 00eb0h		;2049   ; -> nucleo L_0EB0
-	call 00473h		;204c   ; -> nucleo L_0473
+	call 00473h		;204c   ; -> nucleo pantalla_on
 	ld a,001h		;204f
 	ld (0dd1eh),a		;2051
 	jp L_2121		;2054
@@ -64,7 +64,7 @@ L_205C:
 	ld b,(hl)			;205f
 	inc hl			;2060
 	push hl			;2061
-	call 00429h		;2062   ; -> nucleo L_0429
+	call 00429h		;2062   ; -> nucleo vdp_registro
 	pop hl			;2065
 	pop bc			;2066
 	djnz L_205C		;2067
@@ -82,7 +82,7 @@ DATA_206A:
 
 L_2070:
 	ld a,003h		;2070
-	call 00962h		;2072   ; -> nucleo L_0962
+	call 00962h		;2072   ; -> nucleo pide_disco
 	ld de,004a0h		;2075
 	ld h,01ch		;2078
 	call L_2103		;207a
@@ -93,33 +93,33 @@ L_2070:
 	ld h,01ah		;2088
 	call L_2103		;208a
 	ld a,001h		;208d
-	call 00962h		;208f   ; -> nucleo L_0962
+	call 00962h		;208f   ; -> nucleo pide_disco
 	ld de,004b6h		;2092
 	ld h,019h		;2095
 	call L_2103		;2097
 	call L_209E		;209a
 	ret			;209d
 L_209E:
-	call 00804h		;209e   ; -> nucleo L_0804
+	call 00804h		;209e   ; -> nucleo cartucho_en_2
 	ld a,00ch		;20a1
-	call 00894h		;20a3   ; -> nucleo L_0894
+	call 00894h		;20a3   ; -> nucleo banco_8000
 	ld a,00dh		;20a6
-	call 008a2h		;20a8   ; -> nucleo L_08A2
-	call 008c0h		;20ab   ; -> nucleo L_08C0
+	call 008a2h		;20a8   ; -> nucleo banco_a000
+	call 008c0h		;20ab   ; -> nucleo modo_3f
 	ld de,004e0h		;20ae
 	ld h,017h		;20b1
 	call L_210D		;20b3
 	ld a,001h		;20b6
 	ld (08004h),a		;20b8
 	ld a,00eh		;20bb
-	call 00894h		;20bd   ; -> nucleo L_0894
-	call 008c0h		;20c0   ; -> nucleo L_08C0
+	call 00894h		;20bd   ; -> nucleo banco_8000
+	call 008c0h		;20c0   ; -> nucleo modo_3f
 	ld de,0050ah		;20c3
 	ld h,00eh		;20c6
 	call L_210D		;20c8
 	ld a,001h		;20cb
 	ld (08004h),a		;20cd
-	call 00810h		;20d0   ; -> nucleo L_0810
+	call 00810h		;20d0   ; -> nucleo ram_en_1_y_2
 	ret			;20d3
 
 ; ----------------------------------------------------------------------
@@ -137,7 +137,7 @@ DATA_20D4:
 L_2103:
 	call L_210D		;2103
 	ld hl,08000h		;2106
-	call 00a30h		;2109   ; -> nucleo L_0A30
+	call 00a30h		;2109   ; -> nucleo descomprime_vram
 	ret			;210c
 L_210D:
 	push hl			;210d
@@ -155,17 +155,17 @@ L_2121:
 	di			;2121
 	ld a,0c9h		;2122
 	ld (00038h),a		;2124
-	call 0047fh		;2127   ; -> nucleo L_047F
-	call 0048eh		;212a   ; -> nucleo L_048E
+	call 0047fh		;2127   ; -> nucleo pantalla_off
+	call 0048eh		;212a   ; -> nucleo sprites_off
 	ld a,(0dd1eh)		;212d
 	or a			;2130
 	push af			;2131
-	call z,00c1ch		;2132   ; -> nucleo L_0C1C
+	call z,00c1ch		;2132   ; -> nucleo paleta_negra
 	pop af			;2135
-	call nz,004c7h		;2136   ; -> nucleo L_04C7
-	call 00450h		;2139   ; -> nucleo L_0450
+	call nz,004c7h		;2136   ; -> nucleo paleta_titulo
+	call 00450h		;2139   ; -> nucleo limpia_pantalla
 	xor a			;213c
-	call 004a4h		;213d   ; -> nucleo L_04A4
+	call 004a4h		;213d   ; -> nucleo color_borde
 	ld a,(0dd1eh)		;2140
 	or a			;2143
 	call z,L_2224		;2144
@@ -193,7 +193,7 @@ L_2121:
 	ld bc,00200h		;2181
 	xor a			;2184
 	ld (0faf6h),a		;2185
-	call 003e1h		;2188   ; -> nucleo L_03E1
+	call 003e1h		;2188   ; -> nucleo ram_a_vram
 	ld de,0d700h		;218b
 	ld c,01ah		;218e
 	call 0f37dh		;2190   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -206,7 +206,7 @@ L_2121:
 	ld bc,00200h		;21a4
 	xor a			;21a7
 	ld (0faf6h),a		;21a8
-	call 003e1h		;21ab   ; -> nucleo L_03E1
+	call 003e1h		;21ab   ; -> nucleo ram_a_vram
 	ld de,08000h		;21ae
 	ld c,01ah		;21b1
 	call 0f37dh		;21b3   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -252,7 +252,7 @@ DATA_2205:
 
 
 L_2224:
-	call 00810h		;2224   ; -> nucleo L_0810
+	call 00810h		;2224   ; -> nucleo ram_en_1_y_2
 	ld hl,0c000h		;2227
 	ld de,0c001h		;222a
 	ld bc,01affh		;222d
@@ -260,13 +260,13 @@ L_2224:
 	ldir		;2232
 	ret			;2234
 L_2235:
-	call 00800h		;2235   ; -> nucleo L_0800
+	call 00800h		;2235   ; -> nucleo cartucho_en_1_y_2
 	ld a,008h		;2238
 	ld b,008h		;223a
 L_223C:
 	push bc			;223c
 	push af			;223d
-	call 00878h		;223e   ; -> nucleo L_0878
+	call 00878h		;223e   ; -> nucleo banco_4000
 	ld hl,04000h		;2241
 	ld de,04001h		;2244
 	ld bc,01fffh		;2247
@@ -276,7 +276,7 @@ L_223C:
 	inc a			;224f
 	pop bc			;2250
 	djnz L_223C		;2251
-	jp 00810h		;2253   ; -> nucleo L_0810
+	jp 00810h		;2253   ; -> nucleo ram_en_1_y_2
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x2256..0x2257  (1 bytes)
@@ -289,14 +289,14 @@ DATA_2256:
 
 
 L_2257:
-	call 00800h		;2257   ; -> nucleo L_0800
+	call 00800h		;2257   ; -> nucleo cartucho_en_1_y_2
 	ld ix,02256h		;225a
 	ld a,020h		;225e
 	ld bc,00020h		;2260
 	ld de,04000h		;2263
-	jp 008dfh		;2266   ; -> nucleo L_08DF
+	jp 008dfh		;2266   ; -> nucleo lee_al_cartucho
 L_2269:
-	call 00810h		;2269   ; -> nucleo L_0810
+	call 00810h		;2269   ; -> nucleo ram_en_1_y_2
 	ld de,08000h		;226c
 	ld c,01ah		;226f
 	call 0f37dh		;2271   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
@@ -309,13 +309,13 @@ L_2269:
 	ld bc,01000h		;2285
 	xor a			;2288
 	ld (0faf6h),a		;2289
-	call 003e1h		;228c   ; -> nucleo L_03E1
+	call 003e1h		;228c   ; -> nucleo ram_a_vram
 	ld hl,09000h		;228f
 	ld de,08000h		;2292
 	ld bc,02000h		;2295
 	ld a,002h		;2298
 	ld (0faf6h),a		;229a
-	jp 003e1h		;229d   ; -> nucleo L_03E1
+	jp 003e1h		;229d   ; -> nucleo ram_a_vram
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x22a0..0x22e0  (64 bytes)
@@ -358,7 +358,7 @@ L_2301:
 	ret			;230d
 L_230E:
 	ld a,(0c800h)		;230e
-	call 00333h		;2311   ; -> nucleo L_0333
+	call 00333h		;2311   ; -> nucleo salta_tabla
 	ld c,b			;2314
 	inc hl			;2315
 	ld e,l			;2316
@@ -387,7 +387,7 @@ L_230E:
 	daa			;2331
 	xor e			;2332
 	daa			;2333
-	call c,00227h		;2334   ; -> nucleo L_0227
+	call c,00227h		;2334   ; -> nucleo espera_cuadro
 	jr z,L_22E0		;2337
 	jr z,$-13		;2339
 	jr z,$+108		;233b
@@ -400,14 +400,14 @@ L_230E:
 	dec l			;2345
 	sbc a,02dh		;2346
 	ld a,(0c801h)		;2348
-	call 00333h		;234b   ; -> nucleo L_0333
+	call 00333h		;234b   ; -> nucleo salta_tabla
 	ld d,d			;234e
 	inc hl			;234f
 	ld e,d			;2350
 	inc hl			;2351
 	ld a,027h		;2352
-	call 002f0h		;2354   ; -> nucleo L_02F0
-	jp 00c66h		;2357   ; -> nucleo L_0C66
+	call 002f0h		;2354   ; -> nucleo pide_sonido
+	jp 00c66h		;2357   ; -> nucleo subestado_siguiente
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x235a..0x23a7  (77 bytes)
@@ -424,7 +424,7 @@ DATA_235A:
 
 
 L_23A7:
-	jp 00c66h		;23a7   ; -> nucleo L_0C66
+	jp 00c66h		;23a7   ; -> nucleo subestado_siguiente
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x23aa..0x6127  (15741 bytes)
