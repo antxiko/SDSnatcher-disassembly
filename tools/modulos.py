@@ -50,6 +50,14 @@ MODULOS = {
     "final_b": (3, 0x558, 24, 0x2000, "final_b",
                 "disco 3, 0x558 x24 en 0x2000 (carga_d3 0xD032, entrada 0xD003), con el nucleo en 0x0200"),
 }
+# el mismo modulo, identico byte a byte, en otro sitio (disco, primer sector): medido comparando los discos
+COPIAS = {
+    "proteccion": [(2, 0x59A), (3, 0x59A)],
+    "nucleo": [(3, 0x570)],
+    "partida": [(2, 0x058), (3, 0x058)],
+    "partidas": [(2, 0x00B), (3, 0x00B)],
+}
+
 # grupos que ademas ven a otro (el nucleo esta con el titulo y con los dos programas del disco 3)
 VE_TAMBIEN = {"final_a": {"titulo"}, "final_b": {"titulo"}, "juego": set()}
 
