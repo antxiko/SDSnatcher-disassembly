@@ -44,10 +44,6 @@ L 0xAF15 e28_parte_0  Al enemigo 0x28 le dan en una parte de la mascara 0xFFFF (
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
-# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
-# --- fin de argumentos.py ---
-# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
-# --- fin de vdp_notas.py ---
 C 0xAE1A +18 del enemigo...
 C 0xAE1D ...+ 1...
 C 0xAE1E ...guardado
@@ -60,6 +56,10 @@ C 0xAF15 0xC2BB = 1: se acaba el combate (pagina1_d1 0x4379)
 C 0xAF1A el bit 6 de +1C del enemigo
 C 0xAF1E 0xC2A7 = 0x28 (lo que pasa al acabar)
 C 0xAF23 vuelve
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

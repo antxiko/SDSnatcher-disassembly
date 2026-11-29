@@ -94,13 +94,13 @@ C 0xAFFD nada: la rutina esta vacia
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+C 0xAE28 el enemigo pasa a ser el 0x2D...
+C 0xAE2A ...(+1)
+C 0xAE2D vuelve
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
 # --- fin de vdp_notas.py ---
-C 0xAE28 el enemigo pasa a ser el 0x2D...
-C 0xAE2A ...(+1)
-C 0xAE2D vuelve
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

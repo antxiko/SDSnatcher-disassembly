@@ -76,10 +76,6 @@ C 0xAFEB nada: la rutina esta vacia
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
-# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
-# --- fin de argumentos.py ---
-# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
-# --- fin de vdp_notas.py ---
 C 0xAE24 el aviso 0x25...
 C 0xAE26 ...(pagina1_d1 0x59C3)
 C 0xAE29 vuelve
@@ -133,6 +129,10 @@ C 0xAFF8 ...ya no es 0?
 C 0xAFF9 si: nada
 C 0xAFFA 0xC2F3 = 1 (el suceso 2 lo espera)
 C 0xAFFB vuelve
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0xAE4D 0xCE81 vida = A (la vida que le queda (LIFE))
 # --- fin de variables.py ---

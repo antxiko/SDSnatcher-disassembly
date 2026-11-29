@@ -404,7 +404,7 @@ paleta_destello:		; 0x3039 con A y la paleta del combate en 0xD6B0 (0x42A5)
 	call paleta_combate		;4292   ; la paleta
 	ld hl,0d6b0h		;4295   ; 0xD6B0
 	pop af			;4298   ; A
-	jp 03039h		;4299   ; -> motor L_3039 | 0x3039
+	jp 03039h		;4299   ; -> motor fundido_pon | 0x3039
 paleta_pon:		; La paleta del combate (0x42A5) puesta (0x3054)
 	call paleta_combate		;429c   ; la paleta
 	ld hl,0d6b0h		;429f   ; 0xD6B0

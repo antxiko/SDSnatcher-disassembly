@@ -71,7 +71,7 @@ class SalasYEnemigos(unittest.TestCase):
         import glob
         sueltos = [ln.split()[1] + " " + os.path.basename(p) for p in glob.glob(os.path.join(RAIZ, "src", "sala_*.notes"))
                    + glob.glob(os.path.join(RAIZ, "src", "enem_*.notes"))
-                   for ln in open(p, encoding="utf-8") if ln.startswith("D ") and "suelto_" in ln]
+                   for ln in open(p, encoding="utf-8") if ln.startswith("D ") and ln.split()[3].startswith("suelto_")]
         self.assertEqual(sueltos, [])
 
     def test_la_biblioteca_de_listas_son_listas_de_cambios(self):

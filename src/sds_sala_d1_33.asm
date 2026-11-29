@@ -81,7 +81,7 @@ DATA_cambios:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_1_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 1 (partida 0x9733, 0x9746)
+;   uno) del cambio 1 (partida 0x9733, 0x9746); tambien cambio_2_datos
 ;   0xaf93..0xafad  (26 bytes)
 DATA_cambio_1_datos:
 	defb 002h,004h,007h,007h,007h,007h,0dah,0dbh,0dch,0ddh,007h,023h,023h,007h,0dah,025h	; af93  ...........##..%
@@ -89,7 +89,7 @@ DATA_cambio_1_datos:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_3_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 3 (partida 0x9733, 0x9746)
+;   uno) del cambio 3 (partida 0x9733, 0x9746); tambien cambio_4_datos
 ;   0xafad..0xafc7  (26 bytes)
 DATA_cambio_3_datos:
 	defb 004h,002h,009h,00ah,0b3h,0b4h,0b1h,0b2h,0afh,0b0h,03ch,038h,03bh,037h,03ah,036h	; afad  ..........<8.7:6
@@ -97,14 +97,14 @@ DATA_cambio_3_datos:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_5_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 5 (partida 0x9733, 0x9746)
+;   uno) del cambio 5 (partida 0x9733, 0x9746); tambien cambio_6_datos
 ;   0xafc7..0xafd5  (14 bytes)
 DATA_cambio_5_datos:
 	defb 002h,002h,009h,00ah,0b3h,0b4h,03ch,038h,03bh,037h,023h,023h,023h,024h	; afc7  ......<8.7###$
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_7_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 7 (partida 0x9733, 0x9746)
+;   uno) del cambio 7 (partida 0x9733, 0x9746); tambien cambio_8_datos
 ;   0xafd5..0xafef  (26 bytes)
 DATA_cambio_7_datos:
 	defb 004h,002h,005h,006h,0e2h,0e3h,0e0h,0e1h,0deh,0dfh,006h,020h,0e3h,021h,0e1h,021h	; afd5  ........... .!.!
@@ -112,7 +112,7 @@ DATA_cambio_7_datos:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_13_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 13 (partida 0x9733, 0x9746)
+;   uno) del cambio 13 (partida 0x9733, 0x9746); tambien cambio_14_datos
 ;   0xafef..0xb009  (26 bytes)
 DATA_cambio_13_datos:
 	defb 004h,002h,005h,006h,0e2h,0e3h,0e0h,0e1h,0deh,0dfh,006h,032h,0e3h,033h,0e1h,033h	; afef  ...........2.3.3
@@ -120,21 +120,21 @@ DATA_cambio_13_datos:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_17_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 17 (partida 0x9733, 0x9746)
+;   uno) del cambio 17 (partida 0x9733, 0x9746); tambien cambio_18_datos
 ;   0xb009..0xb017  (14 bytes)
 DATA_cambio_17_datos:
 	defb 002h,002h,005h,006h,0e2h,0e3h,006h,020h,0e3h,021h,020h,020h,020h,021h	; b009  ....... .!   !
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_19_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 19 (partida 0x9733, 0x9746)
+;   uno) del cambio 19 (partida 0x9733, 0x9746); tambien cambio_20_datos
 ;   0xb017..0xb025  (14 bytes)
 DATA_cambio_19_datos:
 	defb 002h,002h,005h,006h,0e2h,0e3h,006h,032h,0e3h,033h,032h,032h,032h,033h	; b017  .......2.32223
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_15_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 15 (partida 0x9733, 0x9746)
+;   uno) del cambio 15 (partida 0x9733, 0x9746); tambien cambio_16_datos
 ;   0xb025..0xb04f  (42 bytes)
 DATA_cambio_15_datos:
 	defb 005h,002h,0e5h,0d3h,0e6h,0d4h,024h,0d4h,024h,0d5h,024h,0f8h,0e5h,0d3h,0e6h,0d4h	; b025  ......$.$.$.....
@@ -143,7 +143,7 @@ DATA_cambio_15_datos:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_21_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 21 (partida 0x9733, 0x9746)
+;   uno) del cambio 21 (partida 0x9733, 0x9746); tambien cambio_22_datos
 ;   0xb04f..0xb065  (22 bytes)
 DATA_cambio_21_datos:
 	defb 005h,001h,0d3h,0d4h,0d4h,0d5h,0f8h,0d3h,0d4h,0d4h,0d2h,0f8h,0d3h,0d4h,0d1h,0d0h	; b04f  ................
@@ -151,14 +151,14 @@ DATA_cambio_21_datos:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_23_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 23 (partida 0x9733, 0x9746)
+;   uno) del cambio 23 (partida 0x9733, 0x9746); tambien cambio_24_datos
 ;   0xb065..0xb06f  (10 bytes)
 DATA_cambio_23_datos:
 	defb 002h,002h,0ceh,0cfh,0cch,0cdh,008h,008h,029h,02ah	; b065  ........)*
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_37_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 37 (partida 0x9733, 0x9746)
+;   uno) del cambio 37 (partida 0x9733, 0x9746); tambien cambio_38_datos
 ;   0xb06f..0xb0ad  (62 bytes)
 DATA_cambio_37_datos:
 	defb 003h,004h,090h,091h,090h,091h,08eh,08fh,08eh,08fh,08ch,08dh,08ch,08dh,091h,04bh	; b06f  ...............K
@@ -168,56 +168,56 @@ DATA_cambio_37_datos:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_25_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 25 (partida 0x9733, 0x9746)
+;   uno) del cambio 25 (partida 0x9733, 0x9746); tambien cambio_26_datos
 ;   0xb0ad..0xb0b7  (10 bytes)
 DATA_cambio_25_datos:
 	defb 002h,002h,09bh,09ch,0a1h,0a2h,058h,059h,056h,057h	; b0ad  ......XYVW
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_29_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 29 (partida 0x9733, 0x9746)
+;   uno) del cambio 29 (partida 0x9733, 0x9746); tambien cambio_30_datos
 ;   0xb0b7..0xb0c5  (14 bytes)
 DATA_cambio_29_datos:
 	defb 002h,003h,02bh,060h,061h,02ch,05fh,05eh,023h,023h,023h,023h,023h,023h	; b0b7  ..+`a,_^######
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_31_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 31 (partida 0x9733, 0x9746)
+;   uno) del cambio 31 (partida 0x9733, 0x9746); tambien cambio_32_datos
 ;   0xb0c5..0xb0c9  (4 bytes)
 DATA_cambio_31_datos:
 	defb 001h,001h,05dh,023h	; b0c5
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_33_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 33 (partida 0x9733, 0x9746)
+;   uno) del cambio 33 (partida 0x9733, 0x9746); tambien cambio_34_datos
 ;   0xb0c9..0xb0d3  (10 bytes)
 DATA_cambio_33_datos:
 	defb 002h,002h,0b7h,0b8h,0bdh,0beh,043h,041h,044h,045h	; b0c9  ......CADE
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_27_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 27 (partida 0x9733, 0x9746)
+;   uno) del cambio 27 (partida 0x9733, 0x9746); tambien cambio_28_datos
 ;   0xb0d3..0xb0dd  (10 bytes)
 DATA_cambio_27_datos:
 	defb 002h,002h,01bh,01ch,076h,077h,032h,032h,032h,032h	; b0d3  ....vw2222
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_35_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 35 (partida 0x9733, 0x9746)
+;   uno) del cambio 35 (partida 0x9733, 0x9746); tambien cambio_36_datos
 ;   0xb0dd..0xb0e7  (10 bytes)
 DATA_cambio_35_datos:
 	defb 002h,002h,017h,018h,065h,066h,023h,023h,023h,023h	; b0dd  ....ef####
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_11_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 11 (partida 0x9733, 0x9746)
+;   uno) del cambio 11 (partida 0x9733, 0x9746); tambien cambio_12_datos
 ;   0xb0e7..0xb0f1  (10 bytes)
 DATA_cambio_11_datos:
 	defb 002h,002h,07ch,07dh,07ah,07bh,087h,086h,032h,032h	; b0e7  ..|}z{..22
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_9_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 9 (partida 0x9733, 0x9746)
+;   uno) del cambio 9 (partida 0x9733, 0x9746); tambien cambio_10_datos
 ;   0xb0f1..0xb0fb  (10 bytes)
 DATA_cambio_9_datos:
 	defb 002h,002h,019h,01ah,078h,079h,032h,032h,032h,032h	; b0f1  ....xy2222
@@ -263,14 +263,16 @@ DATA_guiones:
 ; ======================================================================
 
 
-L_B18D:
-	ld a,006h		;b18d
-	ld (0c50fh),a		;b18f
-	ld hl,0b198h		;b192
-	jp 00218h		;b195   ; -> motor L_0218
+sala_orden_4:		; La rutina 4 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 4; la tabla 0xB175)
+	ld a,006h		;b18d   ; el jugador mira...
+	ld (0c50fh),a		;b18f   ; ...arriba (+0F = 6)
+	ld hl,0b198h		;b192   ; la salida de 0xB198...
+	jp 00218h		;b195   ; -> motor L_0218 | ...pedida (motor 0x0218 -> partida 0x98B6 salida_guion)
 
 ; ----------------------------------------------------------------------
-; DATOS dato_B198: lo nombra el codigo de la sala: ld hl,0b198h en 0xB192
+; DATOS dato_B198: lo nombra el codigo de la sala: ld hl,0b198h; se lo pasa a
+;   0x0218 (motor -> partida 0x98B6 salida_guion): una salida pedida por la
+;   sala, a 0xC208 en 0xB192
 ;   0xb198..0xb1a0  (8 bytes)
 DATA_dato_B198:
 	defb 0ffh,0ffh,008h,04ah,002h,002h,000h,03ch	; b198  ...J...<
@@ -280,21 +282,25 @@ DATA_dato_B198:
 ; ======================================================================
 
 
-L_B1A0:
-	ld hl,0b1ach		;b1a0
-	jp 0022ah		;b1a3   ; -> motor L_022A
-L_B1A6:
-	ld hl,0b1b3h		;b1a6
-	jp 0022ah		;b1a9   ; -> motor L_022A
+sala_orden_0:		; La rutina 0 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 0; la tabla 0xB175)
+	ld hl,0b1ach		;b1a0   ; el actor suelto de 0xB1AC...
+	jp 0022ah		;b1a3   ; -> motor L_022A | ...sale (motor 0x022A -> partida 0x9016 actor_suelto)
+sala_orden_3:		; La rutina 3 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 3; la tabla 0xB175)
+	ld hl,0b1b3h		;b1a6   ; el actor suelto de 0xB1B3...
+	jp 0022ah		;b1a9   ; -> motor L_022A | ...sale
 
 ; ----------------------------------------------------------------------
-; DATOS dato_B1AC: lo nombra el codigo de la sala: ld hl,0b1ach en 0xB1A0
+; DATOS dato_B1AC: lo nombra el codigo de la sala: ld hl,0b1ach; se lo pasa a
+;   0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en
+;   0xB1A0
 ;   0xb1ac..0xb1b3  (7 bytes)
 DATA_dato_B1AC:
 	defb 008h,048h,001h,001h,000h,04eh,000h	; b1ac
 
 ; ----------------------------------------------------------------------
-; DATOS dato_B1B3: lo nombra el codigo de la sala: ld hl,0b1b3h en 0xB1A6
+; DATOS dato_B1B3: lo nombra el codigo de la sala: ld hl,0b1b3h; se lo pasa a
+;   0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en
+;   0xB1A6
 ;   0xb1b3..0xb1ba  (7 bytes)
 DATA_dato_B1B3:
 	defb 00bh,00eh,001h,002h,000h,0ffh,000h	; b1b3
@@ -304,20 +310,20 @@ DATA_dato_B1B3:
 ; ======================================================================
 
 
-L_B1BA:
-	ld a,001h		;b1ba
-	call 08027h		;b1bc   ; -> partida L_8027
-	ld (ix+002h),003h		;b1bf
-	ld a,005h		;b1c3
+sala_orden_1:		; La rutina 1 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 1; la tabla 0xB175)
+	ld a,001h		;b1ba   ; IX = el actor con +1 = 1...
+	call 08027h		;b1bc   ; -> partida L_8027 | ...(partida 0x9429 actor_con_1)
+	ld (ix+002h),003h		;b1bf   ; su guion = 3
+	ld a,005h		;b1c3   ; el jugador, con el guion 5
 	ld (0c502h),a		;b1c5
-	ret			;b1c8
-L_B1C9:
-	ld a,001h		;b1c9
-	call 08027h		;b1cb   ; -> partida L_8027
-	ld (ix+002h),004h		;b1ce
-	ld a,006h		;b1d2
+	ret			;b1c8   ; vuelve
+sala_orden_2:		; La rutina 2 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 2; la tabla 0xB175)
+	ld a,001h		;b1c9   ; IX = el actor con +1 = 1...
+	call 08027h		;b1cb   ; -> partida L_8027 | ...(partida 0x9429 actor_con_1)
+	ld (ix+002h),004h		;b1ce   ; su guion = 4
+	ld a,006h		;b1d2   ; el jugador, con el guion 6
 	ld (0c502h),a		;b1d4
-	ret			;b1d7
+	ret			;b1d7   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS guion_5: el guion de actor 5 (partida 0x9ADA guion_actor)
@@ -362,41 +368,53 @@ DATA_guion_4:
 ; ======================================================================
 
 
-L_B217:
-	ret			;b217
+sala_gancho:		; La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+	ret			;b217   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
-; DATOS cambio_10_lista: la lista de cuadros del cambio 10 (partida 0x975A)
+; DATOS cambio_10_lista: la lista de cuadros del cambio 10 (partida 0x975A);
+;   tambien cambio_12_lista; tambien cambio_23_lista; tambien cambio_26_lista;
+;   tambien cambio_28_lista; tambien cambio_30_lista; tambien cambio_31_lista;
+;   tambien cambio_34_lista; tambien cambio_36_lista
 ;   0xb218..0xb21b  (3 bytes)
 DATA_cambio_10_lista:
 	defb 001h,001h,001h	; b218
 
 ; ----------------------------------------------------------------------
-; DATOS cambio_9_lista: la lista de cuadros del cambio 9 (partida 0x975A)
+; DATOS cambio_9_lista: la lista de cuadros del cambio 9 (partida 0x975A);
+;   tambien cambio_11_lista; tambien cambio_24_lista; tambien cambio_25_lista;
+;   tambien cambio_27_lista; tambien cambio_29_lista; tambien cambio_32_lista;
+;   tambien cambio_33_lista; tambien cambio_35_lista
 ;   0xb21b..0xb21e  (3 bytes)
 DATA_cambio_9_lista:
 	defb 001h,001h,000h	; b21b
 
 ; ----------------------------------------------------------------------
-; DATOS cambio_1_lista: la lista de cuadros del cambio 1 (partida 0x975A)
+; DATOS cambio_1_lista: la lista de cuadros del cambio 1 (partida 0x975A);
+;   tambien cambio_3_lista; tambien cambio_5_lista; tambien cambio_7_lista;
+;   tambien cambio_13_lista; tambien cambio_17_lista; tambien cambio_19_lista
 ;   0xb21e..0xb222  (4 bytes)
 DATA_cambio_1_lista:
 	defb 002h,005h,001h,002h	; b21e
 
 ; ----------------------------------------------------------------------
-; DATOS cambio_2_lista: la lista de cuadros del cambio 2 (partida 0x975A)
+; DATOS cambio_2_lista: la lista de cuadros del cambio 2 (partida 0x975A);
+;   tambien cambio_4_lista; tambien cambio_6_lista; tambien cambio_8_lista;
+;   tambien cambio_14_lista; tambien cambio_18_lista; tambien cambio_20_lista
 ;   0xb222..0xb226  (4 bytes)
 DATA_cambio_2_lista:
 	defb 002h,005h,001h,000h	; b222
 
 ; ----------------------------------------------------------------------
-; DATOS cambio_15_lista: la lista de cuadros del cambio 15 (partida 0x975A)
+; DATOS cambio_15_lista: la lista de cuadros del cambio 15 (partida 0x975A);
+;   tambien cambio_21_lista
 ;   0xb226..0xb22b  (5 bytes)
 DATA_cambio_15_lista:
 	defb 003h,005h,001h,002h,003h	; b226
 
 ; ----------------------------------------------------------------------
-; DATOS cambio_16_lista: la lista de cuadros del cambio 16 (partida 0x975A)
+; DATOS cambio_16_lista: la lista de cuadros del cambio 16 (partida 0x975A);
+;   tambien cambio_22_lista
 ;   0xb22b..0xb230  (5 bytes)
 DATA_cambio_16_lista:
 	defb 003h,005h,002h,001h,000h	; b22b
@@ -473,7 +491,8 @@ DATA_cuadro_8:
 	defb 010h,008h,018h,0b0h,0e8h,002h	; b451
 
 ; ----------------------------------------------------------------------
-; DATOS cuadro_2: las piezas del cuadro 2 (partida 0x9CE8 cuadro_de)
+; DATOS cuadro_2: las piezas del cuadro 2 (partida 0x9CE8 cuadro_de); tambien
+;   cuadro_10
 ;   0xb457..0xb48d  (54 bytes)
 DATA_cuadro_2:
 	defb 065h,0b4h,06dh,0b4h,06dh,0b4h,075h,0b4h,085h,0b4h,085h,0b4h,07dh,0b4h,0c1h,018h	; b457  e.m.m.u.....}...
@@ -482,7 +501,8 @@ DATA_cuadro_2:
 	defb 018h,008h,008h,068h,0e0h,002h	; b487
 
 ; ----------------------------------------------------------------------
-; DATOS cuadro_3: las piezas del cuadro 3 (partida 0x9CE8 cuadro_de)
+; DATOS cuadro_3: las piezas del cuadro 3 (partida 0x9CE8 cuadro_de); tambien
+;   cuadro_11
 ;   0xb48d..0xb4c3  (54 bytes)
 DATA_cuadro_3:
 	defb 09bh,0b4h,0a3h,0b4h,0a3h,0b4h,0abh,0b4h,0bbh,0b4h,0bbh,0b4h,0b3h,0b4h,0c1h,018h	; b48d  ................
@@ -491,7 +511,8 @@ DATA_cuadro_3:
 	defb 010h,010h,018h,068h,0e8h,002h	; b4bd
 
 ; ----------------------------------------------------------------------
-; DATOS cuadro_4: las piezas del cuadro 4 (partida 0x9CE8 cuadro_de)
+; DATOS cuadro_4: las piezas del cuadro 4 (partida 0x9CE8 cuadro_de); tambien
+;   cuadro_12
 ;   0xb4c3..0xb4f9  (54 bytes)
 DATA_cuadro_4:
 	defb 0d1h,0b4h,0d9h,0b4h,0d9h,0b4h,0e1h,0b4h,0f1h,0b4h,0f1h,0b4h,0e9h,0b4h,0c1h,018h	; b4c3  ................
@@ -500,7 +521,8 @@ DATA_cuadro_4:
 	defb 018h,008h,008h,060h,0e0h,002h	; b4f3
 
 ; ----------------------------------------------------------------------
-; DATOS cuadro_5: las piezas del cuadro 5 (partida 0x9CE8 cuadro_de)
+; DATOS cuadro_5: las piezas del cuadro 5 (partida 0x9CE8 cuadro_de); tambien
+;   cuadro_13
 ;   0xb4f9..0xb52f  (54 bytes)
 DATA_cuadro_5:
 	defb 007h,0b5h,00fh,0b5h,00fh,0b5h,017h,0b5h,027h,0b5h,027h,0b5h,01fh,0b5h,0c1h,010h	; b4f9  ........'.'.....
@@ -509,7 +531,8 @@ DATA_cuadro_5:
 	defb 010h,010h,018h,090h,0e8h,002h	; b529
 
 ; ----------------------------------------------------------------------
-; DATOS cuadro_6: las piezas del cuadro 6 (partida 0x9CE8 cuadro_de)
+; DATOS cuadro_6: las piezas del cuadro 6 (partida 0x9CE8 cuadro_de); tambien
+;   cuadro_14
 ;   0xb52f..0xb57a  (75 bytes)
 DATA_cuadro_6:
 	defb 03dh,0b5h,045h,0b5h,054h,0b5h,054h,0b5h,06bh,0b5h,06bh,0b5h,063h,0b5h,0c1h,018h	; b52f  =.E.T.T.k.k.c...
@@ -527,7 +550,8 @@ DATA_cuadro_7:
 	defb 000h,018h,008h,008h,070h,0e0h,002h	; b59a
 
 ; ----------------------------------------------------------------------
-; DATOS cuadro_1: las piezas del cuadro 1 (partida 0x9CE8 cuadro_de)
+; DATOS cuadro_1: las piezas del cuadro 1 (partida 0x9CE8 cuadro_de); tambien
+;   cuadro_9
 ;   0xb5a1..0xb5c8  (39 bytes)
 DATA_cuadro_1:
 	defb 0afh,0b5h,0b7h,0b5h,0b7h,0b5h,0b7h,0b5h,0c0h,0b5h,0c0h,0b5h,0b8h,0b5h,0c1h,030h	; b5a1  ...............0

@@ -6,10 +6,10 @@ D 0xAE2C 0xAE34 paletas  las paletas de las partes: 8 bytes por parte (partida 0
 D 0xAE34 0xAE4C clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 24 bytes = 4 x 6
 D 0xAE4C 0xAE75 salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 41 bytes = 4 x 10 + 0xFF (el final)
 D 0xAE75 0xAF8F cambios  los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 282 bytes = 47 x 6
-D 0xAF8F 0xAF99 cambio_13_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 13 (partida 0x9733, 0x9746)
-D 0xAF99 0xAFA3 cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746)
-D 0xAFA3 0xAFB7 cambio_23_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 23 (partida 0x9733, 0x9746)
-D 0xAFB7 0xAFC1 cambio_36_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 36 (partida 0x9733, 0x9746)
+D 0xAF8F 0xAF99 cambio_13_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 13 (partida 0x9733, 0x9746); tambien cambio_14_datos; tambien cambio_15_datos; tambien cambio_16_datos
+D 0xAF99 0xAFA3 cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746); tambien cambio_2_datos; tambien cambio_3_datos; tambien cambio_4_datos; tambien cambio_5_datos; tambien cambio_6_datos; tambien cambio_7_datos; tambien cambio_8_datos; tambien cambio_9_datos; tambien cambio_10_datos; tambien cambio_11_datos; tambien cambio_12_datos; tambien cambio_17_datos; tambien cambio_18_datos; tambien cambio_19_datos; tambien cambio_20_datos
+D 0xAFA3 0xAFB7 cambio_23_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 23 (partida 0x9733, 0x9746); tambien cambio_24_datos; tambien cambio_25_datos; tambien cambio_26_datos; tambien cambio_27_datos; tambien cambio_28_datos; tambien cambio_29_datos; tambien cambio_30_datos; tambien cambio_31_datos; tambien cambio_32_datos; tambien cambio_33_datos; tambien cambio_34_datos; tambien cambio_35_datos
+D 0xAFB7 0xAFC1 cambio_36_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 36 (partida 0x9733, 0x9746); tambien cambio_37_datos; tambien cambio_38_datos; tambien cambio_39_datos; tambien cambio_40_datos; tambien cambio_41_datos; tambien cambio_42_datos; tambien cambio_43_datos; tambien cambio_44_datos; tambien cambio_45_datos; tambien cambio_46_datos; tambien cambio_47_datos
 D 0xAFC1 0xB0B3 cambio_22_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 22 (partida 0x9733, 0x9746)
 D 0xB0B3 0xB0B4 cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
 D 0xB0B4 0xB19E cambio_21_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 21 (partida 0x9733, 0x9746)
@@ -17,15 +17,24 @@ D 0xB19E 0xB1E7 zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho
 D 0xB1E7 0xB1EB guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor)
 D 0xB1EB 0xB1F5 rutinas  la tabla de rutinas de la sala (primera palabra de la lista de guiones)
 D 0xB207 0xB22C tramos  los tramos: 4 bytes (fila desde, hasta, columna desde, hasta; partida 0x955F tramo_busca); 37 bytes = 9 x 4 + 0xFF (el final)
-D 0xB22C 0xB22F cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A)
-D 0xB22F 0xB232 cambio_2_lista  la lista de cuadros del cambio 2 (partida 0x975A); 2 cuadros y el 0 final
+D 0xB22C 0xB22F cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A); tambien cambio_3_lista; tambien cambio_5_lista; tambien cambio_7_lista; tambien cambio_9_lista; tambien cambio_11_lista; tambien cambio_13_lista; tambien cambio_15_lista; tambien cambio_17_lista; tambien cambio_19_lista; tambien cambio_23_lista; tambien cambio_24_lista; tambien cambio_25_lista; tambien cambio_26_lista; tambien cambio_27_lista; tambien cambio_28_lista; tambien cambio_29_lista; tambien cambio_30_lista; tambien cambio_31_lista; tambien cambio_32_lista; tambien cambio_33_lista; tambien cambio_34_lista; tambien cambio_35_lista
+D 0xB22F 0xB232 cambio_2_lista  la lista de cuadros del cambio 2 (partida 0x975A); tambien cambio_4_lista; tambien cambio_6_lista; tambien cambio_8_lista; tambien cambio_10_lista; tambien cambio_12_lista; tambien cambio_14_lista; tambien cambio_16_lista; tambien cambio_18_lista; tambien cambio_20_lista; tambien cambio_21_lista; tambien cambio_22_lista; tambien cambio_36_lista; tambien cambio_37_lista; tambien cambio_38_lista; tambien cambio_39_lista; tambien cambio_40_lista; tambien cambio_41_lista; tambien cambio_42_lista; tambien cambio_43_lista; tambien cambio_44_lista; tambien cambio_45_lista; tambien cambio_46_lista; tambien cambio_47_lista; 2 cuadros y el 0 final
 D 0xB232 0xB250 listas_B232  3 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
 D 0xB250 0xB400 relleno_B250  ceros hasta 0xB400
 D 0xB400 0xB800 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 1024 bytes = 85 x 12 + 4 (00 00 00 00)
+L 0xB206 sala_gancho  La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+C 0xB206 nada: la rutina esta vacia
+L 0xB1F5 sala_orden_0  La rutina 0 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 0; la tabla 0xB1EB)
+C 0xB1F5 nada: la rutina esta vacia
+L 0xB1F6 sala_orden_3  La rutina 3 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 3; la tabla 0xB1EB)
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+C 0xB1F6 el combate con el enemigo 0x3C...
+C 0xB1FB ...sin actor (0xFF)
+C 0xB200 0xC1A1 = 1: empieza el combate (estado 8)
+C 0xB205 vuelve
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---

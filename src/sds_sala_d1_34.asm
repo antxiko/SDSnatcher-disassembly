@@ -62,14 +62,14 @@ DATA_cambios:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_1_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 1 (partida 0x9733, 0x9746)
+;   uno) del cambio 1 (partida 0x9733, 0x9746); tambien cambio_2_datos
 ;   0xae6c..0xae7a  (14 bytes)
 DATA_cambio_1_datos:
 	defb 003h,002h,097h,098h,096h,0a6h,0a7h,0a8h,040h,042h,040h,042h,040h,043h	; ae6c  ........@B@B@C
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_3_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 3 (partida 0x9733, 0x9746)
+;   uno) del cambio 3 (partida 0x9733, 0x9746); tambien cambio_4_datos
 ;   0xae7a..0xae80  (6 bytes)
 DATA_cambio_3_datos:
 	defb 001h,002h,007h,008h,023h,024h	; ae7a
@@ -101,35 +101,35 @@ DATA_rutinas:
 ; ======================================================================
 
 
-L_AEA8:
-	ld a,004h		;aea8
+sala_orden_0:		; La rutina 0 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 0; la tabla 0xAEA0)
+	ld a,004h		;aea8   ; el jugador, con el guion 4
 	ld (0c502h),a		;aeaa
-	ret			;aead
-L_AEAE:
-	ld a,000h		;aeae
-	call 08027h		;aeb0   ; -> partida L_8027
-	ld (ix+002h),034h		;aeb3
-	jr L_AEC3		;aeb7
-L_AEB9:
-	ld a,000h		;aeb9
-	call 08027h		;aebb   ; -> partida L_8027
-	ld (ix+002h),024h		;aebe
-	ret			;aec2
-L_AEC3:
-	xor a			;aec3
-	ld (ix+003h),a		;aec4
-	ld (ix+00eh),a		;aec7
-	ld (ix+005h),a		;aeca
-	ret			;aecd
-L_AECE:
-	ld a,003h		;aece
-	ld ix,0c500h		;aed0
-	ld (ix+002h),a		;aed4
-	xor a			;aed7
-	ld (ix+003h),a		;aed8
-	ld (ix+00eh),a		;aedb
-	ld (ix+005h),a		;aede
-	ret			;aee1
+	ret			;aead   ; vuelve
+sala_orden_3:		; La rutina 3 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 3; la tabla 0xAEA0)
+	ld a,000h		;aeae   ; IX = el actor con +1 = 0...
+	call 08027h		;aeb0   ; -> partida L_8027 | ...(partida 0x9429 actor_con_1)
+	ld (ix+002h),034h		;aeb3   ; su guion = 0x34...
+	jr guion_desde_cero		;aeb7   ; ...desde el principio
+sala_orden_1:		; La rutina 1 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 1; la tabla 0xAEA0)
+	ld a,000h		;aeb9   ; IX = el actor con +1 = 0...
+	call 08027h		;aebb   ; -> partida L_8027 | ...(partida 0x9429 actor_con_1)
+	ld (ix+002h),024h		;aebe   ; su guion = 0x24 (sigue donde iba)
+	ret			;aec2   ; vuelve
+guion_desde_cero:		; El guion del actor IX desde el principio: +3 (la orden), +0E (la espera) y +5 (las repeticiones) a 0 (como partida 0x9C0E)
+	xor a			;aec3   ; 0
+	ld (ix+003h),a		;aec4   ; la orden
+	ld (ix+00eh),a		;aec7   ; la espera
+	ld (ix+005h),a		;aeca   ; las repeticiones
+	ret			;aecd   ; vuelve
+sala_orden_2:		; La rutina 2 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 2; la tabla 0xAEA0)
+	ld a,003h		;aece   ; el guion 3...
+	ld ix,0c500h		;aed0   ; ...del jugador
+	ld (ix+002h),a		;aed4   ; +2 = el guion
+	xor a			;aed7   ; desde el principio:
+	ld (ix+003h),a		;aed8   ; la orden,
+	ld (ix+00eh),a		;aedb   ; la espera
+	ld (ix+005h),a		;aede   ; y las repeticiones a 0
+	ret			;aee1   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS guiones: la lista de guiones: la palabra 0 es la tabla de rutinas, las
@@ -189,18 +189,19 @@ DATA_cuadro_1:
 ; ======================================================================
 
 
-L_AFAA:
-	ret			;afaa
+sala_gancho:		; La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+	ret			;afaa   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
-; DATOS cambio_1_lista: la lista de cuadros del cambio 1 (partida 0x975A)
+; DATOS cambio_1_lista: la lista de cuadros del cambio 1 (partida 0x975A);
+;   tambien cambio_3_lista
 ;   0xafab..0xafae  (3 bytes)
 DATA_cambio_1_lista:
 	defb 001h,001h,001h	; afab
 
 ; ----------------------------------------------------------------------
-; DATOS cambio_2_lista: la lista de cuadros del cambio 2 (partida 0x975A); 2
-;   cuadros y el 0 final
+; DATOS cambio_2_lista: la lista de cuadros del cambio 2 (partida 0x975A);
+;   tambien cambio_4_lista; 2 cuadros y el 0 final
 ;   0xafae..0xafb1  (3 bytes)
 DATA_cambio_2_lista:
 	defb 001h,001h,000h	; afae

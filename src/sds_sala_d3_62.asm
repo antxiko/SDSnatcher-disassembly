@@ -78,7 +78,7 @@ DATA_cambios:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_1_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 1 (partida 0x9733, 0x9746)
+;   uno) del cambio 1 (partida 0x9733, 0x9746); tambien cambio_2_datos
 ;   0xaf6f..0xafa1  (50 bytes)
 DATA_cambio_1_datos:
 	defb 003h,004h,0cch,0cdh,0ceh,0cfh,0d0h,0d1h,0d2h,0d3h,0d4h,0d5h,0d6h,0d7h,0c2h,0bch	; af6f  ................
@@ -121,23 +121,25 @@ DATA_guiones:
 DATA_rutinas:
 	defb 011h,0b0h,018h,0b0h,041h,0b0h,066h,0b0h	; b009  ....A.f.
 
+; ----------------------------------------------------------------------
+; DATOS dato_B011: lo nombra el codigo de la sala: ld hl,0b011h; se lo pasa a
+;   0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en
+;   0xB01D
+;   0xb011..0xb018  (7 bytes)
+DATA_dato_B011:
+	defb 049h,072h,000h,001h,002h,0ffh,000h	; b011
+
 ; ======================================================================
-; CODIGO 0xb011..0xb026  (21 bytes)
+; CODIGO 0xb018..0xb026  (14 bytes)
 ; ======================================================================
 
 
-L_B011:
-	ld c,c			;b011
-	ld (hl),d			;b012
-	nop			;b013
-	ld bc,0ff02h		;b014
-	nop			;b017
-L_B018:
-	ld a,004h		;b018
-	call L_B0EB		;b01a
-	ld hl,L_B011		;b01d
-	call 0022ah		;b020   ; -> motor L_022A
-	jp L_B0D7		;b023
+sala_orden_1:		; La rutina 1 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 1; la tabla 0xB009)
+	ld a,004h		;b018   ; se van los actores con +1 = 4 (0xB0EB)
+	call se_van_todos		;b01a
+	ld hl,0b011h		;b01d   ; el actor suelto de 0xB011...
+	call 0022ah		;b020   ; -> motor L_022A | ...sale (motor 0x022A -> partida 0x9016 actor_suelto)
+	jp jugador_quieto		;b023   ; y el jugador quieto (guion 0xFF)
 
 ; ----------------------------------------------------------------------
 ; DATOS guion_1: el guion de actor 1 (partida 0x9ADA guion_actor)
@@ -151,13 +153,13 @@ DATA_guion_1:
 ; ======================================================================
 
 
-L_B041:
-	ld a,(0c092h)		;b041
-	cp 00ch		;b044
-	ret nc			;b046
-	ld (0c26dh),a		;b047
-	ld a,002h		;b04a
-	jp L_B0D9		;b04c
+sala_orden_2:		; La rutina 2 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 2; la tabla 0xB009)
+	ld a,(0c092h)		;b041   ; 0xC092 (partida 0x9908 objeto_usa)...
+	cp 00ch		;b044   ; ...menos de 0x0C?
+	ret nc			;b046   ; no: nada
+	ld (0c26dh),a		;b047   ; se guarda en 0xC26D (la salida de la rutina 3)
+	ld a,002h		;b04a   ; y el jugador con el guion 2
+	jp jugador_guion		;b04c
 
 ; ----------------------------------------------------------------------
 ; DATOS guion_2: el guion de actor 2 (partida 0x9ADA guion_actor)
@@ -171,17 +173,17 @@ DATA_guion_2:
 ; ======================================================================
 
 
-L_B066:
-	ld a,(0c26dh)		;b066
-	add a,a			;b069
+sala_orden_3:		; La rutina 3 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 3; la tabla 0xB009)
+	ld a,(0c26dh)		;b066   ; 0xC26D...
+	add a,a			;b069   ; ...x 8...
 	add a,a			;b06a
 	add a,a			;b06b
 	ld e,a			;b06c
 	ld d,000h		;b06d
-	ld hl,0b077h		;b06f
+	ld hl,0b077h		;b06f   ; ...+ 0xB077: una de las salidas de 8 bytes
 	add hl,de			;b072
-	call 00218h		;b073   ; -> motor L_0218
-	ret			;b076
+	call 00218h		;b073   ; -> motor L_0218 | pedida (motor 0x0218 -> partida 0x98B6 salida_guion)
+	ret			;b076   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS dato_B077: lo nombra el codigo de la sala: ld hl,0b077h en 0xB06F
@@ -199,72 +201,72 @@ DATA_dato_B077:
 ; ======================================================================
 
 
-L_B0D7:
-	ld a,0ffh		;b0d7
-L_B0D9:
-	ld ix,0c500h		;b0d9
-	ld (ix+002h),a		;b0dd
-	xor a			;b0e0
-	ld (ix+003h),a		;b0e1
-	ld (ix+00eh),a		;b0e4
-	ld (ix+005h),a		;b0e7
-	ret			;b0ea
-L_B0EB:
-	push af			;b0eb
-	call 08027h		;b0ec   ; -> partida L_8027
-	pop bc			;b0ef
-	ret c			;b0f0
-	ld a,b			;b0f1
-	ld (ix+000h),000h		;b0f2
-	ld hl,0c337h		;b0f6
-	inc (hl)			;b0f9
-	jr L_B0EB		;b0fa
-L_B0FC:
-	call L_B1C6		;b0fc
+jugador_quieto:		; El jugador con el guion 0xFF desde el principio
+	ld a,0ffh		;b0d7   ; 0xFF
+jugador_guion:		; El jugador (0xC500) con el guion A desde el principio: +3, +0E y +5 a 0
+	ld ix,0c500h		;b0d9   ; el jugador
+	ld (ix+002h),a		;b0dd   ; el guion
+	xor a			;b0e0   ; 0:
+	ld (ix+003h),a		;b0e1   ; la orden,
+	ld (ix+00eh),a		;b0e4   ; la espera
+	ld (ix+005h),a		;b0e7   ; y las repeticiones
+	ret			;b0ea   ; vuelve
+se_van_todos:		; Cada actor con +1 = A se va: tipo 0 y un hueco mas (0xC337)
+	push af			;b0eb   ; se guarda A
+	call 08027h		;b0ec   ; -> partida L_8027 | IX = un actor con +1 = A (partida 0x9429 actor_con_1)
+	pop bc			;b0ef   ; B = A
+	ret c			;b0f0   ; no hay mas: vuelve
+	ld a,b			;b0f1   ; A
+	ld (ix+000h),000h		;b0f2   ; tipo 0: se va
+	ld hl,0c337h		;b0f6   ; un hueco mas...
+	inc (hl)			;b0f9   ; ...(0xC337)
+	jr se_van_todos		;b0fa   ; otro
+sala_gancho:		; La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+	call salta_tabla		;b0fc   ; A = 0: el reflejo del actor (0xB103); A = 1: por bloque (0xB17F)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_B0FF: Tabla de saltos (2 destinos de codigo), tras el call de
 ;   0xB0FC
 ;   0xb0ff..0xb103  (4 bytes)
 DATA_saltos_B0FF:
-	defw 0b103h,0b17fh	; b0ff  -> L_B103 L_B17F
+	defw 0b103h,0b17fh	; b0ff  -> reflejo bloque_sobre_agua
 
 ; ======================================================================
 ; CODIGO 0xb103..0xb141  (62 bytes)
 ; ======================================================================
 
 
-L_B103:
-	ld a,(ix+000h)		;b103
-	cp 007h		;b106
-	ret z			;b108
-	call L_B149		;b109
-	ret nc			;b10c
-	push af			;b10d
-	push ix		;b10e
+reflejo:		; A = 0: si el actor IX pisa agua (bloques del rango 0xC1CD en sus ultimas filas), su reflejo: una copia en 0xD6C0 dada la vuelta (fila = 2 x distancia - 1 - la suya; hacia donde mira por la tabla 0xB141); IX = la copia y acarreo (se pinta)
+	ld a,(ix+000h)		;b103   ; su tipo...
+	cp 007h		;b106   ; ...es 7?
+	ret z			;b108   ; si: sin reflejo
+	call agua_debajo		;b109   ; A = las filas hasta el agua (0xB149)
+	ret nc			;b10c   ; no hay: sin reflejo
+	push af			;b10d   ; se guarda
+	push ix		;b10e   ; el actor...
 	pop hl			;b110
-	ld de,0d6c0h		;b111
+	ld de,0d6c0h		;b111   ; ...copiado a 0xD6C0 (32 bytes)
 	ld bc,00020h		;b114
 	ldir		;b117
-	pop af			;b119
-	ld ix,0d6c0h		;b11a
-	add a,a			;b11e
+	pop af			;b119   ; la distancia
+	ld ix,0d6c0h		;b11a   ; IX = la copia
+	add a,a			;b11e   ; 2 x distancia - 1
 	dec a			;b11f
-	ld b,a			;b120
-	sub (ix+00ah)		;b121
-	neg		;b124
-	ld (ix+00ah),a		;b126
-	ld a,b			;b129
-	sub (ix+008h)		;b12a
+	ld b,a			;b120   ; B
+	sub (ix+00ah)		;b121   ; - la fila en la pantalla...
+	neg		;b124   ; ...dada la vuelta
+	ld (ix+00ah),a		;b126   ; la fila del reflejo en la pantalla
+	ld a,b			;b129   ; lo mismo...
+	sub (ix+008h)		;b12a   ; ...con la fila del mapa
 	neg		;b12d
 	ld (ix+008h),a		;b12f
-	ld a,(ix+00fh)		;b132
-	ld hl,0b141h		;b135
-	call L_B1B0		;b138
-	ld a,(hl)			;b13b
+	ld a,(ix+00fh)		;b132   ; hacia donde mira...
+	ld hl,0b141h		;b135   ; ...por la tabla de 0xB141...
+	call hl_mas_a		;b138
+	ld a,(hl)			;b13b   ; ...al reves
 	ld (ix+00fh),a		;b13c
-	scf			;b13f
-	ret			;b140
+	scf			;b13f   ; acarreo: se pinta
+	ret			;b140   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS dato_B141: lo nombra el codigo de la sala: ld hl,0b141h en 0xB135
@@ -277,108 +279,108 @@ DATA_dato_B141:
 ; ======================================================================
 
 
-L_B149:
-	call L_B1A0		;b149
-	ld l,(ix+008h)		;b14c
-	ld h,(ix+009h)		;b14f
-	ld a,c			;b152
-	dec a			;b153
-	add a,l			;b154
+agua_debajo:		; Para cada columna del actor IX (su ancho, +16), mira desde su ultima fila hacia arriba, hasta 6 filas (0xB163): acarreo y A = las filas hasta el primer bloque del rango 0xC1CD (agua)
+	call tamano		;b149   ; B = el ancho, C = el alto (0xB1A0)
+	ld l,(ix+008h)		;b14c   ; la fila...
+	ld h,(ix+009h)		;b14f   ; ...y la columna del actor en el mapa
+	ld a,c			;b152   ; el alto...
+	dec a			;b153   ; ...- 1...
+	add a,l			;b154   ; ...+ la fila: su ultima fila
 	ld l,a			;b155
 L_B156:
-	push hl			;b156
+	push hl			;b156   ; se guardan
 	push bc			;b157
-	call L_B163		;b158
-	ld a,c			;b15b
+	call agua_columna		;b158   ; esta columna (0xB163)
+	ld a,c			;b15b   ; A = la distancia
 	pop bc			;b15c
 	pop hl			;b15d
-	ret c			;b15e
-	inc h			;b15f
-	djnz L_B156		;b160
-	ret			;b162
-L_B163:
-	ld bc,00600h		;b163
+	ret c			;b15e   ; encontrado: acarreo
+	inc h			;b15f   ; la columna siguiente
+	djnz L_B156		;b160   ; otra
+	ret			;b162   ; vuelve (sin acarreo)
+agua_columna:		; Desde la fila L hacia arriba, hasta 6 filas o el borde de la parte (0xC332): acarreo y C = la distancia si el bloque del mapa (0xB1B5) esta en el rango 0xC1CD
+	ld bc,00600h		;b163   ; 6 filas, C = 0
 L_B166:
-	ld a,(0c332h)		;b166
-	cp l			;b169
-	ret z			;b16a
-	push bc			;b16b
+	ld a,(0c332h)		;b166   ; el borde de la parte (0xC332)...
+	cp l			;b169   ; ...es esta fila?
+	ret z			;b16a   ; si: sin acarreo
+	push bc			;b16b   ; se guardan
 	push hl			;b16c
-	call L_B1B5		;b16d
-	ld hl,(0c1cdh)		;b170
-	call L_B198		;b173
+	call bloque_mapa		;b16d   ; el bloque del mapa (0xB1B5)
+	ld hl,(0c1cdh)		;b170   ; el rango 0xC1CD...
+	call en_rango		;b173   ; ...dentro? (0xB198)
 	pop hl			;b176
 	pop bc			;b177
-	ret c			;b178
-	inc c			;b179
-	dec l			;b17a
-	djnz L_B166		;b17b
-	and a			;b17d
-	ret			;b17e
-L_B17F:
-	ex de,hl			;b17f
-	call L_B18A		;b180
-	ld hl,(0c1cbh)		;b183
-	call L_B198		;b186
-	ret			;b189
-L_B18A:
-	ld a,l			;b18a
-	add a,(ix+008h)		;b18b
+	ret c			;b178   ; si: acarreo
+	inc c			;b179   ; la distancia + 1
+	dec l			;b17a   ; la fila de arriba
+	djnz L_B166		;b17b   ; otra
+	and a			;b17d   ; sin acarreo
+	ret			;b17e   ; vuelve
+bloque_sobre_agua:		; A = 1: el bloque HL del actor IX se pinta (acarreo) solo si el bloque del mapa que tapa esta en el rango 0xC1CB
+	ex de,hl			;b17f   ; DE = el bloque dentro del actor
+	call bloque_del_mapa_actor		;b180   ; el bloque del mapa (0xB18A)
+	ld hl,(0c1cbh)		;b183   ; el rango 0xC1CB...
+	call en_rango		;b186   ; ...dentro? (0xB198)
+	ret			;b189   ; vuelve
+bloque_del_mapa_actor:		; A = el bloque del mapa en el sitio del actor IX (+8 fila, +9 columna) + HL
+	ld a,l			;b18a   ; la fila...
+	add a,(ix+008h)		;b18b   ; ...+ la del actor
 	ld l,a			;b18e
-	ld a,h			;b18f
-	add a,(ix+009h)		;b190
+	ld a,h			;b18f   ; la columna...
+	add a,(ix+009h)		;b190   ; ...+ la del actor
 	ld h,a			;b193
-	call L_B1B5		;b194
-	ret			;b197
-L_B198:
-	cp l			;b198
-	ccf			;b199
+	call bloque_mapa		;b194   ; el bloque (0xB1B5)
+	ret			;b197   ; vuelve
+en_rango:		; Acarreo si L <= A <= H
+	cp l			;b198   ; A contra L...
+	ccf			;b199   ; ...menos: sin acarreo
 	ret nc			;b19a
-	cp h			;b19b
-	ret c			;b19c
-	ret nz			;b19d
-	scf			;b19e
-	ret			;b19f
-L_B1A0:
-	ld a,(ix+016h)		;b1a0
+	cp h			;b19b   ; A contra H...
+	ret c			;b19c   ; ...menos: acarreo
+	ret nz			;b19d   ; mas: sin acarreo
+	scf			;b19e   ; igual: acarreo
+	ret			;b19f   ; vuelve
+tamano:		; B = el ancho y C = el alto del actor IX (+16: nibble alto y bajo)
+	ld a,(ix+016h)		;b1a0   ; +16
 	ld b,a			;b1a3
-	and 00fh		;b1a4
-	ld c,a			;b1a6
-	ld a,b			;b1a7
+	and 00fh		;b1a4   ; el nibble bajo...
+	ld c,a			;b1a6   ; ...C = el alto
+	ld a,b			;b1a7   ; el alto...
 	and 0f0h		;b1a8
-	rrca			;b1aa
+	rrca			;b1aa   ; ...a los bits bajos
 	rrca			;b1ab
 	rrca			;b1ac
 	rrca			;b1ad
-	ld b,a			;b1ae
-	ret			;b1af
-L_B1B0:
+	ld b,a			;b1ae   ; B = el ancho
+	ret			;b1af   ; vuelve
+hl_mas_a:		; HL + A
 	add a,l			;b1b0
 	ld l,a			;b1b1
 	ret nc			;b1b2
-	inc h			;b1b3
-	ret			;b1b4
-L_B1B5:
-	ld a,h			;b1b5
-	ld h,l			;b1b6
-	ld l,000h		;b1b7
-	srl h		;b1b9
+	inc h			;b1b3   ; el acarreo a H
+	ret			;b1b4   ; vuelve
+bloque_mapa:		; A = el bloque del mapa de la zona en la fila L, columna H: 0x4000 + fila x 128 + columna
+	ld a,h			;b1b5   ; la columna aparte
+	ld h,l			;b1b6   ; la fila...
+	ld l,000h		;b1b7   ; ...x 256...
+	srl h		;b1b9   ; ...y / 2: x 128
 	rr l		;b1bb
-	call L_B1B0		;b1bd
-	ld a,h			;b1c0
+	call hl_mas_a		;b1bd   ; + la columna
+	ld a,h			;b1c0   ; + 0x4000 (el mapa, descompresor 1)
 	add a,040h		;b1c1
 	ld h,a			;b1c3
-	ld a,(hl)			;b1c4
-	ret			;b1c5
-L_B1C6:
-	pop hl			;b1c6
-	add a,a			;b1c7
-	call L_B1B0		;b1c8
-	ld a,(hl)			;b1cb
+	ld a,(hl)			;b1c4   ; el bloque
+	ret			;b1c5   ; vuelve
+salta_tabla:		; Salta a la palabra A de la tabla que va detras del call (como el 0x09FF del motor)
+	pop hl			;b1c6   ; la tabla
+	add a,a			;b1c7   ; A x 2
+	call hl_mas_a		;b1c8   ; + la tabla
+	ld a,(hl)			;b1cb   ; la palabra...
 	inc hl			;b1cc
 	ld h,(hl)			;b1cd
 	ld l,a			;b1ce
-	jp (hl)			;b1cf
+	jp (hl)			;b1cf   ; ...y se salta
 
 ; ----------------------------------------------------------------------
 ; DATOS listas_B1D0: 2 listas de cuadros mas (cada una hasta su 0) que ningun

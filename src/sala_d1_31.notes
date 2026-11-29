@@ -6,16 +6,18 @@ D 0xAE22 0xAE2A paletas  las paletas de las partes: 8 bytes por parte (partida 0
 D 0xAE2A 0xAE4E clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 36 bytes = 6 x 6
 D 0xAE4E 0xAE77 salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 41 bytes = 4 x 10 + 0xFF (el final)
 D 0xAE77 0xAE8F cambios  los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 24 bytes = 4 x 6
-D 0xAE8F 0xAEB5 cambio_2_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 2 (partida 0x9733, 0x9746)
-D 0xAEB5 0xAEE7 cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746)
+D 0xAE8F 0xAEB5 cambio_2_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 2 (partida 0x9733, 0x9746); tambien cambio_4_datos
+D 0xAEB5 0xAEE7 cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746); tambien cambio_3_datos
 D 0xAEE7 0xAEE8 cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
 D 0xAEE8 0xAEFB zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira); 19 bytes = 3 x 6 + 0xFF (el final)
-D 0xAEFB 0xAEFD guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor)
-D 0xAEFE 0xAF01 cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A)
-D 0xAF01 0xAF04 cambio_3_lista  la lista de cuadros del cambio 3 (partida 0x975A); 2 cuadros y el 0 final
+D 0xAEFB 0xAEFD guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor); tambien la tabla de rutinas de la sala (primera palabra de la lista de guiones)
+D 0xAEFE 0xAF01 cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A); tambien cambio_2_lista
+D 0xAF01 0xAF04 cambio_3_lista  la lista de cuadros del cambio 3 (partida 0x975A); tambien cambio_4_lista; 2 cuadros y el 0 final
 D 0xAF04 0xAF22 listas_AF04  3 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
 D 0xAF22 0xB400 relleno_AF22  ceros hasta 0xB400
 D 0xB400 0xB600 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 512 bytes = 42 x 12 + 8 (00 00 00 00 00 00 00 00)
+L 0xAEFD sala_gancho  La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+C 0xAEFD nada: la rutina esta vacia
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 

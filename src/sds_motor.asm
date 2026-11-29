@@ -104,7 +104,7 @@ L_025D:
 L_0260:
 	jp 0803ch		;0260   ; -> partida L_803C
 L_0263:
-	jp L_30F3		;0263
+	jp fundido_2		;0263
 L_0266:
 	jp L_30FB		;0266
 L_0269:
@@ -116,7 +116,7 @@ L_026F:
 L_0272:
 	jp L_397C		;0272
 L_0275:
-	jp L_2713		;0275
+	jp vida_baja_c090		;0275
 L_0278:
 	jp evento_6000_f		;0278
 L_027B:
@@ -128,9 +128,9 @@ L_0281:
 L_0284:
 	jp sube_nivel		;0284
 L_0287:
-	jp L_3B5E		;0287
+	jp al_final		;0287
 L_028A:
-	jp L_30EF		;028a
+	jp fundido_1		;028a
 L_028D:
 	jp L_32CA		;028d
 L_0290:
@@ -5739,7 +5739,7 @@ sube_valor:		; Sube (HL) hasta C, de uno en uno, con el sonido 0x8D cada vez (B 
 	dec b			;270f
 	jr nz,sube_valor		;2710
 	ret			;2712
-L_2713:
+vida_baja_c090:		; El jugador pierde tanta vida (0xCE81) como diga la variable 0xC090 (lee_variable), una a una por la barra
 	ld de,(0c090h)		;2713   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 	call lee_variable		;2717
 	ld b,a			;271a
@@ -6995,7 +6995,7 @@ letra_c2:		; La letra C con la fuente 1 en la pagina A, color 2
 L_3034:
 	ld hl,0c343h		;3034   ; HL apunta a 0xC343 copia_paleta_m (copia de la paleta (16 colores x 2 bytes))
 	ld a,001h		;3037
-L_3039:
+fundido_pon:		; Si no hay fundido (0xC219 = 0): 0xC219 = A y 8 pasos del fundido de la paleta HL (aplica_fundido, del 0 al 7)
 	ld b,a			;3039   ; B
 	ld a,(0c219h)		;303a   ; 0xC219
 	and a			;303d   ; 0?
@@ -7013,7 +7013,7 @@ L_3044:
 	cp 008h		;304c   ; 8 pasos
 	jr c,L_3044		;304e
 	ret			;3050
-L_3051:
+fundido_quita:		; Con fundido (0xC219): 8 pasos de vuelta a la copia de la paleta 0xC343 (del 7 al 0) y 0xC219 = 0
 	ld hl,0c343h		;3051   ; HL apunta a 0xC343 copia_paleta_m (copia de la paleta (16 colores x 2 bytes))
 L_3054:
 	ld a,(0c219h)		;3054
@@ -7111,16 +7111,16 @@ grupo_da2e:		; Con 0xC26E: 0x0937, carga el grupo 0xDA2E y 0xC26E = 0
 	xor a			;30ea   ; 0
 	ld (0c26eh),a		;30eb   ; 0xC26E
 	ret			;30ee   ; vuelve
-L_30EF:
+fundido_1:		; El fundido 1 de la paleta de la sala (0x3039 con 0xC343)
 	ld a,001h		;30ef
 	jr L_30F5		;30f1
-L_30F3:
+fundido_2:		; El fundido 2 de la paleta de la sala
 	ld a,002h		;30f3
 L_30F5:
 	ld hl,0c343h		;30f5   ; HL apunta a 0xC343 copia_paleta_m (copia de la paleta (16 colores x 2 bytes))
-	jp L_3039		;30f8
+	jp fundido_pon		;30f8
 L_30FB:
-	jp L_3051		;30fb
+	jp fundido_quita		;30fb
 L_30FE:
 	ld a,(0c090h)		;30fe
 	ld (0c207h),a		;3101
@@ -8719,7 +8719,7 @@ L_3B4F:
 	call L_3B6A		;3b55
 	call L_3B7D		;3b58
 	jp 0d000h		;3b5b   ; -> partidas cargar o carga_d3 entrada_escena
-L_3B5E:
+al_final:		; El final del juego: el sonido vuelve, 0x3B6A, 0x3B7D (el disco 3) y jp 0xD003 (carga_d3: carga un final)
 	call sonido_vuelve		;3b5e
 	call L_3B6A		;3b61
 	call L_3B7D		;3b64

@@ -6,8 +6,8 @@ D 0xAE27 0xAE2F paletas  las paletas de las partes: 8 bytes por parte (partida 0
 D 0xAE2F 0xAE35 clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 6 bytes = 1 x 6
 D 0xAE35 0xAE54 salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 31 bytes = 3 x 10 + 0xFF (el final)
 D 0xAE54 0xAE6C cambios  los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 24 bytes = 4 x 6
-D 0xAE6C 0xAE7A cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746)
-D 0xAE7A 0xAE80 cambio_3_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 3 (partida 0x9733, 0x9746)
+D 0xAE6C 0xAE7A cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746); tambien cambio_2_datos
+D 0xAE7A 0xAE80 cambio_3_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 3 (partida 0x9733, 0x9746); tambien cambio_4_datos
 D 0xAE80 0xAE81 cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
 D 0xAE81 0xAEA0 zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira); 31 bytes = 5 x 6 + 0xFF (el final)
 D 0xAEA0 0xAEA8 rutinas  la tabla de rutinas de la sala (primera palabra de la lista de guiones)
@@ -18,15 +18,45 @@ D 0xAEF8 0xAEFC guion_2  el guion de actor 2 (partida 0x9ADA guion_actor)
 D 0xAEFC 0xAF0C guion_3  el guion de actor 3 (partida 0x9ADA guion_actor)
 D 0xAF0C 0xAF0E cuadros  los cuadros: palabras a sus piezas (partida 0x9CE8 cuadro_de)
 D 0xAF0E 0xAFAA cuadro_1  las piezas del cuadro 1 (partida 0x9CE8 cuadro_de)
-D 0xAFAB 0xAFAE cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A)
-D 0xAFAE 0xAFB1 cambio_2_lista  la lista de cuadros del cambio 2 (partida 0x975A); 2 cuadros y el 0 final
+D 0xAFAB 0xAFAE cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A); tambien cambio_3_lista
+D 0xAFAE 0xAFB1 cambio_2_lista  la lista de cuadros del cambio 2 (partida 0x975A); tambien cambio_4_lista; 2 cuadros y el 0 final
 D 0xAFB1 0xAFCF listas_AFB1  3 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
 D 0xAFCF 0xB400 relleno_AFCF  ceros hasta 0xB400
 D 0xB400 0xB600 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 512 bytes = 42 x 12 + 8 (00 00 00 00 00 00 00 00)
+L 0xAFAA sala_gancho  La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+C 0xAFAA nada: la rutina esta vacia
+L 0xAEA8 sala_orden_0  La rutina 0 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 0; la tabla 0xAEA0)
+L 0xAEB9 sala_orden_1  La rutina 1 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 1; la tabla 0xAEA0)
+L 0xAECE sala_orden_2  La rutina 2 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 2; la tabla 0xAEA0)
+L 0xAEAE sala_orden_3  La rutina 3 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 3; la tabla 0xAEA0)
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+C 0xAEA8 el jugador, con el guion 4
+C 0xAEAD vuelve
+C 0xAEAE IX = el actor con +1 = 0...
+C 0xAEB0 ...(partida 0x9429 actor_con_1)
+C 0xAEB3 su guion = 0x34...
+C 0xAEB7 ...desde el principio
+C 0xAEB9 IX = el actor con +1 = 0...
+C 0xAEBB ...(partida 0x9429 actor_con_1)
+C 0xAEBE su guion = 0x24 (sigue donde iba)
+C 0xAEC2 vuelve
+L 0xAEC3 guion_desde_cero  El guion del actor IX desde el principio: +3 (la orden), +0E (la espera) y +5 (las repeticiones) a 0 (como partida 0x9C0E)
+C 0xAEC3 0
+C 0xAEC4 la orden
+C 0xAEC7 la espera
+C 0xAECA las repeticiones
+C 0xAECD vuelve
+C 0xAECE el guion 3...
+C 0xAED0 ...del jugador
+C 0xAED4 +2 = el guion
+C 0xAED7 desde el principio:
+C 0xAED8 la orden,
+C 0xAEDB la espera
+C 0xAEDE y las repeticiones a 0
+C 0xAEE1 vuelve
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---

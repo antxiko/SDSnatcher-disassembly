@@ -76,14 +76,14 @@ DATA_cambios:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_1_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 1 (partida 0x9733, 0x9746)
+;   uno) del cambio 1 (partida 0x9733, 0x9746); tambien cambio_2_datos
 ;   0xaf48..0xaf52  (10 bytes)
 DATA_cambio_1_datos:
 	defb 002h,002h,08ch,08eh,08dh,08fh,010h,010h,024h,025h	; af48  ........$%
 
 ; ----------------------------------------------------------------------
 ; DATOS cambio_3_datos: alto, ancho y los cuadros (alto x ancho bloques cada
-;   uno) del cambio 3 (partida 0x9733, 0x9746)
+;   uno) del cambio 3 (partida 0x9733, 0x9746); tambien cambio_4_datos
 ;   0xaf52..0xaf5c  (10 bytes)
 DATA_cambio_3_datos:
 	defb 002h,002h,01bh,01bh,0e1h,0e1h,032h,033h,034h,035h	; af52  ......2345
@@ -157,35 +157,45 @@ DATA_guiones:
 ; ======================================================================
 
 
-L_B062:
-	ret			;b062
+sala_orden_0:		; La rutina 0 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 0; la tabla 0xB048)
+	ret			;b062   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
-; DATOS dato_B063: lo nombra el codigo de la sala: ld hl,0b063h en 0xB0B2
+; DATOS dato_B063: lo nombra el codigo de la sala: ld hl,0b063h; se lo pasa a
+;   0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en
+;   0xB0B2
 ;   0xb063..0xb06a  (7 bytes)
 DATA_dato_B063:
 	defb 009h,03fh,002h,001h,002h,0ffh,000h	; b063
 
 ; ----------------------------------------------------------------------
-; DATOS dato_B06A: lo nombra el codigo de la sala: ld hl,0b06ah en 0xB0B8
+; DATOS dato_B06A: lo nombra el codigo de la sala: ld hl,0b06ah; se lo pasa a
+;   0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en
+;   0xB0B8
 ;   0xb06a..0xb071  (7 bytes)
 DATA_dato_B06A:
 	defb 009h,03bh,003h,001h,002h,0ffh,000h	; b06a
 
 ; ----------------------------------------------------------------------
-; DATOS dato_B071: lo nombra el codigo de la sala: ld hl,0b071h en 0xB0BE
+; DATOS dato_B071: lo nombra el codigo de la sala: ld hl,0b071h; se lo pasa a
+;   0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en
+;   0xB0BE
 ;   0xb071..0xb078  (7 bytes)
 DATA_dato_B071:
 	defb 009h,03dh,003h,001h,002h,0ffh,000h	; b071
 
 ; ----------------------------------------------------------------------
-; DATOS dato_B078: lo nombra el codigo de la sala: ld hl,0b078h en 0xB0C4
+; DATOS dato_B078: lo nombra el codigo de la sala: ld hl,0b078h; se lo pasa a
+;   0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en
+;   0xB0C4
 ;   0xb078..0xb07f  (7 bytes)
 DATA_dato_B078:
 	defb 009h,041h,003h,001h,002h,0ffh,000h	; b078
 
 ; ----------------------------------------------------------------------
-; DATOS dato_B07F: lo nombra el codigo de la sala: ld hl,0b07fh en 0xB0CA
+; DATOS dato_B07F: lo nombra el codigo de la sala: ld hl,0b07fh; se lo pasa a
+;   0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en
+;   0xB0CA
 ;   0xb07f..0xb08d  (14 bytes)
 DATA_dato_B07F:
 	defb 009h,043h,003h,001h,002h,0ffh,000h,032h,027h,005h,032h,027h,034h,001h	; b07f  .C.....2'.2'4.
@@ -195,9 +205,9 @@ DATA_dato_B07F:
 ; ======================================================================
 
 
-L_B08D:
-	ld a,002h		;b08d
-	jp L_B166		;b08f
+sala_orden_8:		; La rutina 8 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 8; la tabla 0xB048)
+	ld a,002h		;b08d   ; el jugador con el guion 2...
+	jp jugador_guion		;b08f   ; ...desde el principio (0xB166)
 
 ; ----------------------------------------------------------------------
 ; DATOS guion_2: el guion de actor 2 (partida 0x9ADA guion_actor)
@@ -211,12 +221,14 @@ DATA_guion_2:
 ; ======================================================================
 
 
-L_B0A4:
-	ld hl,0b0aah		;b0a4
-	jp 00218h		;b0a7   ; -> motor L_0218
+sala_orden_9:		; La rutina 9 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 9; la tabla 0xB048)
+	ld hl,0b0aah		;b0a4   ; la salida de 0xB0AA...
+	jp 00218h		;b0a7   ; -> motor L_0218 | ...pedida (motor 0x0218 -> partida 0x98B6 salida_guion)
 
 ; ----------------------------------------------------------------------
-; DATOS dato_B0AA: lo nombra el codigo de la sala: ld hl,0b0aah en 0xB0A4
+; DATOS dato_B0AA: lo nombra el codigo de la sala: ld hl,0b0aah; se lo pasa a
+;   0x0218 (motor -> partida 0x98B6 salida_guion): una salida pedida por la
+;   sala, a 0xC208 en 0xB0A4
 ;   0xb0aa..0xb0b2  (8 bytes)
 DATA_dato_B0AA:
 	defb 0ffh,008h,035h,050h,000h,000h,02ch,041h	; b0aa  ..5P..,A
@@ -226,16 +238,16 @@ DATA_dato_B0AA:
 ; ======================================================================
 
 
-L_B0B2:
-	ld hl,0b063h		;b0b2
-	call 0022ah		;b0b5   ; -> motor L_022A
-	ld hl,0b06ah		;b0b8
+sala_orden_1:		; La rutina 1 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 1; la tabla 0xB048)
+	ld hl,0b063h		;b0b2   ; los actores sueltos de 0xB063...
+	call 0022ah		;b0b5   ; -> motor L_022A | ...(motor 0x022A -> partida 0x9016 actor_suelto)
+	ld hl,0b06ah		;b0b8   ; ...0xB06A...
 	call 0022ah		;b0bb   ; -> motor L_022A
-	ld hl,0b071h		;b0be
+	ld hl,0b071h		;b0be   ; ...0xB071...
 	call 0022ah		;b0c1   ; -> motor L_022A
-	ld hl,0b078h		;b0c4
+	ld hl,0b078h		;b0c4   ; ...0xB078...
 	call 0022ah		;b0c7   ; -> motor L_022A
-	ld hl,0b07fh		;b0ca
+	ld hl,0b07fh		;b0ca   ; ...y 0xB07F
 	jp 0022ah		;b0cd   ; -> motor L_022A
 
 ; ----------------------------------------------------------------------
@@ -249,31 +261,31 @@ DATA_guion_1:
 ; ======================================================================
 
 
-L_B0D2:
-	ld a,002h		;b0d2
-	call L_B155		;b0d4
-	ld a,003h		;b0d7
-	jp L_B155		;b0d9
-L_B0DC:
-	ld a,02eh		;b0dc
-	jr L_B0EC		;b0de
-L_B0E0:
-	ld a,002h		;b0e0
-	call L_B147		;b0e2
-	ld a,003h		;b0e5
-	jp L_B147		;b0e7
-L_B0EA:
-	ld a,03ah		;b0ea
-L_B0EC:
-	ld (0c21dh),a		;b0ec   ; 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
-	ld a,0ffh		;b0ef
+sala_orden_2:		; La rutina 2 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 2; la tabla 0xB048)
+	ld a,002h		;b0d2   ; se van los actores con +1 = 2...
+	call se_van_todos		;b0d4   ; ...(0xB155)
+	ld a,003h		;b0d7   ; ...y los de +1 = 3
+	jp se_van_todos		;b0d9
+sala_orden_3:		; La rutina 3 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 3; la tabla 0xB048)
+	ld a,02eh		;b0dc   ; el combate con el enemigo 0x2E (0xB0EC)
+	jr combate_con		;b0de
+sala_orden_4:		; La rutina 4 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 4; la tabla 0xB048)
+	ld a,002h		;b0e0   ; los actores con +1 = 2 pasan de tipo 8 a 7...
+	call tipo_8_a_7_todos		;b0e2   ; ...(0xB147)
+	ld a,003h		;b0e5   ; ...y los de +1 = 3
+	jp tipo_8_a_7_todos		;b0e7
+sala_orden_5:		; La rutina 5 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 5; la tabla 0xB048)
+	ld a,03ah		;b0ea   ; el combate con el enemigo 0x3A
+combate_con:		; El combate con el enemigo A, sin actor (0xC21C = 0xFF), y 0xC1A1 = 1: empieza (estado 8)
+	ld (0c21dh),a		;b0ec   ; el enemigo
+	ld a,0ffh		;b0ef   ; sin actor
 	ld (0c21ch),a		;b0f1   ; 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
-	ld a,001h		;b0f4
+	ld a,001h		;b0f4   ; 0xC1A1 = 1
 	ld (0c1a1h),a		;b0f6   ; 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
-	ret			;b0f9
-L_B0FA:
-	ld a,034h		;b0fa
-	jr L_B0EC		;b0fc
+	ret			;b0f9   ; vuelve
+sala_orden_6:		; La rutina 6 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 6; la tabla 0xB048)
+	ld a,034h		;b0fa   ; el combate con el enemigo 0x34
+	jr combate_con		;b0fc
 
 ; ----------------------------------------------------------------------
 ; DATOS cuadros: los cuadros: palabras a sus piezas (partida 0x9CE8 cuadro_de)
@@ -296,45 +308,47 @@ DATA_cuadro_1:
 ; ======================================================================
 
 
-L_B147:
-	push af			;b147
-	call 08027h		;b148   ; -> partida L_8027
-	jr c,L_B153		;b14b
-	call 08051h		;b14d   ; -> partida entrada_8051
-	pop af			;b150
-	jr L_B147		;b151
+tipo_8_a_7_todos:		; Cada actor con +1 = A pasa de tipo 8 a 7 (partida 0x8051 -> 0x9493)
+	push af			;b147   ; se guarda A
+	call 08027h		;b148   ; -> partida L_8027 | IX = un actor con +1 = A (partida 0x9429 actor_con_1)
+	jr c,L_B153		;b14b   ; no hay mas: fin
+	call 08051h		;b14d   ; -> partida entrada_8051 | tipo 8 a 7 (partida 0x9493)
+	pop af			;b150   ; A
+	jr tipo_8_a_7_todos		;b151   ; otro
 L_B153:
-	pop af			;b153
-	ret			;b154
-L_B155:
-	push af			;b155
-	call 08027h		;b156   ; -> partida L_8027
-	pop bc			;b159
-	ret c			;b15a
-	ld a,b			;b15b
-	ld (ix+000h),000h		;b15c
-	ld hl,0c337h		;b160
-	inc (hl)			;b163
-	jr L_B155		;b164
-L_B166:
-	ld ix,0c500h		;b166
-	ld (ix+002h),a		;b16a
-	xor a			;b16d
-	ld (ix+003h),a		;b16e
-	ld (ix+00eh),a		;b171
-	ld (ix+005h),a		;b174
-	ret			;b177
-L_B178:
-	ret			;b178
+	pop af			;b153   ; A fuera de la pila
+	ret			;b154   ; vuelve
+se_van_todos:		; Cada actor con +1 = A se va: tipo 0 y un hueco mas (0xC337)
+	push af			;b155   ; se guarda A
+	call 08027h		;b156   ; -> partida L_8027 | IX = un actor con +1 = A (partida 0x9429 actor_con_1)
+	pop bc			;b159   ; B = A
+	ret c			;b15a   ; no hay mas: vuelve
+	ld a,b			;b15b   ; A
+	ld (ix+000h),000h		;b15c   ; tipo 0: se va
+	ld hl,0c337h		;b160   ; un hueco mas...
+	inc (hl)			;b163   ; ...(0xC337)
+	jr se_van_todos		;b164   ; otro
+jugador_guion:		; El jugador (0xC500) con el guion A desde el principio: +3, +0E y +5 a 0
+	ld ix,0c500h		;b166   ; el jugador
+	ld (ix+002h),a		;b16a   ; el guion
+	xor a			;b16d   ; 0:
+	ld (ix+003h),a		;b16e   ; la orden,
+	ld (ix+00eh),a		;b171   ; la espera
+	ld (ix+005h),a		;b174   ; y las repeticiones
+	ret			;b177   ; vuelve
+sala_gancho:		; La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+	ret			;b178   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
-; DATOS cambio_1_lista: la lista de cuadros del cambio 1 (partida 0x975A)
+; DATOS cambio_1_lista: la lista de cuadros del cambio 1 (partida 0x975A);
+;   tambien cambio_3_lista; tambien cambio_5_lista; tambien cambio_6_lista
 ;   0xb179..0xb17c  (3 bytes)
 DATA_cambio_1_lista:
 	defb 001h,001h,001h	; b179
 
 ; ----------------------------------------------------------------------
-; DATOS cambio_2_lista: la lista de cuadros del cambio 2 (partida 0x975A)
+; DATOS cambio_2_lista: la lista de cuadros del cambio 2 (partida 0x975A);
+;   tambien cambio_4_lista
 ;   0xb17c..0xb17f  (3 bytes)
 DATA_cambio_2_lista:
 	defb 001h,001h,000h	; b17c

@@ -6,7 +6,7 @@ D 0xAE27 0xAE2F paletas  las paletas de las partes: 8 bytes por parte (partida 0
 D 0xAE2F 0xAE35 clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 6 bytes = 1 x 6
 D 0xAE35 0xAE54 salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 31 bytes = 3 x 10 + 0xFF (el final)
 D 0xAE54 0xAE60 cambios  los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 12 bytes = 2 x 6
-D 0xAE60 0xAE8A cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746)
+D 0xAE60 0xAE8A cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746); tambien cambio_2_datos
 D 0xAE8A 0xAE91 cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); 7 bytes = 1 x 6 + 1 (ae)
 D 0xAE91 0xAE94 cambio_fijo_1_lista  la lista de cuadros del cambio_fijo 1 (partida 0x975A); 2 cuadros y el 0 final
 D 0xAE94 0xAE95 listas_AE94  el principio de una lista de cuadros de la biblioteca: el cambio de esta sala apunta a su cola, en 0xAE95
@@ -14,24 +14,52 @@ D 0xAE95 0xAEC7 cambio_fijo_1_datos  alto, ancho y los cuadros (alto x ancho blo
 D 0xAEC7 0xAED4 zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira); 13 bytes = 2 x 6 + 0xFF (el final)
 D 0xAED4 0xAEDE guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor)
 D 0xAEDE 0xAEE9 rutinas  la tabla de rutinas de la sala (primera palabra de la lista de guiones)
-D 0xAEF8 0xAF00 dato_AEF8  lo nombra el codigo de la sala: ld hl,0aef8h en 0xAEE9
-D 0xAF12 0xAF19 dato_AF12  lo nombra el codigo de la sala: ld hl,0af12h en 0xAF0C
-D 0xAF19 0xAF20 dato_AF19  lo nombra el codigo de la sala: ld hl,0af19h en 0xAF00
-D 0xAF20 0xAF27 dato_AF20  lo nombra el codigo de la sala: ld hl,0af20h en 0xAF06
+D 0xAEF8 0xAF00 dato_AEF8  lo nombra el codigo de la sala: ld hl,0aef8h; se lo pasa a 0x0218 (motor -> partida 0x98B6 salida_guion): una salida pedida por la sala, a 0xC208 en 0xAEE9
+D 0xAF12 0xAF19 dato_AF12  lo nombra el codigo de la sala: ld hl,0af12h; se lo pasa a 0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en 0xAF0C
+D 0xAF19 0xAF20 dato_AF19  lo nombra el codigo de la sala: ld hl,0af19h; se lo pasa a 0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en 0xAF00
+D 0xAF20 0xAF27 dato_AF20  lo nombra el codigo de la sala: ld hl,0af20h; se lo pasa a 0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en 0xAF06
 D 0xAF27 0xAF4F guion_1  el guion de actor 1 (partida 0x9ADA guion_actor)
 D 0xAF4F 0xAF5F guion_3  el guion de actor 3 (partida 0x9ADA guion_actor)
 D 0xAF5F 0xAF76 guion_2  el guion de actor 2 (partida 0x9ADA guion_actor)
 D 0xAF76 0xAF7A guion_4  el guion de actor 4 (partida 0x9ADA guion_actor)
-D 0xAF85 0xAF8D dato_AF85  lo nombra el codigo de la sala: ld hl,0af85h en 0xAF7F
+D 0xAF85 0xAF8D dato_AF85  lo nombra el codigo de la sala: ld hl,0af85h; se lo pasa a 0x0218 (motor -> partida 0x98B6 salida_guion): una salida pedida por la sala, a 0xC208 en 0xAF7F
 D 0xAF9C 0xAFB4 listas_AF9C  3 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
 D 0xAFB4 0xAFBA cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A)
 D 0xAFBA 0xAFC0 cambio_2_lista  la lista de cuadros del cambio 2 (partida 0x975A); 5 cuadros y el 0 final
 D 0xAFC0 0xB400 relleno_AFC0  ceros hasta 0xB400
 D 0xB400 0xB600 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 512 bytes = 42 x 12 + 8 (00 00 00 00 00 00 00 00)
+L 0xAF9B sala_gancho  La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+C 0xAF9B nada: la rutina esta vacia
+L 0xAEE9 sala_orden_0  La rutina 0 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 0; la tabla 0xAEDE)
+L 0xAF00 sala_orden_1  La rutina 1 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 1; la tabla 0xAEDE)
+L 0xAF7A sala_orden_2  La rutina 2 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 2; la tabla 0xAEDE)
+L 0xAF06 sala_orden_3  La rutina 3 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 3; la tabla 0xAEDE)
+L 0xAF0C sala_orden_4  La rutina 4 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 4; la tabla 0xAEDE)
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+C 0xAEE9 la salida de 0xAEF8...
+C 0xAEEC ...pedida (motor 0x0218 -> partida 0x98B6 salida_guion)
+C 0xAEEF y el jugador...
+C 0xAEF5 ...con el guion 1 desde el principio
+C 0xAF00 el actor suelto de 0xAF19...
+C 0xAF03 ...sale (motor 0x022A -> partida 0x9016 actor_suelto)
+C 0xAF06 el actor suelto de 0xAF20...
+C 0xAF09 ...sale
+C 0xAF0C el actor suelto de 0xAF12...
+C 0xAF0F ...sale
+C 0xAF7A el jugador mira...
+C 0xAF7C ...arriba (+0F = 6)
+C 0xAF7F la salida de 0xAF85...
+C 0xAF82 ...pedida
+L 0xAF8D guion_desde_cero  +2 = A, el guion del actor IX, desde el principio: +3, +0E y +5 a 0
+C 0xAF8D el guion
+C 0xAF90 0:
+C 0xAF91 la orden,
+C 0xAF94 la espera
+C 0xAF97 y las repeticiones
+C 0xAF9A vuelve
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---

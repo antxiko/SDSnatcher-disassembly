@@ -37,11 +37,11 @@ C 0xAECB nada: la rutina esta vacia
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+C 0xAE6A el bit 6 de +1C del enemigo (combate 0x8B06 lo mira justo al volver)
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
 # --- fin de vdp_notas.py ---
-C 0xAE6A el bit 6 de +1C del enemigo (combate 0x8B06 lo mira justo al volver)
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

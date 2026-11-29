@@ -56,15 +56,15 @@ C 0xAF61 nada: la rutina esta vacia
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
-# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
-# --- fin de argumentos.py ---
-# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
-# --- fin de vdp_notas.py ---
 C 0xAEDF C - 1: solo despues del dano (C = 1)
 C 0xAEE0 antes (C = 0): nada
 C 0xAEE1 bits 4 y 5 de +1D del enemigo
 C 0xAEE9 la parte: +6 = 0
 C 0xAEED vuelve
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

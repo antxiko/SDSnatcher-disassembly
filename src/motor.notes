@@ -3723,6 +3723,12 @@ C 0x1035 ...0x8000 con ella: R#14 = 6, 0x18000
 C 0x1038 80 franjas de 128 bytes
 L 0x08C5 descomp_6  Descompresor 6: 0xA00 bytes de 0x8000 tal cual a la VRAM 0x19E00: la tabla de enemigos de la zona (0xAE00-0xB7FF del combate aparcado, ver 0x1024)
 L 0x08B3 descomp_1  Descompresor 1: RLE de 0x8000 a la RAM 0x4000 (pagina 1 en RAM): el mapa de la zona, 128 x 128 bloques
+L 0x3039 fundido_pon  Si no hay fundido (0xC219 = 0): 0xC219 = A y 8 pasos del fundido de la paleta HL (aplica_fundido, del 0 al 7)
+L 0x3051 fundido_quita  Con fundido (0xC219): 8 pasos de vuelta a la copia de la paleta 0xC343 (del 7 al 0) y 0xC219 = 0
+L 0x30EF fundido_1  El fundido 1 de la paleta de la sala (0x3039 con 0xC343)
+L 0x30F3 fundido_2  El fundido 2 de la paleta de la sala
+L 0x3B5E al_final  El final del juego: el sonido vuelve, 0x3B6A, 0x3B7D (el disco 3) y jp 0xD003 (carga_d3: carga un final)
+L 0x2713 vida_baja_c090  El jugador pierde tanta vida (0xCE81) como diga la variable 0xC090 (lee_variable), una a una por la barra
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x02BC DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x0305 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)

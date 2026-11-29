@@ -198,6 +198,13 @@ def salas():
     return r
 
 
+# palabras de la tabla de rutinas que no son codigo (medido leyendo el codigo de la sala)
+NO_RUTINA = {
+    # sala d3 f62: la palabra 0 apunta a los 7 bytes del actor suelto que pasa 0xB01D (ld hl,0xB011 / call 0x022A)
+    0xB011: bytes.fromhex("497200 0102ff00".replace(" ", "")),
+}
+
+
 def sala_rutinas(b):
     """Las entradas de codigo de una sala: la rutina de 0xAE14 (partida 0xA4B5) y la tabla de rutinas, primera palabra
     de la lista de guiones (0xAE0C) (partida 0x9AC6 guion_llama). Las rutinas van detras de su tabla: la tabla acaba
@@ -211,6 +218,7 @@ def sala_rutinas(b):
             break
         rut.append(v)
         o += 2
+    rut = [None if v in NO_RUTINA and b[v - 0xAE00:v - 0xAE00 + 7] == NO_RUTINA[v] else v for v in rut]
     return w16(b, 0x14), t, rut
 
 
@@ -249,14 +257,29 @@ def tabla_punteros(b, t, org=0xAE00):
 def refs_de_codigo(asm, org, fin):
     """{direccion: (donde, instruccion)} de las constantes de 16 bits del listado que caen en [org, fin)."""
     import re
-    r = {}
+    r, ant = {}, None
     for ln in open(asm, encoding="utf-8"):
         mm = re.match(r"^\t((?:ld|call|jp|cp)\s[^;]*?\b0?([0-9a-f]{4})h[^;]*?)\s*;([0-9a-f]{4})", ln)
+        if mm and ant is not None and mm.group(1).startswith(("call", "jp")):
+            que = PASA_A.get(int(mm.group(2), 16))          # a quien se lo pasa la instruccion siguiente
+            if que:
+                r[ant] = (r[ant][0], r[ant][1] + "; " + que)
+        if re.match(r"^\t\S", ln):
+            ant = None
         if mm:
             a = int(mm.group(2), 16)
             if org <= a < fin and not mm.group(1).startswith(("call", "jp")):
                 r.setdefault(a, (int(mm.group(3), 16), re.sub(r"\s+", " ", mm.group(1).strip())))
+                ant = a
     return r
+
+
+# las rutinas a las que la sala pasa datos en HL: que son esos datos
+PASA_A = {
+    0x0218: "se lo pasa a 0x0218 (motor -> partida 0x98B6 salida_guion): una salida pedida por la sala, a 0xC208",
+    0x022A: "se lo pasa a 0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes",
+    0x8057: "se lo pasa a 0x8057 (partida 0xA316 suelto_junto): un actor suelto junto al jugador",
+}
 
 
 def sala_bloques(b, codigo=(), refs=None):
@@ -269,8 +292,13 @@ def sala_bloques(b, codigo=(), refs=None):
           org + 0x18: ("modos", "los modos de las partes: 5 bytes por modo (partida 0x99E0 parte_modo, lista fija 0xAE18)")}
 
     def pon(a, nombre, que):
-        if org <= a < fin and a not in bl and not any(x <= a < y for x, y in codigo):
-            bl[a] = (nombre, que)
+        if org <= a < fin and not any(x <= a < y for x, y in codigo):
+            if a not in bl:
+                bl[a] = (nombre, que)
+            elif que not in bl[a][1] and not bl[a][0].startswith(("rutinas", "cabecera", "modos")):
+                import re                                                # el mismo sitio con otro uso: si es del
+                igual = re.sub(r"\d+", "", nombre) == re.sub(r"\d+", "", bl[a][0])   # mismo tipo, solo su nombre
+                bl[a] = (bl[a][0], bl[a][1] + "; tambien " + (nombre if igual else que))
 
     for off, nombre, que, n in CABECERA_SALA:
         a = w16(b, off)
@@ -295,7 +323,10 @@ def sala_bloques(b, codigo=(), refs=None):
             o, i = o + 6, i + 1
     g = w16(b, 0x0C)
     pon(w16(b, g - org), "rutinas", "la tabla de rutinas de la sala (primera palabra de la lista de guiones)")
-    for i, v in enumerate(tabla_punteros(b, g + 2), 1):
+    gs, t = tabla_punteros(b, g + 2), w16(b, g - org)
+    if t > g:                            # la tabla de rutinas va detras de la de guiones: alli acaba esta
+        gs = gs[:max(0, (t - g - 2) // 2)]
+    for i, v in enumerate(gs, 1):
         pon(v, "guion_%d" % i, "el guion de actor %d (partida 0x9ADA guion_actor)" % i)
     for a, (desde, ins) in sorted(refs.items()):
         pon(a, "dato_%04X" % a, "lo nombra el codigo de la sala: %s en 0x%04X" % (ins, desde))
@@ -535,12 +566,34 @@ def es_sucesos(b, a):
     return n > 0 and o < len(b)
 
 
+def rutinas_sala(b):
+    """Las notas L de las rutinas de una sala (nombre por quien la llama) y "nada" en las que son un ret."""
+    org, out, hechas = 0xAE00, [], set()
+    r14, t, rut = sala_rutinas(b)
+
+    def pon(a, nombre, que):
+        if a in hechas:
+            return
+        hechas.add(a)
+        out.append("L 0x%04X %s  %s" % (a, nombre, que))
+        if b[a - org] == 0xC9:
+            out.append("C 0x%04X nada: la rutina esta vacia" % a)
+
+    pon(r14, "sala_gancho", "La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de "
+        "bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y "
+        "en el area 15 (0x8B9D)")
+    for i, v in [(i, v) for i, v in enumerate(rut) if v]:
+        pon(v, "sala_orden_%d" % i, "La rutina %d de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E "
+            "guion_llama con A = %d; la tabla 0x%04X)" % (i, i, t))
+    return out
+
+
 def notas():
     """Escribe las notas D de todas las salas en src/<modulo>.notes (seccion propia al principio)."""
     raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
     for n, k, sec, c, b in salas():
         m = nombre_sala(n, k)
-        ls = notas_sala(m, b)
+        ls = notas_sala(m, b) + rutinas_sala(b)
         escribe_seccion(os.path.join(raiz, m + ".notes"), ls, MARCA_NI, MARCA_NF)
         print("%-12s %3d bloques" % (m, len(ls)))
     for n, k, sec, c, b, fichas in tablas_enemigos():
@@ -570,7 +623,7 @@ def entradas():
     for n, k, sec, c, b in salas():
         r14, t, rut = sala_rutinas(b)
         ls = ["0x%04X   # 0xAE14 (partida 0xA4B5)" % r14]
-        ls += ["0x%04X   # rutina %d de la tabla 0x%04X (partida 0x9AC6)" % (v, i, t) for i, v in enumerate(rut)]
+        ls += ["0x%04X   # rutina %d de la tabla 0x%04X (partida 0x9AC6)" % (v, i, t) for i, v in enumerate(rut) if v]
         escribe_seccion(os.path.join(raiz, nombre_sala(n, k) + ".entries"), ls, MARCA_EI, MARCA_EF)
     for n, k, sec, c, b, fichas in tablas_enemigos():
         ls = ["0x%04X   # enemigo 0x%02X, suceso %d (lista 0x%04X, pagina1_d1 0x7F83)" % (a, num, ev, bc)

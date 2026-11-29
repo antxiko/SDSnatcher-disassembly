@@ -5,22 +5,28 @@ D 0xAE22 0xAE2C partes  las partes de la sala: modo y limites (partida 0x99B4 pa
 D 0xAE2C 0xAE34 paletas  las paletas de las partes: 8 bytes por parte (partida 0x9A59 parte_paleta); 8 bytes = 1 x 8
 D 0xAE34 0xAE40 clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 12 bytes = 2 x 6
 D 0xAE40 0xAE69 salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 41 bytes = 4 x 10 + 0xFF (el final)
-D 0xAE69 0xAE6A cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
+D 0xAE69 0xAE6A cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); tambien los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 1 bytes = 0 x 6 + 1 (00)
 D 0xAE6A 0xAEB9 zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira); 79 bytes = 13 x 6 + 0xFF (el final)
 D 0xAEB9 0xAEBF guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor)
 D 0xAEBF 0xAEC3 rutinas  la tabla de rutinas de la sala (primera palabra de la lista de guiones)
 D 0xAED2 0xB400 tramos  los tramos: 4 bytes (fila desde, hasta, columna desde, hasta; partida 0x955F tramo_busca); 1326 bytes = 331 x 4 + 2 (00 00)
 D 0xB400 0xB600 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 512 bytes = 42 x 12 + 8 (00 00 00 00 00 00 00 00)
+L 0xAED1 sala_gancho  La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+C 0xAED1 nada: la rutina esta vacia
+L 0xAEC3 sala_orden_0  La rutina 0 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 0; la tabla 0xAEBF)
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+C 0xAEC3 el combate con el enemigo A (el guion lo da)...
+C 0xAEC6 ...sin actor (0xFF)
+C 0xAECB 0xC1A1 = 1: empieza el combate (estado 8)
+C 0xAED0 vuelve
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
 # --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
-C 0xAEC3 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
 C 0xAEC8 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
 C 0xAECD 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
 # --- fin de variables.py ---

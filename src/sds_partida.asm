@@ -286,7 +286,7 @@ L_81D8:
 	call 00c93h		;81de   ; -> motor vdp_registro_m
 	xor a			;81e1   ; 0
 	ld (0c341h),a		;81e2   ; 0xC341 = 0
-	call 03051h		;81e5   ; -> motor L_3051
+	call 03051h		;81e5   ; -> motor fundido_quita
 	ret			;81e8   ; vuelve
 partida_y_pantalla:		; 0x8000: un cuadro de la partida (0x80D0) y la pantalla: tabla de bloques (0x8206), los bloques cambiados (0x82D2), 0x846E y 0x8746
 	call partida_cuadro		;81e9   ; la partida
@@ -6202,7 +6202,7 @@ fin_partida:		; 0x8066 (estado 6): la pagina 0, la pantalla apagada, 0x2C54, la 
 	call 00257h		;a8cb   ; -> motor L_0257 | se pide
 	call texto_game_over		;a8ce   ; GAME OVER
 	call 00ccch		;a8d1   ; -> motor pantalla_on_m | la pantalla encendida
-	call 03051h		;a8d4   ; -> motor L_3051 | 0x3051
+	call 03051h		;a8d4   ; -> motor fundido_quita | 0x3051
 	call fin_nombre		;a8d7   ; el nombre
 	call texto_a8ff		;a8da   ; el otro texto
 L_A8DD:

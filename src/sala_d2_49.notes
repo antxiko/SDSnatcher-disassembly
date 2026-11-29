@@ -7,10 +7,10 @@ D 0xAE2F 0xAE53 clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 36 
 D 0xAE53 0xAE86 salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 51 bytes = 5 x 10 + 0xFF (el final)
 D 0xAE86 0xAECE cambios  los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 72 bytes = 12 x 6
 D 0xAECE 0xAEE0 dato_AECE  lo nombra el codigo de la sala: ld de,0aeceh en 0xB191
-D 0xAEE0 0xAEF4 cambio_5_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 5 (partida 0x9733, 0x9746)
-D 0xAEF4 0xAF02 cambio_3_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 3 (partida 0x9733, 0x9746)
-D 0xAF02 0xAF0C cambio_7_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 7 (partida 0x9733, 0x9746)
-D 0xAF0C 0xAF0F cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A); 2 cuadros y el 0 final
+D 0xAEE0 0xAEF4 cambio_5_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 5 (partida 0x9733, 0x9746); tambien cambio_6_datos; tambien cambio_9_datos; tambien cambio_10_datos; tambien cambio_11_datos; tambien cambio_12_datos; tambien cambio_14_datos; tambien cambio_15_datos
+D 0xAEF4 0xAF02 cambio_3_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 3 (partida 0x9733, 0x9746); tambien cambio_4_datos
+D 0xAF02 0xAF0C cambio_7_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 7 (partida 0x9733, 0x9746); tambien cambio_8_datos
+D 0xAF0C 0xAF0F cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A); tambien cambio_2_lista; 2 cuadros y el 0 final
 D 0xAF0F 0xAF16 listas_AF0F  2 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
 D 0xAF16 0xAF19 cambio_13_lista  la lista de cuadros del cambio 13 (partida 0x975A); 2 cuadros y el 0 final
 D 0xAF19 0xAF20 listas_AF19  2 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
@@ -22,18 +22,61 @@ D 0xAFFD 0xB047 cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques 
 D 0xB047 0xB120 zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira); 217 bytes = 36 x 6 + 0xFF (el final)
 D 0xB120 0xB124 guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor)
 D 0xB124 0xB140 rutinas  la tabla de rutinas de la sala (primera palabra de la lista de guiones)
-D 0xB14D 0xB14F dato_B14D  lo nombra el codigo de la sala: ld hl,0b14dh en 0xB141
-D 0xB14F 0xB151 dato_B14F  lo nombra el codigo de la sala: ld hl,0b14fh en 0xB147
-D 0xB199 0xB19F cambio_7_lista  la lista de cuadros del cambio 7 (partida 0x975A)
-D 0xB19F 0xB1A3 cambio_3_lista  la lista de cuadros del cambio 3 (partida 0x975A)
-D 0xB1A3 0xB1A7 cambio_4_lista  la lista de cuadros del cambio 4 (partida 0x975A); 3 cuadros y el 0 final
+D 0xB14D 0xB14F dato_B14D  lo nombra el codigo de la sala: ld hl,0b14dh; se lo pasa a 0x0218 (motor -> partida 0x98B6 salida_guion): una salida pedida por la sala, a 0xC208 en 0xB141
+D 0xB14F 0xB151 dato_B14F  lo nombra el codigo de la sala: ld hl,0b14fh; se lo pasa a 0x0218 (motor -> partida 0x98B6 salida_guion): una salida pedida por la sala, a 0xC208 en 0xB147
+D 0xB199 0xB19F cambio_7_lista  la lista de cuadros del cambio 7 (partida 0x975A); tambien cambio_8_lista
+D 0xB19F 0xB1A3 cambio_3_lista  la lista de cuadros del cambio 3 (partida 0x975A); tambien cambio_5_lista; tambien cambio_9_lista; tambien cambio_11_lista; tambien cambio_14_lista
+D 0xB1A3 0xB1A7 cambio_4_lista  la lista de cuadros del cambio 4 (partida 0x975A); tambien cambio_6_lista; tambien cambio_10_lista; tambien cambio_12_lista; tambien cambio_15_lista; 3 cuadros y el 0 final
 D 0xB1A7 0xB1BD listas_B1A7  2 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
 D 0xB1BD 0xB400 relleno_B1BD  ceros hasta 0xB400
 D 0xB400 0xB800 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 1024 bytes = 85 x 12 + 4 (00 00 00 00)
+L 0xB198 sala_gancho  La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+C 0xB198 nada: la rutina esta vacia
+L 0xB140 sala_orden_0  La rutina 0 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 0; la tabla 0xB124)
+C 0xB140 nada: la rutina esta vacia
+L 0xB141 sala_orden_2  La rutina 2 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 2; la tabla 0xB124)
+L 0xB147 sala_orden_3  La rutina 3 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 3; la tabla 0xB124)
+L 0xB15D sala_orden_12  La rutina 12 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 12; la tabla 0xB124)
+L 0xB151 sala_orden_13  La rutina 13 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 13; la tabla 0xB124)
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+C 0xB141 la salida de 0xB14D...
+C 0xB144 ...pedida (motor 0x0218 -> partida 0x98B6 salida_guion)
+C 0xB147 la salida de 0xB14F...
+C 0xB14A ...pedida
+C 0xB151 el cambio fijo del objeto (0xB169)
+C 0xB154 no vale: nada
+C 0xB155 0xC090 = 0x0D...
+C 0xB15A ...el cambio 0x0D del mapa, sin esperar a pintarlo (motor 0x0206 -> 0x3137)
+C 0xB15D el cambio fijo del objeto (0xB169)
+C 0xB160 no vale: nada
+C 0xB161 0xC090 = 0x0D...
+C 0xB166 ...el cambio 0x0D del mapa, pintandolo hasta que acaba (motor 0x0203 -> 0x3117)
+L 0xB169 cambio_fijo_objeto  Con N = 0xC092 (1-0x16; si no, acarreo): el estado del cambio fijo N (0xC237 + 2 x (N - 1)) = 0xFF, 0 y la esquina de su entrada (0xAF2F + 6 x (N - 1)) a 0xAECE
+C 0xB169 0xC092 (partida 0x9908 objeto_usa)...
+C 0xB16C ...0?
+C 0xB16D acarreo...
+C 0xB16E ...si: no vale
+C 0xB16F 0x17 o mas?
+C 0xB171 acarreo...
+C 0xB172 ...si: no vale
+C 0xB173 desde 0
+C 0xB174 se guarda
+C 0xB175 x 2
+C 0xB176 DE = 2 x (N - 1)
+C 0xB179 + 0xC237: su estado
+C 0xB17D 0xFF...
+C 0xB180 ...y 0
+C 0xB182 N - 1
+C 0xB183 x 6...
+C 0xB187 DE = 6 x (N - 1)
+C 0xB18A + 0xAF2F (la primera entrada de los cambios fijos)
+C 0xB18E 2 bytes, la esquina...
+C 0xB191 ...a 0xAECE
+C 0xB196 sin acarreo: vale
+C 0xB197 vuelve
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---

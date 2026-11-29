@@ -76,10 +76,6 @@ C 0xAFB6 nada: la rutina esta vacia
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
-# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
-# --- fin de argumentos.py ---
-# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
-# --- fin de vdp_notas.py ---
 C 0xAE21 0xC2BB (se acaba el combate)?
 C 0xAE24 0?
 C 0xAE25 si: nada
@@ -94,6 +90,10 @@ C 0xAE63 el bit 0 de +1C de la parte
 C 0xAE67 el bit 6 de +1C del enemigo
 C 0xAE6B 0xC2A7 = 0x2A (lo que pasa al acabar)
 C 0xAE70 vuelve
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

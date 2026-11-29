@@ -70,16 +70,16 @@ C 0xAFF3 nada: la rutina esta vacia
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
-# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
-# --- fin de argumentos.py ---
-# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
-# --- fin de vdp_notas.py ---
 C 0xAE21 el aviso 0x22...
 C 0xAE23 ...(pagina1_d1 0x59C3)
 C 0xAE26 vuelve
 C 0xAE2B el aviso 0x23...
 C 0xAE2D ...(pagina1_d1 0x59C3)
 C 0xAE30 vuelve
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

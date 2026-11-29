@@ -62,10 +62,6 @@ C 0xAE60 nada: la rutina esta vacia
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
-# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
-# --- fin de argumentos.py ---
-# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
-# --- fin de vdp_notas.py ---
 L 0xAE66 e35_suceso_sin_ficha  Lo que haria el suceso 3 de la lista 0xAE62, que ninguna ficha apunta: con el bit 0 de +0E, el enemigo cambia por el 3 y luego por el 5 (0x400C, DE = 0x01FF)
 C 0xAE66 el bit 0 de +0E?
 C 0xAE6A no: nada
@@ -76,6 +72,10 @@ C 0xAE73 DE = 0x01FF
 C 0xAE76 el enemigo 5...
 C 0xAE78 ...cambia otra vez
 C 0xAE7B vuelve
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

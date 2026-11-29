@@ -6,11 +6,12 @@ D 0xAE4A 0xAE62 paletas  las paletas de las partes: 8 bytes por parte (partida 0
 D 0xAE62 0xAE86 clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 36 bytes = 6 x 6
 D 0xAE86 0xAF63 salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 221 bytes = 22 x 10 + 0xFF (el final)
 D 0xAF63 0xAF6F cambios  los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 12 bytes = 2 x 6
-D 0xAF6F 0xAFA1 cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746)
+D 0xAF6F 0xAFA1 cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746); tambien cambio_2_datos
 D 0xAFA1 0xAFA2 cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
 D 0xAFA2 0xB003 zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira); 97 bytes = 16 x 6 + 0xFF (el final)
 D 0xB003 0xB009 guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor)
 D 0xB009 0xB011 rutinas  la tabla de rutinas de la sala (primera palabra de la lista de guiones)
+D 0xB011 0xB018 dato_B011  lo nombra el codigo de la sala: ld hl,0b011h; se lo pasa a 0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en 0xB01D
 D 0xB026 0xB041 guion_1  el guion de actor 1 (partida 0x9ADA guion_actor)
 D 0xB04F 0xB066 guion_2  el guion de actor 2 (partida 0x9ADA guion_actor)
 D 0xB077 0xB0D7 dato_B077  lo nombra el codigo de la sala: ld hl,0b077h en 0xB06F
@@ -21,11 +22,149 @@ D 0xB1E3 0xB1E8 cambio_2_lista  la lista de cuadros del cambio 2 (partida 0x975A
 D 0xB1E8 0xB1F4 listas_B1E8  1 listas de cuadros mas (cada una hasta su 0) que ningun cambio de esta sala apunta: la biblioteca de listas va copiada en casi todas las salas
 D 0xB1F4 0xB400 relleno_B1F4  ceros hasta 0xB400
 D 0xB400 0xB600 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 512 bytes = 42 x 12 + 8 (00 00 00 00 00 00 00 00)
+L 0xB0FC sala_gancho  La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+L 0xB018 sala_orden_1  La rutina 1 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 1; la tabla 0xB009)
+L 0xB041 sala_orden_2  La rutina 2 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 2; la tabla 0xB009)
+L 0xB066 sala_orden_3  La rutina 3 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 3; la tabla 0xB009)
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 D 0xB0FF 0xB103 saltos_B0FF  Tabla de saltos (2 destinos de codigo), tras el call de 0xB0FC
 F 0xB0FF w2
 # --- fin de tablas_notas.py ---
+C 0xB018 se van los actores con +1 = 4 (0xB0EB)
+C 0xB01D el actor suelto de 0xB011...
+C 0xB020 ...sale (motor 0x022A -> partida 0x9016 actor_suelto)
+C 0xB023 y el jugador quieto (guion 0xFF)
+C 0xB041 0xC092 (partida 0x9908 objeto_usa)...
+C 0xB044 ...menos de 0x0C?
+C 0xB046 no: nada
+C 0xB047 se guarda en 0xC26D (la salida de la rutina 3)
+C 0xB04A y el jugador con el guion 2
+C 0xB066 0xC26D...
+C 0xB069 ...x 8...
+C 0xB06F ...+ 0xB077: una de las salidas de 8 bytes
+C 0xB073 pedida (motor 0x0218 -> partida 0x98B6 salida_guion)
+C 0xB076 vuelve
+L 0xB0D7 jugador_quieto  El jugador con el guion 0xFF desde el principio
+C 0xB0D7 0xFF
+L 0xB0D9 jugador_guion  El jugador (0xC500) con el guion A desde el principio: +3, +0E y +5 a 0
+C 0xB0D9 el jugador
+C 0xB0DD el guion
+C 0xB0E0 0:
+C 0xB0E1 la orden,
+C 0xB0E4 la espera
+C 0xB0E7 y las repeticiones
+C 0xB0EA vuelve
+L 0xB0EB se_van_todos  Cada actor con +1 = A se va: tipo 0 y un hueco mas (0xC337)
+C 0xB0EB se guarda A
+C 0xB0EC IX = un actor con +1 = A (partida 0x9429 actor_con_1)
+C 0xB0EF B = A
+C 0xB0F0 no hay mas: vuelve
+C 0xB0F1 A
+C 0xB0F2 tipo 0: se va
+C 0xB0F6 un hueco mas...
+C 0xB0F9 ...(0xC337)
+C 0xB0FA otro
+C 0xB0FC A = 0: el reflejo del actor (0xB103); A = 1: por bloque (0xB17F)
+L 0xB103 reflejo  A = 0: si el actor IX pisa agua (bloques del rango 0xC1CD en sus ultimas filas), su reflejo: una copia en 0xD6C0 dada la vuelta (fila = 2 x distancia - 1 - la suya; hacia donde mira por la tabla 0xB141); IX = la copia y acarreo (se pinta)
+C 0xB103 su tipo...
+C 0xB106 ...es 7?
+C 0xB108 si: sin reflejo
+C 0xB109 A = las filas hasta el agua (0xB149)
+C 0xB10C no hay: sin reflejo
+C 0xB10D se guarda
+C 0xB10E el actor...
+C 0xB111 ...copiado a 0xD6C0 (32 bytes)
+C 0xB119 la distancia
+C 0xB11A IX = la copia
+C 0xB11E 2 x distancia - 1
+C 0xB120 B
+C 0xB121 - la fila en la pantalla...
+C 0xB124 ...dada la vuelta
+C 0xB126 la fila del reflejo en la pantalla
+C 0xB129 lo mismo...
+C 0xB12A ...con la fila del mapa
+C 0xB132 hacia donde mira...
+C 0xB135 ...por la tabla de 0xB141...
+C 0xB13B ...al reves
+C 0xB13F acarreo: se pinta
+C 0xB140 vuelve
+L 0xB149 agua_debajo  Para cada columna del actor IX (su ancho, +16), mira desde su ultima fila hacia arriba, hasta 6 filas (0xB163): acarreo y A = las filas hasta el primer bloque del rango 0xC1CD (agua)
+C 0xB149 B = el ancho, C = el alto (0xB1A0)
+C 0xB14C la fila...
+C 0xB14F ...y la columna del actor en el mapa
+C 0xB152 el alto...
+C 0xB153 ...- 1...
+C 0xB154 ...+ la fila: su ultima fila
+C 0xB156 se guardan
+C 0xB158 esta columna (0xB163)
+C 0xB15B A = la distancia
+C 0xB15E encontrado: acarreo
+C 0xB15F la columna siguiente
+C 0xB160 otra
+C 0xB162 vuelve (sin acarreo)
+L 0xB163 agua_columna  Desde la fila L hacia arriba, hasta 6 filas o el borde de la parte (0xC332): acarreo y C = la distancia si el bloque del mapa (0xB1B5) esta en el rango 0xC1CD
+C 0xB163 6 filas, C = 0
+C 0xB166 el borde de la parte (0xC332)...
+C 0xB169 ...es esta fila?
+C 0xB16A si: sin acarreo
+C 0xB16B se guardan
+C 0xB16D el bloque del mapa (0xB1B5)
+C 0xB170 el rango 0xC1CD...
+C 0xB173 ...dentro? (0xB198)
+C 0xB178 si: acarreo
+C 0xB179 la distancia + 1
+C 0xB17A la fila de arriba
+C 0xB17B otra
+C 0xB17D sin acarreo
+C 0xB17E vuelve
+L 0xB17F bloque_sobre_agua  A = 1: el bloque HL del actor IX se pinta (acarreo) solo si el bloque del mapa que tapa esta en el rango 0xC1CB
+C 0xB17F DE = el bloque dentro del actor
+C 0xB180 el bloque del mapa (0xB18A)
+C 0xB183 el rango 0xC1CB...
+C 0xB186 ...dentro? (0xB198)
+C 0xB189 vuelve
+L 0xB18A bloque_del_mapa_actor  A = el bloque del mapa en el sitio del actor IX (+8 fila, +9 columna) + HL
+C 0xB18A la fila...
+C 0xB18B ...+ la del actor
+C 0xB18F la columna...
+C 0xB190 ...+ la del actor
+C 0xB194 el bloque (0xB1B5)
+C 0xB197 vuelve
+L 0xB198 en_rango  Acarreo si L <= A <= H
+C 0xB198 A contra L...
+C 0xB199 ...menos: sin acarreo
+C 0xB19B A contra H...
+C 0xB19C ...menos: acarreo
+C 0xB19D mas: sin acarreo
+C 0xB19E igual: acarreo
+C 0xB19F vuelve
+L 0xB1A0 tamano  B = el ancho y C = el alto del actor IX (+16: nibble alto y bajo)
+C 0xB1A0 +16
+C 0xB1A4 el nibble bajo...
+C 0xB1A6 ...C = el alto
+C 0xB1A7 el alto...
+C 0xB1AA ...a los bits bajos
+C 0xB1AE B = el ancho
+C 0xB1AF vuelve
+L 0xB1B0 hl_mas_a  HL + A
+C 0xB1B3 el acarreo a H
+C 0xB1B4 vuelve
+L 0xB1B5 bloque_mapa  A = el bloque del mapa de la zona en la fila L, columna H: 0x4000 + fila x 128 + columna
+C 0xB1B5 la columna aparte
+C 0xB1B6 la fila...
+C 0xB1B7 ...x 256...
+C 0xB1B9 ...y / 2: x 128
+C 0xB1BD + la columna
+C 0xB1C0 + 0x4000 (el mapa, descompresor 1)
+C 0xB1C4 el bloque
+C 0xB1C5 vuelve
+L 0xB1C6 salta_tabla  Salta a la palabra A de la tabla que va detras del call (como el 0x09FF del motor)
+C 0xB1C6 la tabla
+C 0xB1C7 A x 2
+C 0xB1C8 + la tabla
+C 0xB1CB la palabra...
+C 0xB1CF ...y se salta
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---

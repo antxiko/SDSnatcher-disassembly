@@ -55,7 +55,8 @@ DATA_salidas:
 
 ; ----------------------------------------------------------------------
 ; DATOS cambios_fijos: los cambios del mapa que siempre corren: cuantos y 6
-;   bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
+;   bytes cada uno (partida 0xA473); tambien los cambios del mapa por numero:
+;   6 bytes (partida 0x96F1 cambio_entrada); 1 bytes = 0 x 6 + 1 (00)
 ;   0xae69..0xae6a  (1 bytes)
 DATA_cambios_fijos:
 	defb 000h	; ae69
@@ -91,15 +92,15 @@ DATA_rutinas:
 ; ======================================================================
 
 
-L_AEC3:
-	ld (0c21dh),a		;aec3   ; 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
-	ld a,0ffh		;aec6
+sala_orden_0:		; La rutina 0 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 0; la tabla 0xAEBF)
+	ld (0c21dh),a		;aec3   ; el combate con el enemigo A (el guion lo da)...
+	ld a,0ffh		;aec6   ; ...sin actor (0xFF)
 	ld (0c21ch),a		;aec8   ; 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
-	ld a,001h		;aecb
+	ld a,001h		;aecb   ; 0xC1A1 = 1: empieza el combate (estado 8)
 	ld (0c1a1h),a		;aecd   ; 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
-	ret			;aed0
-L_AED1:
-	ret			;aed1
+	ret			;aed0   ; vuelve
+sala_gancho:		; La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+	ret			;aed1   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS tramos: los tramos: 4 bytes (fila desde, hasta, columna desde, hasta;

@@ -45,10 +45,6 @@ C 0xAF46 nada: la rutina esta vacia
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
-# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
-# --- fin de argumentos.py ---
-# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
-# --- fin de vdp_notas.py ---
 C 0xAEA1 el bit 6 de +1C del enemigo (combate 0x8B06 lo mira al volver)
 C 0xAEA5 +19 = 1 (el suceso 3 lo espera)
 C 0xAEA9 vuelve
@@ -117,6 +113,10 @@ C 0xB01C el aviso 0x28...
 C 0xB01E ...(pagina1_d1 0x59C3)
 C 0xB021 0xC760 y 0xC761 a 0
 C 0xB028 vuelve
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0xAF93 0xCE81 vida = A (la vida que le queda (LIFE))
 C 0xAFEC 0xCE81 vida = A (la vida que le queda (LIFE))

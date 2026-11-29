@@ -6,9 +6,9 @@ D 0xAE22 0xAE2A paletas  las paletas de las partes: 8 bytes por parte (partida 0
 D 0xAE2A 0xAE9C clases  las clases de actor: 6 bytes (partida 0x8FB7 clase); 114 bytes = 19 x 6
 D 0xAE9C 0xAEBB salidas  las salidas: 10 bytes cada una hasta 0xFF (partida 0x8B00 salidas_mira); 31 bytes = 3 x 10 + 0xFF (el final)
 D 0xAEBB 0xAEDF cambios  los cambios del mapa por numero: 6 bytes (partida 0x96F1 cambio_entrada); 36 bytes = 6 x 6
-D 0xAEDF 0xAEF1 cambio_3_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 3 (partida 0x9733, 0x9746)
-D 0xAEF1 0xAEFF cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746)
-D 0xAEFF 0xAF05 cambio_5_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 5 (partida 0x9733, 0x9746)
+D 0xAEDF 0xAEF1 cambio_3_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 3 (partida 0x9733, 0x9746); tambien cambio_4_datos
+D 0xAEF1 0xAEFF cambio_1_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 1 (partida 0x9733, 0x9746); tambien cambio_2_datos
+D 0xAEFF 0xAF05 cambio_5_datos  alto, ancho y los cuadros (alto x ancho bloques cada uno) del cambio 5 (partida 0x9733, 0x9746); tambien cambio_6_datos
 D 0xAF05 0xAF06 cambios_fijos  los cambios del mapa que siempre corren: cuantos y 6 bytes cada uno (partida 0xA473); 1 bytes = 0 x 6 + 1 (00)
 D 0xAF06 0xAF73 zonas  las zonas: 6 bytes (sonido, ?, fila, columna, alto, ancho; partida 0x8A6B zonas_mira); 109 bytes = 18 x 6 + 0xFF (el final)
 D 0xAF73 0xAFA1 guiones  la lista de guiones: la palabra 0 es la tabla de rutinas, las demas los guiones de actor (partida 0x9AC6 guion_llama, 0x9ADA guion_actor)
@@ -31,7 +31,7 @@ D 0xB0E5 0xB0EF guion_18  el guion de actor 18 (partida 0x9ADA guion_actor)
 D 0xB0EF 0xB10B guion_7  el guion de actor 7 (partida 0x9ADA guion_actor)
 D 0xB10B 0xB122 guion_8  el guion de actor 8 (partida 0x9ADA guion_actor)
 D 0xB138 0xB13C dato_B138  lo nombra el codigo de la sala: ld hl,0b138h en 0xB132
-D 0xB13C 0xB144 dato_B13C  lo nombra el codigo de la sala: ld hl,0b13ch en 0xB122
+D 0xB13C 0xB144 dato_B13C  lo nombra el codigo de la sala: ld hl,0b13ch; se lo pasa a 0x0218 (motor -> partida 0x98B6 salida_guion): una salida pedida por la sala, a 0xC208 en 0xB122
 D 0xB144 0xB163 guion_9  el guion de actor 9 (partida 0x9ADA guion_actor)
 D 0xB163 0xB182 guion_10  el guion de actor 10 (partida 0x9ADA guion_actor)
 D 0xB188 0xB18C dato_B188  lo nombra el codigo de la sala: ld hl,0b188h en 0xB182
@@ -41,35 +41,308 @@ D 0xB1B4 0xB1B7 guion_19  el guion de actor 19 (partida 0x9ADA guion_actor)
 D 0xB1BD 0xB1C1 dato_B1BD  lo nombra el codigo de la sala: ld hl,0b1bdh en 0xB1B7
 D 0xB1C1 0xB1C8 guion_1  el guion de actor 1 (partida 0x9ADA guion_actor)
 D 0xB1D3 0xB1E5 guion_2  el guion de actor 2 (partida 0x9ADA guion_actor)
-D 0xB1EB 0xB1ED dato_B1EB  lo nombra el codigo de la sala: ld hl,0b1ebh en 0xB1E5
+D 0xB1EB 0xB1ED dato_B1EB  lo nombra el codigo de la sala: ld hl,0b1ebh; se lo pasa a 0x0218 (motor -> partida 0x98B6 salida_guion): una salida pedida por la sala, a 0xC208 en 0xB1E5
 D 0xB1F8 0xB1FF guion_3  el guion de actor 3 (partida 0x9ADA guion_actor)
 D 0xB20A 0xB20E dato_B20A  lo nombra el codigo de la sala: ld hl,0b20ah en 0xB204
 D 0xB20E 0xB217 guion_4  el guion de actor 4 (partida 0x9ADA guion_actor)
 D 0xB217 0xB21D guion_22  el guion de actor 22 (partida 0x9ADA guion_actor)
-D 0xB22D 0xB22F dato_B22D  lo nombra el codigo de la sala: ld hl,0b22dh en 0xB21D
+D 0xB22D 0xB22F dato_B22D  lo nombra el codigo de la sala: ld hl,0b22dh; se lo pasa a 0x0218 (motor -> partida 0x98B6 salida_guion): una salida pedida por la sala, a 0xC208 en 0xB21D
 D 0xB22F 0xB247 guion_5  el guion de actor 5 (partida 0x9ADA guion_actor)
 D 0xB254 0xB25B dato_B254  lo nombra el codigo de la sala: ld de,0b254h en 0xB247
-D 0xB327 0xB329 dato_B327  lo nombra el codigo de la sala: ld (0b327h),hl en 0xB31A
+D 0xB327 0xB329 dato_B327  lo nombra el codigo de la sala: ld (0b327h),hl; se lo pasa a 0x022A (motor -> partida 0x9016 actor_suelto): un actor suelto, 7 bytes en 0xB31A
 D 0xB329 0xB32E dato_B329  lo nombra el codigo de la sala: ld (0b329h),a en 0xB31E
 D 0xB3AD 0xB3C5 dato_B3AD  lo nombra el codigo de la sala: ld hl,0b3adh en 0xB36F
 D 0xB3C5 0xB3F2 dato_B3C5  lo nombra el codigo de la sala: ld hl,0b3c5h en 0xB387
-D 0xB3F2 0xB3F5 cambio_3_lista  la lista de cuadros del cambio 3 (partida 0x975A)
-D 0xB3F5 0xB3F8 cambio_4_lista  la lista de cuadros del cambio 4 (partida 0x975A)
+D 0xB3F2 0xB3F5 cambio_3_lista  la lista de cuadros del cambio 3 (partida 0x975A); tambien cambio_6_lista
+D 0xB3F5 0xB3F8 cambio_4_lista  la lista de cuadros del cambio 4 (partida 0x975A); tambien cambio_5_lista
 D 0xB3F8 0xB3FC cambio_1_lista  la lista de cuadros del cambio 1 (partida 0x975A)
 D 0xB3FC 0xB400 cambio_2_lista  la lista de cuadros del cambio 2 (partida 0x975A)
 D 0xB400 0xB600 actores  la lista de actores (partida 0x9460 entrada_n): 12 bytes, 0xFF separa las partes; 0xB400-0xB7FF va en la partida guardada (partidas 0xD12B); 512 bytes = 42 x 12 + 8 (00 00 00 00 00 00 00 00)
+L 0xB280 sala_gancho  La rutina de la sala (0xAE14): con A = 0 e IX = un actor, acarreo si se pinta en la tabla de bloques (partida 0x84AB); con A = 1, por cada bloque del actor (HL = fila y columna dentro, 0x84EB/0x84F4); y en el area 15 (0x8B9D)
+L 0xB21D sala_orden_0  La rutina 0 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 0; la tabla 0xAFA1)
+L 0xB1E5 sala_orden_1  La rutina 1 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 1; la tabla 0xAFA1)
+L 0xB1B7 sala_orden_2  La rutina 2 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 2; la tabla 0xAFA1)
+L 0xB1ED sala_orden_3  La rutina 3 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 3; la tabla 0xAFA1)
+L 0xB1FF sala_orden_4  La rutina 4 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 4; la tabla 0xAFA1)
+L 0xB1C8 sala_orden_5  La rutina 5 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 5; la tabla 0xAFA1)
+L 0xB09C sala_orden_6  La rutina 6 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 6; la tabla 0xAFA1)
+L 0xB0B0 sala_orden_7  La rutina 7 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 7; la tabla 0xAFA1)
+L 0xAFCA sala_orden_8  La rutina 8 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 8; la tabla 0xAFA1)
+L 0xAFF6 sala_orden_9  La rutina 9 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 9; la tabla 0xAFA1)
+L 0xB0BE sala_orden_10  La rutina 10 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 10; la tabla 0xAFA1)
+L 0xB122 sala_orden_11  La rutina 11 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 11; la tabla 0xAFA1)
+L 0xB071 sala_orden_12  La rutina 12 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 12; la tabla 0xAFA1)
+L 0xB010 sala_orden_13  La rutina 13 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 13; la tabla 0xAFA1)
+L 0xB03F sala_orden_14  La rutina 14 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 14; la tabla 0xAFA1)
+L 0xB049 sala_orden_15  La rutina 15 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 15; la tabla 0xAFA1)
+L 0xB182 sala_orden_16  La rutina 16 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 16; la tabla 0xAFA1)
+L 0xB19A sala_orden_17  La rutina 17 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 17; la tabla 0xAFA1)
+L 0xAFDE sala_orden_18  La rutina 18 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 18; la tabla 0xAFA1)
+L 0xB204 sala_orden_19  La rutina 19 de la sala: la pide el guion (motor 0x31E3 -> partida 0x801E guion_llama con A = 19; la tabla 0xAFA1)
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+C 0xAFCA el jugador quieto (guion 0xFE)
+C 0xAFCD 0xC26C = 1: empieza la cuenta de 0xB2A3
+C 0xAFD2 la fila de lo alto de la pantalla...
+C 0xAFD5 ...antes de la 0x34?
+C 0xAFD7 si: nada mas
+C 0xAFD8 la vista pedida: fila 0x34 (0xC329)
+C 0xAFDD vuelve
+C 0xAFDE el actor de 0xAFE3...
+C 0xAFE1 ...sale (0xB247)
+C 0xAFF6 IX = el actor con +1 = 0x0D...
+C 0xAFF8 ...(partida 0x9429 actor_con_1)
+C 0xAFFB no esta: nada
+C 0xAFFC su guion = 0x0B desde el principio
+L 0xB001 vista_columna_26  El jugador quieto y, si la vista esta a la izquierda de la columna 0x26, la vista pedida: columna 0x26
+C 0xB001 el jugador quieto
+C 0xB004 la columna de la izquierda de la pantalla...
+C 0xB007 ...0x26 o mas?
+C 0xB009 si: nada
+C 0xB00A la vista pedida: columna 0x26 (0xC32A)
+C 0xB00F vuelve
+C 0xB010 IX = el actor con +1 = 0x0D...
+C 0xB012 ...(partida 0x9429 actor_con_1)
+C 0xB015 no esta: nada
+C 0xB016 su guion = 0x0C desde el principio
+C 0xB01B y la vista (0xB001)
+C 0xB01E vuelve
+C 0xB03F el actor de 0xB045...
+C 0xB042 ...sale (0xB247)
+C 0xB049 el actor de 0xB04E...
+C 0xB04C ...sale (0xB042)
+C 0xB071 el actor de 0xB090 sale...
+C 0xB074 ...(0xB247)
+C 0xB077 el jugador quieto
+C 0xB07A la columna de la izquierda de la pantalla:
+C 0xB07D 0x41 o mas?
+C 0xB07F si: 0xB087
+C 0xB081 la vista pedida: columna 0x41
+C 0xB086 vuelve
+C 0xB087 menos de 0x53?
+C 0xB089 si: nada
+C 0xB08A la vista pedida: columna 0x53
+C 0xB08F vuelve
+C 0xB09C los actores de 0xB0AC...
+C 0xB09F ...(0xB247)
+C 0xB0A2 ...y 0xB0A8
+C 0xB0B0 se van los actores con +1 = 8...
+C 0xB0B2 ...(0xB26F)
+C 0xB0B5 ...y los de +1 = 0x0E
+C 0xB0BE IX = el actor con +1 = 0x0E...
+C 0xB0C0 ...(partida 0x9429 actor_con_1)
+C 0xB0C3 no esta: nada
+C 0xB0C4 su guion = 7
+C 0xB0C9 IX = el actor con +1 = 8...
+C 0xB0CE no esta: nada
+C 0xB0CF su guion = 0x12
+C 0xB0D4 el jugador con el guion 8
+C 0xB0D9 la fila de lo alto de la pantalla...
+C 0xB0DC ...antes de la 0x33?
+C 0xB0DE si: nada mas
+C 0xB0DF la vista pedida: fila 0x33
+C 0xB0E4 vuelve
+C 0xB122 la salida de 0xB13C...
+C 0xB125 ...pedida (motor 0x0218 -> partida 0x98B6 salida_guion)
+C 0xB128 el jugador...
+C 0xB12B ...no se ve (bit 6 de +1D)
+C 0xB12D con el guion 0x0A
+C 0xB132 y el actor de 0xB138 sale
+C 0xB182 el actor de 0xB188...
+C 0xB185 ...sale
+C 0xB19A IX = el actor con +1 = 8...
+C 0xB19C ...(partida 0x9429 actor_con_1)
+C 0xB19F no esta: nada
+C 0xB1A0 su tipo = 2
+C 0xB1A4 su guion = 0x14
+C 0xB1A9 y el jugador quieto
+C 0xB1B7 el actor de 0xB1BD...
+C 0xB1BA ...sale
+C 0xB1C8 IX = el actor con +1 = 0...
+C 0xB1CA ...(partida 0x9429 actor_con_1)
+C 0xB1CD no esta: nada
+C 0xB1CE el jugador con el guion 2
+C 0xB1E5 la salida de 0xB1EB...
+C 0xB1E8 ...pedida
+C 0xB1ED IX = el actor con +1 = 0...
+C 0xB1EF ...(partida 0x9429 actor_con_1)
+C 0xB1F2 no esta: nada
+C 0xB1F3 su guion = 3
+C 0xB1FF el jugador con el guion 0x16
+C 0xB204 el actor de 0xB20A...
+C 0xB207 ...sale
+C 0xB21D la salida de 0xB22D...
+C 0xB220 ...pedida
+C 0xB223 el jugador...
+C 0xB226 ...no se ve (bit 6 de +1D)
+C 0xB228 con el guion 5
+L 0xB247 suelto_de  El actor suelto de HL: sus 4 primeros bytes a 0xB254 (los 3 de detras son fijos) y sale (motor 0x022A -> partida 0x9016 actor_suelto)
+C 0xB247 a 0xB254...
+C 0xB24B ...4 bytes
+C 0xB250 HL = 0xB254
+C 0xB251 sale
+L 0xB25B jugador_quieto  El jugador con el guion 0xFE (quieto) desde el principio
+C 0xB25B 0xFE
+L 0xB25D jugador_guion  El jugador (0xC500) con el guion A desde el principio
+C 0xB25D el jugador
+L 0xB261 guion_desde_cero  +2 = A, el guion del actor IX, desde el principio: +3, +0E y +5 a 0
+C 0xB261 el guion
+C 0xB264 0:
+C 0xB265 la orden,
+C 0xB268 la espera
+C 0xB26B y las repeticiones
+C 0xB26E vuelve
+L 0xB26F se_van_todos  Cada actor con +1 = A se va: tipo 0 y un hueco mas (0xC337)
+C 0xB26F se guarda A
+C 0xB270 IX = un actor con +1 = A (partida 0x9429 actor_con_1)
+C 0xB273 B = A
+C 0xB274 no hay mas: vuelve
+C 0xB275 A
+C 0xB276 tipo 0: se va
+C 0xB27A un hueco mas...
+C 0xB27D ...(0xC337)
+C 0xB27E otro
+C 0xB280 aqui no mira A ni IX: la cuenta 0xC26C (0xB2A3)...
+C 0xB283 ...quita los decorados (0xB28A)...
+C 0xB286 ...y los vuelve a sacar en su paso (0xB2B6)
+C 0xB289 vuelve
+L 0xB28A decorados_quita  Se van los actores con +1 = 0x12, 0x0C, 0x0F, 0x10 y 0x11 (0xB26F)
+C 0xB28A 0x12
+C 0xB28F 0x0C
+C 0xB294 0x0F
+C 0xB299 0x10
+C 0xB29E 0x11
+L 0xB2A3 cuenta_c26c  Si 0xC26C no es 0 y 0xC26A es 0: 0xC26C + 1, de 1 a 3 y vuelta a 0
+C 0xB2A3 0xC26C...
+C 0xB2A7 ...0?
+C 0xB2A8 si: nada
+C 0xB2A9 0xC26A...
+C 0xB2AC ...no es 0?
+C 0xB2AD si: nada
+C 0xB2AE + 1
+C 0xB2B0 4?
+C 0xB2B2 no: ya esta
+C 0xB2B3 si: 0
+C 0xB2B5 vuelve
+L 0xB2B6 decorados_saca  Los tres grupos de decorados en su paso: 6 desde (0x46, 0x35) con el paso de 0xC269 (0xB35D, tabla 0xB3AD), 6 desde (0x20, 0x32) con el de 0xC26A (0xB34A) y 9 desde (0x1A, 0x0D) con el de 0xC26B (0xB374, tabla 0xB3C5)
+C 0xB2B6 HL = el paso de 0xC269
+C 0xB2B9 desde (0x46, 0x35)...
+C 0xB2BC ...6 actores, el numero 0x0F
+C 0xB2C2 HL = el paso de 0xC26A
+C 0xB2C5 desde (0x20, 0x32)...
+C 0xB2C8 ...6 actores, el numero 0x10
+C 0xB2CB con la cuenta 0xC26C (0xB2D9)
+C 0xB2CE HL = el paso de 0xC26B
+C 0xB2D1 desde (0x1A, 0x0D)...
+C 0xB2D4 ...9 actores, el numero 0x11
+L 0xB2D9 decorados_cuenta  Con 0xC26C entre 1 y 3, A = 0xC26C (el actor que toca va aparte, 0xB32E); si no, 0xFF
+C 0xB2D9 0xC26C...
+C 0xB2DD ...0: 0xFF
+C 0xB2DF 4 o mas?
+C 0xB2E1 si: 0xFF
+C 0xB2E3 si no, A = 0xC26C
+L 0xB2E5 decorados_grupo  B actores desde la esquina DE (D columna, E fila): cada byte de HL da su sitio (bits 0-4 columna, 5-7 fila); el numero C; el que cae en A (cuenta hacia atras con B) va con 0xB32E; si se ve (0xB38C), sale (0xB31A)
+C 0xB2E5 sin ninguno aparte
+C 0xB2E7 se guardan
+C 0xB2EA es el que va aparte?
+C 0xB2EB si: 0xB32E
+C 0xB2EE el numero
+C 0xB2F0 el byte del sitio:
+C 0xB2F1 los bits 5-7...
+C 0xB2F8 ...C = la fila
+C 0xB2F9 los bits 0-4...
+C 0xB2FC ...B = la columna
+C 0xB2FD el numero
+C 0xB2FE el siguiente
+C 0xB301 la columna...
+C 0xB302 ...+ D
+C 0xB303 H = la columna
+C 0xB304 la fila...
+C 0xB305 ...+ E
+C 0xB306 L = la fila
+C 0xB308 C = el numero
+C 0xB30B se ve? (0xB38C)
+C 0xB310 si: sale (0xB31A)
+C 0xB313 se recuperan
+C 0xB317 otro
+C 0xB319 vuelve
+L 0xB31A decorado_sale  El actor suelto de 0xB327 con el sitio HL y el numero C sale (motor 0x022A -> partida 0x9016 actor_suelto)
+C 0xB31A el sitio
+C 0xB31D el numero...
+C 0xB31E ...en su byte 2
+C 0xB321 sale
+L 0xB32E decorado_aparte  El que va aparte: una fila arriba y numero 0x0C; con 0xC26C = 3, numero 0x12 (si 0xC26A es 0 o 6 o mas; con 0, ademas 0xC312 = 0x13)
+C 0xB32E una fila arriba
+C 0xB32F numero 0x0C
+C 0xB331 0xC26C...
+C 0xB334 ...es 3?
+C 0xB336 no: ya esta
+C 0xB337 0xC26A...
+C 0xB33A ...0?
+C 0xB33B si: 0xB342
+C 0xB33D 6 o mas?
+C 0xB33F si: numero 0x12
+C 0xB341 vuelve
+C 0xB342 0xC312 = 0x13 (motor 0x315D guion_pendientes)
+C 0xB347 numero 0x12
+C 0xB349 vuelve
+L 0xB34A paso_c26a  HL = el paso del segundo grupo: 0xC26A cuenta de 0 a 7 y el paso es 3 - la cuenta / 2 (filas de 6 bytes de 0xB3AD)
+C 0xB34A la cuenta 0xC26A...
+C 0xB34E ...+ 1
+C 0xB34F menos de 7?
+C 0xB351 si: sigue
+C 0xB353 si no, a 0
+C 0xB355 / 2
+C 0xB357 3 - eso
+C 0xB35B la fila de la tabla
+L 0xB35D paso_c269  HL = el paso del primer grupo: 0xC269 cuenta de 0 a 3 (filas de 6 bytes de 0xB3AD)
+C 0xB35D la cuenta 0xC269...
+C 0xB361 ...+ 1
+C 0xB362 menos de 3?
+C 0xB364 si: sigue
+C 0xB366 si no, a 0
+L 0xB368 fila_6  HL = 0xB3AD + A x 6
+C 0xB369 x 6
+C 0xB36F + 0xB3AD
+C 0xB373 vuelve
+L 0xB374 paso_c26b  HL = el paso del tercer grupo: 0xC26B cuenta de 0 a 4, filas de 9 bytes de 0xB3C5
+C 0xB374 la cuenta 0xC26B...
+C 0xB378 ...+ 1
+C 0xB379 menos de 4?
+C 0xB37B si: sigue
+C 0xB37D si no, a 0
+C 0xB37F x 9
+C 0xB387 + 0xB3C5
+C 0xB38B vuelve
+L 0xB38C se_ve  Sin acarreo si el sitio HL (columna, fila) cae en la vista (0xC320/0xC321) ampliada 5 bloques: 0x28 columnas por 0x1C filas
+C 0xB38C la vista
+C 0xB390 5 bloques...
+C 0xB392 ...menos por cada lado
+C 0xB395 0x28 x 0x1C
+C 0xB398 dentro? (0xB39E)
+C 0xB39B al reves: sin acarreo si se ve
+C 0xB39D vuelve
+L 0xB39E dentro  Acarreo si H - D < B y L - E < C
+C 0xB39E la columna...
+C 0xB39F ...- la de la vista
+C 0xB3A0 menos de B?
+C 0xB3A1 no: fuera
+C 0xB3A2 la fila...
+C 0xB3A3 ...- la de la vista
+C 0xB3A4 menos de C?
+C 0xB3A5 vuelve
+L 0xB3A6 resta_b  D y E menos B
+C 0xB3A6 E...
+C 0xB3A8 ...- B
+C 0xB3A9 D...
+C 0xB3AB ...- B
+C 0xB3AC vuelve
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
 # --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
-C 0xAFD2 A = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-C 0xB004 A = 0xC321 vista_x (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
-C 0xB07A A = 0xC321 vista_x (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
-C 0xB0D9 A = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-C 0xB38C DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+
 # --- fin de variables.py ---
