@@ -31,6 +31,7 @@ RAIZ = os.path.dirname(AQUI)
 RAM, CART, BIOS = 3, 1, 0
 SECTOR = 512
 ENTRADAS_DOS = (0x000C, 0x0014, 0x001C, 0x0024, 0x0030)
+PIDE_DISCO = 0x0966                            # nucleo: (HL) = disco que quiere; lee el sector 0 y compara 'NO.N'
 CRC_MAL = 4                                   # codigo de error de disco del MSX-DOS 1: datos (CRC)
 
 
@@ -108,7 +109,9 @@ class Sds(Z80):
         self.iff, self.im, self.esperando = 0, 0, False
         self.reloj = self.cuadros = 0
         self.dta = 0x0080
+        self.discos_pedidos = []
         self.dos_pisadas = set()
+        self.origen = None                    # activar con sigue_origen(): sombra de donde vino cada byte
         self.vista()
         for a in range(0xFCC1, 0xFCC5):
             self._escribir(a, 0)
@@ -120,6 +123,25 @@ class Sds(Z80):
         for a in (0xFD9A, 0xFD9F):
             self._escribir(a, 0xC9)
         self.dos_pisadas.clear()
+
+    # --------------------------------------------------------------- sombra
+    def sigue_origen(self):
+        """Desde ahora cada byte de RAM (0-0xFFFF) y del cartucho (0x10000 + banco*0x2000) sabe de que
+        sector vino (disco << 16 | sector), y cada instruccion ejecutada apunta el suyo en self.ejecutado."""
+        import array
+        self.origen = array.array("i", [-1]) * 0x30000
+        self.ejecutado = {}
+
+    def _donde(self, d):
+        """El indice de la sombra para la direccion d con los slots de ahora (None: ROM o nada)."""
+        pag = d >> 14
+        s = self.slot[pag]
+        if s == RAM:
+            return d
+        if s == CART and pag in (1, 2):
+            w = (d - 0x4000) >> 13
+            return 0x10000 + (self.vent[w] & 15) * 0x2000 + (d & 0x1FFF)
+        return None
 
     # --------------------------------------------------------------- memoria
     def pon_slots(self, v):
@@ -235,6 +257,10 @@ class Sds(Z80):
                     datos, ok = self.D[disco].get(sec, (bytes(SECTOR), True))
                     for k, x in enumerate(datos):
                         self._escribir(self.dta + i * SECTOR + k, x)
+                        if self.origen is not None:
+                            o = self._donde((self.dta + i * SECTOR + k) & 0xFFFF)
+                            if o is not None:
+                                self.origen[o] = (disco << 16) | sec
                     mal |= not ok
                 else:
                     a = self.dta + i * SECTOR
@@ -300,6 +326,11 @@ class Sds(Z80):
                 if self.esperando:
                     return
         pc = self.pc
+        if pc == PIDE_DISCO and self.mem[pc:pc + 3] == bytes((0x7E, 0xB7, 0xC8)):
+            q = self.mem[(self.h << 8) | self.l]
+            if 1 <= q <= 3:                               # se mete el disco que pide (y el sector 0 lo dira)
+                self.disco = q
+                self.discos_pedidos.append((self.cuadros, q))
         if pc == 0xF37D:
             self.bdos()
             self.pc = self._pop()
@@ -323,6 +354,10 @@ class Sds(Z80):
             if self.mem[pc + 1] == 0x45:
                 self.iff = 1
         self.pasos += 1
+        if self.origen is not None:
+            o = self._donde(pc)
+            g = self.origen[o] if o is not None else -1
+            self.ejecutado.setdefault(g, set()).add((pc, o))
         self._una()
 
     # --------------------------------------------------------------- uso
