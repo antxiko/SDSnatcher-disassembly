@@ -36,11 +36,11 @@ L_8022:
 	or a			;8025
 	ret z			;8026
 	call L_8059		;8027
-	call 057ddh		;802a   ; -> sonido L_57DD o pagina1_d1 L_57DD
+	call 057ddh		;802a   ; -> pagina1_d1 L_57DD
 	call L_80BE		;802d
 	call L_8066		;8030
 	call L_80D5		;8033
-	call 057ddh		;8036   ; -> sonido L_57DD o pagina1_d1 L_57DD
+	call 057ddh		;8036   ; -> pagina1_d1 L_57DD
 	ret			;8039
 L_803A:
 	ld a,(0c766h)		;803a
@@ -50,7 +50,7 @@ L_803A:
 	call L_8059		;8042
 	xor a			;8045
 	call L_80E7		;8046
-	call 057ddh		;8049   ; -> sonido L_57DD o pagina1_d1 L_57DD
+	call 057ddh		;8049   ; -> pagina1_d1 L_57DD
 L_804C:
 	ld hl,00000h		;804c
 	ld (0ca40h),hl		;804f
@@ -83,18 +83,18 @@ L_807B:
 	or a			;807e
 	ret z			;807f
 	call L_8091		;8080
-	jp 057ddh		;8083   ; -> sonido L_57DD o pagina1_d1 L_57DD
+	jp 057ddh		;8083   ; -> pagina1_d1 L_57DD
 L_8086:
 	ld a,(0c766h)		;8086
 	or a			;8089
 	ret z			;808a
 	call L_809B		;808b
-	jp 057ddh		;808e   ; -> sonido L_57DD o pagina1_d1 L_57DD
+	jp 057ddh		;808e   ; -> pagina1_d1 L_57DD
 L_8091:
 	ld a,(0c766h)		;8091
 	or a			;8094
 	ret z			;8095
-	call 045d8h		;8096   ; -> sonido L_45D8 o pagina1_d1 L_45D8
+	call 045d8h		;8096   ; -> pagina1_d1 L_45D8
 	jr c,L_8053		;8099
 L_809B:
 	ld a,(0c766h)		;809b
@@ -171,7 +171,7 @@ DATA_8112:
 L_8113:
 	ld a,(0c801h)		;8113
 	push af			;8116
-	call 04403h		;8117   ; -> sonido sonido_pide o pagina1_d1 L_4403
+	call 04403h		;8117   ; -> pagina1_d1 L_4403
 	pop af			;811a
 	cp 009h		;811b
 	jp z,L_81A9		;811d
@@ -329,7 +329,7 @@ L_8253:
 	pop iy		;8255
 	push ix		;8257
 	push iy		;8259
-	call 04f75h		;825b   ; -> sonido L_4F75 o pagina1_d1 L_4F75
+	call 04f75h		;825b   ; -> pagina1_d1 L_4F75
 	pop iy		;825e
 	pop ix		;8260
 	ld (ix+034h),a		;8262
@@ -858,7 +858,7 @@ L_85BE:
 	xor a			;85d5
 	ret			;85d6
 L_85D7:
-	call 04e07h		;85d7   ; -> sonido L_4E07 o pagina1_d1 L_4E07
+	call 04e07h		;85d7   ; -> pagina1_d1 L_4E07
 	ld de,01132h		;85da
 	call 018c4h		;85dd   ; -> motor lee_variable
 	or a			;85e0
@@ -879,7 +879,7 @@ L_85E2:
 	ld a,001h		;85fd
 	call 018e1h		;85ff   ; -> motor pon_variable
 	ld a,00eh		;8602
-	call 059c3h		;8604   ; -> sonido L_59C3 o pagina1_d1 L_59C3
+	call 059c3h		;8604   ; -> pagina1_d1 L_59C3
 	jr L_85E2		;8607
 L_8609:
 	ld a,(0ce84h)		;8609
@@ -897,7 +897,7 @@ L_8609:
 	ld a,001h		;8624
 	call 018e1h		;8626   ; -> motor pon_variable
 	ld a,00eh		;8629
-	call 059c3h		;862b   ; -> sonido L_59C3 o pagina1_d1 L_59C3
+	call 059c3h		;862b   ; -> pagina1_d1 L_59C3
 	jr L_8609		;862e
 L_8630:
 	ld a,(0ce87h)		;8630
@@ -915,7 +915,7 @@ L_8630:
 	ld a,001h		;864b
 	call 018e1h		;864d   ; -> motor pon_variable
 	ld a,00eh		;8650
-	call 059c3h		;8652   ; -> sonido L_59C3 o pagina1_d1 L_59C3
+	call 059c3h		;8652   ; -> pagina1_d1 L_59C3
 	jr L_8630		;8655
 L_8657:
 	ld a,(0ce8ah)		;8657
@@ -933,7 +933,7 @@ L_8657:
 	ld a,001h		;8672
 	call 018e1h		;8674   ; -> motor pon_variable
 	ld a,00eh		;8677
-	call 059c3h		;8679   ; -> sonido L_59C3 o pagina1_d1 L_59C3
+	call 059c3h		;8679   ; -> pagina1_d1 L_59C3
 	jr L_8657		;867c
 L_867E:
 	ret			;867e
@@ -1046,7 +1046,7 @@ L_872F:
 	call L_873B		;872f
 	ld a,001h		;8732
 	call 026ebh		;8734   ; -> motor L_26EB
-	call 04f91h		;8737   ; -> sonido L_4F91 o pagina1_d1 L_4F91
+	call 04f91h		;8737   ; -> pagina1_d1 L_4F91
 	ret			;873a
 L_873B:
 	call L_83AB		;873b
@@ -1562,7 +1562,7 @@ L_8ACE:
 	pop ix		;8ada
 	push ix		;8adc
 	push iy		;8ade
-	call 04f75h		;8ae0   ; -> sonido L_4F75 o pagina1_d1 L_4F75
+	call 04f75h		;8ae0   ; -> pagina1_d1 L_4F75
 	pop iy		;8ae3
 	pop ix		;8ae5
 	ld (ix+034h),a		;8ae7
@@ -1752,7 +1752,7 @@ L_8C20:
 	ret			;8c40
 L_8C41:
 	push hl			;8c41
-	call 04c87h		;8c42   ; -> sonido L_4C87 o pagina1_d1 L_4C87
+	call 04c87h		;8c42   ; -> pagina1_d1 L_4C87
 	pop hl			;8c45
 	or a			;8c46
 	jr z,L_8C60		;8c47
@@ -1772,7 +1772,7 @@ L_8C5B:
 	ret nz			;8c5f
 L_8C60:
 	push hl			;8c60
-	call 04c7fh		;8c61   ; -> sonido envolvente_quieta o pagina1_d1 L_4C7F
+	call 04c7fh		;8c61   ; -> pagina1_d1 L_4C7F
 	pop hl			;8c64
 	or a			;8c65
 	ret			;8c66
@@ -2275,12 +2275,12 @@ L_8FEA:
 	pop iy		;8ff9
 	inc l			;8ffb
 	cp 00fh		;8ffc
-	jp z,051f8h		;8ffe   ; -> sonido L_51F8 o pagina1_d1 L_51F8
+	jp z,051f8h		;8ffe   ; -> pagina1_d1 L_51F8
 	cp 010h		;9001
-	jp z,051f8h		;9003   ; -> sonido L_51F8 o pagina1_d1 L_51F8
+	jp z,051f8h		;9003   ; -> pagina1_d1 L_51F8
 	dec l			;9006
 	cp 011h		;9007
-	jp z,051fdh		;9009   ; -> sonido L_51FD o pagina1_d1 L_51FD
+	jp z,051fdh		;9009   ; -> pagina1_d1 L_51FD
 	scf			;900c
 	ret			;900d
 
@@ -2558,7 +2558,7 @@ L_9207:
 	or l			;920f
 	ret z			;9210
 	ld a,002h		;9211
-	call 059c3h		;9213   ; -> sonido L_59C3 o pagina1_d1 L_59C3
+	call 059c3h		;9213   ; -> pagina1_d1 L_59C3
 	call L_85D7		;9216
 	ret			;9219
 L_921A:
@@ -2872,7 +2872,7 @@ L_9404:
 	ld a,(0c0e1h)		;9404
 	or a			;9407
 	jr nz,L_9404		;9408
-	call 04f91h		;940a   ; -> sonido L_4F91 o pagina1_d1 L_4F91
+	call 04f91h		;940a   ; -> pagina1_d1 L_4F91
 	ret			;940d
 L_940E:
 	ret			;940e
@@ -3638,7 +3638,7 @@ L_9CD2:
 	ret z			;9cdb
 	ld a,c			;9cdc
 	ld (0c2bch),a		;9cdd
-	call 04f98h		;9ce0   ; -> sonido L_4F98 o pagina1_d1 L_4F98
+	call 04f98h		;9ce0   ; -> pagina1_d1 L_4F98
 	ret			;9ce3
 L_9CE4:
 	ld a,(0c2a5h)		;9ce4
@@ -3705,7 +3705,7 @@ L_9D49:
 	ld a,c			;9d49
 	ld (0c700h),a		;9d4a
 	ld (0c705h),a		;9d4d
-	call 04b9dh		;9d50   ; -> sonido L_4B9D o pagina1_d1 L_4B9D
+	call 04b9dh		;9d50   ; -> pagina1_d1 L_4B9D
 	ld (0c2a1h),hl		;9d53
 	call L_9E19		;9d56
 	ld (0c702h),a		;9d59
@@ -4487,9 +4487,9 @@ L_A28D:
 	ret			;a2a2
 L_A2A3:
 	ld a,02bh		;a2a3
-	call 059c3h		;a2a5   ; -> sonido L_59C3 o pagina1_d1 L_59C3
+	call 059c3h		;a2a5   ; -> pagina1_d1 L_59C3
 	ld a,081h		;a2a8
-	jp 04fd6h		;a2aa   ; -> sonido L_4FD6 o pagina1_d1 L_4FD6
+	jp 04fd6h		;a2aa   ; -> pagina1_d1 L_4FD6
 L_A2AD:
 	ld a,(hl)			;a2ad
 	and a			;a2ae
@@ -5061,9 +5061,9 @@ L_A642:
 	call L_9C8D		;a642
 	call L_A69E		;a645
 	call L_A65F		;a648
-	call 057ddh		;a64b   ; -> sonido L_57DD o pagina1_d1 L_57DD
+	call 057ddh		;a64b   ; -> pagina1_d1 L_57DD
 	call 04127h		;a64e   ; -> pagina1_d1 L_4127
-	call 04553h		;a651   ; -> sonido L_4553 o pagina1_d1 L_4553
+	call 04553h		;a651   ; -> pagina1_d1 L_4553
 	ld a,080h		;a654
 	ld (0c2cbh),a		;a656
 	ld (0c2bch),a		;a659
@@ -5121,7 +5121,7 @@ L_A6AE:
 	call L_A642		;a6b5
 	call L_A65F		;a6b8
 	call 04127h		;a6bb   ; -> pagina1_d1 L_4127
-	call 058a1h		;a6be   ; -> sonido L_58A1 o pagina1_d1 L_58A1
+	call 058a1h		;a6be   ; -> pagina1_d1 L_58A1
 	ret			;a6c1
 L_A6C2:
 	ld hl,0c7afh		;a6c2

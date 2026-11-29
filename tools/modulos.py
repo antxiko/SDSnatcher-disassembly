@@ -73,7 +73,7 @@ COPIAS = {
 VE_TAMBIEN = {"final_a": {"titulo"}, "final_b": {"titulo"}, "juego": set(), "combate": {"juego"}}
 # y modulos de un grupo visto que NO estan a la vez: en combate la pagina 2 es el combate (0x1024 aparta la partida a
 # la VRAM) y la pagina 1, los bancos 14-15 (pagina1_d1), no los 12-13 de los acontecimientos
-NO_VE = {"combate": {"partida", "ev92", "ev3F", "ev74", "ev75", "ev8A", "ev91", "partidas", "carga_d3"}}
+NO_VE = {"combate": {"partida", "ev92", "ev3F", "ev74", "ev75", "ev8A", "ev91", "partidas", "carga_d3", "sonido"}}
 
 
 def situacion(m):
