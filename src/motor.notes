@@ -221,19 +221,17 @@ L 0x0813 carga_modo_2  0xC0CC = 2
 L 0x081B lee_sectores_m  Lee A sectores desde BC en DE (BDOS 1Ah y 2Fh)
 L 0x0830 lee_al_cartucho_m  Lee A sectores desde BC a la direccion virtual DE en el cartucho (como lee_al_cartucho del nucleo)
 L 0x083B trozo_m  Un trozo: los sectores que caben en lo que queda del banco
-L 0x08B3 descomp_1  Descompresor 1: RLE de 0x8000 a la RAM 0x4000 (pagina 1 en RAM)
 C 0x08B3 la RAM en la pagina 1
 C 0x08B6 desde 0x8000...
 C 0x08B9 ...a 0x4000
 L 0x08BE descomp_2  Descompresor 2: los graficos de 0x8000 a la VRAM (descomprime_vram)
 L 0x08C4 descomp_5  Descompresor 5: nada
-L 0x08C5 descomp_6  Descompresor 6: 0xA00 bytes de 0x8000 tal cual a la VRAM 0x39E00
 C 0x08C5 0xFAF6 = 3
 C 0x08CA desde 0x8000
-C 0x08CD a 0x9E00 (con el 3: 0x39E00)
+C 0x08CD a 0x9E00 (con la pagina 3: R#14 = 6 | 2, 0x19E00)
 C 0x08D0 0xA00 bytes
 L 0x08D6 rle_ram_otro  0x80 en el RLE: la palabra siguiente es el nuevo destino
-L 0x08DA rle_ram  RLE a la RAM: 0 fin; 0x01-0x7F n bytes tal cual; 0x81-0xFF n veces el siguiente; 0x80 + palabra = otro destino
+L 0x08DA rle_ram  RLE a la RAM: 0 fin; 0x01-0x7F el byte siguiente n veces; 0x81-0xFF (n & 0x7F) bytes tal cual; 0x80 + palabra = otro destino
 C 0x08DA el byte de control
 C 0x08DC 0: fin
 C 0x08DF sin el bit 7
@@ -314,13 +312,13 @@ L 0x0C17 ram_a_vram_m  Copia BC bytes de la RAM (HL) a la VRAM (DE)
 C 0x0C18 la direccion de escritura
 C 0x0C1F el puerto de datos
 C 0x0C24 B bytes cada vez
-L 0x0C38 vram_dir_escribe_m  La direccion de escritura de la VRAM: HL con el bit 16 en 0xFAF6
+L 0x0C38 vram_dir_escribe_m  La direccion de escritura de la VRAM: HL con la pagina de 32 KB en 0xFAF6 (bits 15-16)
 C 0x0C39 el banco de 64 KB
 C 0x0C43 los dos bits altos
 C 0x0C4C R#14
 C 0x0C52 los 8 bajos
 C 0x0C55 los 6 siguientes con el bit 6: escribir
-L 0x0C5F vram_dir_lee  La direccion de lectura de la VRAM: HL con el bit 16 en 0xFAF6
+L 0x0C5F vram_dir_lee  La direccion de lectura de la VRAM: HL con la pagina de 32 KB en 0xFAF6 (bits 15-16)
 C 0x0C60 el banco
 C 0x0C73 R#14
 C 0x0C7C los 6 siguientes, sin el bit 6: leer
@@ -506,20 +504,20 @@ C 0x25F8 las filas...
 C 0x25FB ...por 128 bytes
 C 0x2602 a la VRAM tal cual
 L 0x2607 rle_cabecera_8_nucleo  Tipo 1: cabecera, 8 bytes mas y RLE
-L 0x260F lee_cabecera_nucleo  DE = el destino (D = x, E = y), 0xFAF6 = la media VRAM (bit 16), A = el modo; HL a lo siguiente
-C 0x2613 el bit 16 de la VRAM
+L 0x260F lee_cabecera_nucleo  DE = el destino (D = x, E = y), 0xFAF6 = la pagina de 32 KB de la VRAM, A = el modo; HL a lo siguiente
+C 0x2613 la pagina de la VRAM (bits 15-16)
 C 0x2619 el modo
 L 0x261D vram_baja_nucleo  0xFAF6 = 0: los primeros 64 KB de la VRAM
 L 0x2622 punto_a_vram_nucleo  HL = la direccion de SCREEN 5/7 del punto (x = D, y = E, 0xFAF6 = bit 8 de y): (y * 256 + x) / 2
 L 0x2631 salta_32_nucleo  HL + 32
 L 0x2638 salta_8_nucleo  HL + 8
 L 0x263F rle_otro_sitio_nucleo  0x80 en el RLE: la palabra siguiente es el nuevo destino
-L 0x2645 rle_nucleo  RLE a la VRAM HL desde DE: 0 fin; 0x01-0x7F n bytes tal cual; 0x81-0xFF (n & 0x7F) veces el siguiente; 0x80 + palabra = otro destino
+L 0x2645 rle_nucleo  RLE a la VRAM HL desde DE: 0 fin; 0x01-0x7F el byte siguiente n veces; 0x81-0xFF (n & 0x7F) bytes tal cual; 0x80 + palabra = otro destino
 C 0x2649 el puerto de datos del VDP, en el C de los registros alternos
 C 0x264E el byte de control
 C 0x2651 0: fin
 C 0x2653 sin el bit 7...
-C 0x2656 ...bit 7 puesto: repetir
+C 0x2656 ...sin el bit 7: repetir
 C 0x2658 0x80: otro destino
 C 0x265C n bytes tal cual
 C 0x2666 el byte que se repite...
@@ -588,7 +586,7 @@ C 0x28D7 el color en los dos nibbles del byte
 C 0x28DC el fondo
 C 0x28E2 y el marco
 L 0x377B letra_con_fuente_nucleo  0xC044 = H (de donde sale la fuente) y pinta la letra A
-L 0x378A pinta_letra_nucleo  Pinta la letra A en DE (B = bit 16 de la VRAM, C = colores)
+L 0x378A pinta_letra_nucleo  Pinta la letra A en DE (B = la pagina de la VRAM, C = colores)
 L 0x3824 pon_estilo_nucleo  0xC045 = A, 0xC046 = C, 0xC047 = B
 C 0x3854 la posicion: D = x, E = y
 C 0x385A 0xFF: fin
@@ -1710,7 +1708,7 @@ C 0x3795 8 bytes de la VRAM...
 C 0x379B ...a 0xCCD0
 C 0x379E la letra de 1 bit
 C 0x37A1 los colores
-C 0x37A3 el bit 16 de la VRAM
+C 0x37A3 la pagina de la VRAM (bits 15-16)
 C 0x37A7 el fondo...
 C 0x37A8 ...al C alterno
 C 0x37AB la tinta
@@ -1817,12 +1815,12 @@ C 0x1D99 el color del fondo
 C 0x1D9C borra la fila de abajo
 C 0x0C38 BC se guarda
 C 0x0C3C x 2
-C 0x0C3D B = el bit 16 en el bit 2
+C 0x0C3D B = la pagina en los bits 1-2 (A15-A16 de R#14)
 C 0x0C3E el puerto del VDP...
 C 0x0C41 ...+1: el de control
 C 0x0C44 los bits 14-15...
 C 0x0C46 ...en los bits 0-1
-C 0x0C48 con el bit 16
+C 0x0C48 con la pagina (A15 va con OR al bit 15 de HL)
 C 0x0C4E R#14
 C 0x0C58 ...y el 6: escribir
 C 0x0C5A la direccion puesta
@@ -3823,6 +3821,13 @@ C 0x0F60 al registro R#17 puntero indirecto
 C 0x0FEF al registro R#17 puntero indirecto
 C 0x0FF6 R#37 DX alto = A
 # --- fin de vdp_notas.py ---
+L 0x1024 cambia_combate  Intercambia la RAM HL (0x8000) con la VRAM: 0x1000 bytes con 0xF000 (pagina 0) y 0x2800 con 0x18000-0x1A7FF (pagina 3); asi el combate (0x8000-0xB7FF) entra y sale; la RAM 0xAE00 es la VRAM 0x19E00
+C 0x1028 0xF000: 32 franjas de 128 bytes
+C 0x1030 la pagina 3...
+C 0x1035 ...0x8000 con ella: R#14 = 6, 0x18000
+C 0x1038 80 franjas de 128 bytes
+L 0x08C5 descomp_6  Descompresor 6: 0xA00 bytes de 0x8000 tal cual a la VRAM 0x19E00: la tabla de enemigos de la zona (0xAE00-0xB7FF del combate aparcado, ver 0x1024)
+L 0x08B3 descomp_1  Descompresor 1: RLE de 0x8000 a la RAM 0x4000 (pagina 1 en RAM): el mapa de la zona, 128 x 128 bloques
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0315 0xC010 con_sprites = A (distinto de 0: se ven los sprites)
 C 0x0454 HL apunta a 0xC053 cuenta_c053 (cuenta de cuadros que baja)
@@ -3859,7 +3864,7 @@ C 0x085A 0xD682 sectores_trozo = A (sectores del trozo que se lee (lee_al_cartuc
 C 0x0881 A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 C 0x0884 DE = 0xD680 disco_pedido_m (el disco que se pide)
 C 0x088F A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-C 0x08C7 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x08C7 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x0908 A = 0xDD03 slot_pagina2 (el slot puesto en la pagina 2)
 C 0x0916 A = 0xDD03 slot_pagina2 (el slot puesto en la pagina 2)
 C 0x0928 A = 0xDD00 slot_cartucho (slot del cartucho de sonido (busca_cartucho; 0xFF si no hay))
@@ -3894,10 +3899,10 @@ C 0x0B4F HL = 0xC118 division (dividendo, divisor y resto de divide_32)
 C 0x0B56 0xC118 division = HL (dividendo, divisor y resto de divide_32)
 C 0x0B59 HL = 0xC11A division+2 (dividendo, divisor y resto de divide_32)
 C 0x0B60 0xC11A division+2 = HL (dividendo, divisor y resto de divide_32)
-C 0x1025 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x1032 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x1025 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
+C 0x1032 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x107A HL apunta a 0xDD23 sprites_cambia (1: cambiar de tablas de sprites)
-C 0x108E 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x108E 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x1091 HL = 0xC024 sprites_colores (tabla de colores de los sprites en uso)
 C 0x10D3 A = 0xDD18 nombre_jugador+7 (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 C 0x10DE 0xDD18 nombre_jugador+7 = A (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
@@ -3931,7 +3936,7 @@ C 0x19EE 0xC111 lectura+1 = HL (la lectura en marcha)
 C 0x19F1 A = 0xC0C2 sala_carga (la sala que se carga)
 C 0x19FD 0xC114 lectura+4 = HL (la lectura en marcha)
 C 0x1A14 A = 0xC0C2 sala_carga (la sala que se carga)
-C 0x1A2B 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x1A2B 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x1A2E A = 0xC0C2 sala_carga (la sala que se carga)
 C 0x1A8C A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x1AF2 A = 0xC1A1 pausa (distinto de 0: pausa (estado 8))
@@ -3957,9 +3962,9 @@ C 0x2557 HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
 C 0x255C HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
 C 0x2561 HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
 C 0x258B HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
-C 0x2614 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x261E 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x2627 A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x2614 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
+C 0x261E 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
+C 0x2627 A = 0xFAF6 vram_banco (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x2700 HL apunta a 0xCE81 vida (la vida que le queda (LIFE))
 C 0x271B HL apunta a 0xCE81 vida (la vida que le queda (LIFE))
 C 0x272B A = 0xC028 pagina (la pagina que se ve (0 o 1))
@@ -4071,7 +4076,7 @@ C 0x3506 A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
 C 0x350E A = 0xCE8A nivel_spd (el nivel de SPD (la velocidad))
 C 0x3511 HL apunta a 0xC03F cuadro_paso (1 en cada interrupcion)
 C 0x357B DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
-C 0x3592 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x3592 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x3595 DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
 C 0x35B4 A = 0xC014 cuadros_m (cuadros desde la vuelta anterior)
 C 0x35FD HL apunta a 0xC1A0 c1a0 (por debajo de 8, sin sprites)
@@ -4090,8 +4095,8 @@ C 0x375F HL apunta a 0xC030 cuadro_pintado (cuadros pintados)
 C 0x3766 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x376B 0xC028 pagina = A (la pagina que se ve (0 o 1))
 C 0x3774 0xC036 paleta_pide = A (1: poner la copia de la paleta en el VDP)
-C 0x3792 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x37A4 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x3792 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
+C 0x37A4 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x37D9 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x380A A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x38A6 A = 0xC028 pagina (la pagina que se ve (0 o 1))

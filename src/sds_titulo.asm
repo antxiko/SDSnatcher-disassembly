@@ -167,7 +167,7 @@ bios_a_cero:		; 0xF3DB, 0xC010, 0xFAF6 y el color del borde a 0; H.KEYI (0xFD9A)
 	xor a			;2112
 	ld (0f3dbh),a		;2113
 	ld (0c010h),a		;2116   ; 0xC010 c010 = A (a 0 al empezar el titulo)
-	ld (0faf6h),a		;2119   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;2119   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	xor a			;211c
 	ld (0f3ebh),a		;211d
 	ld a,0c9h		;2120
@@ -430,7 +430,7 @@ empieza_partida:		; Prepara la partida (nueva o cargada, segun 0xDD1E), lee graf
 	ld de,06a00h		;22fe   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,00200h		;2301   ; BC = cuantos bytes (ram_a_vram)
 	xor a			;2304
-	ld (0faf6h),a		;2305   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;2305   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	call 003e1h		;2308   ; -> nucleo ram_a_vram
 	ld de,0d700h		;230b   ; DTA = 0xD700
 	ld c,01ah		;230e   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
@@ -443,7 +443,7 @@ empieza_partida:		; Prepara la partida (nueva o cargada, segun 0xDD1E), lee graf
 	ld de,0ea00h		;2321   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,00200h		;2324   ; BC = cuantos bytes (ram_a_vram)
 	xor a			;2327
-	ld (0faf6h),a		;2328   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;2328   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	call 003e1h		;232b   ; -> nucleo ram_a_vram
 	ld de,08000h		;232e   ; DTA = 0x8000
 	ld c,01ah		;2331   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
@@ -550,13 +550,13 @@ combate_a_vram:		; Lee el programa del combate (0x40 x23) en 0x8000 y lo aparca 
 	ld de,0f000h		;2402   ; ...a la VRAM 0xF000
 	ld bc,01000h		;2405   ; BC = cuantos bytes (ram_a_vram)
 	xor a			;2408
-	ld (0faf6h),a		;2409   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;2409   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	call 003e1h		;240c   ; -> nucleo ram_a_vram
 	ld hl,09000h		;240f   ; 0x9000-0xAFFF...
 	ld de,08000h		;2412   ; ...a la VRAM 0x8000 de la parte alta...
 	ld bc,02000h		;2415   ; BC = cuantos bytes (ram_a_vram)
 	ld a,002h		;2418   ; ...(0xFAF6 = 2: 0x28000)
-	ld (0faf6h),a		;241a   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;241a   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	jp 003e1h		;241d   ; -> nucleo ram_a_vram
 fuente_escena_a:		; Fuente con las 80 letras de 0x2426 delante (fuente_a_ram)
 	ld hl,02426h		;2420   ; HL = las 80 letras que van delante (fuente_a_ram)
@@ -772,7 +772,7 @@ logotipo:		; Pinta los bloques del logotipo (de 1 bit a la pagina 1), lo monta c
 	ld d,001h		;2906   ; D = pagina (rect_lleno)
 	call 006c3h		;2908   ; -> nucleo rect_lleno | a cero
 	ld a,001h		;290b   ; la VRAM alta (pagina 2-3)
-	ld (0faf6h),a		;290d   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;290d   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld hl,02a08h		;2910   ; 13 bloques de 1 bit de 0x2A08...
 	ld de,00800h		;2913   ; ...en la VRAM 0x0800...
 	ld bc,00d01h		;2916   ; ...con colores 1
@@ -2342,7 +2342,7 @@ DATA_sprites_escena:
 
 prepara_sprites:		; Los patrones de 0x38EC (0x140 bytes) a la VRAM 0x7800, los colores de los sprites (0x6C00, lineas de 0x01 y 0x42) y todos los sprites escondidos (y = 0xE0)
 	xor a			;36df
-	ld (0faf6h),a		;36e0   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;36e0   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld hl,038ech		;36e3   ; los patrones...
 	ld de,07800h		;36e6   ; ...a 0x7800
 	ld bc,00140h		;36e9   ; BC = cuantos bytes (ram_a_vram)
@@ -2681,7 +2681,7 @@ lee_8000:		; Lee H sectores desde DE en 0x8000 con la interrupcion parada (0x38 
 	ret			;3aac
 paleta_vram:		; 0xFAF6 = 0 y 0x120 bytes de 0x621F a la VRAM 0x7800
 	xor a			;3aad
-	ld (0faf6h),a		;3aae   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;3aae   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld hl,0621fh		;3ab1   ; HL = desde (RAM) (ram_a_vram)
 	ld de,07800h		;3ab4   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,00120h		;3ab7   ; BC = cuantos bytes (ram_a_vram)
@@ -4133,7 +4133,7 @@ DATA_cuadros_piezas:
 
 L_4606:
 	xor a			;4606
-	ld (0faf6h),a		;4607   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;4607   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	xor a			;460a   ; A = el byte (vram_relleno)
 	ld hl,08000h		;460b   ; HL = desde (vram_relleno)
 	ld bc,08000h		;460e   ; BC = cuantos (vram_relleno)
@@ -5012,7 +5012,7 @@ L_507C:
 	ret			;5095
 L_5096:
 	xor a			;5096
-	ld (0faf6h),a		;5097   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;5097   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld hl,05171h		;509a   ; HL = desde (RAM) (ram_a_vram)
 	ld de,07800h		;509d   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,00020h		;50a0   ; BC = cuantos bytes (ram_a_vram)
@@ -5862,7 +5862,7 @@ L_57C7:
 	ret			;57d3
 L_57D4:
 	xor a			;57d4
-	ld (0faf6h),a		;57d5   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;57d5   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld hl,057f0h		;57d8   ; HL = desde (RAM) (ram_a_vram)
 	ld de,07800h		;57db   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,00040h		;57de   ; BC = cuantos bytes (ram_a_vram)

@@ -12,7 +12,7 @@
 0xDD07 1 banco_a000  el banco del cartucho en 0xA000
 0xDD11 8 nombre_jugador  el nombre del jugador (orden de texto 0x04), acabado en 0xFF
 0xDD1F 2 salto_dos  lo que el MSX-DOS tenia en 0x0039 (el destino de su interrupcion)
-0xFAF6 1 vram_banco  bit 16 de la direccion de la VRAM para las rutinas de copia
+0xFAF6 1 vram_banco  pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia
 0xD680 2 tmp_d680  trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido
 0xD682 1 sectores_trozo  sectores del trozo que se lee (lee_al_cartucho)
 0xD700 1 bufer_sector  el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A)

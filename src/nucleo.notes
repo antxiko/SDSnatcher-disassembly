@@ -96,12 +96,12 @@ L 0x03D9 cuenta_otir  Pasa la cuenta BC a A vueltas de B bytes para otir (B = 0 
 C 0x03D9 HL = la fuente (venia en DE)
 C 0x03DE C = 0: B vueltas de 256
 C 0x03DF si no, una vuelta mas con C bytes
-L 0x03E1 ram_a_vram  Copia BC bytes de la RAM (HL) a la VRAM (DE; 0xFAF6 = el bit 16)
+L 0x03E1 ram_a_vram  Copia BC bytes de la RAM (HL) a la VRAM (DE; 0xFAF6 = la pagina de 32 KB)
 C 0x03E2 la direccion de escritura de la VRAM
 C 0x03E9 el puerto de datos del VDP (de la BIOS)
 C 0x03EE B bytes cada vez
-L 0x03F4 vram_pon_byte  Escribe A en la VRAM HL (0xFAF6 = el bit 16)
-L 0x0402 vram_dir_escribe  Pone la direccion de escritura de la VRAM: HL, con el bit 16 en 0xFAF6
+L 0x03F4 vram_pon_byte  Escribe A en la VRAM HL (0xFAF6 = la pagina de 32 KB)
+L 0x0402 vram_dir_escribe  Pone la direccion de escritura de la VRAM: HL, con la pagina de 32 KB en 0xFAF6 (bits 15-16)
 C 0x0403 0xFAF6: el banco de 64 KB de la VRAM
 C 0x0408 el puerto de control del VDP
 C 0x040D los dos bits altos de HL...
@@ -334,20 +334,20 @@ C 0x0A6C las filas...
 C 0x0A6F ...por 128 bytes
 C 0x0A76 a la VRAM tal cual
 L 0x0A7B rle_cabecera_8  Tipo 1: cabecera, 8 bytes mas y RLE
-L 0x0A83 lee_cabecera  DE = el destino (D = x, E = y), 0xFAF6 = la media VRAM (bit 16), A = el modo; HL a lo siguiente
-C 0x0A87 el bit 16 de la VRAM
+L 0x0A83 lee_cabecera  DE = el destino (D = x, E = y), 0xFAF6 = la pagina de 32 KB de la VRAM, A = el modo; HL a lo siguiente
+C 0x0A87 la pagina de la VRAM (bits 15-16)
 C 0x0A8D el modo
 L 0x0A91 vram_baja  0xFAF6 = 0: los primeros 64 KB de la VRAM
 L 0x0A96 punto_a_vram  HL = la direccion de SCREEN 5/7 del punto (x = D, y = E, 0xFAF6 = bit 8 de y): (y * 256 + x) / 2
 L 0x0AA5 salta_32  HL + 32
 L 0x0AAC salta_8  HL + 8
 L 0x0AB3 rle_otro_sitio  0x80 en el RLE: la palabra siguiente es el nuevo destino
-L 0x0AB9 rle  RLE a la VRAM HL desde DE: 0 fin; 0x01-0x7F n bytes tal cual; 0x81-0xFF (n & 0x7F) veces el siguiente; 0x80 + palabra = otro destino
+L 0x0AB9 rle  RLE a la VRAM HL desde DE: 0 fin; 0x01-0x7F el byte siguiente n veces; 0x81-0xFF (n & 0x7F) bytes tal cual; 0x80 + palabra = otro destino
 C 0x0ABD el puerto de datos del VDP, en el C de los registros alternos
 C 0x0AC2 el byte de control
 C 0x0AC5 0: fin
 C 0x0AC7 sin el bit 7...
-C 0x0ACA ...bit 7 puesto: repetir
+C 0x0ACA ...sin el bit 7: repetir
 C 0x0ACC 0x80: otro destino
 C 0x0AD0 n bytes tal cual
 C 0x0ADA el byte que se repite...
@@ -561,7 +561,7 @@ C 0x1433 el color en los dos nibbles del byte
 C 0x1438 el fondo
 C 0x143E y el marco
 L 0x1444 letra_con_fuente  0xC044 = H (de donde sale la fuente) y pinta la letra A
-L 0x1453 pinta_letra  Pinta la letra A en DE (B = bit 16 de la VRAM, C = colores)
+L 0x1453 pinta_letra  Pinta la letra A en DE (B = la pagina de la VRAM, C = colores)
 L 0x147D letra_en_fuente  HL = 0x7000 + A * 8: la letra A en la fuente de la RAM (8 bytes de 1 bit)
 L 0x1480 letra_en_fuente_bc  HL = BC + A * 8
 L 0x1488 letra_segunda_fuente  Las letras 0x5A-0x73 (y 0xFB, como 0x74) salen de la fuente de 0xC987; las demas de 0x7000
@@ -1398,9 +1398,9 @@ C 0x0946 0xC033 sectores_quedan = A (los sectores que quedan (lee_al_cartucho))
 C 0x0951 0xC031 sector_leyendo = HL (el sector siguiente (lee_al_cartucho))
 C 0x0958 HL = 0xC034 destino_virtual (la direccion virtual en el cartucho (lee_al_cartucho))
 C 0x095C 0xC034 destino_virtual = HL (la direccion virtual en el cartucho (lee_al_cartucho))
-C 0x0A88 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x0A92 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x0A9B A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x0A88 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
+C 0x0A92 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
+C 0x0A9B A = 0xFAF6 vram_banco (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x0B5D 0xD700 bufer_sector = A (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 C 0x0BC6 0xC901 fundido_paso = HL (cuadros por paso (12) y paso del fundido de paleta_tope)
 C 0x0BCB HL apunta a 0xC901 fundido_paso (cuadros por paso (12) y paso del fundido de paleta_tope)
@@ -1543,7 +1543,7 @@ C 0x13F1 DE = 0xC975 retrato3_xy (la esquina del retrato 3)
 C 0x141F DE = 0xC977 retrato4_xy (la esquina del retrato 4)
 C 0x1446 0xC044 fuente_alta = A (de donde sale la fuente al pintar una letra (H de letra_con_fuente))
 C 0x144F 0xC044 fuente_alta = A (de donde sale la fuente al pintar una letra (H de letra_con_fuente))
-C 0x145A 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x145A 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x1461 A = 0xC044 fuente_alta (de donde sale la fuente al pintar una letra (H de letra_con_fuente))
 C 0x146E A = 0xC986 fuente_doble (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)
 C 0x1494 BC = 0xC987 segunda_fuente (donde esta la segunda fuente)
@@ -1553,8 +1553,8 @@ C 0x1591 0xC95A disolv_esquina = HL (la esquina del recuadro de la disolvencia (
 C 0x1594 0xC95C disolv_tamano = DE (ancho y alto de la disolvencia)
 C 0x159A 0xC95E disolv_pasadas = A (pasadas que quedan)
 C 0x15AF 0xC960 disolv_salto = A (el salto revuelto entre puntos)
-C 0x160D 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x1633 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x160D 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
+C 0x1633 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 C 0x1BDB 0xC966 vent_fuente = IX (efecto de ventana: el punto de la fuente)
 C 0x1BDF 0xC968 vent_destino = HL (efecto de ventana: el punto del destino)
 C 0x1BE2 0xC96A vent_final = DE (efecto de ventana: el tamano al acabar)

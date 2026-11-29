@@ -1051,7 +1051,7 @@ L_087B:
 	add hl,bc			;08ac
 	ld (0c034h),hl		;08ad
 	jp trozo_m		;08b0
-descomp_1:		; Descompresor 1: RLE de 0x8000 a la RAM 0x4000 (pagina 1 en RAM)
+descomp_1:		; Descompresor 1: RLE de 0x8000 a la RAM 0x4000 (pagina 1 en RAM): el mapa de la zona, 128 x 128 bloques
 	call ram_en_1_nucleo		;08b3   ; la RAM en la pagina 1
 	ld hl,08000h		;08b6   ; desde 0x8000...
 	ld de,04000h		;08b9   ; ...a 0x4000
@@ -1061,11 +1061,11 @@ descomp_2:		; Descompresor 2: los graficos de 0x8000 a la VRAM (descomprime_vram
 	jp descomprime_vram_nucleo		;08c1
 descomp_5:		; Descompresor 5: nada
 	ret			;08c4
-descomp_6:		; Descompresor 6: 0xA00 bytes de 0x8000 tal cual a la VRAM 0x39E00
+descomp_6:		; Descompresor 6: 0xA00 bytes de 0x8000 tal cual a la VRAM 0x19E00: la tabla de enemigos de la zona (0xAE00-0xB7FF del combate aparcado, ver 0x1024)
 	ld a,003h		;08c5   ; 0xFAF6 = 3
-	ld (0faf6h),a		;08c7   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;08c7   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld hl,08000h		;08ca   ; desde 0x8000
-	ld de,09e00h		;08cd   ; a 0x9E00 (con el 3: 0x39E00)
+	ld de,09e00h		;08cd   ; a 0x9E00 (con la pagina 3: R#14 = 6 | 2, 0x19E00)
 	ld bc,00a00h		;08d0   ; 0xA00 bytes
 	jp ram_a_vram_m		;08d3
 rle_ram_otro:		; 0x80 en el RLE: la palabra siguiente es el nuevo destino
@@ -1073,7 +1073,7 @@ rle_ram_otro:		; 0x80 en el RLE: la palabra siguiente es el nuevo destino
 	inc hl			;08d7
 	ld d,(hl)			;08d8
 	inc hl			;08d9
-rle_ram:		; RLE a la RAM: 0 fin; 0x01-0x7F n bytes tal cual; 0x81-0xFF n veces el siguiente; 0x80 + palabra = otro destino
+rle_ram:		; RLE a la RAM: 0 fin; 0x01-0x7F el byte siguiente n veces; 0x81-0xFF (n & 0x7F) bytes tal cual; 0x80 + palabra = otro destino
 	ld a,(hl)			;08da   ; el byte de control
 	and a			;08db
 	ret z			;08dc   ; 0: fin
@@ -1697,11 +1697,11 @@ DATA_sin_trazar_0C2A:
 ; ======================================================================
 
 
-vram_dir_escribe_m:		; La direccion de escritura de la VRAM: HL con el bit 16 en 0xFAF6
+vram_dir_escribe_m:		; La direccion de escritura de la VRAM: HL con la pagina de 32 KB en 0xFAF6 (bits 15-16)
 	push bc			;0c38   ; BC se guarda
 	ld a,(0faf6h)		;0c39   ; el banco de 64 KB
 	add a,a			;0c3c   ; x 2
-	ld b,a			;0c3d   ; B = el bit 16 en el bit 2
+	ld b,a			;0c3d   ; B = la pagina en los bits 1-2 (A15-A16 de R#14)
 	ld a,(00007h)		;0c3e   ; el puerto del VDP...
 	inc a			;0c41   ; ...+1: el de control
 	ld c,a			;0c42
@@ -1709,7 +1709,7 @@ vram_dir_escribe_m:		; La direccion de escritura de la VRAM: HL con el bit 16 en
 	rlca			;0c44   ; los bits 14-15...
 	rlca			;0c45
 	and 003h		;0c46   ; ...en los bits 0-1
-	or b			;0c48   ; con el bit 16
+	or b			;0c48   ; con la pagina (A15 va con OR al bit 15 de HL)
 	and 007h		;0c49
 	di			;0c4b
 	out (c),a		;0c4c   ; R#14
@@ -1724,7 +1724,7 @@ vram_dir_escribe_m:		; La direccion de escritura de la VRAM: HL con el bit 16 en
 	ei			;0c5c   ; interrupciones
 	pop bc			;0c5d
 	ret			;0c5e
-vram_dir_lee:		; La direccion de lectura de la VRAM: HL con el bit 16 en 0xFAF6
+vram_dir_lee:		; La direccion de lectura de la VRAM: HL con la pagina de 32 KB en 0xFAF6 (bits 15-16)
 	push bc			;0c5f
 	ld a,(0faf6h)		;0c60   ; el banco
 	add a,a			;0c63   ; * 2
@@ -2396,16 +2396,16 @@ L_100C:
 	out (c),a		;1020
 	ei			;1022
 	ret			;1023
-L_1024:
+cambia_combate:		; Intercambia la RAM HL (0x8000) con la VRAM: 0x1000 bytes con 0xF000 (pagina 0) y 0x2800 con 0x18000-0x1A7FF (pagina 3); asi el combate (0x8000-0xB7FF) entra y sale; la RAM 0xAE00 es la VRAM 0x19E00
 	xor a			;1024
-	ld (0faf6h),a		;1025   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-	ld de,0f000h		;1028
+	ld (0faf6h),a		;1025   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
+	ld de,0f000h		;1028   ; 0xF000: 32 franjas de 128 bytes
 	ld b,020h		;102b
 	call L_103A		;102d
-	ld a,002h		;1030
-	ld (0faf6h),a		;1032   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-	ld de,08000h		;1035
-	ld b,050h		;1038
+	ld a,002h		;1030   ; la pagina 3...
+	ld (0faf6h),a		;1032   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
+	ld de,08000h		;1035   ; ...0x8000 con ella: R#14 = 6, 0x18000
+	ld b,050h		;1038   ; 80 franjas de 128 bytes
 L_103A:
 	push de			;103a
 	exx			;103b
@@ -2463,7 +2463,7 @@ L_1080:
 	ld a,(00007h)		;1089
 	ld c,a			;108c
 	xor a			;108d
-	ld (0faf6h),a		;108e   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;108e   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld hl,(0c024h)		;1091   ; HL = 0xC024 sprites_colores (tabla de colores de los sprites en uso)
 	call vram_dir_escribe_m		;1094
 	ld a,(0c020h)		;1097
@@ -3923,7 +3923,7 @@ L_1A0B:
 	jp L_11B5		;1a26
 L_1A29:
 	ld a,003h		;1a29
-	ld (0faf6h),a		;1a2b   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;1a2b   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld a,(0c0c2h)		;1a2e   ; A = 0xC0C2 sala_carga (la sala que se carga)
 	cp 03fh		;1a31
 	ld hl,04000h		;1a33
@@ -5521,13 +5521,13 @@ rle_cabecera_8_nucleo:		; Tipo 1: cabecera, 8 bytes mas y RLE
 	call lee_cabecera_nucleo		;2607   ; la cabecera
 	call salta_8_nucleo		;260a   ; 8 bytes mas
 	jr rle_desde_aqui_nucleo		;260d
-lee_cabecera_nucleo:		; DE = el destino (D = x, E = y), 0xFAF6 = la media VRAM (bit 16), A = el modo; HL a lo siguiente
+lee_cabecera_nucleo:		; DE = el destino (D = x, E = y), 0xFAF6 = la pagina de 32 KB de la VRAM, A = el modo; HL a lo siguiente
 	ld e,(hl)			;260f
 	inc hl			;2610
 	ld d,(hl)			;2611
 	inc hl			;2612
-	ld a,(hl)			;2613   ; el bit 16 de la VRAM
-	ld (0faf6h),a		;2614   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld a,(hl)			;2613   ; la pagina de la VRAM (bits 15-16)
+	ld (0faf6h),a		;2614   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	inc hl			;2617
 	inc hl			;2618
 	ld a,(hl)			;2619   ; el modo
@@ -5536,7 +5536,7 @@ lee_cabecera_nucleo:		; DE = el destino (D = x, E = y), 0xFAF6 = la media VRAM (
 	ret			;261c
 vram_baja_nucleo:		; 0xFAF6 = 0: los primeros 64 KB de la VRAM
 	xor a			;261d
-	ld (0faf6h),a		;261e   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;261e   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ret			;2621
 punto_a_vram_nucleo:		; HL = la direccion de SCREEN 5/7 del punto (x = D, y = E, 0xFAF6 = bit 8 de y): (y * 256 + x) / 2
 	push af			;2622
@@ -5544,7 +5544,7 @@ punto_a_vram_nucleo:		; HL = la direccion de SCREEN 5/7 del punto (x = D, y = E,
 	ld b,l			;2624   ; H <-> L: y arriba, x abajo
 	ld l,h			;2625
 	ld h,b			;2626
-	ld a,(0faf6h)		;2627   ; A = 0xFAF6 vram_banco (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld a,(0faf6h)		;2627   ; A = 0xFAF6 vram_banco (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	rra			;262a   ; el bit 8 de y al acarreo...
 	rr h		;262b   ; ...y todo un bit a la derecha: (y * 256 + x) / 2
 	rr l		;262d
@@ -5569,7 +5569,7 @@ rle_otro_sitio_nucleo:		; 0x80 en el RLE: la palabra siguiente es el nuevo desti
 	ld d,(hl)			;2642
 	inc hl			;2643
 	ex de,hl			;2644   ; HL = el destino, DE = los datos
-rle_nucleo:		; RLE a la VRAM HL desde DE: 0 fin; 0x01-0x7F n bytes tal cual; 0x81-0xFF (n & 0x7F) veces el siguiente; 0x80 + palabra = otro destino
+rle_nucleo:		; RLE a la VRAM HL desde DE: 0 fin; 0x01-0x7F el byte siguiente n veces; 0x81-0xFF (n & 0x7F) bytes tal cual; 0x80 + palabra = otro destino
 	call vram_dir_escribe_m		;2645
 	exx			;2648
 	ld a,(00007h)		;2649   ; el puerto de datos del VDP, en el C de los registros alternos
@@ -5583,7 +5583,7 @@ L_264E:
 	ld b,a			;2652
 	and 07fh		;2653   ; sin el bit 7...
 	cp b			;2655
-	jr z,L_2666		;2656   ; ...bit 7 puesto: repetir
+	jr z,L_2666		;2656   ; ...sin el bit 7: repetir
 	and a			;2658   ; 0x80: otro destino
 	jr z,rle_otro_sitio_nucleo		;2659
 	ld b,a			;265b
@@ -7864,7 +7864,7 @@ L_358E:
 	ld hl,06a00h		;358e
 L_3591:
 	xor a			;3591
-	ld (0faf6h),a		;3592   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;3592   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld de,0d700h		;3595   ; DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
 	ld bc,00200h		;3598
 	jp vram_a_ram		;359b
@@ -8057,7 +8057,7 @@ vuelve_fichero1:		; La RAM en la pagina 1, 0x1024 desde 0x8000 y 0x30DC
 	ret			;3709   ; vuelve
 llama_1024:		; 0x1024 con HL = 0x8000
 	ld hl,08000h		;370a
-	call L_1024		;370d
+	call cambia_combate		;370d
 	ret			;3710
 bandera_1181_estado:		; Si la bandera 0x1181 esta puesta (o 0xC21A), al estado 6
 	call bandera_1181		;3711
@@ -8130,22 +8130,22 @@ letra_fuente_1_nucleo:		; pinta_letra con 0xC044 = 1. Ningun call ni jp la nombr
 	ld a,001h		;3784
 	ld (0c044h),a		;3786
 	pop af			;3789
-pinta_letra_nucleo:		; Pinta la letra A en DE (B = bit 16 de la VRAM, C = colores)
+pinta_letra_nucleo:		; Pinta la letra A en DE (B = la pagina de la VRAM, C = colores)
 	push bc			;378a   ; se guardan
 	push hl			;378b
 	push de			;378c
 	push de			;378d
 	push bc			;378e
 	call letra_de_fuente		;378f   ; la letra en la fuente
-	ld (0faf6h),a		;3792   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;3792   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld de,0ccd0h		;3795   ; 8 bytes de la VRAM...
 	ld bc,00008h		;3798
 	call vram_a_ram		;379b   ; ...a 0xCCD0
 	ld hl,0ccd0h		;379e   ; la letra de 1 bit
 	pop bc			;37a1   ; los colores
 	pop de			;37a2
-	ld a,b			;37a3   ; el bit 16 de la VRAM
-	ld (0faf6h),a		;37a4   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld a,b			;37a3   ; la pagina de la VRAM (bits 15-16)
+	ld (0faf6h),a		;37a4   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld a,c			;37a7   ; el fondo...
 	exx			;37a8   ; ...al C alterno
 	ld c,a			;37a9

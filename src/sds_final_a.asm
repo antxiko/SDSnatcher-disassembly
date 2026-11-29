@@ -200,7 +200,7 @@ empieza_partida_titulo:		; Prepara la partida (nueva o cargada, segun 0xDD1E), l
 	ld de,06a00h		;217e   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,00200h		;2181   ; BC = cuantos bytes (ram_a_vram)
 	xor a			;2184
-	ld (0faf6h),a		;2185   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;2185   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	call 003e1h		;2188   ; -> nucleo ram_a_vram
 	ld de,0d700h		;218b   ; DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
 	ld c,01ah		;218e   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
@@ -213,7 +213,7 @@ empieza_partida_titulo:		; Prepara la partida (nueva o cargada, segun 0xDD1E), l
 	ld de,0ea00h		;21a1   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,00200h		;21a4   ; BC = cuantos bytes (ram_a_vram)
 	xor a			;21a7
-	ld (0faf6h),a		;21a8   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;21a8   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	call 003e1h		;21ab   ; -> nucleo ram_a_vram
 	ld de,08000h		;21ae   ; DTA = 0x8000
 	ld c,01ah		;21b1   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
@@ -320,13 +320,13 @@ L_2269:
 	ld de,0f000h		;2282   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,01000h		;2285   ; BC = cuantos bytes (ram_a_vram)
 	xor a			;2288
-	ld (0faf6h),a		;2289   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;2289   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	call 003e1h		;228c   ; -> nucleo ram_a_vram
 	ld hl,09000h		;228f   ; HL = desde (RAM) (ram_a_vram)
 	ld de,08000h		;2292   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,02000h		;2295   ; BC = cuantos bytes (ram_a_vram)
 	ld a,002h		;2298
-	ld (0faf6h),a		;229a   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;229a   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	jp 003e1h		;229d   ; -> nucleo ram_a_vram
 interrupcion_a:		; La interrupcion de esta escena: guarda todo y llama a 0x22CD
 	di			;22a0   ; sin interrupciones
@@ -2494,7 +2494,7 @@ L_3349:
 	ret			;3355
 L_3356:
 	xor a			;3356
-	ld (0faf6h),a		;3357   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+	ld (0faf6h),a		;3357   ; 0xFAF6 vram_banco = A (pagina de 32 KB de la VRAM, 0-3: bits 15-16 de la direccion, para las rutinas de copia)
 	ld hl,03372h		;335a   ; HL = desde (RAM) (ram_a_vram)
 	ld de,07800h		;335d   ; DE = a (VRAM) (ram_a_vram)
 	ld bc,00040h		;3360   ; BC = cuantos bytes (ram_a_vram)
