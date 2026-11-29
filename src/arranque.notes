@@ -1,1 +1,52 @@
-# notas de arranque
+# notas del arranque: sector 0 del disco 1, en 0xC000 (lo lee el MSX y llama 0xC01E con el acarreo puesto)
+D 0xC000 0xC01E cabecera  Cabecera del sector 0: 0xE9 (jp (hl)) y luego campos con forma de BPB que el juego no usa (el disco no tiene FAT); en 0xC01A, "NO.1": el numero de disco que el nucleo comprueba (byte 0x1D - 0x30, nucleo 0x0976)
+B 0xC01E =====  Arranque: carga la proteccion, el nucleo y el titulo, y salta al titulo  =====
+L 0xC01E arranque  El MSX-DOS llama aqui dos veces: sin acarreo (vuelve) y con el (arranca)
+C 0xC01E primera llamada (sin acarreo): no hace nada
+C 0xC01F sin interrupciones: la pagina 0 va a cambiar
+C 0xC020 pila bajo las variables del juego (0xDD00)
+C 0xC023 DTA = 0xC200
+C 0xC026 BDOS 1Ah: poner el DTA
+C 0xC02B H = 2 sectores, L = 0 (la unidad por defecto)
+C 0xC02E desde el sector logico 0x59A
+C 0xC031 BDOS 2Fh: leer sectores absolutos (0x59A-0x59B -> 0xC200)
+C 0xC036 la proteccion: si el disco es una copia no vuelve ("THIS DISK IS NOT ORIGINAL.")
+C 0xC039 0xC9 = ret: la interrupcion (0x38) no hace nada mientras se carga
+C 0xC03B en la RAM de la pagina 0 (el MSX-DOS la deja puesta)
+C 0xC03E borra las variables 0xDD00-0xDD27
+C 0xC041 lo que habia detras del 0x38 (el salto del MSX-DOS)...
+C 0xC044 ...se guarda en 0xDD1F
+C 0xC047 RAM en las paginas 1 y 2
+C 0xC04A los puertos del VDP de la BIOS, copiados a la RAM de la pagina 0
+C 0xC04D el nucleo (0x0200-0x1FFF)
+C 0xC050 el titulo (0x2000-0x67FF)
+C 0xC053 al titulo
+L 0xC056 lee_titulo  Lee 36 sectores desde 0x490 en 0x2000 (el programa del titulo)
+C 0xC056 DTA = 0x2000
+C 0xC05E H = 0x24 sectores, L = 0 (unidad por defecto)
+C 0xC061 desde el sector 0x490
+C 0xC064 0x490-0x4B3 -> 0x2000-0x67FF
+L 0xC06A borra_dd00  Pone a cero las 40 variables 0xDD00-0xDD27
+C 0xC06A HL = el primer byte
+C 0xC06D DE = el siguiente: el ldir arrastra el cero
+C 0xC070 39 bytes mas
+C 0xC073 el primero a cero
+L 0xC078 ram_en_1_y_2  Pone la RAM (RAMAD1 y RAMAD2 del MSX-DOS) en las paginas 1 y 2
+C 0xC078 RAMAD1: el slot de la RAM de la pagina 1
+C 0xC07B H = 0x40: pagina 1
+C 0xC080 RAMAD2: el de la pagina 2
+C 0xC083 H = 0x80: pagina 2
+L 0xC089 puertos_vdp  Copia 0x0006 y 0x0007 de la BIOS (puertos de lectura y escritura del VDP) a la RAM de la pagina 0
+C 0xC089 EXPTBL: el slot de la BIOS
+C 0xC08C 0x0006: el puerto de lectura del VDP
+C 0xC092 a la misma direccion de la RAM
+C 0xC095 otra vez el slot de la BIOS
+C 0xC098 0x0007: el puerto de escritura del VDP
+C 0xC09E a la RAM
+D 0xC0A2 0xC0AD fila_teclado  Codigo que nadie llama (ni el sector 0 ni la proteccion lo nombran: buscado "a2 c0" en los dos): ld c,a / in a,(0xAA) / and 0xF0 / add a,c / out (0xAA),a / in a,(0xA9) / ret = lee la fila C del teclado. Resto de otro programa
+L 0xC0AD lee_nucleo  Lee 15 sectores desde 0x570 en 0x0200 (el nucleo)
+C 0xC0AD DTA = 0x0200: la RAM de la pagina 0
+C 0xC0B5 H = 0x0F sectores, L = 0
+C 0xC0B8 desde el sector 0x570
+C 0xC0BB 0x570-0x57E -> 0x0200-0x1FFF
+D 0xC0C1 0xC200 relleno  Ceros hasta el final del sector

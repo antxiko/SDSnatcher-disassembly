@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from modulos import MODULOS   # noqa: E402
+from modulos import MODULOS, VE_TAMBIEN, largo   # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 os.chdir(RAIZ)
@@ -29,6 +29,9 @@ os.chdir(RAIZ)
 ASIGNADAS = {
     "proteccion": {("arranque", 0xC036)},          # call 0xC200 tras leer 0x59A x2 en 0xC200
     "titulo": {("arranque", 0xC053)},              # jp 0x2000 tras leer 0x490 x36 en 0x2000
+    "motor": {("carga_motor", 0xDB1D)},            # jp 0x0200 tras leer 0x1E1 x31 en 0x0200
+    "final_a": {("carga_d3", 0xD00F)},             # jp 0x2000 tras leer d3 0x530 x40 en 0x2000
+    "final_b": {("carga_d3", 0xD01B)},             # jp 0x2000 tras leer d3 0x558 x24 en 0x2000
 }
 
 
@@ -38,12 +41,13 @@ def duenos_de(m, desde, a):
     g = MODULOS[m][4]
     asignados = [m2 for m2, s2 in ASIGNADAS.items() if (m, desde) in s2]
     r = []
-    for m2, (d2, s2, n2, org2, g2, _) in MODULOS.items():
-        if m2 == m or not org2 <= a < org2 + n2 * 512:
+    for m2, v2 in MODULOS.items():
+        org2, g2 = v2[3], v2[4]
+        if m2 == m or not org2 <= a < org2 + largo(m2):
             continue
         if asignados and m2 not in asignados:
             continue      # la llamada tiene dueno comprobado: solo va a el
-        if (g2 is not None and g != g2) and (m, desde) not in ASIGNADAS.get(m2, ()):
+        if (g2 is not None and g != g2 and g2 not in VE_TAMBIEN.get(g, ())) and                 (m, desde) not in ASIGNADAS.get(m2, ()):
             continue
         r.append(m2)
     return r

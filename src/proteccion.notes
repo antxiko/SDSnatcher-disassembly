@@ -1,1 +1,64 @@
-# notas de proteccion
+# notas de la proteccion: sectores 0x59A-0x59B del disco 1, en 0xC200 (el arranque la llama en 0xC036)
+# El sector protegido es el logico 0x0E = pista 0, cara 1, R=6 del disco 1: en la imagen su ID esta a solo
+# 240 bytes del siguiente y el CRC de sus datos esta mal (tools/dmk.py). Una copia hecha con un copiador
+# normal lo graba con el CRC bien: entonces el BDOS no da error, el gestor no se llama y 0xC4CA se queda a 0.
+B 0xC200 =====  Proteccion: el sector 0x0E tiene que dar error de CRC y llevar la firma  =====
+L 0xC200 proteccion  Mira el sector protegido; si no es el original escribe el aviso y se cuelga
+C 0xC200 lee el sector 0x0E con el gestor de errores propio
+C 0xC203 0xFF = disco original (lo pone el gestor)
+C 0xC207 original: vuelve al arranque
+C 0xC208 "THIS DISK IS NOT ORIGINAL.$"
+C 0xC20B BDOS 09h: escribir una cadena acabada en '$'
+L 0xC210 colgado  Bucle sin fin: el juego no sigue con una copia
+D 0xC212 0xC22D aviso  "THIS DISK IS NOT ORIGINAL." acabado en '$' (BDOS 09h)
+L 0xC22D lee_protegido  Lee el sector 0x0E en 0xC2CA con el gestor de errores de disco cambiado por 0xC259
+C 0xC22D DTA = 0xC2CA
+C 0xC235 DISKVE: el puntero al gestor de errores de disco del MSX-DOS...
+C 0xC238 ...se guarda para devolverlo
+C 0xC239 DISKVE apunta a 0xC4CB...
+C 0xC23C ...que es la palabra donde se deja el gestor propio
+C 0xC23F el gestor propio: 0xC259
+C 0xC245 0xC4CA = 0: aun no es original
+C 0xC249 sector logico 0x0E: pista 0, cara 1, R=6
+C 0xC24C H = 1 sector, L = 0 (la unidad por defecto)
+C 0xC24F BDOS 2Fh: el error de CRC hace que el MSX-DOS llame al gestor
+C 0xC254 el gestor de antes, de vuelta a DISKVE
+L 0xC259 gestor_error  El MSX-DOS lo llama con C = codigo de error: solo cuenta 4 (datos, CRC) u 8 (sector no encontrado)
+C 0xC259 C = el error del disco
+C 0xC25A 4: error de datos (CRC)
+C 0xC25E 8: sector no encontrado
+C 0xC260 otro error (o ninguno): no es el original
+C 0xC262 primero, los 512 bytes del DTA
+C 0xC266 suma de los 512 bytes
+C 0xC269 el sector original suma 0x0A
+C 0xC26B HL = 0xC2CA otra vez
+C 0xC26C cuadra: a mirar la firma
+C 0xC26E si no, el sector quedo en el bufer de la ROM del disco: se busca en 0xD000-0xFFFF
+C 0xC271 0x3000 bytes
+L 0xC274 busca_bufer  Cada 0xE5 de 0xD000-0xFFFF puede ser el principio del sector (empieza con 240 bytes 0xE5)
+C 0xC274 el sector protegido empieza por 0xE5 (los 240 primeros bytes)
+C 0xC277 en cada 0xE5, prueba si 512 bytes desde ahi suman 0x0A
+C 0xC280 no estaba en ningun sitio: no es el original
+L 0xC282 prueba_bufer  Si los 512 bytes desde HL suman 0x0A, sale del bucle (quita su vuelta de la pila) y mira la firma
+C 0xC284 suma de 512 bytes desde HL
+C 0xC287 0x0A: es el sector
+C 0xC28B HL = el principio de ese bloque
+C 0xC28D descarta la vuelta a busca_bufer
+C 0xC28F a mirar la firma
+L 0xC294 suma_sector  A = la suma (modulo 256) de los 512 bytes desde HL; HL acaba 512 mas alla
+C 0xC294 512 bytes
+C 0xC297 A = 0
+C 0xC298 suma el byte
+C 0xC29B guarda la suma...
+C 0xC29C ...para mirar si BC llego a cero
+C 0xC29E la suma otra vez en A
+L 0xC2A2 mira_firma  La firma "HPR-0006" tiene que estar en +0xF0 del sector
+C 0xC2A2 +0xF0: donde acaban los 0xE5
+C 0xC2A6 la firma esperada (0xC2C2)
+C 0xC2A9 8 letras
+C 0xC2AD una distinta: no es el original
+C 0xC2B3 0xFF: disco original
+C 0xC2B8 C = 0: el MSX-DOS ignora el error y sigue
+L 0xC2BB no_original  0xC4CA = 0 (copia) y C = 0 (ignorar el error)
+D 0xC2C2 0xC2CA firma  "HPR-0006": la firma que el sector protegido lleva en +0xF0
+D 0xC2CA 0xC600 dta  Ceros: aqui (0xC2CA) se lee el sector protegido; en 0xC4CA queda el resultado y en 0xC4CB el puntero al gestor

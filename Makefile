@@ -10,7 +10,7 @@ SRC      = src
 WORK     = work
 TITULO   = SD SNATCHER - Konami (1990) - MSX2 + cartucho de sonido - tres discos de 720 KB
 
-MODULOS  = arranque proteccion nucleo titulo sonido motor partida
+MODULOS  = arranque proteccion nucleo titulo sonido motor partida carga_motor pagina1_d1 pagina1_d2 partidas carga_d3 final_a final_b
 
 all: listado verify test
 

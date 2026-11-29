@@ -1,0 +1,16 @@
+!tabla 0x0333   # despachador del nucleo: tabla de palabras tras el call (pop hl / add a,a / jp (hl))
+!tabla_n 0x2BCF 19
+!tabla_n 0x3176 11
+!tabla_n 0x3201 8
+!tabla_n 0x32A7 5
+!tabla_n 0x32F1 5
+!tabla_n 0x33C1 7
+!tabla_n 0x349F 4
+!tabla_n 0x3F75 7
+!tabla_n 0x41CB 8
+!tabla_n 0x42F4 5
+!tabla_n 0x4452 6
+!tabla_n 0x4646 4
+!tabla_n 0x4E18 5
+!tabla_n 0x51D2 5
+!tabla_n 0x543A 8

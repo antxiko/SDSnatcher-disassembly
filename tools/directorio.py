@@ -5,9 +5,9 @@ Medido en el motor (disco 1, sectores 0x1E1-0x1FF, en 0x0200):
 - 0x072B: el fichero N esta en el sector 1 + (N >> 6), entrada (N & 0x3F) * 8 (0x06A8-0x06BE).
 - Entrada de 8 bytes (0x06CD-0x0756): +0 banderas, +1/+2 sector, +3 cuantos, +4/+5 destino, +6 como se
   descomprime (0 = nada; 0x0756: dec a / ret m), +7 cero.
-  Banderas: bit 2 = lectura directa con el DTA en el destino (0x0741 -> 0x081B); sin el, al cartucho por la
-  direccion virtual (0x0830); bits 3 y 5 eligen el banco al leer (0x0714); bit 6 con 0xDD08 fuerza 3 sectores;
-  bit 7 con 0xDD08 no se lee.
+  Banderas: bit 2 puesto = al cartucho por la direccion virtual (0x06F6 call nz,0x0830); sin el, lectura directa
+  con el DTA en el destino (0x06F2 call z,0x0741 -> 0x081B); bits 3 y 5 suman 4 y 2 al banco (0x0714, como
+  0x091A-0x0928 del nucleo); bit 6 con 0xDD08 fuerza 3 sectores; bit 7 con 0xDD08 no se lee.
 - Sector 5: grupos de carga, cada uno "disco, fichero, fichero, ..., 0xFF" (0x0689).
 - Sector 6: 8 bytes por entrada "disco, sector A (2), cuantos A, sector B (2), cuantos B, 0".
 

@@ -1,0 +1,5 @@
+!tabla 0x09FF   # despachador del motor
+!tabla_n 0x8BC0 8
+!tabla_n 0x9081 8     # cp 8 / jr nc antes
+!tabla_n 0x9BAB 11    # sub 5 / cp 0x0B / ret nc antes
+!tabla_n 0xA4D8 7     # cp 7 / ret nc antes

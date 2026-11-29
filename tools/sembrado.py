@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sds_run                      # noqa: E402
-from modulos import MODULOS, RAIZ   # noqa: E402
+from modulos import MODULOS, RAIZ, situacion   # noqa: E402
 
 
 def main():
@@ -22,8 +22,10 @@ def main():
                 continue
             dsk, sec = g >> 16, g & 0xFFFF
             for pc, o in v:
-                for m, (d2, s2, n2, org, grp, _) in MODULOS.items():
-                    if d2 == dsk and org <= pc < org + n2 * 512 and s2 + (pc - org) // 512 == sec:
+                for m, v2 in MODULOS.items():
+                    d2, o2, n2 = situacion(m)
+                    org = v2[3]
+                    if d2 == dsk and org <= pc < org + n2 and (o2 + pc - org) // 512 == sec:
                         vistas[m].add(pc)
     for m, v in vistas.items():
         anteriores = set()

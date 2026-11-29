@@ -34,7 +34,35 @@ MODULOS = {
               "titulo, desde su copia en 0xDB00 (call 0xF37D en 0xDB10): el motor de la partida en 0x0200-0x41FF"),
     "partida": (1, 0x058, 23, 0x8000, "juego",
                 "fichero 0x00 (x23 en 0x8000) por el lector de ficheros del motor (0x06A8 -> 0x081B)"),
+    "carga_motor": (1, 0x491, 1, 0xDB00, "titulo",
+                    "titulo 0x2377-0x2382: copia sus bytes 0x2385-0x23A3 a 0xDB00 y salta; lee el motor encima del nucleo",
+                    0x185, 0x1F),
+    "pagina1_d1": (1, 0x020, 32, 0x4000, "juego",
+                   "fichero 0x01 del disco 1 (x32, al cartucho y de ahi a la pagina 1): el motor llama 0x4000/0x4003/0x401E"),
+    "pagina1_d2": (2, 0x020, 32, 0x4000, "juego",
+                   "fichero 0x01 del disco 2 (x32): el programa de la pagina 1 del disco 2"),
+    "partidas": (1, 0x00B, 3, 0xD000, "juego",
+                 "sectores 0x0B-0x0D (iguales en los tres discos): el motor 0x3494 los lee en 0xD000; llama 0xD000/0xD003"),
+    "carga_d3": (3, 0x010, 1, 0xD000, "juego",
+                 "sector 0x10 del disco 3: el motor 0x3B7D pide el disco 3 y lo lee en 0xD000; carga uno de los dos finales"),
+    "final_a": (3, 0x530, 40, 0x2000, "final_a",
+                "disco 3, 0x530 x40 en 0x2000 (carga_d3 0xD01E, entrada 0xD000), con el nucleo en 0x0200"),
+    "final_b": (3, 0x558, 24, 0x2000, "final_b",
+                "disco 3, 0x558 x24 en 0x2000 (carga_d3 0xD032, entrada 0xD003), con el nucleo en 0x0200"),
 }
+# grupos que ademas ven a otro (el nucleo esta con el titulo y con los dos programas del disco 3)
+VE_TAMBIEN = {"final_a": {"titulo"}, "final_b": {"titulo"}, "juego": set()}
+
+
+def situacion(m):
+    """(disco, primer byte en el disco, largo en bytes) del modulo m."""
+    v = MODULOS[m]
+    desde, largo = (v[6], v[7]) if len(v) > 6 else (0, v[2] * SECTOR)
+    return v[0], v[1] * SECTOR + desde, largo
+
+
+def largo(m):
+    return situacion(m)[2]
 
 
 def disco(n):
@@ -42,15 +70,16 @@ def disco(n):
 
 
 def bytes_de(nombre, ds=None):
-    dsk, sec, n, org, g, _ = MODULOS[nombre]
+    dsk, o, n = situacion(nombre)
     d = (ds or {}).get(dsk) or disco(dsk)
-    return d[sec * SECTOR:(sec + n) * SECTOR]
+    return d[o:o + n]
 
 
 def main():
     if sys.argv[1] == "lista":
-        for n, (dsk, sec, k, org, g, q) in MODULOS.items():
-            print("%-10s d%d %03X x%-3d %04X %-9s %s" % (n, dsk, sec, k, org, g, q))
+        for n, v in MODULOS.items():
+            dsk, o, k = situacion(n)
+            print("%-11s d%d %05X %05X %04X %-9s %s" % (n, dsk, o, k, v[3], v[4], v[5]))
     elif sys.argv[1] == "org":
         print("0x%04X" % MODULOS[sys.argv[2]][3])
     elif sys.argv[1] == "corta":

@@ -111,6 +111,7 @@ class Sds(Z80):
         self.dta = 0x0080
         self.discos_pedidos = []
         self.dos_pisadas = set()
+        self._copia = False
         self.origen = None                    # activar con sigue_origen(): sombra de donde vino cada byte
         self.vista()
         for a in range(0xFCC1, 0xFCC5):
@@ -180,6 +181,10 @@ class Sds(Z80):
         v &= 0xFF
         pag = d >> 14
         s = self.slot[pag]
+        if self.origen is not None and not self._copia:
+            o = self._donde(d)
+            if o is not None:
+                self.origen[o] = -2                       # lo escribio la CPU (no viene de un sector)
         if s == RAM:
             if d < 0x0038 and pag == 0:
                 for e in ENTRADAS_DOS:
@@ -358,7 +363,28 @@ class Sds(Z80):
             o = self._donde(pc)
             g = self.origen[o] if o is not None else -1
             self.ejecutado.setdefault(g, set()).add((pc, o))
+            if op == 0xED and self.mem[(pc + 1) & 0xFFFF] in (0xB0, 0xB8, 0xA0, 0xA8):
+                self._ldir_con_origen(self.mem[(pc + 1) & 0xFFFF])
+                return
         self._una()
+
+    def _ldir_con_origen(self, op):
+        """ldir/lddr/ldi/ldd con la sombra: cada byte copiado se lleva el origen del de la fuente."""
+        paso = 1 if op in (0xB0, 0xA0) else -1
+        n = ((self.b << 8) | self.c) or 0x10000 if op in (0xB0, 0xB8) else 1
+        hl, de = (self.h << 8) | self.l, (self.d << 8) | self.e
+        pares = []
+        for i in range(n):
+            a, b = (hl + i * paso) & 0xFFFF, (de + i * paso) & 0xFFFF
+            oa = self._donde(a)
+            pares.append((b, self.origen[oa] if oa is not None else -1))
+        self._copia = True
+        self._una()
+        self._copia = False
+        for b, g in pares:
+            ob = self._donde(b)
+            if ob is not None:
+                self.origen[ob] = g
 
     # --------------------------------------------------------------- uso
     def arranca(self):

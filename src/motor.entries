@@ -1,1 +1,3 @@
-!tabla 0x09FF   # despachador: tabla de palabras tras el call (0x09FF pop hl / add a,a / jp (hl))
+!tabla 0x09FF   # despachador: tabla de palabras tras el call (pop hl / add a,a / jp (hl))
+!tabla_n 0x075B 6     # el descompresor de la entrada del directorio (+6 - 1)
+!tabla_n 0x35DC 12
