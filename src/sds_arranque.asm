@@ -49,7 +49,7 @@ arranque:		; El MSX-DOS llama aqui dos veces: sin acarreo (vuelve) y con el (arr
 	call puertos_vdp		;c04a   ; los puertos del VDP de la BIOS, copiados a la RAM de la pagina 0
 	call lee_nucleo		;c04d   ; el nucleo (0x0200-0x1FFF)
 	call lee_titulo		;c050   ; el titulo (0x2000-0x67FF)
-	jp 02000h		;c053   ; -> titulo L_2000 | al titulo
+	jp 02000h		;c053   ; -> titulo titulo | al titulo
 lee_titulo:		; Lee 36 sectores desde 0x490 en 0x2000 (el programa del titulo)
 	ld de,02000h		;c056   ; DTA = 0x2000
 	ld c,01ah		;c059

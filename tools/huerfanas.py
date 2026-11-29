@@ -3,7 +3,7 @@
 
 Para cada tramo sin trazar de un modulo, desensambla desde su principio (tools/z80trace.py: largo de cada
 instruccion) y lo propone como codigo solo si:
-  - ninguna instruccion es de las que un programa no usa (prefijos raros, halt, in/out con (c) sin sentido...),
+  - ninguna instruccion es halt ni rst, y no mas de la mitad son ld r,r' (los textos se desensamblan asi),
   - el tramo entero se parte en piezas que acaban en ret, jp nn, jr, jp (hl) o reti, la ultima justo en su final (o sigue de largo en el codigo de detras),
   - el tramo no es un solo byte repetido,
   - ningun call/jp del codigo trazado de ningun modulo salta dentro del tramo mas que a su principio.
@@ -33,17 +33,20 @@ def prueba(b, ini, fin):
     la ultima justo en el final del tramo. None si algo no cuadra."""
     t = z80trace.Tracer(b, 0)
     i, piezas, ini_p = ini, [], ini
+    n_ins = n_ldrr = 0
     while i < fin:
         k = t.ilen(t.org + i)
-        if not k or i + k > fin or b[i] == 0x76:
-            return None
+        if not k or i + k > fin or b[i] == 0x76 or (b[i] & 0xC7) == 0xC7:
+            return None                 # halt o rst: no es codigo de este juego (los textos dan muchos rst)
         op = b[i]
+        n_ins += 1
+        n_ldrr += 0x40 <= op <= 0x7F
         i += k
         if op in (0xC9, 0xC3, 0x18, 0xE9) or (op == 0xED and b[i - k + 1] in (0x4D, 0x45)):
             piezas.append(ini_p)
             ini_p = i
-    if not piezas:
-        return None                     # ni un ret ni un salto: no es una rutina
+    if not piezas or n_ldrr * 2 > n_ins:
+        return None                     # ni un ret ni un salto, o casi todo ld r,r' (pinta de texto)
     if ini_p != fin:
         piezas.append(ini_p)            # la ultima sigue de largo en el codigo de detras (acaba justo en el)
     return piezas

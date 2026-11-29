@@ -32,7 +32,11 @@ ASIGNADAS = {
     "motor": {("carga_motor", 0xDB1D)},
     # nucleo 0x027F/0x0308: call 0x0800 (cartucho en las paginas 1 y 2) y bancos 8-11 (0x0285 / 0x0831)
     # antes de llamar 0x4406 (cada cuadro) y 0x4403 (pedir un sonido): es el controlador del banco 8
-    "sonido": {("nucleo", 0x029A), ("nucleo", 0x030F)},            # jp 0x0200 tras leer 0x1E1 x31 en 0x0200
+    "sonido": {("nucleo", 0x029A), ("nucleo", 0x030F),
+               # titulo 0x223A/0x2298: cartucho en las paginas 1 y 2 y bancos 8-11, tras leer el controlador
+               ("titulo", 0x229B),
+               # motor 0x03BD tras leerlo (0x9E x16) y bancos; 0x04A4 tras bancos 8-11 (0x0491); 0x115B igual
+               ("motor", 0x03BD), ("motor", 0x04A4), ("motor", 0x115B)},            # jp 0x0200 tras leer 0x1E1 x31 en 0x0200
     "final_a": {("carga_d3", 0xD00F)},             # jp 0x2000 tras leer d3 0x530 x40 en 0x2000
     "final_b": {("carga_d3", 0xD01B)},             # jp 0x2000 tras leer d3 0x558 x24 en 0x2000
 }

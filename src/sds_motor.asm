@@ -203,7 +203,7 @@ L_035C:
 	ld c,02fh		;03b5
 	call 0f37dh		;03b7   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	call L_0954		;03ba
-	call 04400h		;03bd   ; -> sonido L_4400 o pagina1_d1 L_4400
+	call 04400h		;03bd   ; -> sonido L_4400
 	jp L_0933		;03c0
 	di			;03c3
 	push af			;03c4
@@ -355,7 +355,7 @@ L_046A:
 	ld (0b000h),a		;049d
 	call L_04EE		;04a0
 	ei			;04a3
-	call 04406h		;04a4   ; -> sonido L_4406 o pagina1_d1 L_4406
+	call 04406h		;04a4   ; -> sonido L_4406
 	di			;04a7
 	call L_04EA		;04a8
 	pop hl			;04ab
@@ -2382,7 +2382,7 @@ L_1121:
 	call L_08F8		;1156
 	pop af			;1159
 	ei			;115a
-	call 04403h		;115b   ; -> sonido L_4403 o pagina1_d1 L_4403
+	call 04403h		;115b   ; -> sonido L_4403
 	di			;115e
 	call L_09DE		;115f
 	ld a,(0dd0ch)		;1162
@@ -4231,7 +4231,7 @@ L_2159:
 	jp L_223B		;215f
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2162..0x21f1  (143 bytes)
+; DATOS sin identificar  0x2162..0x222f  (205 bytes)
 DATA_2162:
 	defb 072h,05eh,06ch,0ffh,067h,068h,0ffh,0cdh,0dch,021h,0afh,018h,012h,0cdh,0dch,021h	; 2162  r^l.gh...!.....!
 	defb 018h,00bh,0cdh,0dch,021h,0afh,0edh,05bh,068h,0c1h,0cdh,0e1h,018h,03eh,001h,032h	; 2172  ....!..[h....>.2
@@ -4241,43 +4241,17 @@ DATA_2162:
 	defb 004h,03ah,06eh,0c1h,03dh,0edh,05bh,068h,0c1h,0cdh,0e1h,018h,0cdh,0ebh,021h,03eh	; 21b2  .:n.=.[h......!>
 	defb 064h,0cdh,057h,002h,018h,0c3h,078h,03ch,021h,06eh,0c1h,0beh,038h,001h,0afh,018h	; 21c2  d.W...x<!n..8...
 	defb 0e4h,079h,032h,06fh,0c1h,03eh,065h,0c3h,057h,002h,032h,06eh,0c1h,0edh,043h,06ah	; 21d2  .y2o.>e.W.2n..Cj
-	defb 0c1h,0edh,053h,068h,0c1h,022h,06ch,0c1h,0c9h,03eh,00fh,032h,0cfh,0c0h,03ah	; 21e2  ..Sh."l..>.2..:
+	defb 0c1h,0edh,053h,068h,0c1h,022h,06ch,0c1h,0c9h,03eh,00fh,032h,0cfh,0c0h,03ah,06eh	; 21e2  ..Sh."l..>.2..:n
+	defb 0c1h,047h,00eh,000h,0c5h,079h,02ah,06ah,0c1h,0cdh,009h,00ah,032h,0a5h,0c0h,079h	; 21f2  .G...y*j....2..y
+	defb 02ah,06ch,0c1h,0cdh,010h,00ah,0cdh,03bh,022h,0c1h,00ch,010h,0e7h,0edh,05bh,068h	; 2202  *l......".....[h
+	defb 0c1h,0cdh,0c4h,018h,0f5h,02ah,06ah,0c1h,0cdh,009h,00ah,032h,0a5h,0c0h,0f1h,02ah	; 2212  .....*j....2...*
+	defb 06ch,0c1h,0cdh,010h,00ah,03eh,001h,032h,0cfh,0c0h,0c3h,03bh,022h	; 2222  l....>.2...."
 
 ; ======================================================================
-; CODIGO 0x21f1..0x227c  (139 bytes)
+; CODIGO 0x222f..0x227c  (77 bytes)
 ; ======================================================================
 
 
-L_21F1:
-	ld l,(hl)			;21f1
-	pop bc			;21f2
-	ld b,a			;21f3
-	ld c,000h		;21f4
-L_21F6:
-	push bc			;21f6
-	ld a,c			;21f7
-	ld hl,(0c16ah)		;21f8
-	call L_0A09		;21fb
-	ld (0c0a5h),a		;21fe
-	ld a,c			;2201
-	ld hl,(0c16ch)		;2202
-	call L_0A10		;2205
-	call L_223B		;2208
-	pop bc			;220b
-	inc c			;220c
-	djnz L_21F6		;220d
-	ld de,(0c168h)		;220f
-	call L_18C4		;2213
-	push af			;2216
-	ld hl,(0c16ah)		;2217
-	call L_0A09		;221a
-	ld (0c0a5h),a		;221d
-	pop af			;2220
-	ld hl,(0c16ch)		;2221
-	call L_0A10		;2224
-	ld a,001h		;2227
-	ld (0c0cfh),a		;2229
-	jp L_223B		;222c
 L_222F:
 	ld a,(0c0a7h)		;222f
 	ld c,a			;2232

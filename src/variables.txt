@@ -93,3 +93,23 @@
 0xC977 2 retrato4_xy  la esquina del retrato 4
 0xC986 1 fuente_doble  0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda
 0xC987 2 segunda_fuente  donde esta la segunda fuente
+0xC010 1 c010  a 0 al empezar el titulo
+0xC018 1 en_interrupcion  1 mientras la interrupcion hace sus cosas (no se reentra)
+0xC805 1 paso_cuadro  1: paso un cuadro (la interrupcion lo pone)
+0xC92A 1 cuadros_d  contador de cuadros
+0xC937 1 sin_salida  si no es 0, las teclas no saltan la presentacion
+0xC93E 1 escena  escena del titulo
+0xC90C 1 c90c  a 0 al empezar
+0xC900 1 c900  a 0 al empezar
+0xDD1E 1 continua  distinto de 0: se viene de una partida cargada
+0xC91F 1 se_ve_figura  1: la figura de la escena se pinta
+0xC92D 1 escena_marcha  0: la escena acabo
+0xC92E 1 escena_estado  el estado de la escena animada
+0xC932 1 figura_cuadro  el cuadro de la figura (0xFF: ninguno)
+0xC933 2 figura_xy  donde se pinta la figura (x, y)
+0xC935 1 escena_cuenta  cuadros que quedan de espera
+0xC936 1 escena_paso  paso de la animacion
+0xC938 1 opcion  opcion del menu (0 empezar, 1 cargar)
+0xC939 1 opcion_antes  la opcion de antes
+0xDD19 1 cargar_partida  0 empezar, 1 cargar
+0xC817 1 fin_presentacion  distinto de 0: acaba la presentacion

@@ -12,7 +12,7 @@ m = sys.argv[1]
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", m + ".notes")
 s = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
 mano, auto = (s.split(MARCA, 1) + [""])[:2]
-nuevas = [l.rstrip() for l in sys.stdin.read().splitlines() if l.strip()]
+nuevas = [l.rstrip() for l in sys.stdin.buffer.read().decode("utf-8").splitlines() if l.strip()]
 # Una C nueva NO pisa la C que ya habia en esa direccion (se pierde lo que decia): se
 # salta y se avisa. "C!" la sustituye a proposito.
 ya = {tuple(l.split()[:2]) for l in mano.splitlines() if l.strip() and l.split()[0] == "C"}
@@ -34,5 +34,7 @@ for l in todas:
 out = "\n".join(todas) + "\n"
 if auto:
     out += MARCA + auto
-open(p, "w", encoding="utf-8", newline="\n").write(out)
+tmp = p + ".tmp"     # primero a un temporal: un fallo al escribir no deja las notas a medias
+open(tmp, "w", encoding="utf-8", newline="\n").write(out)
+os.replace(tmp, p)
 print("%s: %d notas" % (m, len(nuevas)))
