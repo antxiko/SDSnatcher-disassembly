@@ -880,7 +880,7 @@ L_687E:
 	ld de,(0c886h)		;688a
 	ld bc,07020h		;688e
 	ld a,020h		;6891
-	call 028eeh		;6893   ; -> motor L_28EE
+	call 028eeh		;6893   ; -> motor ventana_abre_c
 	ret			;6896
 L_6897:
 	ld a,(0c028h)		;6897   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
@@ -893,7 +893,7 @@ L_6897:
 	ld de,(0c886h)		;68a4
 	ld bc,07020h		;68a8
 	ld a,020h		;68ab
-	call 02907h		;68ad   ; -> motor L_2907
+	call 02907h		;68ad   ; -> motor ventana_cierra_c
 	ret			;68b0
 L_68B1:
 	ld hl,07050h		;68b1   ; HL = desde (x, y) (copia_hmmm)

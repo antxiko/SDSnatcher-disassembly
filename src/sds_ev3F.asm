@@ -440,7 +440,7 @@ L_62FD:
 	ld de,(0c886h)		;6309
 	ld bc,07020h		;630d
 	ld a,020h		;6310
-	call 028eeh		;6312   ; -> motor L_28EE
+	call 028eeh		;6312   ; -> motor ventana_abre_c
 	ret			;6315
 L_6316:
 	ld a,(0c028h)		;6316   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
@@ -453,7 +453,7 @@ L_6316:
 	ld de,(0c886h)		;6323
 	ld bc,07020h		;6327
 	ld a,020h		;632a
-	call 02907h		;632c   ; -> motor L_2907
+	call 02907h		;632c   ; -> motor ventana_cierra_c
 	ret			;632f
 L_6330:
 	ld hl,07050h		;6330   ; HL = desde (x, y) (copia_hmmm)

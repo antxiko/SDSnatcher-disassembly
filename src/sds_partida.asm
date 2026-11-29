@@ -4680,10 +4680,10 @@ cuadro_cierra:		; Se cierra la ventana del cuadro (0x9D34) desde la otra pagina
 	jp ventana_cierra_cuadro		;9d2b   ; se cierra
 ventana_abre_cuadro:		; La ventana que se abre (0x28EE) con los datos de 0x9D3A
 	call ventana_datos		;9d2e   ; los datos
-	jp 028eeh		;9d31   ; -> motor L_28EE | se abre
+	jp 028eeh		;9d31   ; -> motor ventana_abre_c | se abre
 ventana_cierra_cuadro:		; La ventana que se cierra (0x2907) con los datos de 0x9D3A
 	call ventana_datos		;9d34   ; los datos
-	jp 02907h		;9d37   ; -> motor L_2907 | se cierra
+	jp 02907h		;9d37   ; -> motor ventana_cierra_c | se cierra
 ventana_datos:		; Los datos de la ventana: HL origen, DE destino; alternos H = pagina de origen, L = la que se ve, C = 3; A = 2
 	ex de,hl			;9d3a   ; DE
 	exx			;9d3b   ; los alternos
@@ -4744,7 +4744,7 @@ menu_cierra:		; Cierra la ventana del menu (0x2907): 0x60 x 0x20 en (0x40, 0x50)
 	ld c,003h		;9da4   ; C = 3
 	exx			;9da6   ; los normales
 	ld a,004h		;9da7   ; A = 4
-	call 02907h		;9da9   ; -> motor L_2907 | se cierra
+	call 02907h		;9da9   ; -> motor ventana_cierra_c | se cierra
 	ret			;9dac   ; vuelve
 menu_pantalla:		; 0x32AA
 	call 032aah		;9dad   ; -> motor L_32AA | 0x32AA
@@ -4760,7 +4760,7 @@ menu_abre:		; Abre la ventana del menu (0x28EE): 96 x 32 de (0, 0x50) de la pagi
 	ld c,003h		;9dc1   ; C = 3
 	exx			;9dc3   ; los normales
 	ld a,004h		;9dc4   ; A = 4
-	call 028eeh		;9dc6   ; -> motor L_28EE | se abre
+	call 028eeh		;9dc6   ; -> motor ventana_abre_c | se abre
 	ret			;9dc9   ; vuelve
 menu_pinta:		; El menu en la pagina 3: el fondo (relleno con 0x22), los textos de 0x9DEB (0x37DE) y el cursor (0x26E2 con 0xC1B7 y 0x9E04)
 	ld hl,00050h		;9dca   ; HL = el sitio (x, y) (rellena)

@@ -3383,7 +3383,7 @@ variable_por:		; HL = la variable DE x HL / 16 (0x0FFF si se pasa de 16 bits)
 	ld e,a			;912b   ; E
 	ld d,000h		;912c   ; D = 0
 	pop hl			;912e   ; HL
-	call 00a47h		;912f   ; -> motor L_0A47 | multiplica
+	call 00a47h		;912f   ; -> motor multiplica_32 | multiplica
 	ex de,hl			;9132   ; HL = la alta
 	ld a,h			;9133   ; 0?
 	or l			;9134
@@ -3971,7 +3971,7 @@ destello_vida:		; 0xC0E1 = 16 + (A x 256 / (vida | 1)) / 4 (255 como mucho): cua
 	or 001h		;93dc   ; impar
 	ld e,a			;93de   ; E
 	ld d,000h		;93df   ; D = 0
-	call 00ab2h		;93e1   ; -> motor L_0AB2 | divide
+	call 00ab2h		;93e1   ; -> motor divide_16 | divide
 	ld a,h			;93e4   ; el alto
 	or a			;93e5   ; 0?
 	jr z,L_93EA		;93e6   ; si
@@ -4396,7 +4396,7 @@ mantisas_divide:		; Las mantisas (x 2, 0x9696) divididas con la division de 32 b
 	ret			;967e   ; vuelve
 mantisas_multiplica:		; Las mantisas (x 2) multiplicadas (0x0A47, 32 bits) y una vuelta a la derecha: la cuenta A
 	call mantisas_x2		;967f   ; x 2
-	call 00a47h		;9682   ; -> motor L_0A47 | multiplica
+	call 00a47h		;9682   ; -> motor multiplica_32 | multiplica
 	ex de,hl			;9685   ; DE
 	srl h		;9686   ; una vuelta...
 	rr l		;9688   ; ...a la derecha...
@@ -6384,7 +6384,7 @@ divide_b:		; B veces: (HL) = (HL) x 256 / (DE) (0x0AB2), 255 como mucho y 0 si e
 	ld a,(de)			;a484   ; (DE)
 	ld e,a			;a485   ; E
 	ld d,l			;a486   ; D = 0
-	call 00ab2h		;a487   ; -> motor L_0AB2 | divide
+	call 00ab2h		;a487   ; -> motor divide_16 | divide
 	ld a,000h		;a48a   ; 0
 	jr z,L_A495		;a48c   ; 0: ese
 	ld a,h			;a48e   ; el alto
