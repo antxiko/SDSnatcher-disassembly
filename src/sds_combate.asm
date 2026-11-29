@@ -903,7 +903,7 @@ L_85E2:
 	ld a,001h		;85fd   ; 1
 	call 018e1h		;85ff   ; -> motor pon_variable
 	ld a,00eh		;8602   ; el aviso 0x0E
-	call 059c3h		;8604   ; -> pagina1_d1 L_59C3 | se ensena
+	call 059c3h		;8604   ; -> pagina1_d1 aviso | se ensena
 	jr L_85E2		;8607   ; otra vez
 L_8609:
 	ld a,(0ce84h)		;8609   ; STR
@@ -921,7 +921,7 @@ L_8609:
 	ld a,001h		;8624   ; 1
 	call 018e1h		;8626   ; -> motor pon_variable
 	ld a,00eh		;8629   ; el aviso 0x0E
-	call 059c3h		;862b   ; -> pagina1_d1 L_59C3 | se ensena
+	call 059c3h		;862b   ; -> pagina1_d1 aviso | se ensena
 	jr L_8609		;862e   ; otra vez
 L_8630:
 	ld a,(0ce87h)		;8630   ; DEF
@@ -939,7 +939,7 @@ L_8630:
 	ld a,001h		;864b   ; 1
 	call 018e1h		;864d   ; -> motor pon_variable
 	ld a,00eh		;8650   ; el aviso 0x0E
-	call 059c3h		;8652   ; -> pagina1_d1 L_59C3 | se ensena
+	call 059c3h		;8652   ; -> pagina1_d1 aviso | se ensena
 	jr L_8630		;8655   ; otra vez
 L_8657:
 	ld a,(0ce8ah)		;8657   ; SPD
@@ -957,7 +957,7 @@ L_8657:
 	ld a,001h		;8672   ; 1
 	call 018e1h		;8674   ; -> motor pon_variable
 	ld a,00eh		;8677   ; el aviso 0x0E
-	call 059c3h		;8679   ; -> pagina1_d1 L_59C3 | se ensena
+	call 059c3h		;8679   ; -> pagina1_d1 aviso | se ensena
 	jr L_8657		;867c   ; otra vez
 L_867E:
 	ret			;867e   ; vuelve
@@ -3483,7 +3483,7 @@ premio_avisa:		; Si hay algo (B bytes de HL o 0xC2CD/0xC2CE): el aviso 2 (0x59C3
 	or l			;920f
 	ret z			;9210   ; nada: vuelve
 	ld a,002h		;9211   ; el aviso 2
-	call 059c3h		;9213   ; -> pagina1_d1 L_59C3 | se ensena
+	call 059c3h		;9213   ; -> pagina1_d1 aviso | se ensena
 	call sube_niveles		;9216   ; los niveles
 	ret			;9219   ; vuelve
 hasta_9999:		; HL = 9999 como mucho
@@ -5379,7 +5379,7 @@ L_9DD4:
 	call 009f5h		;9dda   ; -> motor suma_a_hl_m
 	ld a,(hl)			;9ddd
 	push af			;9dde
-	call 06e5bh		;9ddf   ; -> pagina1_d1 L_6E5B
+	call 06e5bh		;9ddf   ; -> pagina1_d1 punto_arma_tabla
 	ld (0c2a1h),hl		;9de2
 	pop af			;9de5
 L_9DE6:
@@ -5398,7 +5398,7 @@ arma_valor:		; El arma A en 0xC2A5 y en el disparo 0xC780 (+10), su punto (0x6E5
 	ld iy,0c780h		;9df9   ; el disparo del jugador
 	ld (iy+010h),a		;9dfd   ; su arma
 	ld hl,(0c2a1h)		;9e00   ; el sitio
-	call 06e5bh		;9e03   ; -> pagina1_d1 L_6E5B | 0x6E5B
+	call 06e5bh		;9e03   ; -> pagina1_d1 punto_arma_tabla | 0x6E5B
 	ld (iy+01eh),l		;9e06   ; x
 	ld (iy+01fh),h		;9e09   ; y
 	call disparo_menor		;9e0c   ; el menor
@@ -6106,7 +6106,7 @@ cuentas_baja:		; Las cuentas 0xC765, 0xC766 y 0xC767 bajan una (0xA2AD); si 0xC7
 	ret			;a2a2   ; vuelve
 L_A2A3:
 	ld a,02bh		;a2a3
-	call 059c3h		;a2a5   ; -> pagina1_d1 L_59C3
+	call 059c3h		;a2a5   ; -> pagina1_d1 aviso
 	ld a,081h		;a2a8
 	jp 04fd6h		;a2aa   ; -> pagina1_d1 L_4FD6
 cuenta_baja:		; (HL) - 1 si no era 0; acarreo si llega a 0
@@ -6686,7 +6686,7 @@ combate_rehace:		; A quien se apunta, 0xA69E, 0xA65F, 0x57DD, 0x4127, 0x4553, 0x
 	call L_A65F		;a648   ; 0xA65F
 	call 057ddh		;a64b   ; -> pagina1_d1 L_57DD | 0x57DD
 	call 04127h		;a64e   ; -> pagina1_d1 enemigos_pon | 0x4127
-	call 04553h		;a651   ; -> pagina1_d1 L_4553 | 0x4553
+	call 04553h		;a651   ; -> pagina1_d1 tras_disparo | 0x4553
 	ld a,080h		;a654   ; 0x80
 	ld (0c2cbh),a		;a656   ; 0xC2CB
 	ld (0c2bch),a		;a659   ; 0xC2BC
