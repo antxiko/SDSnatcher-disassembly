@@ -1,4 +1,586 @@
 # notas de ev8A
+B 0x6000 =====  Acontecimiento 0x8A: la pantalla de equipar (WEAPON STOCKER / EQUIPMENT SELECT): armas u opciones a las tres ranuras (0xC150-0xC152 y 0xC155-0xC157)  =====
+L 0x6000 ev8A_entra_1  Entrada 1: no hace nada (ei y vuelve)
+L 0x6004 ev8A_entra_2  Entrada 2: la pantalla de equipar (0x600A)
+L 0x600A ev8A_equipar  Borra 0xC800-0xC8FF y 0xC170-0xC177, la franja de abajo, y el menu GUN / OPTION / END (0x6033) hasta END o GRAPH (0x60D4)
+C 0x600B 0xC800-0xC8FF a 0
+C 0x600E 0
+C 0x600F 0xC170...
+C 0x6012 DE = HL + 1
+C 0x6015 ...8 bytes
+C 0x6018 a 0
+C 0x601A la pagina que se ve
+C 0x601D la de las cifras
+C 0x6020 0x32AA
+C 0x602D se rellena
+C 0x6030 el texto 0x20E3
+L 0x6033 ev8A_menu  La ventana, los titulos 0x60E1 y 0x60F6, el menu de 0x6109 (0x64E8); GUN o OPTION: la lista (0x61D1), las ranuras y la ficha; luego el cursor (0x6097)
+C 0x6033 la ventana
+C 0x6036 espera al VDP
+C 0x6039 WEAPON STOCKER
+C 0x603C se escribe
+C 0x603F EQUIPMENT SELECT
+C 0x6042 colores
+C 0x6045 se escribe
+C 0x6048 GUN / OPTION / END
+C 0x604B el sitio
+C 0x604E 3 entradas
+C 0x6050 el ancho
+C 0x6052 el menu
+C 0x6055 lo elegido
+C 0x6058 END?
+C 0x605A si: sale
+C 0x605D el cursor de las armas
+C 0x6060 GUN?
+C 0x6061 si
+C 0x6063 el de las opciones
+C 0x6066 el cursor de la partida
+C 0x6069 la lista
+C 0x606C 0
+C 0x606D el cursor
+C 0x6070 el de antes
+C 0x6073 el objeto
+C 0x6076 el cursor se pinta
+C 0x6079 lo elegido
+C 0x607C OPTION?
+C 0x607E los vecinos de las armas
+C 0x6081 no
+C 0x6083 los de las opciones
+C 0x6086 la primera opcion
+C 0x6088 el objeto
+C 0x608B 0xC174
+C 0x608E las ranuras
+C 0x6091 las marcas
+C 0x6094 la ficha
+L 0x6097 ev8A_cursor  Cada cuadro el parpadeo (0x62ED) y el cursor de la partida (0x804E): B = 1 elige (0x60B0), 2 vuelve al menu (0x60CB); si se mueve, el cursor y la ficha
+C 0x6097 el parpadeo
+C 0x609A las marcas
+C 0x609D el cursor
+C 0x60A0 nada: otra
+C 0x60A2 1?
+C 0x60A3 elige
+C 0x60A5 2?
+C 0x60A6 vuelve
+C 0x60A8 el cursor se pinta
+C 0x60AB la ficha
+C 0x60AE otra
+L 0x60B0 ev8A_elige  En la ultima casilla (0xC811) vuelve al menu; si no, pone o quita el objeto (0x63D5), ordena las ranuras y las repinta
+C 0x60B0 el cursor
+C 0x60B3 B
+C 0x60B4 la ultima
+C 0x60B7 es ella?
+C 0x60B8 si: al menu
+C 0x60BA pone o quita
+C 0x60BD ordena
+C 0x60C0 las ranuras
+C 0x60C3 las marcas
+C 0x60C6 la ficha
+C 0x60C9 otra
+L 0x60CB ev8A_al_menu  La ventana y la pantalla de antes (0x61B1); otra vez el menu
+C 0x60CB la ventana
+C 0x60CE la pantalla de antes
+C 0x60D1 el menu
+L 0x60D4 ev8A_sale  La pantalla de antes, borra los bloques, el texto 0x20E9 y un cuadro
+C 0x60D4 la pantalla de antes
+C 0x60D7 los bloques
+C 0x60DA el texto 0x20E9
+C 0x60DD un cuadro
+C 0x60E0 vuelve
+D 0x60E1 0x6109 ev8A_titulos  WEAPON STOCKER y EQUIPMENT SELECT en la letra del juego (dos bytes de sitio delante)
+D 0x6109 0x612A ev8A_menu_textos  Las 4 palabras del menu (0x6111 GUN, 0x6118 OPTION, 0x6122 END, 0x6128 vacia) y sus textos
+D 0x612A 0x6151 ev8A_cursores  Los dos cursores que se dan a 0x804B: 0x612A armas, 0x613C opciones
+D 0x6151 0x61B1 ev8A_vecinos  Por casilla, 4 bytes con la casilla de al lado en cada direccion: 0x6151 armas (13 casillas), 0x6185 opciones (11)
+L 0x61B1 ev8A_restaura  HMMM de 240 x 144 en (8, 8) de la otra pagina a la que se ve, y espera al VDP y un cuadro
+C 0x61B1 la que se ve
+C 0x61B4 0 o 1
+C 0x61B6 se guarda
+C 0x61B7 x 4...
+C 0x61B8 ...destino
+C 0x61B9 B
+C 0x61BA la que se ve
+C 0x61BB la otra: fuente
+C 0x61C7 HMMM
+C 0x61CA espera al VDP
+C 0x61CD un cuadro
+C 0x61D0 vuelve
+L 0x61D1 ev8A_lista  12 armas (sitios 0x64AA) o 10 opciones (0x64C4): 0xC811 = cuantas, 0xC808 = los sitios; pinta cada casilla (0x61FB)
+C 0x61D1 12 armas
+C 0x61D3 sus sitios
+C 0x61D6 lo elegido
+C 0x61D9 OPTION?
+C 0x61DB no
+C 0x61DD 10 opciones
+C 0x61DF sus sitios
+C 0x61E2 cuantas
+C 0x61E3 0xC811
+C 0x61E6 0xC808
+C 0x61EA C
+C 0x61EC la casilla...
+C 0x61ED ...C - B
+C 0x61EE el cursor
+C 0x61F1 su objeto
+C 0x61F4 se pinta
+C 0x61F7 BC
+C 0x61F8 otra
+C 0x61FA vuelve
+L 0x61FB ev8A_casilla  La casilla del objeto 0xC0C9: si lo tiene (1 o 2), su figura y la cuenta (0x6206); con 0, vacia (0x6241)
+C 0x61FB su entrada
+C 0x61FE el estado
+C 0x61FF 2?
+C 0x6201 si
+C 0x6203 0?
+C 0x6204 si: vacia
+L 0x6206 ev8A_figura  La figura del objeto (0x353B) en su casilla y debajo la cuenta (+1/+2) en decimal: 3 cifras en las armas, 2 en las opciones
+C 0x6206 el sitio y el tamano
+C 0x6209 el objeto
+C 0x620C de donde
+C 0x620F se copia
+C 0x6212 se guardan
+C 0x6214 el objeto
+C 0x6217 su entrada
+C 0x621A +1
+C 0x621B el bajo
+C 0x621C +2
+C 0x621D el alto
+C 0x621E en decimal
+C 0x6221 E
+C 0x6222 0xC80A
+C 0x6225 D
+C 0x6226 0xC80B
+C 0x6229 el sitio
+C 0x622A a HL
+C 0x622B BC
+C 0x622C + ancho, + 8...
+C 0x622E ...abajo
+C 0x622F a DE
+C 0x6230 las cifras
+C 0x6233 el objeto
+C 0x6236 un arma?
+C 0x6238 si
+C 0x623A 0xC80A
+C 0x623B 2 cifras
+C 0x623E 3 cifras
+L 0x6241 ev8A_vacia  La casilla vacia: el hueco de (0xD8, 0x50) en las armas o (0xF0, 0x50) en las opciones
+C 0x6241 el sitio
+C 0x6244 el hueco
+C 0x6247 el objeto
+C 0x624A un arma?
+C 0x624C si
+C 0x624E el de las opciones
+L 0x6250 ev8A_copia  copia_lmmm de la pagina 3 a la que se ve (0xC8 | pagina x 16), con BC y DE guardados
+C 0x6250 la que se ve
+C 0x6253 x 16
+C 0x6257 bits 4-5
+C 0x625B se guardan
+C 0x625D la copia
+C 0x6260 se recuperan
+C 0x6262 vuelve
+L 0x6263 ev8A_objeto  0xC0C9 = el objeto de la casilla del cursor (0x626D)
+C 0x6263 el cursor
+C 0x6266 su objeto
+C 0x6269 0xC0C9
+C 0x626C vuelve
+L 0x626D ev8A_objeto_de  A = la casilla A + 0 (armas) o + 0x0C (opciones); DE = su sitio
+C 0x626D se guarda
+C 0x626E los sitios
+C 0x6271 DE = el sitio
+C 0x6274 0
+C 0x6276 lo elegido
+C 0x6279 OPTION?
+C 0x627B no
+C 0x627D 0x0C
+C 0x627F la casilla
+C 0x6280 + B
+C 0x6281 vuelve
+L 0x6282 ev8A_sitio  DE = el sitio de la casilla del cursor; BC = 24 x 16 (armas) o 16 x 16 (opciones)
+C 0x6282 el cursor
+C 0x6285 los sitios
+C 0x6288 DE = el sitio
+C 0x628B 24 x 16
+C 0x628E el objeto
+C 0x6291 un arma?
+C 0x6293 si: vuelve
+C 0x6294 16 de ancho
+C 0x6296 vuelve
+L 0x6297 ev8A_marcas  Sobre cada objeto puesto en las 3 ranuras, en su casilla, el recuadro de su ranura (0x62BC)
+C 0x6297 3 ranuras
+C 0x629A las armas - 1
+C 0x629D lo elegido
+C 0x62A0 GUN?
+C 0x62A1 si
+C 0x62A3 las opciones - 1
+C 0x62A6 se guarda
+C 0x62A7 la ranura
+C 0x62A8 el objeto
+C 0x62A9 vacia?
+C 0x62AB si: la siguiente
+C 0x62AD una opcion?
+C 0x62AF no
+C 0x62B1 - 0x0C: la casilla
+C 0x62B3 se guarda
+C 0x62B4 se marca
+C 0x62B7 HL
+C 0x62B8 BC
+C 0x62B9 la siguiente
+C 0x62BB vuelve
+L 0x62BC ev8A_marca  La ranura 3 - B (de 0x62E1 o 0x62E7, hecha en la pagina 3) a la casilla A
+C 0x62BC se guarda
+C 0x62BD DE = la casilla
+C 0x62C0 BC
+C 0x62C1 las ranuras de las armas
+C 0x62C4 lo elegido
+C 0x62C7 GUN?
+C 0x62C8 si
+C 0x62CA las de las opciones
+C 0x62CD la ranura...
+C 0x62CF HL = su sitio
+C 0x62D2 24 x 16
+C 0x62D5 lo elegido
+C 0x62D8 GUN?
+C 0x62D9 si
+C 0x62DB 16 de ancho
+C 0x62DD se copia
+C 0x62E0 vuelve
+D 0x62E1 0x62ED ev8A_ranuras  Los sitios (x, y) de las 3 ranuras en la pagina 3: armas (0x88, 0x60) (0xB0, 0x60) (0xD8, 0x60), opciones (0xA0, 0x60) (0xC8, 0x60) (0xF0, 0x60)
+L 0x62ED ev8A_parpadeo  0xC812 + 1; cada 16 cuadros las ranuras otra vez (0x62F7)
+C 0x62ED la cuenta
+C 0x62F0 + 1
+C 0x62F1 A
+C 0x62F2 B
+C 0x62F3 los bits 0-3...
+C 0x62F5 ...a 0?
+C 0x62F6 no: vuelve
+L 0x62F7 ev8A_ranuras_pinta  Ordena, borra la franja (0x637E) y en la pagina 3 los 3 fondos de ranura de armas (0x649A) y de opciones (0x64A2) segun la fase (bits 4-5 de 0xC812); encima los objetos puestos (0x634E)
+C 0x62F7 ordena
+C 0x62FA la franja
+C 0x62FD la cuenta
+C 0x6300 A
+C 0x6301 / 16
+C 0x6307 se guarda
+C 0x630B HL = el de la fase
+C 0x630E (0x88, 0x60)
+C 0x6311 3
+C 0x6313 se guarda
+C 0x6314 24 x 16
+C 0x6317 se copia
+C 0x631A x...
+C 0x631B ...+ 40
+C 0x631D D
+C 0x631E BC
+C 0x631F otra
+C 0x6321 la fase
+C 0x6325 HL = el de la fase
+C 0x6328 (0xA0, 0x60)
+C 0x632B 3
+C 0x632D se guarda
+C 0x632E 16 x 16
+C 0x6331 se copia
+C 0x6334 x...
+C 0x6335 ...+ 40
+C 0x6337 D
+C 0x6338 BC
+C 0x6339 otra
+C 0x633B las armas puestas
+C 0x633E (0x88, 0x60)
+C 0x6341 armas
+C 0x6343 se pintan
+C 0x6346 las opciones puestas
+C 0x6349 (0xA0, 0x60)
+C 0x634C opciones
+L 0x634E ev8A_puestos  Las 3 ranuras desde HL: la figura de cada objeto (0x353B) en (D, E), 40 a la derecha cada una
+C 0x634E 3
+C 0x6350 se guardan
+C 0x6353 el objeto
+C 0x6354 vacia?
+C 0x6356 si
+C 0x6358 de donde
+C 0x635B armas
+C 0x635C u opciones?
+C 0x635D 24 x 16
+C 0x6360 armas
+C 0x6362 16 de ancho
+C 0x6366 se copia
+C 0x6369 HL
+C 0x636A la siguiente
+C 0x636B DE
+C 0x636C x...
+C 0x636D ...+ 40
+C 0x636F D
+C 0x6370 BC
+C 0x6371 otra
+C 0x6373 vuelve
+L 0x6374 ev8A_copia_38  copia_lmmm con A = 0x38, HL y DE guardados
+C 0x6374 se guardan
+C 0x6378 se copia
+C 0x637B se recuperan
+C 0x637D vuelve
+L 0x637E ev8A_franja  Rellena con 0x22 los 120 x 16 de (0x88, 0x60) en la pagina 3 (las ranuras)
+C 0x6388 se rellena
+C 0x638B vuelve
+L 0x638C ev8A_cursor_pinta  El objeto del cursor; el recuadro con color 2 en la casilla de antes (0xC171) y con color 5 en la del cursor (0xC170); un cuadro
+C 0x638C el objeto
+C 0x638F la casilla de antes
+C 0x6392 color 2
+C 0x6394 el recuadro
+C 0x6397 la del cursor
+C 0x639A color 5
+C 0x639C el recuadro
+C 0x639F un cuadro
+C 0x63A2 vuelve
+L 0x63A3 ev8A_recuadro  El marco (0x0EA2) de la casilla A con el color C: 26 x 9 en la ultima casilla, 24 x 16 en las armas, 16 x 16 en las opciones; 2 mas de ancho y alto
+C 0x63A3 se guarda
+C 0x63A4 la ultima?
+C 0x63A7 26 x 9
+C 0x63AA si
+C 0x63AC lo elegido
+C 0x63AF 24 x 16
+C 0x63B2 GUN?
+C 0x63B3 si
+C 0x63B5 16 de ancho
+C 0x63B7 la casilla
+C 0x63BA HL = su sitio
+C 0x63BE + 2...
+C 0x63C0 ...de tamano
+C 0x63C2 - 1...
+C 0x63C3 ...de sitio
+C 0x63C4 se guardan
+C 0x63C9 el marco
+C 0x63CC se recuperan
+C 0x63CE vuelve
+L 0x63CF ev8A_es_ultima  Z si A es la ultima casilla (0xC811)
+C 0x63CF B
+C 0x63D0 la ultima
+C 0x63D3 comparadas
+C 0x63D4 vuelve
+L 0x63D5 ev8A_pon_o_quita  El objeto del cursor: con 0 nada; 1 (puesto) pasa a 2 y sale de su ranura (0x63E8); 2 (sin poner) entra en una ranura libre (0x646B)
+C 0x63D5 el objeto
+C 0x63D8 su entrada
+C 0x63DB el estado
+C 0x63DC 0?
+C 0x63DD si: vuelve
+C 0x63DE 1?
+C 0x63E0 si: lo quita
+C 0x63E2 2?
+C 0x63E4 si: lo pone
+C 0x63E7 vuelve
+L 0x63E8 ev8A_quita  Estado 2; busca su ranura (0x6410) y la deja a 0xFF; borra y repinta la casilla, el cursor, ordena y el sonido 0x65
+C 0x63E8 sin poner
+C 0x63EA su ranura
+C 0x63ED no esta: vuelve
+C 0x63EE vacia
+C 0x63F0 borra la casilla
+C 0x63F3 la figura
+C 0x63F6 el cursor
+C 0x63F9 ordena
+C 0x63FC el sonido 0x65
+C 0x63FE se pide
+C 0x6401 vuelve
+L 0x6402 ev8A_borra  Rellena con 0x22 la casilla del cursor en la pagina que se ve
+C 0x6402 el sitio y el tamano
+C 0x6405 a HL
+C 0x6406 la que se ve
+C 0x640C se rellena
+C 0x640F vuelve
+L 0x6410 ev8A_busca  HL = la ranura donde esta el objeto 0xC0C9 (acarreo si no esta); las dos ramas de 0x6418 dan B = 3
+C 0x6410 las ranuras - 1
+C 0x6413 el objeto
+C 0x6416 3
+C 0x6418 una opcion?
+C 0x641A no
+C 0x641C 3 tambien
+C 0x641E la siguiente
+C 0x641F es el?
+C 0x6420 si: vuelve
+C 0x6421 otra
+C 0x6423 acarreo: no esta
+C 0x6424 vuelve
+L 0x6425 ev8A_ranuras_hl  HL = 0xC14F (armas) o 0xC154 (opciones): la ranura de antes de la primera
+C 0x6425 armas
+C 0x6428 lo elegido
+C 0x642B GUN?
+C 0x642C si: vuelve
+C 0x642D opciones
+C 0x6430 vuelve
+L 0x6431 ev8A_ordena  4 pasadas de 0x644F sobre los 4 bytes de despues de HL (las 3 ranuras y el de detras): de menor a mayor, los huecos (0xFF) al final
+C 0x6431 4 pasadas
+C 0x6433 se guarda
+C 0x6434 las ranuras - 1
+C 0x6437 la primera
+C 0x6438 se guarda
+C 0x6439 C
+C 0x643B B
+C 0x643D E
+C 0x643F D
+C 0x6440 una pasada
+C 0x6443 la primera
+C 0x6444 C
+C 0x6446 B
+C 0x6448 E
+C 0x644A D
+C 0x644B BC
+C 0x644C otra
+C 0x644E vuelve
+L 0x644F ev8A_pasada  Una pasada de burbuja sobre C, B, E, D
+C 0x644F C
+C 0x6450 >= B?
+C 0x6451 se cambian
+C 0x6454 B
+C 0x6455 >= E?
+C 0x6456 se cambian
+C 0x6459 E
+C 0x645A >= D?
+C 0x645B se cambian
+C 0x645E vuelve
+L 0x645F ev8A_cambia_cb  C y B se cambian
+L 0x6463 ev8A_cambia_be  B y E se cambian
+L 0x6467 ev8A_cambia_ed  E y D se cambian
+L 0x646B ev8A_pon  Busca una ranura libre (0x6487, acarreo si no hay); el sonido 0x65, el objeto a la ranura, estado 1, el cursor y ordena
+C 0x646B las ranuras - 1
+C 0x646E una libre
+C 0x6471 no hay: vuelve
+C 0x6472 el sonido 0x65
+C 0x6474 se pide
+C 0x6477 el objeto
+C 0x647A a la ranura
+C 0x647B su entrada
+C 0x647E puesto
+C 0x6480 el cursor
+C 0x6483 ordena
+C 0x6486 vuelve
+L 0x6487 ev8A_libre  HL = la primera ranura a 0xFF (acarreo si no hay); las dos ramas dan B = 3
+C 0x6487 3
+C 0x6489 lo elegido
+C 0x648C GUN?
+C 0x648D si
+C 0x648F 3 tambien
+C 0x6491 la siguiente
+C 0x6492 el objeto
+C 0x6493 libre?
+C 0x6495 si: vuelve
+C 0x6496 otra
+C 0x6498 acarreo: no hay
+C 0x6499 vuelve
+D 0x649A 0x64DA ev8A_sitios  Los fondos de ranura por fase (0x649A armas, 0x64A2 opciones, 4 cada una) y los sitios (x, y) de las casillas: 0x64AA las 12 armas y la ultima, 0x64C4 las 10 opciones y la ultima
+L 0x64DA ev8A_borra_c800  0xC800-0xC8FF a 0
+C 0x64DA 0
+C 0x64DB 0xC800
+C 0x64DE a 0
+C 0x64DF DE = HL + 1
+C 0x64E2 255 mas
+C 0x64E5 borrado
+C 0x64E7 vuelve
+L 0x64E8 ev8A_menu_elige  Un menu: 0xC802 = las palabras de los textos (HL), 0xC804 = el sitio (DE), 0xC806 = cuantos (B), 0xC807 = el ancho (C); se pinta (0x64FE) y se elige (0x653F); lo elegido en 0xC800
+C 0x64E8 los textos
+C 0x64EB el sitio
+C 0x64EF cuantos
+C 0x64F0 0xC806
+C 0x64F3 el ancho
+C 0x64F4 0xC807
+C 0x64F7 se pinta
+C 0x64FA se elige
+C 0x64FD vuelve
+L 0x64FE ev8A_menu_pinta  En la pagina 3 borra (0, 0x50) 256 x 16, copia (0xC8, 0xE0) 40 x 16 a (0xD8, 0x50) y escribe los textos 8 a la derecha cada uno; luego a la pantalla (0x658A)
+C 0x6508 se rellena
+C 0x6516 se copia
+C 0x6519 (0, 0x50)
+C 0x651C cuantos
+C 0x651F B
+C 0x6520 C
+C 0x6521 se guarda
+C 0x6522 C...
+C 0x6527 HL = el texto
+C 0x652A los 2 bytes...
+C 0x652B ...de sitio, fuera
+C 0x652C tipo 3
+C 0x652E fuente 0x0F, colores 2
+C 0x6531 se escribe
+C 0x6534 D...
+C 0x6535 ...+ 8
+C 0x6537 D
+C 0x6538 BC
+C 0x6539 otro
+C 0x653B a la pantalla
+C 0x653E vuelve
+L 0x653F ev8A_menu_mandos  Izquierda (0x655B) o derecha (0x6566) mueven 0xC800 con vuelta; el disparo elige (sonido 0x65, sin acarreo); GRAPH: el ultimo y acarreo
+C 0x653F los mandos
+C 0x6542 lo elegido
+C 0x6545 lo recien pulsado
+C 0x6548 los bits...
+C 0x654A ...de las flechas
+C 0x654B izquierda
+C 0x654D derecha?
+C 0x654E si
+C 0x6550 el disparo?
+C 0x6551 si
+C 0x6553 GRAPH?
+C 0x6554 si
+C 0x6556 un cuadro
+C 0x6559 otra
+L 0x655B ev8A_menu_izquierda  0xC800 - 1; desde 0, el ultimo
+C 0x655B el elegido
+C 0x655C 0?
+C 0x655D no
+C 0x655F cuantos
+C 0x6562 a 0xC800
+C 0x6563 - 1
+C 0x6564 y sigue
+L 0x6566 ev8A_menu_derecha  0xC800 + 1; desde el ultimo, 0
+C 0x6566 cuantos...
+C 0x6569 ...- 1
+C 0x656A B
+C 0x656B el elegido
+C 0x656C menos?
+C 0x656D si
+C 0x656F 0xFF
+C 0x6571 + 1
+C 0x6572 el sonido 0x64
+C 0x6574 se pide
+C 0x6577 a la pantalla
+C 0x657A otra
+L 0x657C ev8A_menu_disparo  El sonido 0x65 y vuelve sin acarreo
+C 0x657C el sonido 0x65
+C 0x657E se pide
+C 0x6581 sin acarreo
+C 0x6582 vuelve
+L 0x6583 ev8A_menu_graph  0xC800 = el ultimo (END) y acarreo
+C 0x6583 cuantos...
+C 0x6586 ...- 1
+C 0x6587 el elegido
+C 0x6588 acarreo
+C 0x6589 vuelve
+L 0x658A ev8A_menu_a_pantalla  La franja del menu de la pagina 3 (0, 0x50) a su sitio (0xC804) en la que se ve; espera al VDP; el elegido otra vez con color 0x0102
+C 0x658A el ancho
+C 0x658D B
+C 0x658E 8 de alto
+C 0x6590 (0, 0x50)
+C 0x6597 la que se ve
+C 0x659A x 16
+C 0x659E bits 4-5
+C 0x65A2 se copia
+C 0x65A5 espera al VDP
+C 0x65AE HL = el suyo
+C 0x65B1 colores
+C 0x65B4 se escribe
+C 0x65B7 vuelve
+L 0x65B8 ev8A_ficha  La ventana y, si el objeto 0xC0C9 se tiene y el cursor no esta en la ultima casilla, su ficha: el texto de la tabla 0x721E (0x1AB4)
+C 0x65B8 la ventana
+C 0x65BB el objeto
+C 0x65BE B
+C 0x65BF su entrada
+C 0x65C2 el estado
+C 0x65C3 0?
+C 0x65C4 si: vuelve
+C 0x65C5 la ultima
+C 0x65C8 C
+C 0x65C9 el cursor
+C 0x65CA en ella?
+C 0x65CD si: vuelve
+C 0x65CE el objeto
+C 0x65CF las fichas
+C 0x65D2 DE = la suya
+C 0x65D5 se escribe
+C 0x65D8 vuelve
+D 0x65D9 0x6800 ev8A_ceros  El resto del fichero a cero
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x6023 HL = el sitio (x, y) (rellena)
 C 0x6026 BC = ancho x alto (rellena)
@@ -41,11 +623,5 @@ C 0x65AB HL = la tabla de palabras (palabra_de_tabla)
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
 # --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
-C 0x601A A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x601D 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
-C 0x61B1 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6250 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6406 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6545 A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
-C 0x6597 A = 0xC028 pagina (la pagina que se ve (0 o 1))
+
 # --- fin de variables.py ---
