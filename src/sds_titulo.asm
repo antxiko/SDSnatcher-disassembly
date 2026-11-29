@@ -1608,7 +1608,7 @@ presentacion_empieza:		; La fuente con las letras de la escena a, estado 0
 presentacion_cuadro:		; El texto y salta por la tabla de 0x3179 segun 0xC800
 	call 00f51h		;3170   ; -> nucleo texto_cuadro
 	ld a,(0c800h)		;3173   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;3176   ; -> nucleo salta_tabla
+	call 00333h		;3176   ; -> nucleo salta_tabla | salta segun el estado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_3179: Tabla de saltos (11 destinos de codigo), tras el call de
@@ -1660,22 +1660,22 @@ estado_3:		; Texto de 0x5830 en una ventana (subestados: escribir, esperar, fund
 	jp 00c66h		;31de   ; -> nucleo subestado_siguiente | al subestado 1
 L_31E1:
 	ld a,(0ca10h)		;31e1   ; hasta que acabe el texto
-	or a			;31e4
-	ret nz			;31e5
+	or a			;31e4   ; el texto aun se escribe?
+	ret nz			;31e5   ; si: nada este cuadro
 	ld a,001h		;31e6
 	ld (0c807h),a		;31e8   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;31eb   ; -> nucleo subestado_siguiente
 L_31EE:
 	ld hl,0c807h		;31ee   ; una espera...
-	dec (hl)			;31f1
-	ret nz			;31f2
+	dec (hl)			;31f1   ; un cuadro menos de espera
+	ret nz			;31f2   ; aun no
 	ld a,006h		;31f3   ; ...y fundido a negro
 	call 00d20h		;31f5   ; -> nucleo fundido_salida
 	call 00450h		;31f8   ; -> nucleo limpia_pantalla
 	jp 00c5bh		;31fb   ; -> nucleo estado_siguiente
 estado_4:		; Salta por la tabla de 0x3204 segun el subestado 0xC801
 	ld a,(0c801h)		;31fe   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;3201   ; -> nucleo salta_tabla
+	call 00333h		;3201   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_3204: Tabla de saltos (8 destinos de codigo), tras el call de
@@ -1713,8 +1713,8 @@ sub_espera_texto:		; Mientras se escribe el texto, la animacion (0x3AF3)
 sub_anima:		; Animacion hasta que acabe la espera; luego borra
 	call anima_texto		;3245
 	ld hl,0c807h		;3248   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;324b
-	ret nz			;324c
+	dec (hl)			;324b   ; un cuadro menos de espera
+	ret nz			;324c   ; aun no
 	call L_3B39		;324d
 	call 00450h		;3250   ; -> nucleo limpia_pantalla
 	ld a,001h		;3253
@@ -1722,8 +1722,8 @@ sub_anima:		; Animacion hasta que acabe la espera; luego borra
 	jp 00c66h		;3258   ; -> nucleo subestado_siguiente
 sub_texto_5844:		; El texto de 0x5844
 	ld hl,0c807h		;325b   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;325e
-	ret nz			;325f
+	dec (hl)			;325e   ; un cuadro menos de espera
+	ret nz			;325f   ; aun no
 	call 00eb0h		;3260   ; -> nucleo paleta_eb7
 	call 00ea9h		;3263   ; -> nucleo copia_paleta_eb7
 	ld hl,05844h		;3266   ; HL = los 11 bytes de la ventana y el texto (lee_ventana)
@@ -1732,8 +1732,8 @@ sub_texto_5844:		; El texto de 0x5844
 	jp 00c66h		;326f   ; -> nucleo subestado_siguiente
 sub_fin_texto:		; Cuando acaba el texto: sonido 0xF5 y 120 cuadros de espera
 	ld a,(0ca10h)		;3272   ; el texto sigue: nada
-	or a			;3275
-	ret nz			;3276
+	or a			;3275   ; el texto aun se escribe?
+	ret nz			;3276   ; si: nada este cuadro
 	ld a,0f5h		;3277   ; el sonido 0xF5
 	call 002f0h		;3279   ; -> nucleo pide_sonido
 	ld a,078h		;327c   ; 120 cuadros
@@ -1741,8 +1741,8 @@ sub_fin_texto:		; Cuando acaba el texto: sonido 0xF5 y 120 cuadros de espera
 	jp 00c66h		;3281   ; -> nucleo subestado_siguiente
 sub_funde:		; Al acabar la espera, fundido a negro (6 cuadros por paso), borra y otros 120 cuadros
 	ld hl,0c807h		;3284   ; espera
-	dec (hl)			;3287
-	ret nz			;3288
+	dec (hl)			;3287   ; un cuadro menos de espera
+	ret nz			;3288   ; aun no
 	ld a,006h		;3289   ; fundido a negro
 	call 00d20h		;328b   ; -> nucleo fundido_salida
 	call 00450h		;328e   ; -> nucleo limpia_pantalla | pantalla limpia
@@ -1751,13 +1751,13 @@ sub_funde:		; Al acabar la espera, fundido a negro (6 cuadros por paso), borra y
 	jp 00c66h		;3296   ; -> nucleo subestado_siguiente
 sub_acaba:		; Al acabar la espera, el sonido 1 y al estado siguiente
 	ld hl,0c807h		;3299   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;329c
-	ret nz			;329d
+	dec (hl)			;329c   ; un cuadro menos de espera
+	ret nz			;329d   ; aun no
 	call 002e1h		;329e   ; -> nucleo sonido_1
 	jp 00c5bh		;32a1   ; -> nucleo estado_siguiente
 estado_5:		; Salta por la tabla de 0x32AA segun el subestado
 	ld a,(0c801h)		;32a4   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;32a7   ; -> nucleo salta_tabla
+	call 00333h		;32a7   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS tabla_estado_5: 5 subestados de estado_5
@@ -1789,19 +1789,19 @@ sub5_2:		; Anima la escena (0x3F12) hasta que 0xC804 lo diga
 	jp 00c66h		;32d6   ; -> nucleo subestado_siguiente
 sub5_3:		; Espera a que acabe el texto
 	ld a,(0ca10h)		;32d9   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-	or a			;32dc
-	ret nz			;32dd
+	or a			;32dc   ; el texto aun se escribe?
+	ret nz			;32dd   ; si: nada este cuadro
 	ld a,001h		;32de
 	ld (0c807h),a		;32e0   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;32e3   ; -> nucleo subestado_siguiente
 sub5_4:		; Espera y al estado siguiente
 	ld hl,0c807h		;32e6   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;32e9
-	ret nz			;32ea
+	dec (hl)			;32e9   ; un cuadro menos de espera
+	ret nz			;32ea   ; aun no
 	jp 00c5bh		;32eb   ; -> nucleo estado_siguiente
 estado_6:		; Salta por la tabla de 0x32F4 segun el subestado
 	ld a,(0c801h)		;32ee   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;32f1   ; -> nucleo salta_tabla
+	call 00333h		;32f1   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS tabla_estado_6: 5 subestados de estado_6
@@ -1833,24 +1833,24 @@ sub6_1:		; Anima (0x3BB3) hasta que acaben el texto y 0xC952
 sub6_2:		; Anima un cuadro mas
 	call anima_partes		;3321
 	ld hl,0c807h		;3324   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;3327
-	ret nz			;3328
+	dec (hl)			;3327   ; un cuadro menos de espera
+	ret nz			;3328   ; aun no
 	ld a,001h		;3329
 	ld (0c807h),a		;332b   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;332e   ; -> nucleo subestado_siguiente
 sub6_3:		; Anima, y al acabar 0x3CC6 y 20 cuadros
 	call anima_partes		;3331
 	ld hl,0c807h		;3334   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;3337
-	ret nz			;3338
+	dec (hl)			;3337   ; un cuadro menos de espera
+	ret nz			;3338   ; aun no
 	call L_3CC6		;3339
 	ld a,014h		;333c
 	ld (0c807h),a		;333e   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;3341   ; -> nucleo subestado_siguiente
 sub6_4:		; Espera y al estado siguiente
 	ld hl,0c807h		;3344   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;3347
-	ret nz			;3348
+	dec (hl)			;3347   ; un cuadro menos de espera
+	ret nz			;3348   ; aun no
 	jp 00c5bh		;3349   ; -> nucleo estado_siguiente
 estado_7:		; Subestados: sonido 0x3F y 0x3CDD; 0x3D00 hasta 0xC804; 0x3D88 hasta 0xC804 y 30 cuadros; espera
 	ld a,(0c801h)		;334c   ; A = 0xC801 subestado (subestado del titulo)
@@ -1882,8 +1882,8 @@ L_3372:
 	jp 00c66h		;337f   ; -> nucleo subestado_siguiente
 L_3382:
 	ld hl,0c807h		;3382   ; subestado 3: espera
-	dec (hl)			;3385
-	ret nz			;3386
+	dec (hl)			;3385   ; un cuadro menos de espera
+	ret nz			;3386   ; aun no
 	jp 00c5bh		;3387   ; -> nucleo estado_siguiente
 estado_8:		; La escena animada de la figura (escena_cuadro) hasta que acabe (0xC92D)
 	ld a,(0c801h)		;338a   ; A = 0xC801 subestado (subestado del titulo)
@@ -1914,7 +1914,7 @@ L_33B3:
 	jp 00c5bh		;33bb   ; -> nucleo estado_siguiente
 estado_10:		; Salta por la tabla de 0x33C4 segun el subestado
 	ld a,(0c801h)		;33be   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;33c1   ; -> nucleo salta_tabla
+	call 00333h		;33c1   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS tabla_estado_10: 7 subestados de estado_10
@@ -1946,8 +1946,8 @@ sub10_1:		; 0x4643 hasta que 0xC984 sea 0; luego 0xC93A + 1 y 10 cuadros
 	jp 00c66h		;33f3   ; -> nucleo subestado_siguiente
 sub10_2:		; Espera
 	ld hl,0c807h		;33f6   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;33f9
-	ret nz			;33fa
+	dec (hl)			;33f9   ; un cuadro menos de espera
+	ret nz			;33fa   ; aun no
 	jp 00c66h		;33fb   ; -> nucleo subestado_siguiente
 sub10_3:		; 0x41AC hasta que 0xC985 sea 0; 8 vueltas (0xC931) al subestado 1; luego 60 cuadros
 	call L_41AC		;33fe   ; la pieza siguiente
@@ -1970,8 +1970,8 @@ L_341B:
 	jp 00c66h		;3420   ; -> nucleo subestado_siguiente
 sub10_4:		; Al acabar la espera, el sonido 0xF5 y 110 cuadros
 	ld hl,0c807h		;3423   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;3426
-	ret nz			;3427
+	dec (hl)			;3426   ; un cuadro menos de espera
+	ret nz			;3427   ; aun no
 	ld a,0f5h		;3428   ; A = el sonido que se pide (pide_sonido)
 	call 002f0h		;342a   ; -> nucleo pide_sonido
 	ld a,06eh		;342d
@@ -1979,8 +1979,8 @@ sub10_4:		; Al acabar la espera, el sonido 0xF5 y 110 cuadros
 	jp 00c66h		;3432   ; -> nucleo subestado_siguiente
 sub10_5:		; Fundido a negro (8 cuadros por paso), 50 cuadros, sonido 1 y 40 cuadros
 	ld hl,0c807h		;3435   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;3438
-	ret nz			;3439
+	dec (hl)			;3438   ; un cuadro menos de espera
+	ret nz			;3439   ; aun no
 	ld a,008h		;343a   ; A = cuadros por paso (fundido_salida)
 	call 00d20h		;343c   ; -> nucleo fundido_salida
 	call 00450h		;343f   ; -> nucleo limpia_pantalla
@@ -1992,8 +1992,8 @@ sub10_5:		; Fundido a negro (8 cuadros por paso), 50 cuadros, sonido 1 y 40 cuad
 	jp 00c66h		;344f   ; -> nucleo subestado_siguiente
 sub10_6:		; Al acabar la espera, 0xC817 = 1: fin de la presentacion
 	ld hl,0c807h		;3452   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;3455
-	ret nz			;3456
+	dec (hl)			;3455   ; un cuadro menos de espera
+	ret nz			;3456   ; aun no
 	ld a,001h		;3457
 	ld (0c817h),a		;3459   ; 0xC817 fin_presentacion = A (distinto de 0: acaba la presentacion)
 	ret			;345c
@@ -2034,7 +2034,7 @@ L_348C:
 prologo_cuadro:		; El texto y el estado 0xC800 por la tabla de 0x34A2
 	call 00f51h		;3499   ; -> nucleo texto_cuadro
 	ld a,(0c800h)		;349c   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;349f   ; -> nucleo salta_tabla
+	call 00333h		;349f   ; -> nucleo salta_tabla | salta segun el estado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_34A2: Tabla de saltos (4 destinos de codigo), tras el call de
@@ -2079,8 +2079,8 @@ prologo_1:		; Pantalla negra, paleta y el texto de 0x5876; espera a que acabe
 	jp 00c66h		;34eb   ; -> nucleo subestado_siguiente | al subestado 1
 L_34EE:
 	ld a,(0ca10h)		;34ee   ; el texto sigue: nada
-	or a			;34f1
-	ret nz			;34f2
+	or a			;34f1   ; el texto aun se escribe?
+	ret nz			;34f2   ; si: nada este cuadro
 	ld a,005h		;34f3   ; fundido a negro, 5 cuadros por paso
 	call 00d20h		;34f5   ; -> nucleo fundido_salida
 	jp 00c5bh		;34f8   ; -> nucleo estado_siguiente
@@ -2107,8 +2107,8 @@ prologo_2:		; Paleta de 0x385D, copia un dibujo de la pagina 3 (0x80, 0) a (0x20
 	jp 00c66h		;352c   ; -> nucleo subestado_siguiente | al subestado 1
 L_352F:
 	ld a,(0ca10h)		;352f   ; espera a que acabe el texto
-	and a			;3532
-	ret nz			;3533
+	and a			;3532   ; el texto aun se escribe?
+	ret nz			;3533   ; si: nada este cuadro
 	ld a,005h		;3534   ; A = cuadros por paso (fundido_salida)
 	call 00d20h		;3536   ; -> nucleo fundido_salida
 	ld hl,00000h		;3539   ; la posicion del desplazamiento (0x35FD) a 0...
@@ -2969,7 +2969,7 @@ L_3CDD:
 parte_tiempo:		; Cada 16 cuadros un paso (0xC815): en el 1 prepara (0x3D4A) y en todos pinta (0x3D32); al 2, acaba
 	ld hl,0c807h		;3d00   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;3d03   ; la cuenta
-	ret nz			;3d04
+	ret nz			;3d04   ; aun no
 	ld (hl),010h		;3d05   ; otra vez 16
 	ld hl,0c815h		;3d07   ; el paso
 	inc (hl)			;3d0a
@@ -3179,8 +3179,8 @@ L_3F07:
 	ret			;3f11
 L_3F12:
 	ld hl,0c807h		;3f12   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;3f15
-	ret nz			;3f16
+	dec (hl)			;3f15   ; un cuadro menos de espera
+	ret nz			;3f16   ; aun no
 	ld (hl),00ch		;3f17
 	inc hl			;3f19
 	inc (hl)			;3f1a
@@ -3260,8 +3260,8 @@ L_3FA8:
 	call desplaza_capas		;3fa8
 	call capas		;3fab
 	ld a,(0ca10h)		;3fae   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-	or a			;3fb1
-	ret nz			;3fb2
+	or a			;3fb1   ; el texto aun se escribe?
+	ret nz			;3fb2   ; si: nada este cuadro
 	jr L_3F8E		;3fb3
 L_3FB5:
 	call desplaza_capas		;3fb5
@@ -3379,11 +3379,11 @@ copia_vuelta:		; Copia una franja que da la vuelta por el borde (dos copias)
 	jr c,L_40B5		;409a
 	neg		;409c   ; lo que falta hasta el borde
 	ld b,a			;409e
-	push hl			;409f
+	push hl			;409f   ; HL, DE y BC se guardan
 	push de			;40a0
 	push bc			;40a1
 	call L_40BB		;40a2   ; la parte de la derecha
-	pop bc			;40a5
+	pop bc			;40a5   ; de vuelta
 	pop de			;40a6
 	pop hl			;40a7
 	ld a,d			;40a8   ; x del destino + lo copiado
@@ -4648,7 +4648,7 @@ L_4E08:
 	jr L_4DFB		;4e13
 L_4E15:
 	ld a,(0c800h)		;4e15   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;4e18   ; -> nucleo salta_tabla
+	call 00333h		;4e18   ; -> nucleo salta_tabla | salta segun el estado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_4E1B: Tabla de saltos (5 destinos de codigo), tras el call de
@@ -4849,8 +4849,8 @@ DATA_cadenas_centradas:
 
 L_4F8C:
 	ld hl,0c807h		;4f8c   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;4f8f
-	ret nz			;4f90
+	dec (hl)			;4f8f   ; un cuadro menos de espera
+	ret nz			;4f90   ; aun no
 	ld a,001h		;4f91
 	ld (0c817h),a		;4f93   ; 0xC817 fin_presentacion = A (distinto de 0: acaba la presentacion)
 	ret			;4f96

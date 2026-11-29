@@ -1,3 +1,6 @@
+0x22A0   # la interrupcion (ld hl,0x22A0 / ld (0x39),hl en 0x202E)
+0x22C2   # jp 0x0000: destino escrito en marcha
+0x2F74   # rutina que ningun call/jp nombra
 0x2000
 !tabla 0x0333   # despachador del nucleo: tabla de palabras tras el call
 # --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---

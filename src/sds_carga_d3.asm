@@ -22,7 +22,7 @@ L_D006:
 	call L_D046		;d006
 	call L_D057		;d009
 	call L_D01E		;d00c
-	jp 02000h		;d00f   ; -> final_a L_2000
+	jp 02000h		;d00f   ; -> final_a escena_d3
 L_D012:
 	call L_D046		;d012
 	call L_D057		;d015

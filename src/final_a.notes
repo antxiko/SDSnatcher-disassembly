@@ -1,42 +1,136 @@
 # notas de final_a
-# --- copia_notas.py desde titulo: el mismo codigo que alli (no editar a mano) ---
-L 0x2121 empieza_partida_titulo  Prepara la partida (nueva o cargada, segun 0xDD1E), lee graficos, el codigo de la partida, el directorio y salta al cargador del motor (0xDB00)
-C 0x2122 0x38 = ret mientras se carga
-C 0x2127 pantalla apagada
-C 0x212A sin sprites
-C 0x2132 nueva: paleta negra
-C 0x2136 cargada: la paleta de 0x04CC
-C 0x2139 la pagina 0 a negro
-C 0x213D borde negro
-C 0x2144 nueva: borra las variables
-C 0x2165 la fuente a la VRAM
-C 0x2170 1 sector...
-C 0x2173 ...el 0x7F
-C 0x2196 el sector 0x7E
-C 0x21AE DTA = 0x8000
-C 0x21B6 24 sectores...
-C 0x21B9 ...desde 0x58: el codigo de la partida (fichero 0)
-C 0x21C1 DTA = 0xD900
-C 0x21CC el sector 5: los grupos de carga
-C 0x21DF el sector 1: la primera parte del directorio
-C 0x21E7 0xDD08, 0xC02C y 0xDD1B-0xDD1D a cero
-C 0x21F7 el cargador del motor (31 bytes)...
-C 0x21FA ...a 0xDB00
-C 0x2202 y alli: lee el motor encima del nucleo y salta a 0x0200
-L 0x2224 borra_variables_p_titulo  La RAM en las paginas 1 y 2 y 0xC000-0xDAFF a cero
-L 0x2235 borra_bancos_p_titulo  La RAM de los bancos 8-15 a cero
-C 0x2238 desde el 8
-C 0x223A 8 bancos
-C 0x223E el banco en 0x4000
-C 0x2241 sus 8 KB a cero
-L 0x2257 lee_fichero1_titulo  El fichero 1 del disco 1 (0x20 x32) al cartucho por lee_al_cartucho, con banderas 0x2C (bancos 14-15)
-C 0x225A IX apunta a 0x23D6: el byte 0x2C (el inc l de 0x23D6) hace de banderas del directorio
-L 0x2269 graficos_juego_titulo  Lee 0x40 x23 en 0x8000 y lo pasa a la VRAM: 4 KB a 0x0F000 y 8 KB a 0x28000
-C 0x226C DTA = 0x8000
-C 0x2274 23 sectores
-C 0x2277 desde 0x40
-C 0x2298 ...(0xFAF6 = 2: 0x28000)
-# --- fin de copia_notas.py desde titulo ---
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0x2314 0x2348 saltos_2314  Tabla de saltos (26 destinos de codigo), tras el call de 0x2311
+F 0x2314 w8
+D 0x234E 0x2352 saltos_234E  Tabla de saltos (2 destinos de codigo), tras el call de 0x234B
+F 0x234E w2
+D 0x2363 0x2379 saltos_2363  Tabla de saltos (11 destinos de codigo), tras el call de 0x2360
+F 0x2363 w8
+D 0x2419 0x241F saltos_2419  Tabla de saltos (3 destinos de codigo), tras el call de 0x2416
+F 0x2419 w3
+D 0x243F 0x2447 saltos_243F  Tabla de saltos (4 destinos de codigo), tras el call de 0x243C
+F 0x243F w4
+D 0x247E 0x2486 saltos_247E  Tabla de saltos (4 destinos de codigo), tras el call de 0x247B
+F 0x247E w4
+D 0x24B4 0x24C0 saltos_24B4  Tabla de saltos (6 destinos de codigo), tras el call de 0x24B1
+F 0x24B4 w6
+D 0x2549 0x2553 saltos_2549  Tabla de saltos (5 destinos de codigo), tras el call de 0x2546
+F 0x2549 w5
+D 0x258F 0x2599 saltos_258F  Tabla de saltos (5 destinos de codigo), tras el call de 0x258C
+F 0x258F w5
+D 0x25D5 0x25DD saltos_25D5  Tabla de saltos (4 destinos de codigo), tras el call de 0x25D2
+F 0x25D5 w4
+D 0x260B 0x2611 saltos_260B  Tabla de saltos (3 destinos de codigo), tras el call de 0x2608
+F 0x260B w3
+D 0x2637 0x2645 saltos_2637  Tabla de saltos (7 destinos de codigo), tras el call de 0x2634
+F 0x2637 w7
+D 0x26C0 0x26C8 saltos_26C0  Tabla de saltos (4 destinos de codigo), tras el call de 0x26BD
+F 0x26C0 w4
+D 0x26FF 0x2707 saltos_26FF  Tabla de saltos (4 destinos de codigo), tras el call de 0x26FC
+F 0x26FF w4
+D 0x2735 0x273B saltos_2735  Tabla de saltos (3 destinos de codigo), tras el call de 0x2732
+F 0x2735 w3
+D 0x275B 0x2767 saltos_275B  Tabla de saltos (6 destinos de codigo), tras el call de 0x2758
+F 0x275B w6
+D 0x27B1 0x27B9 saltos_27B1  Tabla de saltos (4 destinos de codigo), tras el call de 0x27AE
+F 0x27B1 w4
+D 0x27E2 0x27E8 saltos_27E2  Tabla de saltos (3 destinos de codigo), tras el call de 0x27DF
+F 0x27E2 w3
+D 0x2808 0x2816 saltos_2808  Tabla de saltos (7 destinos de codigo), tras el call de 0x2805
+F 0x2808 w7
+D 0x28AD 0x28B5 saltos_28AD  Tabla de saltos (4 destinos de codigo), tras el call de 0x28AA
+F 0x28AD w4
+D 0x28F7 0x291F saltos_28F7  Tabla de saltos (20 destinos de codigo), tras el call de 0x28F4
+F 0x28F7 w8
+D 0x2A70 0x2A86 saltos_2A70  Tabla de saltos (11 destinos de codigo), tras el call de 0x2A6D
+F 0x2A70 w8
+D 0x2B38 0x2B42 saltos_2B38  Tabla de saltos (5 destinos de codigo), tras el call de 0x2B35
+F 0x2B38 w5
+D 0x2B7E 0x2B8E saltos_2B7E  Tabla de saltos (8 destinos de codigo), tras el call de 0x2B7B
+F 0x2B7E w8
+D 0x2C47 0x2C5D saltos_2C47  Tabla de saltos (11 destinos de codigo), tras el call de 0x2C44
+F 0x2C47 w8
+D 0x2D22 0x2D34 saltos_2D22  Tabla de saltos (9 destinos de codigo), tras el call de 0x2D1F
+F 0x2D22 w8
+D 0x2DFA 0x2E00 saltos_2DFA  Tabla de saltos (3 destinos de codigo), tras el call de 0x2DF7
+F 0x2DFA w3
+D 0x2FF3 0x2FFB saltos_2FF3  Tabla de saltos (4 destinos de codigo), tras el call de 0x2FF0
+F 0x2FF3 w4
+# --- fin de tablas_notas.py ---
+B 0x2000 =====  Programa del disco 3 (0x530 x40): una escena con conversacion; al acabar vuelve a la partida  =====
+L 0x2000 escena_d3  Entrada (carga_d3 0xD000): registros del VDP, fuente, graficos, la escena por estados y vuelta a la partida (0xDD1E = 1: sin borrar la partida)
+C 0x2009 0xC93E = 2: parte 2
+C 0x2011 3 registros del VDP (0x206A)
+C 0x2014 paleta de 0x0EB7
+C 0x2017 la fuente con las letras de 0x612D
+C 0x201A lee 0x130 x16 al banco 11
+C 0x201D los graficos de la escena
+C 0x2020 256 cuadros
+C 0x202E la interrupcion: jp 0x22A0
+C 0x203A pantalla encendida
+C 0x203D la escena entera
+C 0x2040 al acabar, pantalla apagada
+C 0x204F 0xDD1E = 1: se sigue la partida
+C 0x2054 a la partida (recarga el motor)
+L 0x2057 registros_vdp_a  Los 3 pares (registro, valor) de 0x206A al VDP
+D 0x206A 0x2070 tabla_vdp_a  3 pares (registro, valor) del VDP
+F 0x206A 2
+L 0x2070 graficos_escena_d3  Pide el disco 3 y lee 0x4A0 x28, 0x4C0 x23 y 0x4D8 x26 a la VRAM; pide el 1, lee 0x4B6 x25 y carga los bancos (0x209E)
+C 0x2072 el disco 3
+C 0x208F el disco 1
+L 0x209E graficos_bancos_a  0x4E0 x23 a los bancos 12-13 y 0x50A x14 al 14 (cada uno marcado con 1 en 0x8004)
+L 0x20D4 descomprime_banco14  Descomprime a la VRAM lo del banco 14
+L 0x20E9 descomprime_banco12  Descomprime a la VRAM lo de los bancos 12-13
+L 0x2103 lee_descomprime_a  Lee H sectores desde DE en 0x8000 y los descomprime a la VRAM
+L 0x210D lee_8000_a  Lee H sectores desde DE en 0x8000
+D 0x2205 0x2224 carga_motor_d3  Copia del cargador del motor (los mismos 31 bytes que sds_carga_motor.asm), que empieza_partida lleva a 0xDB00
+D 0x2256 0x2257 banderas_f1_a  0x2C: las banderas del fichero 1 que lee_fichero1 pasa en IX
+L 0x22A0 interrupcion_a  La interrupcion de esta escena: guarda todo y llama a 0x22CD
+L 0x22C2 salto_libre_a  jp a una direccion escrita en marcha. Ningun call ni jp la nombra (buscado en todos los modulos)
+L 0x22C5 lee_s0_a  Lee el S#0 del VDP
+L 0x22CD cada_cuadro_a  Cada interrupcion: S#0, sonido_cuadro y los contadores
+L 0x22EA escena_estados  Estado 0 y cada cuadro el texto y el estado (0xC800, tabla de 0x2314: 26 estados) hasta 0xC817
+C 0x22F8 0xC805 = 0
+C 0x22FB el texto
+C 0x22FE el estado
+C 0x2301 espera a la interrupcion
+C 0x2307 acabo?
+L 0x230E escena_estado  Salta por la tabla de 0x2314 segun 0xC800
+L 0x2348 ea_estado_0  El sonido 0x27 y al estado siguiente
+L 0x235D ea_estado_1  La conversacion: fuente y escena (0x347F), luego los textos de 0x2409, 0x38B8, 0x38F2, 0x3943, 0x395D, 0x3979, 0x3999, 0x3A28 y 0x3A4F uno tras otro (cada uno cuando acaba el anterior); al final 0x357D
+C 0x2379 la fuente
+C 0x237C la escena
+C 0x238E el texto sigue?
+C 0x2393 el siguiente, en la misma ventana
+C 0x239C el texto sigue?
+C 0x23AA el texto sigue?
+C 0x23B8 el texto sigue?
+C 0x23C6 el texto sigue?
+C 0x23D4 el texto sigue?
+C 0x23E2 el texto sigue?
+C 0x23F0 el texto sigue?
+C 0x23FE el texto sigue?
+C 0x2403 acaba la escena
+D 0x2409 0x2413 ventana_2409  La ventana del primer texto (lee_ventana)
+L 0x2413 ea_estado_2  Escena 0x3069, el texto de 0x3A78 y al acabar 0x3051
+L 0x2439 ea_estado_3  Escena 0x33B2 animada (0x33E7) con los textos de 0x3BFE y 0x3C7B; al acabar 0x358C
+L 0x2478 ea_estado_4  Escena 0x349F con los textos de 0x3D17 y 0x3E62; al acabar 0x3593
+L 0x24AE ea_estado_5  Dos ventanas que se abren (abre_ventana) con retratos (0xC973, 0xC975) y el texto de 0x3E95
+C 0x24C0 la fuente
+C 0x24C9 la ventana: fuente de la imagen...
+C 0x24CD ...tamano final...
+C 0x24D0 ...donde
+C 0x24D3 el retrato 2 ahi
+C 0x24D7 tamano
+C 0x24E0 se abre
+C 0x24E6 un paso del efecto
+C 0x24E9 acabo?
+C 0x24EE el texto
+C 0x24F7 el texto sigue?
+C 0x24FC la segunda ventana
+C 0x2506 el retrato 3 ahi
+C 0x2513 se abre
+C 0x2519 un paso
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x205D C = el registro del VDP (vdp_registro)
 C 0x205F B = el valor (vdp_registro)
@@ -51,16 +145,38 @@ C 0x20EC A = el banco del cartucho (banco_8000)
 C 0x20F1 A = el banco del cartucho (banco_a000)
 C 0x20F9 HL = los graficos comprimidos (descomprime_vram)
 C 0x2106 HL = los graficos comprimidos (descomprime_vram)
+C 0x210F DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x2112 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2119 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x211B C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x213C A = el color del borde (color_borde)
+C 0x2168 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x216B C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2176 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x217B HL = desde (RAM) (ram_a_vram)
 C 0x217E DE = a (VRAM) (ram_a_vram)
 C 0x2181 BC = cuantos bytes (ram_a_vram)
+C 0x218B DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x218E C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x2193 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x2199 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x219E HL = desde (RAM) (ram_a_vram)
 C 0x21A1 DE = a (VRAM) (ram_a_vram)
 C 0x21A4 BC = cuantos bytes (ram_a_vram)
+C 0x21B1 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x21BC C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x21C4 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x21C9 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x21CF C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x21D4 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x21D7 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x21DC HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x21E2 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x225E A = cuantos sectores (lee_al_cartucho)
 C 0x2260 BC = el primero (lee_al_cartucho)
 C 0x2263 DE = direccion virtual en el cartucho (lee_al_cartucho)
+C 0x226F C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x227A C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x227F HL = desde (RAM) (ram_a_vram)
 C 0x2282 DE = a (VRAM) (ram_a_vram)
 C 0x2285 BC = cuantos bytes (ram_a_vram)
@@ -72,53 +188,171 @@ C 0x2348 A = la entrada de la tabla (salta_tabla)
 C 0x2352 A = el sonido que se pide (pide_sonido)
 C 0x235D A = la entrada de la tabla (salta_tabla)
 C 0x2382 HL = los 11 bytes de la ventana y el texto (lee_ventana)
+C 0x23A1 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x23AF HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x23BD HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x23CB HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x23D9 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x23E7 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x23F5 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2413 A = la entrada de la tabla (salta_tabla)
+C 0x2425 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2439 A = la entrada de la tabla (salta_tabla)
+C 0x2450 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2461 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2478 A = la entrada de la tabla (salta_tabla)
+C 0x248C HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x249A HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x24AE A = la entrada de la tabla (salta_tabla)
-C 0x24DE A = modo (abre_ventana)
-C 0x2511 A = modo (abre_ventana)
+C 0x24DA IY = espera entre pasos y paginas (abre_ventana)
+C 0x24DE A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x2500 HL = punto del destino (abre_ventana)
+C 0x2503 DE = tamano al acabar (abre_ventana)
+C 0x250A BC = tamano al empezar (abre_ventana)
+C 0x250D IY = espera entre pasos y paginas (abre_ventana)
+C 0x2511 A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x2521 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x252F HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2543 A = la entrada de la tabla (salta_tabla)
+C 0x2559 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2567 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2575 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2589 A = la entrada de la tabla (salta_tabla)
+C 0x259F HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x25AD HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x25BB HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x25CF A = la entrada de la tabla (salta_tabla)
+C 0x25E3 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x25F1 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2605 A = la entrada de la tabla (salta_tabla)
+C 0x261A HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2631 A = la entrada de la tabla (salta_tabla)
 C 0x264B HL = desde (x, y) (copia_hmmm)
 C 0x264E DE = a (x, y) (copia_hmmm)
 C 0x2655 BC = ancho x alto (copia_hmmm)
 C 0x2658 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x2660 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x266E HL = desde (x, y) (copia_hmmm)
 C 0x2671 DE = a (x, y) (copia_hmmm)
 C 0x2678 BC = ancho x alto (copia_hmmm)
 C 0x267B A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x2683 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2691 HL = desde (x, y) (copia_hmmm)
 C 0x2694 DE = a (x, y) (copia_hmmm)
 C 0x269B BC = ancho x alto (copia_hmmm)
 C 0x269E A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x26A6 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x26BA A = la entrada de la tabla (salta_tabla)
+C 0x26D1 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x26E2 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x26F9 A = la entrada de la tabla (salta_tabla)
+C 0x270D HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x271B HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x272F A = la entrada de la tabla (salta_tabla)
+C 0x2741 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2755 A = la entrada de la tabla (salta_tabla)
+C 0x276D HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x277B HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2789 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2797 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x27AB A = la entrada de la tabla (salta_tabla)
+C 0x27C5 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x27DC A = la entrada de la tabla (salta_tabla)
+C 0x27EE HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2802 A = la entrada de la tabla (salta_tabla)
-C 0x2834 A = modo (abre_ventana)
-C 0x2867 A = modo (abre_ventana)
+C 0x281F IX = punto de la fuente (abre_ventana)
+C 0x2823 HL = punto del destino (abre_ventana)
+C 0x2826 DE = tamano al acabar (abre_ventana)
+C 0x282D BC = tamano al empezar (abre_ventana)
+C 0x2830 IY = espera entre pasos y paginas (abre_ventana)
+C 0x2834 A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x2844 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2852 IX = punto de la fuente (abre_ventana)
+C 0x2856 HL = punto del destino (abre_ventana)
+C 0x2859 DE = tamano al acabar (abre_ventana)
+C 0x2860 BC = tamano al empezar (abre_ventana)
+C 0x2863 IY = espera entre pasos y paginas (abre_ventana)
+C 0x2867 A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x2877 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2885 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2893 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x28A7 A = la entrada de la tabla (salta_tabla)
+C 0x28B8 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x28C9 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x28DA HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x28F1 A = la entrada de la tabla (salta_tabla)
 C 0x2925 HL = desde (x, y) (copia_hmmm)
 C 0x2928 DE = a (x, y) (copia_hmmm)
 C 0x292F BC = ancho x alto (copia_hmmm)
 C 0x2932 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
-C 0x295D A = modo (abre_ventana)
-C 0x2990 A = modo (abre_ventana)
+C 0x293A HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2948 IX = punto de la fuente (abre_ventana)
+C 0x294C HL = punto del destino (abre_ventana)
+C 0x294F DE = tamano al acabar (abre_ventana)
+C 0x2956 BC = tamano al empezar (abre_ventana)
+C 0x2959 IY = espera entre pasos y paginas (abre_ventana)
+C 0x295D A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x296D HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x297B IX = punto de la fuente (abre_ventana)
+C 0x297F HL = punto del destino (abre_ventana)
+C 0x2982 DE = tamano al acabar (abre_ventana)
+C 0x2989 BC = tamano al empezar (abre_ventana)
+C 0x298C IY = espera entre pasos y paginas (abre_ventana)
+C 0x2990 A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x29A0 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x29AE HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x29BC HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x29CA HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x29D8 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x29E6 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x29F4 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2A02 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2A10 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2A1E HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2A2C HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2A3A HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2A48 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2A56 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2A6A A = la entrada de la tabla (salta_tabla)
+C 0x2A99 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2AAA HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2AC6 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2AD7 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2AE8 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2AF9 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2B0A HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2B1B HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2B32 A = la entrada de la tabla (salta_tabla)
+C 0x2B48 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2B56 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2B64 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2B78 A = la entrada de la tabla (salta_tabla)
-C 0x2BA9 A = modo (abre_ventana)
-C 0x2BDC A = modo (abre_ventana)
-C 0x2C0F A = modo (abre_ventana)
+C 0x2B94 IX = punto de la fuente (abre_ventana)
+C 0x2B98 HL = punto del destino (abre_ventana)
+C 0x2B9B DE = tamano al acabar (abre_ventana)
+C 0x2BA2 BC = tamano al empezar (abre_ventana)
+C 0x2BA5 IY = espera entre pasos y paginas (abre_ventana)
+C 0x2BA9 A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x2BB9 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2BC7 IX = punto de la fuente (abre_ventana)
+C 0x2BCB HL = punto del destino (abre_ventana)
+C 0x2BCE DE = tamano al acabar (abre_ventana)
+C 0x2BD5 BC = tamano al empezar (abre_ventana)
+C 0x2BD8 IY = espera entre pasos y paginas (abre_ventana)
+C 0x2BDC A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x2BEC HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2BFA IX = punto de la fuente (abre_ventana)
+C 0x2BFE HL = punto del destino (abre_ventana)
+C 0x2C01 DE = tamano al acabar (abre_ventana)
+C 0x2C08 BC = tamano al empezar (abre_ventana)
+C 0x2C0B IY = espera entre pasos y paginas (abre_ventana)
+C 0x2C0F A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x2C1F HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2C2D HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2C41 A = la entrada de la tabla (salta_tabla)
+C 0x2C63 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2C71 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2C7F HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2C8D HL = desde (x, y) (copia_hmmm)
 C 0x2C90 DE = a (x, y) (copia_hmmm)
 C 0x2C93 BC = ancho x alto (copia_hmmm)
@@ -135,9 +369,28 @@ C 0x2CD1 HL = desde (x, y) (copia_hmmm)
 C 0x2CD4 DE = a (x, y) (copia_hmmm)
 C 0x2CD7 BC = ancho x alto (copia_hmmm)
 C 0x2CDA A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x2CEC HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2CFA HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2D08 HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2D1C A = la entrada de la tabla (salta_tabla)
-C 0x2D4F A = modo (abre_ventana)
-C 0x2D82 A = modo (abre_ventana)
+C 0x2D3A IX = punto de la fuente (abre_ventana)
+C 0x2D3E HL = punto del destino (abre_ventana)
+C 0x2D41 DE = tamano al acabar (abre_ventana)
+C 0x2D48 BC = tamano al empezar (abre_ventana)
+C 0x2D4B IY = espera entre pasos y paginas (abre_ventana)
+C 0x2D4F A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x2D5F HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2D6D IX = punto de la fuente (abre_ventana)
+C 0x2D71 HL = punto del destino (abre_ventana)
+C 0x2D74 DE = tamano al acabar (abre_ventana)
+C 0x2D7B BC = tamano al empezar (abre_ventana)
+C 0x2D7E IY = espera entre pasos y paginas (abre_ventana)
+C 0x2D82 A = modo (0 crece, 1 mengua, 2 baja) (abre_ventana)
+C 0x2D92 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2DA0 HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2DAE HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2DBC HL = el texto siguiente (en la misma ventana) (texto_cambia)
+C 0x2DCA HL = el texto siguiente (en la misma ventana) (texto_cambia)
 C 0x2DF4 A = la entrada de la tabla (salta_tabla)
 C 0x2E1B HL = la lista de colores (copia_paleta_lista)
 C 0x2E21 A = cuadros por paso (fundido_salida)
@@ -166,6 +419,12 @@ C 0x2F50 BC = ancho x alto (copia_hmmm)
 C 0x2F53 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 C 0x2F68 HL = la lista de colores (copia_paleta_lista)
 C 0x2F6E A = cuadros por paso (fundido_entrada)
+C 0x2F8C HL = la lista de colores (copia_paleta_lista)
+C 0x2F92 A = cuadros por paso (fundido_entrada)
+C 0x2F9B A = el banco del cartucho (banco_8000)
+C 0x2FA0 A = el banco del cartucho (banco_a000)
+C 0x2FA5 HL = los graficos comprimidos (descomprime_vram)
+C 0x2FAE HL = los graficos comprimidos (descomprime_vram)
 C 0x2FED A = la entrada de la tabla (salta_tabla)
 C 0x303E HL = la tabla de palabras (palabra_de_tabla)
 C 0x3051 A = cuadros por paso (fundido_salida)
@@ -275,64 +534,583 @@ C 0x63AD HL = las 80 letras que van delante (fuente_a_ram)
 C 0x6633 HL = las 80 letras que van delante (fuente_a_ram)
 C 0x68B9 HL = las 80 letras que van delante (fuente_a_ram)
 # --- fin de argumentos.py ---
-# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
-D 0x2314 0x2348 saltos_2314  Tabla de saltos (26 destinos de codigo), tras el call de 0x2311
-F 0x2314 w8
-D 0x234E 0x2352 saltos_234E  Tabla de saltos (2 destinos de codigo), tras el call de 0x234B
-F 0x234E w2
-D 0x2363 0x2379 saltos_2363  Tabla de saltos (11 destinos de codigo), tras el call de 0x2360
-F 0x2363 w8
-D 0x2419 0x241F saltos_2419  Tabla de saltos (3 destinos de codigo), tras el call de 0x2416
-F 0x2419 w3
-D 0x243F 0x2447 saltos_243F  Tabla de saltos (4 destinos de codigo), tras el call de 0x243C
-F 0x243F w4
-D 0x247E 0x2486 saltos_247E  Tabla de saltos (4 destinos de codigo), tras el call de 0x247B
-F 0x247E w4
-D 0x24B4 0x24C0 saltos_24B4  Tabla de saltos (6 destinos de codigo), tras el call de 0x24B1
-F 0x24B4 w6
-D 0x2549 0x2553 saltos_2549  Tabla de saltos (5 destinos de codigo), tras el call de 0x2546
-F 0x2549 w5
-D 0x258F 0x2599 saltos_258F  Tabla de saltos (5 destinos de codigo), tras el call de 0x258C
-F 0x258F w5
-D 0x25D5 0x25DD saltos_25D5  Tabla de saltos (4 destinos de codigo), tras el call de 0x25D2
-F 0x25D5 w4
-D 0x260B 0x2611 saltos_260B  Tabla de saltos (3 destinos de codigo), tras el call de 0x2608
-F 0x260B w3
-D 0x2637 0x2645 saltos_2637  Tabla de saltos (7 destinos de codigo), tras el call de 0x2634
-F 0x2637 w7
-D 0x26C0 0x26C8 saltos_26C0  Tabla de saltos (4 destinos de codigo), tras el call de 0x26BD
-F 0x26C0 w4
-D 0x26FF 0x2707 saltos_26FF  Tabla de saltos (4 destinos de codigo), tras el call de 0x26FC
-F 0x26FF w4
-D 0x2735 0x273B saltos_2735  Tabla de saltos (3 destinos de codigo), tras el call de 0x2732
-F 0x2735 w3
-D 0x275B 0x2767 saltos_275B  Tabla de saltos (6 destinos de codigo), tras el call de 0x2758
-F 0x275B w6
-D 0x27B1 0x27B9 saltos_27B1  Tabla de saltos (4 destinos de codigo), tras el call de 0x27AE
-F 0x27B1 w4
-D 0x27E2 0x27E8 saltos_27E2  Tabla de saltos (3 destinos de codigo), tras el call de 0x27DF
-F 0x27E2 w3
-D 0x2808 0x2816 saltos_2808  Tabla de saltos (7 destinos de codigo), tras el call de 0x2805
-F 0x2808 w7
-D 0x28AD 0x28B5 saltos_28AD  Tabla de saltos (4 destinos de codigo), tras el call de 0x28AA
-F 0x28AD w4
-D 0x28F7 0x291F saltos_28F7  Tabla de saltos (20 destinos de codigo), tras el call de 0x28F4
-F 0x28F7 w8
-D 0x2A70 0x2A86 saltos_2A70  Tabla de saltos (11 destinos de codigo), tras el call de 0x2A6D
-F 0x2A70 w8
-D 0x2B38 0x2B42 saltos_2B38  Tabla de saltos (5 destinos de codigo), tras el call de 0x2B35
-F 0x2B38 w5
-D 0x2B7E 0x2B8E saltos_2B7E  Tabla de saltos (8 destinos de codigo), tras el call de 0x2B7B
-F 0x2B7E w8
-D 0x2C47 0x2C5D saltos_2C47  Tabla de saltos (11 destinos de codigo), tras el call de 0x2C44
-F 0x2C47 w8
-D 0x2D22 0x2D34 saltos_2D22  Tabla de saltos (9 destinos de codigo), tras el call de 0x2D1F
-F 0x2D22 w8
-D 0x2DFA 0x2E00 saltos_2DFA  Tabla de saltos (3 destinos de codigo), tras el call de 0x2DF7
-F 0x2DFA w3
-D 0x2FF3 0x2FFB saltos_2FF3  Tabla de saltos (4 destinos de codigo), tras el call de 0x2FF0
-F 0x2FF3 w4
-# --- fin de tablas_notas.py ---
+# --- modismos.py: secuencias que se repiten (no editar a mano) ---
+C 0x2311 salta segun el estado (tabla de detras)
+C 0x234B salta segun el subestado (tabla de detras)
+C 0x2360 salta segun el subestado (tabla de detras)
+C 0x2391 el texto aun se escribe?
+C 0x2392 si: nada este cuadro
+C 0x239F el texto aun se escribe?
+C 0x23A0 si: nada este cuadro
+C 0x23AD el texto aun se escribe?
+C 0x23AE si: nada este cuadro
+C 0x23BB el texto aun se escribe?
+C 0x23BC si: nada este cuadro
+C 0x23C9 el texto aun se escribe?
+C 0x23CA si: nada este cuadro
+C 0x23D7 el texto aun se escribe?
+C 0x23D8 si: nada este cuadro
+C 0x23E5 el texto aun se escribe?
+C 0x23E6 si: nada este cuadro
+C 0x23F3 el texto aun se escribe?
+C 0x23F4 si: nada este cuadro
+C 0x2401 el texto aun se escribe?
+C 0x2402 si: nada este cuadro
+C 0x2416 salta segun el subestado (tabla de detras)
+C 0x2431 el texto aun se escribe?
+C 0x2432 si: nada este cuadro
+C 0x243C salta segun el subestado (tabla de detras)
+C 0x245F el texto aun se escribe?
+C 0x2460 si: nada este cuadro
+C 0x2470 el texto aun se escribe?
+C 0x2471 si: nada este cuadro
+C 0x247B salta segun el subestado (tabla de detras)
+C 0x2498 el texto aun se escribe?
+C 0x2499 si: nada este cuadro
+C 0x24A6 el texto aun se escribe?
+C 0x24A7 si: nada este cuadro
+C 0x24B1 salta segun el subestado (tabla de detras)
+C 0x24FA el texto aun se escribe?
+C 0x24FB si: nada este cuadro
+C 0x252D el texto aun se escribe?
+C 0x252E si: nada este cuadro
+C 0x253B el texto aun se escribe?
+C 0x253C si: nada este cuadro
+C 0x2546 salta segun el subestado (tabla de detras)
+C 0x2565 el texto aun se escribe?
+C 0x2566 si: nada este cuadro
+C 0x2573 el texto aun se escribe?
+C 0x2574 si: nada este cuadro
+C 0x2581 el texto aun se escribe?
+C 0x2582 si: nada este cuadro
+C 0x258C salta segun el subestado (tabla de detras)
+C 0x25AB el texto aun se escribe?
+C 0x25AC si: nada este cuadro
+C 0x25B9 el texto aun se escribe?
+C 0x25BA si: nada este cuadro
+C 0x25C7 el texto aun se escribe?
+C 0x25C8 si: nada este cuadro
+C 0x25D2 salta segun el subestado (tabla de detras)
+C 0x25EF el texto aun se escribe?
+C 0x25F0 si: nada este cuadro
+C 0x25FD el texto aun se escribe?
+C 0x25FE si: nada este cuadro
+C 0x2608 salta segun el subestado (tabla de detras)
+C 0x2629 el texto aun se escribe?
+C 0x262A si: nada este cuadro
+C 0x2634 salta segun el subestado (tabla de detras)
+C 0x266C el texto aun se escribe?
+C 0x266D si: nada este cuadro
+C 0x268F el texto aun se escribe?
+C 0x2690 si: nada este cuadro
+C 0x26B2 el texto aun se escribe?
+C 0x26B3 si: nada este cuadro
+C 0x26BD salta segun el subestado (tabla de detras)
+C 0x26DD el texto aun se escribe?
+C 0x26DE si: nada este cuadro
+C 0x26F1 el texto aun se escribe?
+C 0x26F2 si: nada este cuadro
+C 0x26FC salta segun el subestado (tabla de detras)
+C 0x2719 el texto aun se escribe?
+C 0x271A si: nada este cuadro
+C 0x2727 el texto aun se escribe?
+C 0x2728 si: nada este cuadro
+C 0x2732 salta segun el subestado (tabla de detras)
+C 0x274D el texto aun se escribe?
+C 0x274E si: nada este cuadro
+C 0x2758 salta segun el subestado (tabla de detras)
+C 0x2779 el texto aun se escribe?
+C 0x277A si: nada este cuadro
+C 0x2787 el texto aun se escribe?
+C 0x2788 si: nada este cuadro
+C 0x2795 el texto aun se escribe?
+C 0x2796 si: nada este cuadro
+C 0x27A3 el texto aun se escribe?
+C 0x27A4 si: nada este cuadro
+C 0x27AE salta segun el subestado (tabla de detras)
+C 0x27D4 el texto aun se escribe?
+C 0x27D5 si: nada este cuadro
+C 0x27DF salta segun el subestado (tabla de detras)
+C 0x27FA el texto aun se escribe?
+C 0x27FB si: nada este cuadro
+C 0x2805 salta segun el subestado (tabla de detras)
+C 0x2850 el texto aun se escribe?
+C 0x2851 si: nada este cuadro
+C 0x2883 el texto aun se escribe?
+C 0x2884 si: nada este cuadro
+C 0x2891 el texto aun se escribe?
+C 0x2892 si: nada este cuadro
+C 0x289F el texto aun se escribe?
+C 0x28A0 si: nada este cuadro
+C 0x28AA salta segun el subestado (tabla de detras)
+C 0x28C7 el texto aun se escribe?
+C 0x28C8 si: nada este cuadro
+C 0x28D8 el texto aun se escribe?
+C 0x28D9 si: nada este cuadro
+C 0x28E9 el texto aun se escribe?
+C 0x28EA si: nada este cuadro
+C 0x28F4 salta segun el subestado (tabla de detras)
+C 0x2946 el texto aun se escribe?
+C 0x2947 si: nada este cuadro
+C 0x2979 el texto aun se escribe?
+C 0x297A si: nada este cuadro
+C 0x29AC el texto aun se escribe?
+C 0x29AD si: nada este cuadro
+C 0x29BA el texto aun se escribe?
+C 0x29BB si: nada este cuadro
+C 0x29C8 el texto aun se escribe?
+C 0x29C9 si: nada este cuadro
+C 0x29D6 el texto aun se escribe?
+C 0x29D7 si: nada este cuadro
+C 0x29E4 el texto aun se escribe?
+C 0x29E5 si: nada este cuadro
+C 0x29F2 el texto aun se escribe?
+C 0x29F3 si: nada este cuadro
+C 0x2A00 el texto aun se escribe?
+C 0x2A01 si: nada este cuadro
+C 0x2A0E el texto aun se escribe?
+C 0x2A0F si: nada este cuadro
+C 0x2A1C el texto aun se escribe?
+C 0x2A1D si: nada este cuadro
+C 0x2A2A el texto aun se escribe?
+C 0x2A2B si: nada este cuadro
+C 0x2A38 el texto aun se escribe?
+C 0x2A39 si: nada este cuadro
+C 0x2A46 el texto aun se escribe?
+C 0x2A47 si: nada este cuadro
+C 0x2A54 el texto aun se escribe?
+C 0x2A55 si: nada este cuadro
+C 0x2A62 el texto aun se escribe?
+C 0x2A63 si: nada este cuadro
+C 0x2A6D salta segun el subestado (tabla de detras)
+C 0x2A97 un cuadro menos de espera
+C 0x2A98 aun no
+C 0x2AA8 el texto aun se escribe?
+C 0x2AA9 si: nada este cuadro
+C 0x2AB9 el texto aun se escribe?
+C 0x2ABA si: nada este cuadro
+C 0x2AD5 el texto aun se escribe?
+C 0x2AD6 si: nada este cuadro
+C 0x2AE6 el texto aun se escribe?
+C 0x2AE7 si: nada este cuadro
+C 0x2AF7 el texto aun se escribe?
+C 0x2AF8 si: nada este cuadro
+C 0x2B08 el texto aun se escribe?
+C 0x2B09 si: nada este cuadro
+C 0x2B19 el texto aun se escribe?
+C 0x2B1A si: nada este cuadro
+C 0x2B2A el texto aun se escribe?
+C 0x2B2B si: nada este cuadro
+C 0x2B35 salta segun el subestado (tabla de detras)
+C 0x2B54 el texto aun se escribe?
+C 0x2B55 si: nada este cuadro
+C 0x2B62 el texto aun se escribe?
+C 0x2B63 si: nada este cuadro
+C 0x2B70 el texto aun se escribe?
+C 0x2B71 si: nada este cuadro
+C 0x2B7B salta segun el subestado (tabla de detras)
+C 0x2BC5 el texto aun se escribe?
+C 0x2BC6 si: nada este cuadro
+C 0x2BF8 el texto aun se escribe?
+C 0x2BF9 si: nada este cuadro
+C 0x2C2B el texto aun se escribe?
+C 0x2C2C si: nada este cuadro
+C 0x2C39 el texto aun se escribe?
+C 0x2C3A si: nada este cuadro
+C 0x2C44 salta segun el subestado (tabla de detras)
+C 0x2C6F el texto aun se escribe?
+C 0x2C70 si: nada este cuadro
+C 0x2C7D el texto aun se escribe?
+C 0x2C7E si: nada este cuadro
+C 0x2C8B el texto aun se escribe?
+C 0x2C8C si: nada este cuadro
+C 0x2CB4 un cuadro menos de espera
+C 0x2CB5 aun no
+C 0x2CCF un cuadro menos de espera
+C 0x2CD0 aun no
+C 0x2CEA un cuadro menos de espera
+C 0x2CEB aun no
+C 0x2CF8 el texto aun se escribe?
+C 0x2CF9 si: nada este cuadro
+C 0x2D06 el texto aun se escribe?
+C 0x2D07 si: nada este cuadro
+C 0x2D14 el texto aun se escribe?
+C 0x2D15 si: nada este cuadro
+C 0x2D1F salta segun el subestado (tabla de detras)
+C 0x2D6B el texto aun se escribe?
+C 0x2D6C si: nada este cuadro
+C 0x2D9E el texto aun se escribe?
+C 0x2D9F si: nada este cuadro
+C 0x2DAC el texto aun se escribe?
+C 0x2DAD si: nada este cuadro
+C 0x2DBA el texto aun se escribe?
+C 0x2DBB si: nada este cuadro
+C 0x2DC8 el texto aun se escribe?
+C 0x2DC9 si: nada este cuadro
+C 0x2DD6 el texto aun se escribe?
+C 0x2DD7 si: nada este cuadro
+C 0x2EEB HL, DE y BC se guardan
+C 0x2EF1 de vuelta
+# --- fin de modismos.py ---
+# --- copia_notas.py desde titulo: el mismo codigo que alli (no editar a mano) ---
+C 0x2001 0x38 = ret mientras se prepara
+C 0x2006 la pila bajo 0xDD00
+L 0x2121 empieza_partida_titulo  Prepara la partida (nueva o cargada, segun 0xDD1E), lee graficos, el codigo de la partida, el directorio y salta al cargador del motor (0xDB00)
+C 0x2122 0x38 = ret mientras se carga
+C 0x2127 pantalla apagada
+C 0x212A sin sprites
+C 0x2132 nueva: paleta negra
+C 0x2136 cargada: la paleta de 0x04CC
+C 0x2139 la pagina 0 a negro
+C 0x213D borde negro
+C 0x2144 nueva: borra las variables
+C 0x2147 borra los bancos 8-15
+C 0x215A 0xC1B5 = 1
+C 0x215F el fichero 1 del disco 1 al cartucho (bancos 14-15)
+C 0x2162 graficos 0x40 x23 a la VRAM
+C 0x2165 la fuente a la VRAM
+C 0x2170 1 sector...
+C 0x2173 ...el 0x7F
+C 0x2196 el sector 0x7E
+C 0x21AE DTA = 0x8000
+C 0x21B6 24 sectores...
+C 0x21B9 ...desde 0x58: el codigo de la partida (fichero 0)
+C 0x21C1 DTA = 0xD900
+C 0x21CC el sector 5: los grupos de carga
+C 0x21DF el sector 1: la primera parte del directorio
+C 0x21E7 0xDD08, 0xC02C y 0xDD1B-0xDD1D a cero
+C 0x21F7 el cargador del motor (31 bytes)...
+C 0x21FA ...a 0xDB00
+C 0x2202 y alli: lee el motor encima del nucleo y salta a 0x0200
+L 0x2224 borra_variables_p_titulo  La RAM en las paginas 1 y 2 y 0xC000-0xDAFF a cero
+L 0x2235 borra_bancos_p_titulo  La RAM de los bancos 8-15 a cero
+C 0x2238 desde el 8
+C 0x223A 8 bancos
+C 0x223E el banco en 0x4000
+C 0x2241 sus 8 KB a cero
+L 0x2257 lee_fichero1_titulo  El fichero 1 del disco 1 (0x20 x32) al cartucho por lee_al_cartucho, con banderas 0x2C (bancos 14-15)
+C 0x225A IX apunta a 0x23D6: el byte 0x2C (el inc l de 0x23D6) hace de banderas del directorio
+L 0x2269 graficos_juego_titulo  Lee 0x40 x23 en 0x8000 y lo pasa a la VRAM: 4 KB a 0x0F000 y 8 KB a 0x28000
+C 0x226C DTA = 0x8000
+C 0x2274 23 sectores
+C 0x2277 desde 0x40
+C 0x2298 ...(0xFAF6 = 2: 0x28000)
+C 0x2388 empieza a escribirlo
+L 0x2A91 sub_anima_titulo  Animacion hasta que acabe la espera; luego borra
+L 0x2B51 sub_fin_texto_titulo  Cuando acaba el texto: sonido 0xF5 y 120 cuadros de espera
+L 0x2B5F sub5_3_titulo  Espera a que acabe el texto
+L 0x2B78 estado_6_titulo  Salta por la tabla de 0x32F4 segun el subestado
+L 0x2B8E sub6_0_titulo  Prepara (0x3B7E) y el texto de 0x5858
+L 0x2CB1 sub10_4_titulo  Al acabar la espera, el sonido 0xF5 y 110 cuadros
+L 0x2CCC sub10_5_titulo  Fundido a negro (8 cuadros por paso), 50 cuadros, sonido 1 y 40 cuadros
+L 0x2CE7 sub10_6_titulo  Al acabar la espera, 0xC817 = 1: fin de la presentacion
+C 0x321D 1
+C 0x3220 C = 0 para los campos a cero
+C 0x3227 0x20
+C 0x322C un numero al azar (registro R)...
+C 0x3230 ...entre 0x40 y 0xBF
+C 0x323C otro bit al azar (0 o 4)
+C 0x3242 1
+L 0x321D pieza_azar_titulo  Rellena una pieza (11 bytes en HL): campos fijos, una posicion al azar (R) entre 0x40 y 0xBF y un sentido al azar
+C 0x2E8D la x de la capa 1
+C 0x2E91 y = 0x28
+C 0x2E93 128 de ancho...
+C 0x2E95 ...32 de alto
+C 0x2E97 capa 0
+C 0x2E9B la x de la capa 2
+C 0x2E9F y = 0x48
+C 0x2EA5 capa 1
+C 0x2EAA capa 1 otra vez
+C 0x2EAE y = 0
+C 0x2EB0 24 de ancho, 40 de alto
+C 0x2EB4 capa 2
+C 0x2EC7 la capa 2
+C 0x2ECB y = 0x68
+C 0x2ECD 96 x 24
+L 0x2E8D capas_titulo  Pinta las capas del fondo, cada una desplazada su x (0xC80C, 0xC80A): desplazamiento a varias velocidades
+C 0x2121 sin interrupciones
+C 0x2130 Z si es partida nueva
+C 0x2131 se guarda
+C 0x2143 Z: nueva
+C 0x214A a cero:
+C 0x214B 0xC1A0
+C 0x214E 0xC1B6
+C 0x2151 0xC1A1
+C 0x2154 0xC0D8
+C 0x2157 la pila otra vez arriba
+C 0x2EE2 la x
+C 0x2EE4 menos de 0x41: cabe entera
+C 0x2EE8 lo que falta hasta el borde
+C 0x2EEE la parte de la derecha
+C 0x2EF4 x del destino + lo copiado
+C 0x2EF7 el resto...
+C 0x2EFB ...desde x = 0
+C 0x2EFD la parte de la izquierda
+L 0x2EE2 copia_vuelta_titulo  Copia una franja que da la vuelta por el borde (dos copias)
+C 0x321F el siguiente campo
+C 0x3225 0
+C 0x322A 0
+C 0x3232 la posicion al azar
+C 0x3234 cuatro campos a 0
+C 0x3240 el sentido al azar
+C 0x3244 1: la pieza en marcha
+C 0x3096 el paso
+C 0x3098 5 pasos
+C 0x309B acabado: acarreo
+C 0x309D paso * 7
+C 0x30A2 la tabla de paletas
+C 0x30A9 al VDP
+C 0x30AD a la copia
+L 0x32BA mueve_pieza_titulo  Pieza IX: si esta en marcha, x += velocidad x; si no pasa de 0x68, y += velocidad y
+C 0x32BA la pieza en marcha?
+C 0x32BF la x (8.8)
+C 0x32C5 + su velocidad
+C 0x32CC guardada
+C 0x32D2 0x68 o mas: no se mueve en y
+C 0x32D7 la y
+C 0x32DD + su velocidad
+C 0x32E4 guardada
+L 0x325C anima_pieza_titulo  Pieza IX en marcha: se mueve y, al acabar su cuenta, nueva cuenta (16-31) y nueva velocidad al azar
+C 0x3261 se mueve
+C 0x3264 la cuenta
+C 0x3268 al azar...
+C 0x326C ...entre 16 y 31
+C 0x3271 la velocidad x
+C 0x3279 al azar entre 4 y 19
+C 0x327F impar: hacia la izquierda
+C 0x2E90 H = la x
+C 0x2E9E H = la x
+C 0x2EA3 32 de alto
+C 0x2EAD H = la x
+C 0x2EB2 40 de alto
+C 0x2ECA H = la x
+C 0x2ECF 24 de alto
+C 0x2ED1 capa 2
+C 0x2135 0xDD1E otra vez
+C 0x3222 1
+C 0x3224 el campo siguiente
+C 0x3236 0
+L 0x32FC sprite_de_pieza_titulo  Pieza IX en marcha y con la y entre 0x40 y 0xB8: su sprite (y, x, patron) en HL
+C 0x32FC en marcha?
+C 0x3302 la y
+C 0x3305 por encima: fuera
+C 0x3309 por debajo: fuera
+C 0x330E la x
+C 0x3311 al sprite
+C 0x3315 el patron
+L 0x2E47 desplaza_capas_titulo  Una cuenta menos (0xC965), mueve si toca (0x401D) y suma las velocidades de las capas: 0xC809 += 0xC811, 0xC80B += 0xC813
+C 0x2E47 la cuenta
+C 0x2E4B toca mover?
+C 0x2E52 la capa 1...
+C 0x2E55 ...+ su velocidad
+C 0x2E5D la capa 2
+C 0x2E60 + su velocidad
+C 0x2385 la ventana
+C 0x238B al subestado 1
+C 0x2CA9 60 cuadros
+L 0x302D destello_b_titulo  Cada 9 llamadas un paso (hasta 6) con las paletas de 0x5553; al acabar, 0x5479
+C 0x3030 cuenta de 9
+C 0x3037 el paso
+C 0x303D el siguiente
+C 0x3041 su paleta
+C 0x3045 al VDP
+C 0x3049 a la copia
+C 0x325F en marcha?
+C 0x3277 H = 0
+C 0x327B 0-15...
+C 0x3283 negativa
+C 0x3285 H = 0xFF
+C 0x32BD en marcha?
+C 0x32CB + la velocidad
+C 0x32D3 0x68
+C 0x32E3 + la velocidad
+C 0x223C los que quedan
+C 0x2244 8 KB...
+C 0x224A ...a cero
+C 0x224F el banco siguiente
+C 0x2251 8 bancos
+C 0x2253 la RAM otra vez
+C 0x2CF2 al subestado 1
+L 0x2E2B capas_empiezan_titulo  Capas del fondo: 0xC809 = 0, 0xC80B = 0x3300, velocidades 0xFD00 y 0xFF00 (hacia la izquierda, a distinta velocidad)
+C 0x2E2C 0xC965 = 0
+C 0x2E32 capa 1 en 0
+C 0x2E35 capa 2 en 0x33
+C 0x2E3A velocidad de la capa 1: -3
+C 0x2E40 velocidad de la capa 2: -1
+L 0x2F74 prepara_capas_titulo  Pantalla limpia, piezas (0x414C), paleta negra, capas (0x40D3, 0x40F0), y fundido desde negro (5 cuadros) con la paleta de 0x4169
+C 0x2F74 pantalla apagada
+C 0x2F77 limpia
+C 0x2F7A las piezas
+C 0x2F7D paleta negra
+C 0x2F80 una capa
+C 0x2F83 la otra
+C 0x2F86 pantalla encendida
+C 0x2F89 la copia a negro
+C 0x2F8F la paleta de destino
+C 0x2F94 desde negro
+L 0x329F cuenta_pieza_titulo  Al acabar la cuenta (+0x0B) otra al azar (2-5); el cuadro +0x0C pasa a 1 o a 0x0D
+C 0x329F la cuenta
+C 0x32A3 al azar...
+C 0x32A7 ...2-5
+C 0x32AC el cuadro
+C 0x32B0 1...
+C 0x32B4 ...o 0x0D
+L 0x3286 velocidad_azar_titulo  La velocidad x nueva y una velocidad y al azar (0x60 + 0-15)
+C 0x3287 + la de antes
+C 0x3288 la velocidad x
+C 0x328E al azar
+C 0x3292 0x60 +
+C 0x3298 la velocidad y
+L 0x3345 sprites_de_piezas_titulo  Escribe en el VDP B grupos de 4 bytes desde HL (atributos de sprites)
+C 0x3349 el byte
+C 0x334B pausa
+C 0x334C los del grupo
+C 0x334E el siguiente grupo
+C 0x3353 B grupos
+L 0x3205 bajan_piezas_titulo  Cada 8 cuadros (0xC945) recorre las 32 piezas de 0xD800
+C 0x3205 un cuadro
+C 0x320A cada 8
+C 0x320D las piezas
+C 0x3210 16 bytes cada una
+C 0x3213 32
+L 0x324C anima_piezas_titulo  B piezas desde IX: anima y mueve cada una (16 bytes)
+C 0x324D anima
+C 0x3250 mueve
+C 0x3254 16 bytes
+C 0x3259 B piezas
+C 0x2224 la RAM en las paginas 1 y 2
+C 0x2227 0xC000...
+C 0x222D ...0x1AFF bytes...
+C 0x2230 ...a cero
+L 0x2E77 frena_capa_titulo  Capa 2 con velocidad HL; la de la capa 1 sube 12 hasta pasar de cero
+C 0x2E77 la velocidad de la capa 2
+C 0x2E7A la de la capa 1
+C 0x2E7D + 12
+C 0x2E81 paso de 0: parada
+L 0x31E7 piezas_borra_titulo  Las 32 piezas de 0xD800 (512 bytes) a cero y sus sprites (0x57D4)
+C 0x31E7 0xD800...
+C 0x31EF ...512 bytes a cero
+C 0x31F4 los sprites
+C 0x3319 el byte siguiente
+C 0x331A el color
+C 0x331F la pieza siguiente
+C 0x3321 B piezas
+L 0x2DE7 capas_prepara_titulo  0xC962 y 0xC964 a 0, 0xC961 = 1
+C 0x2DE7 0
+C 0x2DE8 0xC962
+C 0x2DEB 0xC964
+C 0x2DF0 0xC961 = 1
+C 0x2E26 acabo:
+C 0x2E27 0xC961 = 0
+L 0x2E69 capa_2_frena_titulo  La velocidad de la capa 2 sube 3 hasta llegar a 0
+C 0x2E69 la velocidad
+C 0x2E6C + 3
+C 0x2E70 aun negativa: sigue
+C 0x2E74 parada
+L 0x3024 destello_espera_titulo  Baja 0xC946; al llegar a 0, destello_b
+C 0x3024 la espera
+C 0x3029 0: destello
+C 0x302B uno menos
+L 0x3215 pieza_libre_titulo  Busca una pieza libre (byte 0) entre B y la pone en marcha al azar
+C 0x3215 en marcha?
+C 0x3217 libre: al azar
+C 0x3219 la siguiente
+C 0x321A B piezas
+# --- fin de copia_notas.py desde titulo ---
+# --- copia_notas.py desde final_b: el mismo codigo que alli (no editar a mano) ---
+
+# --- fin de copia_notas.py desde final_b ---
+L 0x3628 zoom_cuadro  Un cuadro del efecto que se acerca (0xC94B pasos): anima (0x3695), avanza (0x3677) y, si toca, copia la imagen cada vez mas grande desde el centro
+C 0x3628 0
+C 0x3629 0xC94D = 0: no toca pintar
+C 0x362C el cuadro de la animacion
+C 0x362F el paso
+C 0x3632 toca pintar?
+C 0x3637 borra
+C 0x363A el paso...
+C 0x363D ...* 2 hacia fuera...
+C 0x3640 ...desde x = 0xA4
+C 0x3643 lo mismo para el destino
+C 0x3649 desde x = 0x64
+C 0x364C la y
+C 0x3652 desde y = 0xC4
+C 0x22A0 sin interrupciones
+C 0x22A1 AF...
+C 0x22A2 ...y su alterno
+C 0x22A4 BC, DE, HL
+C 0x22A7 los alternos
+C 0x22AB IX, IY
+C 0x22AF lo de cada cuadro
+C 0x22B2 todo como estaba
+C 0x22B9 los alternos
+C 0x22BA los normales
+C 0x22BE AF alterno
+C 0x22C0 interrupciones otra vez
+L 0x35FC zoom_empieza  Efecto a cero: paso 0, cuadro 0, esperas 2 y 3, en marcha (0xC948 = 1), paleta de 0x3838
+C 0x35FC 0
+C 0x35FD 0xC94F
+C 0x3600 el cuadro de animacion
+C 0x3603 cada 2 cuadros
+C 0x3608 0
+C 0x3609 el paso
+C 0x360C cada 3 cuadros
+C 0x3611 en marcha
+C 0x3619 al VDP
+L 0x3677 zoom_paso  Cada 3 cuadros un paso mas (hasta 18); en cada paso, pintar (0x36A7)
+C 0x3677 la cuenta
+C 0x367C otra vez 3
+C 0x367E el paso
+C 0x3681 uno mas
+C 0x3683 18: acabado
+C 0x3687 toca pintar
+L 0x36EA zoom_fuente  HL = (0x40 + cuadro * 32, 0xD0), BC = 32 x 32: el cuadro de la animacion en la pagina de las piezas
+C 0x36EA el cuadro
+C 0x36ED * 32
+C 0x36F2 desde (0x40, 0xD0)
+C 0x36F5 + el cuadro
+C 0x36F7 32 x 32
+L 0x3695 zoom_anima  Cada 2 cuadros el cuadro de animacion siguiente (0, 1, 2, 0...)
+C 0x3695 la cuenta
+C 0x369A otra vez 2
+C 0x369C el cuadro
+C 0x36A0 el siguiente
+C 0x36A1 3: vuelta al 0
+C 0x36A5 0
+L 0x36BB zoom_pieza  HL, DE, BC de la pieza: si 0xC94F = 0, (0xD4, 0x44) a (0x44, 0x64), 26 x 20; si no, (0xD0, 0x40) a (0x40, 0x60), 32 x 32
+C 0x36BB cual
+C 0x36BF desde
+C 0x36C2 a
+C 0x36C5 tamano
+C 0x36CA la otra
+C 0x36CD a
+C 0x36D0 32 x 32
+L 0x36D3 zoom_cuadro_x  H + cuadro * 32
+C 0x36D3 el cuadro
+C 0x36D6 * 32
+C 0x36DB + H
+L 0x33E7 anima_texto_a  Segun 0xC91E (1-2) una animacion mientras se escribe; si no, 0x3419
+C 0x33E7 el paso
+C 0x33EA 1
+C 0x33ED 2
+C 0x33F0 el resto
+L 0x3423 cuenta_92b_a  Baja la palabra 0xC92B; Z al llegar a cero
+C 0x3423 la cuenta
+C 0x3426 uno menos
+C 0x342A cero?
+D 0x2FB5 0x2FE3 paleta_2fb5  Lista de colores (numero, RB, G hasta 0xFF) que usan 0x2E1B, 0x2F68 y 0x2F8C
+D 0x30B2 0x31E7 paletas_destello_a  Paletas de los destellos: 0x30B2 (7 bytes por paso), 0x30D5 y 0x31BF
+D 0x3372 0x33B2 sprites_3372  Datos de sprites que lee 0x335A
+D 0x3446 0x3472 paletas_3446  Listas de colores de 0x3446 y 0x346B
+D 0x36FB 0x6127 textos_escena_d3  Paletas, ventanas (11 bytes para lee_ventana) y los textos de la conversacion de esta escena (0x38B8, 0x38F2, 0x3943, 0x395D, 0x3979, 0x3999, 0x3A28, 0x3A4F, 0x3A78, 0x3BFE, 0x3C7B, 0x3D17, 0x3E62, 0x3E95...), con sus ordenes 0xFF
+D 0x612D 0x63AD letras_612d  80 letras de 8 x 8 a 1 bit (0x280 bytes) que 0x6127 pone delante de la fuente
+F 0x612D 8
+D 0x63B3 0x6633 letras_63b3  80 letras de 8 x 8 a 1 bit que pone 0x63AD
+F 0x63B3 8
+D 0x6639 0x68B9 letras_6639  80 letras de 8 x 8 a 1 bit que pone 0x6633
+F 0x6639 8
+D 0x68BF 0x6B3F letras_68bf  80 letras de 8 x 8 a 1 bit que pone 0x68B9
+F 0x68BF 8
+D 0x6B3F 0x7000 relleno_final_a  Ceros hasta el final de los 40 sectores leidos
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x200B 0xC93E escena = A (escena del titulo)
 C 0x2024 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)
@@ -341,38 +1119,23 @@ C 0x202A 0xC219 fundido = A (0 sin fundido, 1 oscurecer, 2 aclarar)
 C 0x2051 0xDD1E continua = A (distinto de 0: se viene de una partida cargada)
 C 0x212D A = 0xDD1E continua (distinto de 0: se viene de una partida cargada)
 C 0x2140 A = 0xDD1E continua (distinto de 0: se viene de una partida cargada)
-C 0x2168 DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 C 0x2185 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x218B DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 C 0x21A8 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x21D4 DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 C 0x2289 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x229A 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
+C 0x22D3 HL apunta a 0xC018 en_interrupcion (1 mientras la interrupcion hace sus cosas (no se reentra))
+C 0x22DE 0xC018 en_interrupcion = A (1 mientras la interrupcion hace sus cosas (no se reentra))
+C 0x22E2 0xC805 paso_cuadro = A (1: paso un cuadro (la interrupcion lo pone))
+C 0x22E5 HL apunta a 0xC92A cuadros_d (contador de cuadros)
 C 0x22EB 0xC817 fin_presentacion = A (distinto de 0: acaba la presentacion)
 C 0x22EE 0xC800 estado = A (estado del titulo)
 C 0x22F1 0xC801 subestado = A (subestado del titulo)
 C 0x22F4 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
-C 0x22F8 0xC805 paso_cuadro = A (1: paso un cuadro (la interrupcion lo pone))
-C 0x2301 A = 0xC805 paso_cuadro (1: paso un cuadro (la interrupcion lo pone))
-C 0x2307 A = 0xC817 fin_presentacion (distinto de 0: acaba la presentacion)
-C 0x238E A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-C 0x239C A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-C 0x23AA A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-C 0x23B8 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-C 0x23C6 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-C 0x23D4 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-C 0x23E2 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-C 0x23F0 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-C 0x23FE A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x242E A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x245C A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x246D A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x2495 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x24A3 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-C 0x24D3 0xC973 retrato2_xy = DE (la esquina del retrato 2)
-C 0x24E9 A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
-C 0x24F7 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-C 0x2506 0xC975 retrato3_xy = DE (la esquina del retrato 3)
 C 0x251C A = 0xC971 vent_marcha (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 C 0x252A A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x2538 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)

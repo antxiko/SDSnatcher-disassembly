@@ -806,7 +806,7 @@ linea_v_guarda:		; linea_v sin tocar HL, DE ni BC
 	push de			;065f
 	push bc			;0660
 	call linea_v		;0661   ; la linea
-	pop bc			;0664
+	pop bc			;0664   ; de vuelta
 	pop de			;0665   ; de vuelta
 	pop hl			;0666
 	ret			;0667
@@ -815,7 +815,7 @@ linea_h_guarda:		; linea_h sin tocar HL, DE ni BC
 	push de			;0669
 	push bc			;066a
 	call linea_h		;066b   ; la linea
-	pop bc			;066e
+	pop bc			;066e   ; de vuelta
 	pop de			;066f   ; de vuelta
 	pop hl			;0670
 	ret			;0671

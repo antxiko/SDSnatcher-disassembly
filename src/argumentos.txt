@@ -56,7 +56,8 @@
 0x14B5 cadena_3  HL=la cadena
 0x14B8 cadena  HL=la cadena | C=colores | B=fuente
 0x161D fuente_a_ram  HL=las 80 letras que van delante
-0x1BDB abre_ventana  A=modo
+0x1BDB abre_ventana  A=modo (0 crece, 1 mengua, 2 baja) | IX=punto de la fuente | HL=punto del destino | DE=tamano al acabar | BC=tamano al empezar | IY=espera entre pasos y paginas
+0x0EFD texto_cambia  HL=el texto siguiente (en la misma ventana)
 
 [m:titulo]
 0x2109 borra_pagina  D=la pagina

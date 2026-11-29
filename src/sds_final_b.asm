@@ -110,26 +110,26 @@ interrupcion_b:		; La interrupcion de final_b (0x38 salta aqui): guarda todos lo
 	push de			;2091
 	push hl			;2092
 	exx			;2093   ; los alternos
-	push bc			;2094
+	push bc			;2094   ; BC'
 	push de			;2095
 	push hl			;2096
 	push ix		;2097   ; IX, IY
-	push iy		;2099
+	push iy		;2099   ; IY
 	call cada_cuadro_b		;209b   ; lo de cada cuadro
 	pop iy		;209e   ; todo como estaba
-	pop ix		;20a0
+	pop ix		;20a0   ; IX
 	pop hl			;20a2
 	pop de			;20a3
 	pop bc			;20a4
 	exx			;20a5   ; los alternos
 	pop hl			;20a6   ; los normales
-	pop de			;20a7
+	pop de			;20a7   ; DE
 	pop bc			;20a8
 	pop af			;20a9
 	ex af,af'			;20aa   ; AF alterno
-	pop af			;20ab
+	pop af			;20ab   ; AF
 	ei			;20ac   ; interrupciones otra vez
-	ret			;20ad
+	ret			;20ad   ; fuera
 salto_libre_b:		; jp a una direccion que se escribe en marcha. Ningun call ni jp la nombra (buscado en todos los modulos)
 	jp 00000h		;20ae   ; BIOS CHKRAM - Tests RAM and sets RAM slot for the system  [alias: STARTUP, RESET, BOOT]
 lee_s0_b:		; Lee el S#0 del VDP (borra la peticion de interrupcion)
@@ -187,7 +187,7 @@ L_2102:
 	ret			;210e
 final_estado:		; Salta por la tabla de 0x2115 segun 0xC800 (9 estados)
 	ld a,(0c800h)		;210f   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;2112   ; -> nucleo salta_tabla
+	call 00333h		;2112   ; -> nucleo salta_tabla | salta segun el estado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_2115: Tabla de saltos (9 destinos de codigo), tras el call de
@@ -204,7 +204,7 @@ DATA_saltos_2115:
 
 fb_estado_0:		; Sonido 0x2C y al estado siguiente
 	ld a,(0c801h)		;2127   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;212a   ; -> nucleo salta_tabla
+	call 00333h		;212a   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_212D: Tabla de saltos (2 destinos de codigo), tras el call de
@@ -226,7 +226,7 @@ L_2139:
 	jp 00c5bh		;2139   ; -> nucleo estado_siguiente
 fb_estado_1:		; Escena 0x22C5, una espera y el texto de 0x2175; al acabar, 0x22FE
 	ld a,(0c801h)		;213c   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;213f   ; -> nucleo salta_tabla
+	call 00333h		;213f   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_2142: Tabla de saltos (3 destinos de codigo), tras el call de
@@ -248,8 +248,8 @@ L_2148:
 L_2153:
 	call capas_b		;2153   ; anima
 	ld hl,0c807h		;2156   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;2159
-	ret nz			;215a
+	dec (hl)			;2159   ; un cuadro menos de espera
+	ret nz			;215a   ; aun no
 	ld hl,02175h		;215b   ; HL = los 11 bytes de la ventana y el texto (lee_ventana)
 	call 00edch		;215e   ; -> nucleo lee_ventana
 	call 00f04h		;2161   ; -> nucleo texto_empieza
@@ -257,8 +257,8 @@ L_2153:
 L_2167:
 	call capas_b		;2167   ; anima
 	ld a,(0ca10h)		;216a   ; el texto sigue
-	or a			;216d
-	ret nz			;216e
+	or a			;216d   ; el texto aun se escribe?
+	ret nz			;216e   ; si: nada este cuadro
 	call escena_funde		;216f   ; al acabar
 	jp 00c5bh		;2172   ; -> nucleo estado_siguiente
 
@@ -276,7 +276,7 @@ DATA_ventana_2175:
 
 fb_estado_2:		; Escena 0x2405 y el texto de 0x2F47 en la misma ventana; al acabar, 0x242E
 	ld a,(0c801h)		;217f   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;2182   ; -> nucleo salta_tabla
+	call 00333h		;2182   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_2185: Tabla de saltos (3 destinos de codigo), tras el call de
@@ -297,20 +297,20 @@ L_218B:
 	jp 00c66h		;2193   ; -> nucleo subestado_siguiente
 L_2196:
 	ld hl,0c807h		;2196   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;2199
-	ret nz			;219a
-	ld hl,02f47h		;219b
+	dec (hl)			;2199   ; un cuadro menos de espera
+	ret nz			;219a   ; aun no
+	ld hl,02f47h		;219b   ; HL = el texto siguiente (en la misma ventana) (texto_cambia)
 	call 00efdh		;219e   ; -> nucleo texto_cambia
 	jp 00c66h		;21a1   ; -> nucleo subestado_siguiente
 L_21A4:
 	ld a,(0ca10h)		;21a4   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-	or a			;21a7
-	ret nz			;21a8
+	or a			;21a7   ; el texto aun se escribe?
+	ret nz			;21a8   ; si: nada este cuadro
 	call escena_2_funde		;21a9
 	jp 00c5bh		;21ac   ; -> nucleo estado_siguiente
 fb_estado_3:		; Escena 0x2440 y el texto de 0x318F; al acabar, 0x2469
 	ld a,(0c801h)		;21af   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;21b2   ; -> nucleo salta_tabla
+	call 00333h		;21b2   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_21B5: Tabla de saltos (3 destinos de codigo), tras el call de
@@ -331,20 +331,20 @@ L_21BB:
 	jp 00c66h		;21c3   ; -> nucleo subestado_siguiente
 L_21C6:
 	ld hl,0c807h		;21c6   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;21c9
-	ret nz			;21ca
-	ld hl,0318fh		;21cb
+	dec (hl)			;21c9   ; un cuadro menos de espera
+	ret nz			;21ca   ; aun no
+	ld hl,0318fh		;21cb   ; HL = el texto siguiente (en la misma ventana) (texto_cambia)
 	call 00efdh		;21ce   ; -> nucleo texto_cambia
 	jp 00c66h		;21d1   ; -> nucleo subestado_siguiente
 L_21D4:
 	ld a,(0ca10h)		;21d4   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-	or a			;21d7
-	ret nz			;21d8
+	or a			;21d7   ; el texto aun se escribe?
+	ret nz			;21d8   ; si: nada este cuadro
 	call escena_3_funde		;21d9
 	jp 00c5bh		;21dc   ; -> nucleo estado_siguiente
 fb_estado_4:		; Escena 0x22E0 y el texto de 0x3223; al acabar, 0x22FE
 	ld a,(0c801h)		;21df   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;21e2   ; -> nucleo salta_tabla
+	call 00333h		;21e2   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_21E5: Tabla de saltos (3 destinos de codigo), tras el call de
@@ -366,23 +366,23 @@ L_21EB:
 L_21F6:
 	call capas_b		;21f6
 	ld hl,0c807h		;21f9   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;21fc
-	ret nz			;21fd
-	ld hl,03223h		;21fe
+	dec (hl)			;21fc   ; un cuadro menos de espera
+	ret nz			;21fd   ; aun no
+	ld hl,03223h		;21fe   ; HL = el texto siguiente (en la misma ventana) (texto_cambia)
 	call 00efdh		;2201   ; -> nucleo texto_cambia
 	jp 00c66h		;2204   ; -> nucleo subestado_siguiente
 L_2207:
 	call capas_b		;2207
 	ld a,(0ca10h)		;220a   ; A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
-	or a			;220d
-	ret nz			;220e
+	or a			;220d   ; el texto aun se escribe?
+	ret nz			;220e   ; si: nada este cuadro
 	call escena_funde		;220f
 	jp 00c5bh		;2212   ; -> nucleo estado_siguiente
 fb_estado_5:		; Pantalla de tres lineas (como la presentacion): el texto de 0x2278 entero y los colores 1, 2 y 3 a blanco con 180 cuadros cada uno; fundido a negro
 	call 0047fh		;2215   ; -> nucleo pantalla_off | pantalla apagada
 	call 00450h		;2218   ; -> nucleo limpia_pantalla | limpia
 	xor a			;221b   ; A = el color del borde (color_borde)
-	call 004a4h		;221c   ; -> nucleo color_borde
+	call 004a4h		;221c   ; -> nucleo color_borde | borde negro
 	call 00c1ch		;221f   ; -> nucleo paleta_negra | paleta negra
 	call 00e57h		;2222   ; -> nucleo copia_paleta_negra | y su copia
 	call 0059fh		;2225   ; -> nucleo espera_orden | que acabe la orden
@@ -431,14 +431,14 @@ DATA_ventana_2278:
 
 fb_estado_6:		; Sonido 0x2D, la escena 0x247B y 180 cuadros
 	ld a,(0c801h)		;228c   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;228f   ; -> nucleo salta_tabla
+	call 00333h		;228f   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_2292: Tabla de saltos (2 destinos de codigo), tras el call de
 ;   0x228F
 ;   0x2292..0x2296  (4 bytes)
 DATA_saltos_2292:
-	defw 02296h,022a6h	; 2292  -> L_2296 L_22A6
+	defw 02296h,022a6h	; 2292  -> L_2296 sub5_4_titulo
 
 ; ======================================================================
 ; CODIGO 0x2296..0x22b4  (30 bytes)
@@ -452,28 +452,28 @@ L_2296:
 	ld a,0b4h		;229e
 	ld (0c807h),a		;22a0   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;22a3   ; -> nucleo subestado_siguiente
-L_22A6:
+sub5_4_titulo:		; Espera y al estado siguiente
 	ld hl,0c807h		;22a6   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-	dec (hl)			;22a9
-	ret nz			;22aa
+	dec (hl)			;22a9   ; un cuadro menos de espera
+	ret nz			;22aa   ; aun no
 	jp 00c5bh		;22ab   ; -> nucleo estado_siguiente
 fb_estado_7:		; Los creditos (0x24B6) y luego 0x24EC; al acabar, al estado siguiente
 	ld a,(0c801h)		;22ae   ; A = la entrada de la tabla (salta_tabla)
-	call 00333h		;22b1   ; -> nucleo salta_tabla
+	call 00333h		;22b1   ; -> nucleo salta_tabla | salta segun el subestado (tabla de detras)
 
 ; ----------------------------------------------------------------------
 ; DATOS saltos_22B4: Tabla de saltos (2 destinos de codigo), tras el call de
 ;   0x22B1
 ;   0x22b4..0x22b8  (4 bytes)
 DATA_saltos_22B4:
-	defw 022b8h,022beh	; 22b4  -> L_22B8 L_22BE
+	defw 022b8h,022beh	; 22b4  -> sub6_0_titulo L_22BE
 
 ; ======================================================================
 ; CODIGO 0x22b8..0x24fd  (581 bytes)
 ; ======================================================================
 
 
-L_22B8:
+sub6_0_titulo:		; Prepara (0x3B7E) y el texto de 0x5858
 	call creditos_empiezan		;22b8
 	jp 00c66h		;22bb   ; -> nucleo subestado_siguiente
 L_22BE:
@@ -585,8 +585,8 @@ capas_b:		; Mueve la capa (0x23AF) y pinta las tres franjas: cada una desplazada
 	call 006ffh		;23ab   ; -> nucleo copia_hmmm
 	ret			;23ae
 capa_avanza_b:		; 0xC809 += 0xC811
-	ld hl,(0c809h)		;23af
-	ld de,(0c811h)		;23b2
+	ld hl,(0c809h)		;23af   ; la capa 1...
+	ld de,(0c811h)		;23b2   ; ...+ su velocidad
 	add hl,de			;23b6
 	ld (0c809h),hl		;23b7
 	ret			;23ba
@@ -594,23 +594,23 @@ franja:		; Pinta una franja H (x), L (y), E x C de tipo A (0xD700): si no cabe e
 	ld (0d700h),a		;23bb   ; el tipo
 	ld d,000h		;23be
 	cp 002h		;23c0   ; tipo 2: desde y + 0x20
-	jr nz,L_23C6		;23c2
+	jr nz,copia_vuelta_titulo		;23c2
 	ld d,020h		;23c4
-L_23C6:
-	ld a,h			;23c6
+copia_vuelta_titulo:		; Copia una franja que da la vuelta por el borde (dos copias)
+	ld a,h			;23c6   ; la x
 	ld h,a			;23c7
 	cp 041h		;23c8   ; cabe entera?
 	jr c,L_23E5		;23ca
 	neg		;23cc   ; lo que queda hasta el borde
 	ld b,a			;23ce
-	push hl			;23cf
+	push hl			;23cf   ; HL, DE y BC se guardan
 	push de			;23d0
 	push bc			;23d1
 	call franja_copia		;23d2   ; el trozo de la derecha
-	pop bc			;23d5
+	pop bc			;23d5   ; de vuelta
 	pop de			;23d6
 	pop hl			;23d7
-	ld a,d			;23d8
+	ld a,d			;23d8   ; x del destino + lo copiado
 	add a,b			;23d9   ; + lo copiado
 	ld d,a			;23da
 	ld a,0c0h		;23db   ; el resto...
