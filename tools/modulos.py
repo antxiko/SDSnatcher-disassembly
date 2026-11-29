@@ -39,9 +39,14 @@ MODULOS = {
                     0x185, 0x1F),
     "pagina1_d1": (1, 0x020, 32, 0x4000, "juego",
                    "fichero 0x01 del disco 1 (x32, al cartucho y de ahi a la pagina 1): el motor llama 0x4000/0x4003/0x401E"),
-    "pagina1_d2": (2, 0x020, 16, 0x6000, "juego",
-                   "fichero 0x01 del disco 2: sus primeros 8 KB son codigo que corre en 0x6000 (jp 0x6003 en el byte 0, "
-                   "tablas en 0x60xx); los otros 8 KB son datos. Quien lo llama: POR MEDIR", 0, 0x2000),
+    "ev92": (2, 0x020, 8, 0x6000, "juego",
+             "fichero 0x92 del disco 2 (banderas 0x0C, destino 0x6000: banco 13): codigo de un acontecimiento; el motor "
+             "pone los bancos 12-13 en la pagina 1 y salta a 0x6000/0x6004 (0x02C6 y vecinas)"),
+    "ev3F": (1, 0x1D0, 8, 0x6000, "juego", "fichero 0x3F del disco 1 (grupo del disco 1): codigo en el banco 13 (0x6000)"),
+    "ev74": (2, 0x010, 8, 0x6000, "juego", "fichero 0x74 del disco 2 (grupo del disco 2): codigo en el banco 13 (0x6000)"),
+    "ev75": (2, 0x028, 2, 0x6000, "juego", "fichero 0x75 del disco 2 (grupo del disco 2): codigo en el banco 13 (0x6000)"),
+    "ev8A": (1, 0x07A, 4, 0x6000, "juego", "fichero 0x8A del disco 1 (grupo del disco 1): codigo en el banco 13 (0x6000)"),
+    "ev91": (2, 0x018, 8, 0x6000, "juego", "fichero 0x91 del disco 2 (sin grupo): codigo en el banco 13 (0x6000)"),
     "partidas": (1, 0x00B, 3, 0xD000, "juego",
                  "sectores 0x0B-0x0D (iguales en los tres discos): el motor 0x3494 los lee en 0xD000; llama 0xD000/0xD003"),
     "carga_d3": (3, 0x010, 1, 0xD000, "juego",

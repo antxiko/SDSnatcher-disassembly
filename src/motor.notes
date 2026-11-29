@@ -250,6 +250,26 @@ C 0x1983 0x38 = ret: la interrupcion no hace nada...
 C 0x1985 ...mientras se usa el disco
 C 0x1A0E 0x38 = jp: la interrupcion otra vez
 # --- fin de modismos.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+C 0x0377 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x037A C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x037F HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x0382 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x0385 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x038F DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x0392 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x0397 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x039A DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x039D C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x03A7 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x03AA C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x03AF HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x03B2 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x03B5 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x081F C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x0826 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x0828 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+# --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0479 HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
 C 0x047D A = 0xDD01 modo_cartucho (el ultimo valor puesto en el registro de modo 0xBFFE)

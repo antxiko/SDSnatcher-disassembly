@@ -17,6 +17,8 @@ F 0x6902 w8
 D 0x6C98 0x6C9E saltos_6C98  Tabla de saltos (3 destinos de codigo), tras el call de 0x6C95
 F 0x6C98 w3
 # --- fin de tablas_notas.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x4880 0xD682 sectores_trozo = A (sectores del trozo que se lee (lee_al_cartucho))
 C 0x4983 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
@@ -29,4 +31,18 @@ C 0x50B2 A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direcc
 C 0x50D1 A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 C 0x50EE A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 C 0x5102 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x5B68 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x5B6E 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
+C 0x5B89 HL = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x5B8D 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x5B90 HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
+C 0x5B94 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
+C 0x5B98 DE = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
+C 0x5BA4 DE = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x5BA8 0xD682 sectores_trozo = DE (sectores del trozo que se lee (lee_al_cartucho))
+C 0x5BB0 0xD682 sectores_trozo = DE (sectores del trozo que se lee (lee_al_cartucho))
+C 0x5BB4 HL = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x5C95 HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
+C 0x5C9F HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
+C 0x5CA3 HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 # --- fin de variables.py ---

@@ -7,6 +7,8 @@ F 0x9084 w8
 D 0x9BAE 0x9BC4 saltos_9BAE  Tabla de saltos (11 destinos de codigo), tras el call de 0x9BAB
 F 0x9BAE w8
 # --- fin de tablas_notas.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x82FB A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 C 0x8308 A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
@@ -33,5 +35,10 @@ C 0x8FFA HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direc
 C 0xA025 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 C 0xA029 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 C 0xA047 HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0xA590 A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0xA59A A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0xA5C9 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0xA5D4 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0xA70F A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 C 0xA964 HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 # --- fin de variables.py ---

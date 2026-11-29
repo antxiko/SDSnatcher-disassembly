@@ -68,3 +68,10 @@
 0x3A83 lee_y_descomprime  DE=el primer sector | H=cuantos sectores
 0x3A8C lee_8000  DE=el primer sector | H=cuantos sectores
 0x377E pon_piezas  HL=la lista de piezas | BC=tamano
+
+[juego]
+# rutinas de biblioteca del motor: las mismas que las del nucleo (tools/copia_notas.py las empareja)
+0x099B banco_4000  A=el banco del cartucho
+0x09B7 banco_8000  A=el banco del cartucho
+0x09C5 banco_a000  A=el banco del cartucho
+0x25BC descomprime_vram  HL=los graficos comprimidos

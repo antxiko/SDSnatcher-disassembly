@@ -5,6 +5,8 @@ F 0x6059 w8
 D 0x69CC 0x69D4 saltos_69CC  Tabla de saltos (4 destinos de codigo), tras el call de 0x69C9
 F 0x69CC w4
 # --- fin de tablas_notas.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

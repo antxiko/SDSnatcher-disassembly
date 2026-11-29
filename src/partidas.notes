@@ -226,8 +226,6 @@ C 0xD49F la pagina que se ve
 C 0xD4A3 color 0x22
 D 0xD4A9 0xD5AF textos_partidas  Los textos del disco de partidas: "LV" (0xD4A9), las cabeceras (0xD4AF, 0xD4B4, 0xD4BB), los avisos de meter el disco (0xD4C2, 0xD4CB), "no es el disco" (0xD4D4), elegir hueco (0xD504, 0xD51B), seguro (0xD532, 0xD546), guardando/cargando (0xD55A, 0xD569), protegido (0xD578), vacio (0xD58F) y pulsa (0xD59E): cada uno con su posicion (palabra) delante
 D 0xD5AF 0xD600 variables_partidas  0xD5AF (aviso ya dado), 0xD5AB-0xD5AE (colores y entrada del hueco) y ceros hasta el final del sector 0x0D
-# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
-# --- fin de argumentos.py ---
 C 0xD3FA A se guarda
 C 0xD400 A otra vez
 C 0xD401 escribe
@@ -279,6 +277,8 @@ C 0xD40D 0x38 = ret: la interrupcion no hace nada...
 C 0xD40F ...mientras se usa el disco
 C 0xD416 0x38 = jp: la interrupcion otra vez
 # --- fin de modismos.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0xD3EF DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 # --- fin de variables.py ---

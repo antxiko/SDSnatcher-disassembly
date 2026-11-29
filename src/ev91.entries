@@ -1,0 +1,14 @@
+0x6000
+# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
+!tabla 0x09FF
+!tabla_n 0x615D 11
+!tabla_n 0x6582 6
+!tabla_n 0x6594 7
+!tabla_n 0x65A8 5
+!tabla_n 0x65B8 5
+!tabla_n 0x65C8 7
+!tabla_n 0x65DC 5
+# --- fin de tablas_call.py ---
+# --- tablas_hl.py: destinos de tablas pasadas en HL a 0x0A00 (no editar a mano) ---
+
+# --- fin de tablas_hl.py ---

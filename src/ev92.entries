@@ -12,7 +12,3 @@
 0x6237   # tabla 0x6059 (ld hl en 0x6052)
 0x6252   # tabla 0x6059 (ld hl en 0x6052)
 # --- fin de tablas_hl.py ---
-# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
-!tabla 0x09FF
-!tabla_n 0x69C9 4
-# --- fin de tablas_call.py ---

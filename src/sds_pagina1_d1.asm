@@ -9,6 +9,12 @@
 	org 0x04000
 
 
+; ----------------------------------------------------------------------
+; Etiquetas que no caen en ninguna posicion emitida del listado
+; (destinos fuera del binario o dentro de una instruccion).
+; ----------------------------------------------------------------------
+L_6004:	equ 0x06004
+
 ; ======================================================================
 ; CODIGO 0x4000..0x40cb  (203 bytes)
 ; ======================================================================
@@ -3867,9 +3873,9 @@ L_5B4E:
 	ret			;5b64
 L_5B65:
 	ld hl,00fa6h		;5b65
-	ld (0d680h),hl		;5b68
+	ld (0d680h),hl		;5b68   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld hl,0101eh		;5b6b
-	ld (0d682h),hl		;5b6e
+	ld (0d682h),hl		;5b6e   ; 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
 	ld b,036h		;5b71
 L_5B73:
 	push bc			;5b73
@@ -3886,25 +3892,25 @@ L_5B7D:
 	ret			;5b85
 L_5B86:
 	ld de,00007h		;5b86
-	ld hl,(0d680h)		;5b89
+	ld hl,(0d680h)		;5b89   ; HL = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	add hl,de			;5b8c
-	ld (0d680h),hl		;5b8d
-	ld hl,(0d682h)		;5b90
+	ld (0d680h),hl		;5b8d   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,(0d682h)		;5b90   ; HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	add hl,de			;5b93
-	ld (0d682h),hl		;5b94
+	ld (0d682h),hl		;5b94   ; 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
 	ret			;5b97
 L_5B98:
-	ld de,(0d682h)		;5b98
+	ld de,(0d682h)		;5b98   ; DE = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	push de			;5b9c
 	xor a			;5b9d
 	ld (0d688h),a		;5b9e
 	ld hl,01000h		;5ba1
-	ld de,(0d680h)		;5ba4
-	ld (0d682h),de		;5ba8
+	ld de,(0d680h)		;5ba4   ; DE = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d682h),de		;5ba8   ; 0xD682 sectores_trozo = DE (sectores del trozo que se lee (lee_al_cartucho))
 	call L_5BC0		;5bac
 	pop de			;5baf
-	ld (0d682h),de		;5bb0
-	ld hl,(0d680h)		;5bb4
+	ld (0d682h),de		;5bb0   ; 0xD682 sectores_trozo = DE (sectores del trozo que se lee (lee_al_cartucho))
+	ld hl,(0d680h)		;5bb4   ; HL = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	ld a,001h		;5bb7
 	ld (0d688h),a		;5bb9
 	call L_5BC0		;5bbc
@@ -4052,15 +4058,15 @@ L_5C81:
 	bit 0,c		;5c90
 	jr z,L_5CA3		;5c92
 	push hl			;5c94
-	ld hl,(0d682h)		;5c95
+	ld hl,(0d682h)		;5c95   ; HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	call L_5CC3		;5c98
 	pop hl			;5c9b
 	jr nc,L_5C81		;5c9c
 	scf			;5c9e
-	ld hl,(0d682h)		;5c9f
+	ld hl,(0d682h)		;5c9f   ; HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	ret			;5ca2
 L_5CA3:
-	ld hl,(0d682h)		;5ca3
+	ld hl,(0d682h)		;5ca3   ; HL = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	call L_5CC3		;5ca6
 	jr nc,L_5CC9		;5ca9
 	or a			;5cab
@@ -4524,6 +4530,7 @@ L_5FF5:
 	ld a,006h		;5ff9
 	call L_6E99		;5ffb
 	ld a,001h		;5ffe
+L_6000:
 	ld (0c2a8h),a		;6000
 	ld b,006h		;6003
 L_6005:
