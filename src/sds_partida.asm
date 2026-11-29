@@ -5236,7 +5236,7 @@ medicina_16:		; La medicina 0x16: con 0xC218 puesto, el sonido 0x92 y el texto 0
 L_A1AF:
 	call 020ddh		;a1af   ; -> motor L_20DD | 0x20DD
 	ld a,001h		;a1b2   ; 1
-	call 026ebh		;a1b4   ; -> motor L_26EB | la barra
+	call 026ebh		;a1b4   ; -> motor barra_vida_tope | la barra
 	ld a,00fh		;a1b7   ; A = cuadros que se espera (espera_n)
 	call 005a6h		;a1b9   ; -> motor espera_n_m | espera
 	call 020d7h		;a1bc   ; -> motor L_20D7 | 0x20D7

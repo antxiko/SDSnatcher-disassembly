@@ -108,7 +108,7 @@ L_608E:
 	call L_6DF5		;60c1
 	call 020ddh		;60c4   ; -> motor L_20DD
 	xor a			;60c7
-	call 026ebh		;60c8   ; -> motor L_26EB
+	call 026ebh		;60c8   ; -> motor barra_vida_tope
 	call L_62F9		;60cb
 	ld a,(0c028h)		;60ce   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld (0c160h),a		;60d1   ; 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)

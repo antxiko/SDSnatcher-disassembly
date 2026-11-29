@@ -1070,7 +1070,7 @@ L_8727:
 L_872F:
 	call gasta_c		;872f   ; una menos
 	ld a,001h		;8732   ; 1
-	call 026ebh		;8734   ; -> motor L_26EB | la barra
+	call 026ebh		;8734   ; -> motor barra_vida_tope | la barra
 	call 04f91h		;8737   ; -> pagina1_d1 L_4F91 | 0x4F91
 	ret			;873a   ; vuelve
 gasta_c:		; Una menos del objeto 0xC2A5 (su +1/+2, sin bajar de 0); Z si queda a 0
