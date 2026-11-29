@@ -58,3 +58,8 @@
 0x15F0
 0x1607
 # --- fin de huerfanas.py ---
+0x07E3
+0x1048
+0x1174
+0x1175
+0x144C   # push af / ld a,1 / ld (0xC044),a / pop af y sigue en pinta_letra

@@ -503,12 +503,8 @@ L 0x10FD otra_esquina  DE = la esquina de abajo a la derecha de la ventana
 L 0x1120 ancho_en_puntos  A = A * (8 + 0xC0CE) + 8 + 0xC0A6
 L 0x113D ventana_sin_desplazar  0xC0AA-0xC0AD = 0
 L 0x1137 orden_0a  Orden 0x0A
-L 0x113C orden_0b  Orden 0x0B
-L 0x1149 orden_0d  Orden 0x0D
-L 0x114D orden_0e  Orden 0x0E
 L 0x1151 orden_0f  Orden 0x0F: 0xC0B1 = 0 (letra a letra)
 L 0x1157 orden_pausa  Orden 0x02: espera los cuadros del byte siguiente (0xC0B4) y sigue
-L 0x1173 orden_03  Orden 0x03
 L 0x1176 texto_letra  Estado 1: cuando acaba la espera (0xC0B4), escribe la letra siguiente (o todas, segun 0xC0B1)
 C 0x117F la siguiente
 C 0x1183 0xFF: una orden
@@ -839,6 +835,415 @@ C 0x15FC ...menos la de arriba del recuadro
 C 0x1600 dentro del alto?
 C 0x1603 fuera: sin acarreo
 C 0x1607 dentro: acarreo
+C 0x07B4 NX alto
+C 0x07B7 NY = C (0: 256)
+C 0x08B1 bit 0 al acarreo
+C 0x08B3 0: modo 0x20
+C 0x08B7 1: modo 0x3F
+C 0x0A97 HL = (x, y)
+C 0x0A98 H <-> L: y arriba, x abajo
+C 0x0A9E el bit 8 de y al acarreo...
+C 0x0A9F ...y todo un bit a la derecha: (y * 256 + x) / 2
+C 0x0AB4 el nuevo destino
+C 0x0AB8 HL = el destino, DE = los datos
+C 0x0AE5 el nuevo destino
+C 0x0AE9 y el ancho
+C 0x0AEB HL = el destino
+C 0x0B16 el byte que se repite...
+C 0x0B1A ...contando la fila
+C 0x0B1D n veces
+C 0x0B2E la fila de abajo
+C 0x0B31 el ancho guardado otra vez en C
+C 0x0B84 las partes altas
+C 0x0B86 distintas: NZ
+C 0x0B87 las bajas
+C 0x13D0 retrato 3
+C 0x13D3 donde va su boca
+C 0x13D6 la pieza (0, 0xE0) de 16 x 16 de la pagina 2
+C 0x13E5 la pieza (0x10, 0xE0)
+C 0x13FE retrato 4
+C 0x1401 donde va su boca
+C 0x1404 la pieza (0x20, 0xE0)
+C 0x1413 la pieza (0x30, 0xE0)
+C 0x146C la letra se guarda
+C 0x1474 una fuente: 0x7000
+C 0x1478 dos: segun la letra
+C 0x1480 la letra...
+C 0x1483 ...* 8
+C 0x1486 + el principio de la fuente
+C 0x149E HL y BC se guardan
+C 0x14A0 la cadena
+C 0x09DC DTA en el banco 11 (0x8000)
+C 0x09DF H = 16 sectores
+C 0x09E2 desde 0x480
+C 0x09E5 BDOS 2Fh: leer
+C 0x09EA la RAM otra vez
+C 0x0A0D DTA en el banco 11
+C 0x0A10 H = 16 sectores
+C 0x0A13 desde 0x130
+C 0x0A1B la RAM otra vez
+C 0x0A1F el cartucho en la pagina 2
+C 0x0A22 banco 11...
+C 0x0A24 ...en 0x8000
+C 0x0A27 DTA = 0x8000
+C 0x0329 L + A
+C 0x032B sin acarreo: ya esta
+C 0x032C si no, H + 1
+C 0x032E E + A
+C 0x0331 acarreo: D + 1
+C 0x0499 la copia de R#8
+C 0x049C sin el bit 1 (SPD)
+C 0x049F R#8
+C 0x048E la copia de R#8
+C 0x0491 bit 1 (SPD): sin sprites
+C 0x0494 R#8
+C 0x02E1 el sonido 1
+C 0x02E6 un cuadro
+C 0x0AAC DE se guarda
+C 0x0AAD 8 bytes
+C 0x0AA5 DE se guarda
+C 0x0AA6 32 bytes
+C 0x0C2A desde la VRAM 0
+C 0x0C2D 0x0E02 bytes
+C 0x0CBE el slot A en la pagina 2
+C 0x0CC3 una marca en cada banco 8-15
+C 0x0CC6 y mira si estan
+C 0x0C1C color = 0, 0
+C 0x0C20 16 colores
+C 0x0C22 el color C
+C 0x0C26 el siguiente
+C 0x033D A * 2
+C 0x033E + la tabla
+C 0x0343 la palabra
+C 0x0346 a HL
+C 0x1060 de esquina...
+C 0x1063 ...a esquina
+C 0x1066 con el fondo
+C 0x1069 el cursor arriba a la izquierda
+C 0x0450 la pagina 0 a negro
+C 0x0453 scroll a 0
+C 0x0456 sin sprites
+C 0x0459 que acabe la orden
+C 0x1625 la fuente...
+C 0x1628 ...a 0x7280
+C 0x162B 176 letras de 8 bytes
+C 0x059F S#2
+C 0x05A4 bit 0 (CE) al acarreo
+C 0x05A5 la orden sigue: otra vez
+C 0x0C16 el nibble
+C 0x0C18 menor que el tope: ese
+C 0x0C1A si no, el tope
+C 0x1C28 una pausa de 0x300 vueltas
+C 0x1C2D el paso siguiente
+C 0x0EA1 el color C
+C 0x0EA2 todos con el mismo valor
+C 0x0EA5 el siguiente
+C 0x09D4 un cuadro de H.TIMI...
+C 0x09D5 ...a mano
+C 0x09D9 256 veces
+C 0x1091 de esquina...
+C 0x1094 ...a esquina
+C 0x1097 sube y borra
+C 0x02D7 el sonido 0xF5
+C 0x02DC 60 cuadros
+C 0x0811 la RAM en la pagina 1
+C 0x0815 RAMAD2: el slot de la RAM de la pagina 2
+C 0x0818 apuntado
+C 0x081B pagina 2
+C 0x03BE lee el registro
+C 0x03C3 el registro del PSG
+C 0x03C5 su valor
+C 0x03B0 escribe el registro
+C 0x0CDF los dos primeros bytes del banco
+C 0x0CE2 son la marca?
+C 0x0CE6 si no, los dos siguientes
+C 0x052E una letra
+C 0x0531 el sitio de la siguiente
+C 0x0534 B letras
+C 0x03C9 la fila
+C 0x04A4 BDRCLR: la copia del color del borde
+C 0x04A8 R#7
+C 0x0348 L + A
+C 0x034D el byte
+C 0x1333 la letra dentro del byte (0-7)
+C 0x1337 el byte del patron
+C 0x133D BC = 0 o 1 segun el bit
+C 0x111B 4 puntos mas abajo
+C 0x0A54 la direccion del punto
+C 0x0A57 el RLE
+C 0x0A5A y la VRAM baja otra vez
+C 0x0A7B la cabecera
+C 0x0A7E 8 bytes mas
+C 0x0C92 el bit de expandido...
+C 0x0C94 ...con el slot
+C 0x0C95 4 subslots
+C 0x07D6 el cartucho en las paginas 1 y 2
+C 0x07D9 bancos 8-11
+C 0x07DD el cartucho en las paginas 1 y 2
+C 0x07E0 bancos 12-15
+C 0x082D desde el banco 12
+C 0x085A bancos 12 y 13
+C 0x08BC modo 0x20
+C 0x0BEB el paso
+C 0x0BEC a los 8: acabado
+C 0x0C3E el puerto de datos del VDP
+C 0x0C42 el byte
+C 0x0E74 la paleta de 0x0500
+C 0x0E77 16 colores desde el 0
+C 0x0EA9 la lista de 0x0EB7
+C 0x0EB0 la lista de 0x0EB7
+C 0x103D linea fija + 1 como tope
+C 0x1041 el texto sube una linea
+C 0x1044 la y de la ultima
+C 0x12E0 columna * (8 + separacion)
+C 0x14B9 el estilo
+C 0x14BC A = 0: sin posicion de partida
+C 0x14C8 el estilo
+C 0x14CB A = 1
+C 0x161D 0x280 bytes de HL...
+C 0x1620 ...a 0x7000
+C 0x02CD 0x20
+C 0x02D3 al registro de modo
+C 0x02EC el sonido 0xF4
+C 0x044C la copia en la RAM de la BIOS
+C 0x045D la pagina 1
+C 0x046D R#23 = 0
+C 0x04C7 la paleta de 0x04CC
+C 0x04EF 16 colores...
+C 0x04F1 ...desde el 0
+C 0x0537 8 filas
+C 0x0539 a 0xCC90
+C 0x0581 8 filas
+C 0x0801 pagina 1
+C 0x0821 RAMAD1: la RAM de la pagina 1
+C 0x085F bancos 14 y 15
+C 0x08C1 modo 0x3F
+C 0x0B21 el ancho a A'
+C 0x0B36 pagina 3
+C 0x0B3A pagina 2
+C 0x0BEF C = el tope
+C 0x0BF0 HL = la lista
+C 0x0CF2 sin acarreo: no esta
+C 0x0D1C modo 2: hacia blanco
+C 0x0D4B modo 2: desde blanco
+C 0x0DBF modo 2
+C 0x0E0D modo 2
+C 0x10F3 columna * (8 + separacion)
+C 0x112B lineas * (8 + separacion)
+C 0x1149 0xC0B1 = 2: todo seguido
+C 0x114D 0xC0B1 = 1: todo seguido
+C 0x130A pinta la letra
+C 0x149A 0xFB es la 0x74 de la segunda fuente
+C 0x14A7 A = 1
+C 0x14AB juego de colores 1
+C 0x14B0 juego de colores 2
+C 0x14BF colores 0x0102
+C 0x14DB C = 0
+C 0x14F0 A = 0: la posicion va en la cadena
+C 0x1552 8 filas
+C 0x1554 a 0xCC90
+C 0x157D 8 filas
+C 0x02D1 0x3F
+C 0x0461 la pagina 0
+C 0x04EC la paleta de 0x0500
+C 0x09D2 256 veces
+C 0x0B3E pagina 0
+C 0x0CF4 8 bancos desde el 8
+C 0x0D20 modo 1: oscurecer
+C 0x0D4F modo 1: desde negro
+C 0x0DC3 modo 1
+C 0x0E11 modo 1
+C 0x1151 0xC0B1 = 0: letra a letra
+C 0x1313 el byte de la orden: el sonido
+C 0x147D la fuente de 0x7000
+C 0x14B5 juego de colores 3
+C 0x14B8 A = 0
+C 0x14C4 colores 0x010F
+C 0x14C7 A = 0
+C 0x14DF C = 1
+L 0x1149 orden_todo_2  Orden 0x0D: 0xC0B1 = 2 (todo el texto seguido)
+L 0x114D orden_todo_1  Orden 0x0E: 0xC0B1 = 1 (todo el texto seguido)
+L 0x113C orden_0b  Orden 0x0B: nada (ret)
+L 0x1173 orden_03  Orden 0x03: nada (ret)
+L 0x07E3 ret_suelto  Un ret solo (entre dos rutinas). Ningun call ni jp lo nombra (buscado en todos los modulos)
+L 0x1048 ret_suelto_b  Un ret solo. Ningun call ni jp lo nombra (buscado en todos los modulos)
+L 0x1174 ret_suelto_c  Un ret solo. Ningun call ni jp lo nombra (buscado en todos los modulos)
+L 0x1175 ret_suelto_d  Un ret solo. Ningun call ni jp lo nombra (buscado en todos los modulos)
+L 0x144C letra_fuente_1  pinta_letra con 0xC044 = 1. Ningun call ni jp la nombra (buscado en todos los modulos)
+D 0x1D27 0x2000 relleno  Ceros hasta el final del nucleo (los 15 sectores leidos llegan a 0x1FFF)
+C 0x0744 que acabe la orden anterior
+C 0x0748 el puerto de control del VDP
+C 0x074D R#17 = 32 con autoincremento
+C 0x0758 SX = H
+C 0x075D SY = L
+C 0x075F las paginas
+C 0x076C DY = E
+C 0x0777 NX = H
+C 0x077C NY = L
+C 0x10A0 C = la separacion
+C 0x10A2 alto de la ventana...
+C 0x10A6 ...menos una linea: lo que se sube
+C 0x10A7 ancho...
+C 0x10AB B = el ancho
+C 0x10B0 la y de la fuente: una linea mas abajo
+C 0x10C9 la ultima linea
+C 0x10CD el ancho
+C 0x0263 hay una peticion a medias: fuera
+C 0x0268 ya dentro: fuera
+C 0x0287 0x5000 = banco 8
+C 0x028B 0x7000 = banco 9
+C 0x028F 0x9000 = banco 10
+C 0x0293 0xB000 = banco 11
+C 0x029D sin interrupciones otra vez
+C 0x02A2 el banco de 0xA000 de antes
+C 0x02A7 el de 0x8000
+C 0x02AC el de 0x6000
+C 0x02B0 el de 0x4000
+C 0x036C PSG R15
+C 0x0373 R14: el mando
+C 0x0379 se guarda
+C 0x037C fila 6
+C 0x037F 1 = pulsado
+C 0x0383 solo el bit de GRAPH
+C 0x0388 fila 7
+C 0x038E solo F4 y F5
+C 0x0394 fila 8
+C 0x039B la izquierda
+C 0x03A3 la derecha y el espacio
+C 0x03A9 arriba y abajo
+C 0x02F7 A (el sonido) se guarda
+C 0x02F9 todos los registros, los alternos incluidos
+C 0x030E el sonido
+C 0x0319 los registros como estaban
+C 0x0327 con interrupciones
+C 0x0677 el puerto de control
+C 0x067C R#17 = 36 con autoincremento
+C 0x069D R#44 = el primer byte
+C 0x06A4 R#46
+C 0x06AA R#17 = 44, sin autoincremento
+C 0x0704 el puerto de control
+C 0x072D DY alto: la pagina del destino
+C 0x0737 R#44
+C 0x15AD + 9 cada punto
+C 0x15B2 + la fila de la pasada
+C 0x15B7 H = la y del punto (de 0 a 127)
+C 0x15BD DE = el mismo punto en el destino
+C 0x15C4 se guarda
+C 0x15C8 dentro: se copia
+C 0x15CD la misma y en la mitad de abajo (+ 128)
+C 0x15D2 1 x 1
+C 0x15D5 LMMM de la pagina 1 a la 0
+C 0x15DA dentro: se copia
+C 0x15E0 B puntos
+C 0x15E5 la fila de la pasada siguiente
+C 0x15EE una pasada menos
+C 0x0EE6 al L alterno
+C 0x0EEB al H alterno
+C 0x0EF0 al C alterno
+C 0x0EF5 al B alterno
+C 0x0BF2 B = el numero de color
+C 0x0BF5 rojo y azul
+C 0x0BFE el rojo, otra vez arriba
+C 0x0C02 D = rojo con tope
+C 0x0C07 con el azul
+C 0x0C0E E = verde con tope
+C 0x0C0F el numero de color
+C 0x0C13 el siguiente
+C 0x152F se guarda el C alterno (el fondo)
+C 0x1539 DE = el sitio
+C 0x1541 la letra a 4 bits
+C 0x1548 HL a la letra siguiente
+C 0x0406 * 2
+C 0x040B + 1: el de control
+C 0x040E los 2 bits altos de la direccion
+C 0x0416 R#14 = los 3 bits altos
+C 0x05B4 R#15 = A
+C 0x05BB el estado se guarda
+C 0x05C2 R#15 = 0
+C 0x0B9B el bloque
+C 0x0BA1 H = la x
+C 0x0BA7 L = la y
+C 0x0BAC la tabla de hojas
+C 0x0BB2 + el desplazamiento de la hoja
+C 0x0743 A (paginas y operacion) a A'
+C 0x0752 R#17 con bit 7: R#32 en adelante seguidos
+C 0x0756 C = 0x9B: el puerto de registros indirectos
+C 0x0763 la pagina de la fuente
+C 0x0772 la del destino
+C 0x0776 H = ancho, L = alto
+C 0x109D la separacion entre letras
+C 0x10A3 menos una linea (8 puntos)
+C 0x10B3 L = la y de la fuente
+C 0x10B8 la pagina...
+C 0x10BF ...como fuente y como destino
+C 0x10C2 HL = fuente, DE = destino
+C 0x10CA la y de la ultima linea
+C 0x02F0 sin interrupciones
+C 0x02FC BC, DE, HL...
+C 0x02FF ...y los alternos
+C 0x0303 IX e IY
+C 0x031D los alternos
+C 0x0321 y los normales
+C 0x0681 R#17 con bit 7
+C 0x0685 C = 0x9B
+C 0x0692 NX = B
+C 0x0697 NY = C
+C 0x06A6 C = 0x99 otra vez
+C 0x0712 C = 0x9B
+C 0x0716 SX alto = 0
+C 0x0723 DX alto = 0
+C 0x0729 los bits 2-3: la pagina del destino
+C 0x0732 NX alto
+C 0x0272 se guardan los slots
+C 0x0276 el modo
+C 0x027A y los bancos
+C 0x028A el siguiente
+C 0x0377 los 6 bits del mando
+C 0x0381 GRAPH (bit 2) al bit 5
+C 0x038B 1 = pulsado
+C 0x0391 E = lo de las filas 6 y 7
+C 0x0397 1 = pulsado
+C 0x0399 dos a la derecha
+C 0x03A2 cuatro a la derecha
+C 0x03AB todo junto
+C 0x0EDD DE alto
+C 0x0EE2 BC alto
+C 0x0EE7 L' = byte 4
+C 0x0EEC H' = byte 5
+C 0x0EF1 C' = byte 6
+C 0x0EF6 B' = byte 7
+C 0x0EFA HL = el texto
+C 0x05CC que acabe la orden anterior
+C 0x05D0 el puerto de control
+C 0x05DA R#17 con bit 7
+C 0x05DE C = 0x9B
+C 0x05EE B = 0...
+C 0x05F1 ...vale 256
+C 0x04AF B = el color
+C 0x04B0 el puerto de control
+C 0x04B6 R#16 = el color
+C 0x04BD rojo y azul
+C 0x04BF una pausa para el VDP
+C 0x04C1 verde
+C 0x0567 la letra a 4 bits
+C 0x056C D = x, E = y...
+C 0x0570 HL = la direccion en la VRAM
+C 0x0572 los 32 bytes
+C 0x0575 a la VRAM
+C 0x0579 la letra siguiente
+C 0x060D el puerto de control
+C 0x0617 R#17 con bit 7
+C 0x061B C = 0x9B
+C 0x062B B = 0: 256
+C 0x06C8 el puerto de control
+C 0x06D2 R#17 con bit 7
+C 0x06D6 C = 0x9B
+C 0x06DF DY alto: la pagina
+C 0x06E4 B = 0: 256
+C 0x1530 el C alterno (el fondo)...
+C 0x1532 ...y los normales se guardan
+C 0x153B D = x, E = y
+C 0x154E el C alterno como estaba
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0218 0xC016 cuenta_hl = HL (cuenta de cuadros que baja (espera_hl))
 C 0x021F 0xC0D5 cuadros_contados = HL (cuadros desde pon_cuenta_a_cero)
