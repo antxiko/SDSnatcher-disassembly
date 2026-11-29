@@ -14,3 +14,6 @@
 !tabla_n 0x4E18 5
 !tabla_n 0x51D2 5
 !tabla_n 0x543A 8
+# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
+!tabla 0x0333
+# --- fin de tablas_call.py ---

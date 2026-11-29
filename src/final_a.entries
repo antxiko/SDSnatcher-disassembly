@@ -1,1 +1,33 @@
 0x2000
+!tabla 0x0333   # despachador del nucleo: tabla de palabras tras el call
+# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
+!tabla 0x0333
+!tabla_n 0x2311 26
+!tabla_n 0x234B 2
+!tabla_n 0x2360 11
+!tabla_n 0x2416 3
+!tabla_n 0x243C 4
+!tabla_n 0x247B 4
+!tabla_n 0x24B1 6
+!tabla_n 0x2546 5
+!tabla_n 0x258C 5
+!tabla_n 0x25D2 4
+!tabla_n 0x2608 3
+!tabla_n 0x2634 7
+!tabla_n 0x26BD 4
+!tabla_n 0x26FC 4
+!tabla_n 0x2732 3
+!tabla_n 0x2758 6
+!tabla_n 0x27AE 4
+!tabla_n 0x27DF 3
+!tabla_n 0x2805 7
+!tabla_n 0x28AA 4
+!tabla_n 0x28F4 20
+!tabla_n 0x2A6D 11
+!tabla_n 0x2B35 5
+!tabla_n 0x2B7B 8
+!tabla_n 0x2C44 11
+!tabla_n 0x2D1F 9
+!tabla_n 0x2DF7 3
+!tabla_n 0x2FF0 4
+# --- fin de tablas_call.py ---

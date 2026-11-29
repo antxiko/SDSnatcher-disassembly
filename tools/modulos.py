@@ -39,8 +39,9 @@ MODULOS = {
                     0x185, 0x1F),
     "pagina1_d1": (1, 0x020, 32, 0x4000, "juego",
                    "fichero 0x01 del disco 1 (x32, al cartucho y de ahi a la pagina 1): el motor llama 0x4000/0x4003/0x401E"),
-    "pagina1_d2": (2, 0x020, 32, 0x4000, "juego",
-                   "fichero 0x01 del disco 2 (x32): el programa de la pagina 1 del disco 2"),
+    "pagina1_d2": (2, 0x020, 16, 0x6000, "juego",
+                   "fichero 0x01 del disco 2: sus primeros 8 KB son codigo que corre en 0x6000 (jp 0x6003 en el byte 0, "
+                   "tablas en 0x60xx); los otros 8 KB son datos. Quien lo llama: POR MEDIR", 0, 0x2000),
     "partidas": (1, 0x00B, 3, 0xD000, "juego",
                  "sectores 0x0B-0x0D (iguales en los tres discos): el motor 0x3494 los lee en 0xD000; llama 0xD000/0xD003"),
     "carga_d3": (3, 0x010, 1, 0xD000, "juego",

@@ -3,3 +3,9 @@
 !tabla_n 0x9081 8     # cp 8 / jr nc antes
 !tabla_n 0x9BAB 11    # sub 5 / cp 0x0B / ret nc antes
 !tabla_n 0xA4D8 7     # cp 7 / ret nc antes
+# --- tablas_hl.py: destinos de tablas pasadas en HL a 0x0A00 (no editar a mano) ---
+
+# --- fin de tablas_hl.py ---
+# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
+!tabla 0x09FF
+# --- fin de tablas_call.py ---

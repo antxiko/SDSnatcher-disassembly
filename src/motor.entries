@@ -1,3 +1,9 @@
 !tabla 0x09FF   # despachador: tabla de palabras tras el call (pop hl / add a,a / jp (hl))
 !tabla_n 0x075B 6     # el descompresor de la entrada del directorio (+6 - 1)
 !tabla_n 0x35DC 12
+# --- tablas_hl.py: destinos de tablas pasadas en HL a 0x0A00 (no editar a mano) ---
+
+# --- fin de tablas_hl.py ---
+# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
+!tabla 0x09FF
+# --- fin de tablas_call.py ---
