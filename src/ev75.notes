@@ -1,4 +1,233 @@
 # notas de ev75
+B 0x6000 =====  Acontecimiento 0x75 (disco 2, banco 13): elegir dos cifras (las variables 0x209F y 0x20A0) con un menu de tres opciones  =====
+L 0x6000 ev75_entra  Prepara (0x6119), el menu (0x600C), guarda las dos cifras (0x6107) y las tablas de bloques a 0xFF
+C 0x6000 prepara
+C 0x6003 el menu
+C 0x6006 guarda las cifras
+C 0x6009 los bloques
+L 0x600C ev75_menu  0xC930 (modo) y 0xC931 (acabar) a 0; una vuelta por cuadro (0x6020) hasta que 0xC931 no sea 0
+C 0x600C 0
+C 0x600D 0xC931 = 0
+C 0x6010 0xC930 = 0
+C 0x6013 una vuelta
+C 0x6016 un cuadro
+C 0x6019 0xC931
+C 0x601C 0?
+C 0x601D si: otra
+C 0x601F vuelve
+L 0x6020 ev75_vuelta  En el modo 1, cambiar la cifra (0x609C); si no, las opciones: arriba/abajo cambian (0x6074, 0x6082), izquierda o derecha... el disparo elige (0x603D), GRAPH acaba (0x6069)
+C 0x6020 el modo
+C 0x6023 1?
+C 0x6024 si: la cifra
+C 0x6027 un cuadro
+C 0x602A los mandos
+C 0x602D los bits...
+C 0x602F ...de las flechas
+C 0x6030 izquierda: atras
+C 0x6032 derecha?
+C 0x6033 si: adelante
+C 0x6035 el disparo?
+C 0x6036 si: elige
+C 0x6038 GRAPH?
+C 0x6039 si: acaba
+C 0x603B espera
+L 0x603D ev75_elige  La opcion 2 acaba; la 0 o la 1: la cifra de 0xC932 o 0xC933 a 0xC934/0xC935, se pinta (0x61EC, 0x61FD), el sonido 0x65 y al modo 1
+C 0x603D la opcion
+C 0x6040 2?
+C 0x6042 si: acaba
+C 0x6044 la opcion
+C 0x6047 0?
+C 0x6048 la primera cifra
+C 0x604B si
+C 0x604D la segunda
+C 0x6050 0xC934
+C 0x6053 0xC935
+C 0x6056 las cifras
+C 0x6059 la elegida
+C 0x605C se marca
+C 0x605F el sonido 0x65
+C 0x6061 se pide
+C 0x6064 el modo...
+C 0x6067 ...+ 1
+C 0x6068 vuelve
+L 0x6069 ev75_acaba  0xC931 = 1 y el sonido 0x65
+C 0x6069 1
+C 0x606B 0xC931
+C 0x606E el sonido 0x65
+C 0x6070 se pide
+C 0x6073 vuelve
+L 0x6074 ev75_opcion_atras  La opcion anterior (0, 1, 2 con vuelta)
+C 0x6074 la opcion
+C 0x6077 - 1
+C 0x6079 no pasa de 0
+C 0x607B 2
+C 0x607D guardada
+C 0x6080 y sigue
+L 0x6082 ev75_opcion_adelante  La opcion siguiente (0, 1, 2 con vuelta)
+C 0x6082 la opcion
+C 0x6085 + 1
+C 0x6086 3?
+C 0x6088 no
+C 0x608A 0
+C 0x608B guardada
+C 0x608E el sonido 0x64
+C 0x6090 se pide
+C 0x6093 la primera cifra
+C 0x6096 la segunda
+C 0x6099 los textos
+L 0x609C ev75_cifra  Cambiar la cifra: izquierda baja y derecha sube (0-9 con vuelta, 0x60B8, 0x60C2); el disparo la guarda (0x60DE); GRAPH sale sin guardar (0x60FF)
+C 0x609C un cuadro
+C 0x609F los mandos
+C 0x60A2 la nueva
+C 0x60A5 la de antes
+C 0x60A8 los bits...
+C 0x60AA ...de las flechas
+C 0x60AB izquierda: baja
+C 0x60AD derecha?
+C 0x60AE si: sube
+C 0x60B0 el disparo?
+C 0x60B1 si: la guarda
+C 0x60B3 GRAPH?
+C 0x60B4 si: sale
+C 0x60B6 espera
+C 0x60B8 la cifra
+C 0x60B9 a la de antes
+C 0x60BA - 1
+C 0x60BC no pasa de 0
+C 0x60BE 9
+C 0x60C0 y sigue
+C 0x60C2 la cifra
+C 0x60C3 a la de antes
+C 0x60C4 + 1
+C 0x60C6 10?
+C 0x60C8 no
+C 0x60CA 0
+C 0x60CB la nueva
+C 0x60CC la de antes
+C 0x60CF se desmarca
+C 0x60D2 la nueva
+C 0x60D5 se marca
+C 0x60D8 el sonido 0x64
+C 0x60DA se pide
+C 0x60DD vuelve
+C 0x60DE el sonido 0x65
+C 0x60E0 se pide
+C 0x60E3 la opcion
+C 0x60E6 0?
+C 0x60E7 la primera
+C 0x60EA si
+C 0x60EC la segunda
+C 0x60EF la cifra
+C 0x60F2 guardada
+C 0x60F3 la opcion
+C 0x60F6 0?
+C 0x60F7 se guarda
+C 0x60F8 0: la primera
+C 0x60FB A
+C 0x60FC 1: la segunda
+L 0x60FF ev75_sale  Las cifras sin marcar (0x61EC) y al modo 0
+C 0x60FF las cifras
+C 0x6102 0
+C 0x6103 el modo 0
+C 0x6106 vuelve
+L 0x6107 ev75_guarda  Las variables 0x209F y 0x20A0 = las dos cifras (0xC932, 0xC933)
+C 0x610D a 0x209F
+C 0x6116 a 0x20A0
+L 0x6119 ev75_prepara  0x32AA, 0x2C65, 0xC930-0xC93F a 0, las cifras de las variables 0x209F y 0x20A0, la ventana (0x28CF) y los textos
+C 0x6119 0x32AA
+C 0x611C 0x2C65
+C 0x611F 0xC930...
+C 0x6122 DE = HL + 1
+C 0x6125 ...16 bytes
+C 0x6128 a 0
+C 0x612A borrado
+C 0x612F su valor
+C 0x6132 la primera cifra
+C 0x6138 su valor
+C 0x613B la segunda cifra
+C 0x613E el sitio
+C 0x6141 el tamano
+C 0x6144 colores
+C 0x6147 la ventana
+C 0x614A los textos
+C 0x614D la primera cifra
+C 0x6150 la segunda
+C 0x6153 las cifras
+C 0x6156 vuelve
+L 0x6157 ev75_textos  Las tres opciones (0x6160, 0x6174, 0x6188), la elegida en otro color
+C 0x6157 la primera
+C 0x615A la segunda
+C 0x615D la tercera
+L 0x6160 ev75_texto_1  El texto 0x619A con su color (0x6169)
+C 0x6160 el color
+C 0x6163 el texto
+C 0x6166 se escribe
+L 0x6169 ev75_color_1  BC = colores: 0x0102 si la opcion es 0; si no, 0x0F02
+C 0x6169 elegida
+C 0x616C la opcion
+C 0x616F 0?
+C 0x6170 si: vuelve
+C 0x6171 no elegida
+C 0x6173 vuelve
+L 0x6174 ev75_texto_2  El texto 0x61B5 con su color (0x617D)
+C 0x6174 el color
+C 0x6177 el texto
+C 0x617A se escribe
+L 0x617D ev75_color_2  BC = colores segun la opcion 1
+C 0x617D elegida
+C 0x6180 la opcion
+C 0x6183 1?
+C 0x6184 si: vuelve
+C 0x6185 no elegida
+C 0x6187 vuelve
+L 0x6188 ev75_texto_3  El texto 0x61CD con el color de la opcion 2
+C 0x6188 el texto
+C 0x618B la opcion
+C 0x618E 2?
+C 0x6190 elegida
+C 0x6193 si
+C 0x6195 no elegida
+C 0x6197 se escribe
+D 0x619A 0x61D3 ev75_textos  Los tres textos del menu en la letra del juego
+L 0x61D3 ev75_cifra_1  La primera cifra (0xC932) en (0x4E, 0x48) con su color (0x38CF)
+C 0x61D3 el color
+C 0x61D6 la cifra
+C 0x61D9 el sitio
+C 0x61DC se escribe
+L 0x61DE ev75_cifra_2  La segunda cifra (0xC933) en (0x4E, 0x98)
+C 0x61DE el color
+C 0x61E1 la cifra
+C 0x61E4 el sitio
+C 0x61E7 L
+C 0x61E8 se escribe
+C 0x61EB vuelve
+L 0x61EC ev75_cifras  Las 10 cifras de elegir sin marcar (0x61F8)
+C 0x61EC 0
+C 0x61ED se guarda
+C 0x61EE sin marcar
+C 0x61F1 A
+C 0x61F2 la siguiente
+C 0x61F3 10?
+C 0x61F5 no: otra
+C 0x61F7 vuelve
+L 0x61F8 ev75_sin_marca  La cifra A sin marcar (0x38CC)
+C 0x61F8 la rutina
+C 0x61FB y sigue
+L 0x61FD ev75_marca  La cifra A marcada (0x38C7)
+C 0x61FD la rutina
+L 0x6200 ev75_cifra_pinta  La rutina (escrita en el call de 0x620E) con la cifra A en (0x60, 0x46 + A x 12)
+C 0x6200 en el call
+C 0x6203 L
+C 0x6204 x 4
+C 0x6206 D
+C 0x6207 x 8...
+C 0x6208 ...+ x 4: x 12
+C 0x6209 + 0x46
+C 0x620B D
+C 0x620C E = 0x60
+C 0x620E la rutina (escrita)
+C 0x6211 vuelve
+D 0x6212 0x6400 ev75_ceros  El resto del fichero a cero
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x6107 A = el valor (pon_variable)
 C 0x610A DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -10,5 +239,5 @@ C 0x6135 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F by
 # --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
 # --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
-C 0x6141 BC apunta a 0xC042 cuenta_n_m (cuenta de cuadros que baja)
+
 # --- fin de variables.py ---

@@ -159,25 +159,25 @@ bandera_1108_1:		; Bandera 0x1108 = 1
 	jr bandera_1108		;02c4
 evento_6000:		; Bancos 12-13 en la pagina 1 y salta al codigo del banco 13 (0x6000)
 	call cartucho_12_13_p1_nucleo		;02c6
-	jp 06000h		;02c9   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 L_6000 o ev8A L_6000 o ev91 L_6000
+	jp 06000h		;02c9   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 ev75_entra o ev8A L_6000 o ev91 L_6000
 evento_6004:		; Bancos 12-13 en la pagina 1 y salta a 0x6004
 	call cartucho_12_13_p1_nucleo		;02cc
 	jp 06004h		;02cf   ; -> ev92 L_6004 o ev3F L_6004 o ev74 L_6004 o ev75 L_6004 o ev8A L_6004 o ev91 L_6004
 evento_6000_b:		; Igual que evento_6000 (otra entrada de la tabla)
 	call cartucho_12_13_p1_nucleo		;02d2
-	jp 06000h		;02d5   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 L_6000 o ev8A L_6000 o ev91 L_6000
+	jp 06000h		;02d5   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 ev75_entra o ev8A L_6000 o ev91 L_6000
 evento_6000_c:		; Igual que evento_6000
 	call cartucho_12_13_p1_nucleo		;02d8
-	jp 06000h		;02db   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 L_6000 o ev8A L_6000 o ev91 L_6000
+	jp 06000h		;02db   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 ev75_entra o ev8A L_6000 o ev91 L_6000
 evento_6000_d:		; Igual que evento_6000
 	call cartucho_12_13_p1_nucleo		;02de
-	jp 06000h		;02e1   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 L_6000 o ev8A L_6000 o ev91 L_6000
+	jp 06000h		;02e1   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 ev75_entra o ev8A L_6000 o ev91 L_6000
 evento_6000_e:		; Igual que evento_6000
 	call cartucho_12_13_p1_nucleo		;02e4
-	jp 06000h		;02e7   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 L_6000 o ev8A L_6000 o ev91 L_6000
+	jp 06000h		;02e7   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 ev75_entra o ev8A L_6000 o ev91 L_6000
 evento_6000_f:		; Igual que evento_6000
 	call cartucho_12_13_p1_nucleo		;02ea
-	jp 06000h		;02ed   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 L_6000 o ev8A L_6000 o ev91 L_6000
+	jp 06000h		;02ed   ; -> ev92 L_6000 o ev3F L_6000 o ev74 L_6000 o ev75 ev75_entra o ev8A L_6000 o ev91 L_6000
 sube_nivel:		; Bandera 0x10FF = 0; si el valor de la tabla del nivel (0xCE80) cambio respecto de 0xCE81, bandera 0x10FF = 1
 	xor a			;02f0   ; A = 0
 	ld de,010ffh		;02f1   ; la bandera 0x10FF
