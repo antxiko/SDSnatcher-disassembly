@@ -26,7 +26,7 @@ DESPACHADOR = {"titulo": 0x0333, "final_a": 0x0333, "final_b": 0x0333}
 def despachador(m):
     if m in DESPACHADOR:
         return DESPACHADOR[m]
-    return 0x09FF if MODULOS[m][4] in ("juego", None) else None
+    return 0x09FF if MODULOS[m][4] in ("juego", "combate", None) else None
 
 
 def sitios(m):

@@ -21,6 +21,31 @@ MARCA_F = "# --- fin de tablas_notas.py ---"
 MARCA_V = "# --- variables.py:"
 
 
+# el interprete de cuentas del combate (0x9475 y vecinas): que hace cada argumento en linea
+ORDENES = {0: "r%(d)d = r%(a)d + r%(b)d", 1: "r%(d)d = r%(a)d - r%(b)d", 2: "r%(d)d = r%(a)d",
+           3: "r%(d)d = r%(a)d x r%(b)d", 4: "r%(d)d = r%(a)d / r%(b)d", 5: "r%(d)d = funcion %(b)d de r%(a)d",
+           6: "compara r%(a)d con r%(b)d", 7: "r0 = la memoria 0x1%(b)X0%(a)X (3 bytes)",
+           8: "la memoria 0x1%(b)X0%(a)X = r0"}
+
+
+def descifra(m, rutina, ini, n):
+    """Lo que hace el argumento en linea de una llamada al interprete del combate (None si no es de el)."""
+    from modulos import bytes_de, MODULOS as MM
+    b, org = bytes_de(m), MM[m][3]
+    x = b[ini - org:ini - org + n]
+    if rutina == 0x9475 and n == 2:
+        e, d = x[0], x[1]
+        op = d >> 4
+        if op in ORDENES:
+            return "Orden del interprete (0x9475): " + ORDENES[op] % {"d": e & 15, "b": e >> 4, "a": d & 15}
+        return "Orden del interprete (0x9475): %d (desconocida)" % op
+    que = {0x95A3: "r%d = A (entero)", 0x95AF: "A = r%d (entero, 255 como mucho)",
+           0x95BF: "r%d = HL / 256", 0x95CA: "HL = r%d x 256"}
+    if rutina in que and n == 1:
+        return "Registro del interprete: " + que[rutina] % x[0]
+    return None
+
+
 def argumentos_en_linea(m):
     """Los bytes que van detras de cada call a una rutina declarada con `!skip dir n` en src/<m>.entries: el
     argumento en linea que la rutina lee de la pila (n bytes)."""
@@ -91,8 +116,9 @@ def main():
             if ini in ya:
                 continue
             if quien.startswith("arg "):
-                lineas.append("D 0x%04X 0x%04X arg_%04X  Argumento en linea (%d bytes) de la llamada a %s" %
-                              (ini, ini + n, ini, n, quien[4:]))
+                que = descifra(m, int(quien[4:], 16), ini, n)
+                lineas.append("D 0x%04X 0x%04X arg_%04X  %s" % (ini, ini + n, ini, que or
+                              "Argumento en linea (%d bytes) de la llamada a %s" % (n, quien[4:])))
                 lineas.append("F 0x%04X %d" % (ini, n))
                 continue
             lineas.append("D 0x%04X 0x%04X saltos_%04X  Tabla de saltos (%d destinos de codigo), %s" %

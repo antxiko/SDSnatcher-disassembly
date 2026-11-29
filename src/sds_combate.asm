@@ -10,8 +10,15 @@
 
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8000..0x8022  (34 bytes)
-DATA_8000:
+; DATOS sin_trazar_8000: 34 bytes de codigo que el trazado no alcanza: srl a
+;   x3, dec a, ld b,a, pop de, pop hl, add hl,hl (djnz), ... y un jp (hl) al
+;   final
+;   0x8000..0x8022  (34 bytes)
+
+; ----------------------------------------------------------------------
+; =====  El combate (pagina 2): el titulo lo aparca en la VRAM y el motor 0x1024 lo cambia por la partida al entrar en combate  =====
+; ----------------------------------------------------------------------
+DATA_sin_trazar_8000:
 	defb 0cbh,03fh,0cbh,03fh,0cbh,03fh,03dh,047h,0d1h,0e1h,029h,010h,0fdh,0d0h,049h,0ddh	; 8000  .?.?.?=G..)...I.
 	defb 0e5h,0fdh,0e5h,0cdh,01ch,080h,0fdh,0e1h,0ddh,0e1h,049h,0c9h,0ebh,05eh,023h,056h	; 8010  ..........I..^#V
 	defb 0ebh,0e9h	; 8020
@@ -21,136 +28,137 @@ DATA_8000:
 ; ======================================================================
 
 
-L_8022:
-	ld a,(0c766h)		;8022
-	or a			;8025
-	ret z			;8026
-	call L_8059		;8027
-	call 057ddh		;802a   ; -> pagina1_d1 L_57DD
-	call L_80BE		;802d
-	call L_8066		;8030
-	call L_80D5		;8033
-	call 057ddh		;8036   ; -> pagina1_d1 L_57DD
-	ret			;8039
-L_803A:
-	ld a,(0c766h)		;803a
-	or a			;803d
-	ret z			;803e
-	call L_809B		;803f
-	call L_8059		;8042
-	xor a			;8045
-	call L_80E7		;8046
-	call 057ddh		;8049   ; -> pagina1_d1 L_57DD
-L_804C:
-	ld hl,00000h		;804c
-	ld (0ca40h),hl		;804f
-	ret			;8052
-L_8053:
-	xor a			;8053
-	ld (0c766h),a		;8054
-	jr L_804C		;8057
-L_8059:
-	ld a,(0c809h)		;8059
-	neg		;805c
-	add a,010h		;805e
-	res 0,a		;8060
-	ld (0c807h),a		;8062
-	ret			;8065
-L_8066:
-	ld a,008h		;8066
-	ret			;8068
-L_8069:
-	ld a,(0c766h)		;8069
-	or a			;806c
-	ret z			;806d
-	ld a,(0c802h)		;806e
-	ld (0ca42h),a		;8071
-	ld a,(0c806h)		;8074
-	ld (0ca46h),a		;8077
-	ret			;807a
-L_807B:
-	ld a,(0c766h)		;807b
-	or a			;807e
-	ret z			;807f
-	call L_8091		;8080
-	jp 057ddh		;8083   ; -> pagina1_d1 L_57DD
-L_8086:
-	ld a,(0c766h)		;8086
-	or a			;8089
-	ret z			;808a
-	call L_809B		;808b
-	jp 057ddh		;808e   ; -> pagina1_d1 L_57DD
-L_8091:
-	ld a,(0c766h)		;8091
-	or a			;8094
-	ret z			;8095
-	call 045d8h		;8096   ; -> pagina1_d1 L_45D8
-	jr c,L_8053		;8099
-L_809B:
-	ld a,(0c766h)		;809b
-	or a			;809e
-	ret z			;809f
-	ld a,(0c80eh)		;80a0
-	ld (0ca4eh),a		;80a3
-	ld a,(0c80fh)		;80a6
-	ld (0ca4fh),a		;80a9
-	xor a			;80ac
-	ld (0ca5ch),a		;80ad
-L_80B0:
-	ld hl,0ca80h		;80b0
-	ld de,0ca81h		;80b3
-	ld bc,001ffh		;80b6
-	ld (hl),000h		;80b9
-	ldir		;80bb
-	ret			;80bd
-L_80BE:
-	ld a,(0c766h)		;80be
-	or a			;80c1
-	ret z			;80c2
-	ld hl,0c800h		;80c3
-	ld de,0ca40h		;80c6
-	ld bc,00040h		;80c9
-	ldir		;80cc
-	ld hl,0ca5ch		;80ce
-	set 1,(hl)		;80d1
-	jr L_80B0		;80d3
-L_80D5:
-	ld c,a			;80d5
-	push bc			;80d6
-	call L_9443		;80d7
-	cp 080h		;80da
-	pop bc			;80dc
-	ld iy,0c800h		;80dd
-	ld ix,0ca40h		;80e1
-	jr c,L_80EF		;80e5
-L_80E7:
-	ld ix,0c800h		;80e7
-	ld iy,0ca40h		;80eb
+gemelo_pon:		; Con dos enemigos iguales (0xC766): la x (0x8059), 0x57DD, el segundo copia al primero (0x80BE), 8 de separacion (0x8066 y 0x80D5) y 0x57DD
+	ld a,(0c766h)		;8022   ; dos iguales?
+	or a			;8025   ; 0?
+	ret z			;8026   ; no: nada
+	call x_del_primero		;8027   ; la x del primero
+	call 057ddh		;802a   ; -> pagina1_d1 L_57DD | 0x57DD
+	call segundo_como_primero		;802d   ; el segundo como el primero
+	call separacion		;8030   ; A = 8
+	call separa		;8033   ; los separa
+	call 057ddh		;8036   ; -> pagina1_d1 L_57DD | 0x57DD
+	ret			;8039   ; vuelve
+gemelo_quita:		; Con dos iguales: el segundo copia lo del primero (0x809B), la x, sin separacion (0x80E7 con 0), 0x57DD y el segundo enemigo a 0 (0xCA40/0xCA41)
+	ld a,(0c766h)		;803a   ; dos iguales?
+	or a			;803d   ; 0?
+	ret z			;803e   ; no: nada
+	call gemelo_de_primero		;803f   ; lo del primero
+	call x_del_primero		;8042   ; la x
+	xor a			;8045   ; 0
+	call separa_c		;8046   ; sin separacion
+	call 057ddh		;8049   ; -> pagina1_d1 L_57DD | 0x57DD
+segundo_cero:		; 0xCA40/0xCA41 = 0: sin segundo enemigo
+	ld hl,00000h		;804c   ; 0
+	ld (0ca40h),hl		;804f   ; el segundo a 0
+	ret			;8052   ; vuelve
+gemelo_fin:		; 0xC766 = 0 y sin segundo enemigo
+	xor a			;8053   ; 0
+	ld (0c766h),a		;8054   ; 0xC766 = 0
+	jr segundo_cero		;8057   ; y sin segundo
+x_del_primero:		; +7 del primero (0xC807) = 16 - su ancho (0xC809), par
+	ld a,(0c809h)		;8059   ; el ancho
+	neg		;805c   ; - ancho...
+	add a,010h		;805e   ; ...+ 16
+	res 0,a		;8060   ; par
+	ld (0c807h),a		;8062   ; 0xC807
+	ret			;8065   ; vuelve
+separacion:		; A = 8
+	ld a,008h		;8066   ; 8
+	ret			;8068   ; vuelve
+gemelo_y:		; Con dos iguales: +2 y +6 del segundo = los del primero
+	ld a,(0c766h)		;8069   ; dos iguales?
+	or a			;806c   ; 0?
+	ret z			;806d   ; no
+	ld a,(0c802h)		;806e   ; +2 del primero
+	ld (0ca42h),a		;8071   ; al segundo
+	ld a,(0c806h)		;8074   ; +6 del primero
+	ld (0ca46h),a		;8077   ; al segundo
+	ret			;807a   ; vuelve
+gemelo_mira:		; Con dos iguales: 0x8091 y 0x57DD
+	ld a,(0c766h)		;807b   ; dos iguales?
+	or a			;807e   ; 0?
+	ret z			;807f   ; no
+	call gemelo_sigue		;8080   ; 0x8091
+	jp 057ddh		;8083   ; -> pagina1_d1 L_57DD | 0x57DD
+gemelo_copia:		; Con dos iguales: 0x809B y 0x57DD
+	ld a,(0c766h)		;8086   ; dos iguales?
+	or a			;8089   ; 0?
+	ret z			;808a   ; no
+	call gemelo_de_primero		;808b   ; lo del primero
+	jp 057ddh		;808e   ; -> pagina1_d1 L_57DD | 0x57DD
+gemelo_sigue:		; Con dos iguales: si 0x45D8 da acarreo se acaban (0x8053); si no, 0x809B
+	ld a,(0c766h)		;8091   ; dos iguales?
+	or a			;8094   ; 0?
+	ret z			;8095   ; no
+	call 045d8h		;8096   ; -> pagina1_d1 L_45D8 | 0x45D8
+	jr c,gemelo_fin		;8099   ; acarreo: se acaban
+gemelo_de_primero:		; Con dos iguales: +0E/+0F del segundo = los del primero, +1C a 0 y las partes del segundo a cero (0x80B0)
+	ld a,(0c766h)		;809b   ; dos iguales?
+	or a			;809e   ; 0?
+	ret z			;809f   ; no
+	ld a,(0c80eh)		;80a0   ; +0E del primero
+	ld (0ca4eh),a		;80a3   ; al segundo
+	ld a,(0c80fh)		;80a6   ; +0F
+	ld (0ca4fh),a		;80a9   ; al segundo
+	xor a			;80ac   ; 0
+	ld (0ca5ch),a		;80ad   ; +1C del segundo = 0
+segundo_partes_cero:		; Las partes del segundo enemigo (0xCA80, 512 bytes) a 0
+	ld hl,0ca80h		;80b0   ; 0xCA80...
+	ld de,0ca81h		;80b3   ; DE = HL + 1
+	ld bc,001ffh		;80b6   ; ...512 bytes...
+	ld (hl),000h		;80b9   ; ...a 0
+	ldir		;80bb   ; borradas
+	ret			;80bd   ; vuelve
+segundo_como_primero:		; Con dos iguales: los 64 primeros bytes del primero (0xC800) al segundo (0xCA40), el bit 1 de su +1C y sus partes a 0
+	ld a,(0c766h)		;80be   ; dos iguales?
+	or a			;80c1   ; 0?
+	ret z			;80c2   ; no
+	ld hl,0c800h		;80c3   ; el primero
+	ld de,0ca40h		;80c6   ; el segundo
+	ld bc,00040h		;80c9   ; 64 bytes
+	ldir		;80cc   ; copia
+	ld hl,0ca5ch		;80ce   ; +1C del segundo
+	set 1,(hl)		;80d1   ; bit 1
+	jr segundo_partes_cero		;80d3   ; las partes a 0
+separa:		; Separa a los dos (C puntos): al azar (0x9443, la mitad de las veces al reves), +7 de uno + C y +7 del otro - C
+	ld c,a			;80d5   ; C = la separacion
+	push bc			;80d6   ; se guarda
+	call azar_c		;80d7   ; al azar
+	cp 080h		;80da   ; 0x80 o mas?
+	pop bc			;80dc   ; C
+	ld iy,0c800h		;80dd   ; IY = el primero
+	ld ix,0ca40h		;80e1   ; IX = el segundo
+	jr c,L_80EF		;80e5   ; menos: asi
+separa_c:		; IX = el primero, IY = el segundo: +7 de IX + C y +7 de IY = el de antes - C
+	ld ix,0c800h		;80e7   ; IX = el primero
+	ld iy,0ca40h		;80eb   ; IY = el segundo
 L_80EF:
-	ld a,(ix+007h)		;80ef
-	add a,c			;80f2
-	ld (ix+007h),a		;80f3
-	sub c			;80f6
-	sub c			;80f7
-	ld (iy+007h),a		;80f8
-	ret			;80fb
-L_80FC:
-	ld a,(0c766h)		;80fc
-	or a			;80ff
-	ret z			;8100
-	ld a,(0c807h)		;8101
-	ld c,a			;8104
-	ld a,(0c803h)		;8105
-	sub c			;8108
-	ld c,a			;8109
-	ld a,(0ca43h)		;810a
-	add a,c			;810d
-	ld (0ca47h),a		;810e
-	ret			;8111
+	ld a,(ix+007h)		;80ef   ; +7...
+	add a,c			;80f2   ; ...+ C
+	ld (ix+007h),a		;80f3   ; a IX
+	sub c			;80f6   ; - C...
+	sub c			;80f7   ; ...- C
+	ld (iy+007h),a		;80f8   ; a IY
+	ret			;80fb   ; vuelve
+gemelo_x:		; Con dos iguales: +7 del segundo = su +3 + (+3 - +7 del primero)
+	ld a,(0c766h)		;80fc   ; dos iguales?
+	or a			;80ff   ; 0?
+	ret z			;8100   ; no
+	ld a,(0c807h)		;8101   ; +7 del primero
+	ld c,a			;8104   ; C
+	ld a,(0c803h)		;8105   ; +3 del primero...
+	sub c			;8108   ; ...- +7
+	ld c,a			;8109   ; C
+	ld a,(0ca43h)		;810a   ; +3 del segundo...
+	add a,c			;810d   ; ...+ C
+	ld (0ca47h),a		;810e   ; a +7 del segundo
+	ret			;8111   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8112..0x8113  (1 bytes)
-DATA_8112:
+; DATOS byte_8112: Un byte (0x40)
+;   0x8112..0x8113  (1 bytes)
+DATA_byte_8112:
 	defb 040h	; 8112
 
 ; ======================================================================
@@ -158,322 +166,325 @@ DATA_8112:
 ; ======================================================================
 
 
-L_8113:
-	ld a,(0c801h)		;8113
-	push af			;8116
-	call 04403h		;8117   ; -> pagina1_d1 L_4403
-	pop af			;811a
+enemigo_especial:		; 0x4403 con el enemigo (0xC801) y, segun cual sea, las banderas del combate 0xC2EE (todos los de la lista), 0xC2EF, 0xC2F0, 0xC2FB, un texto (0xA6AE) o lo de 0x8212
+	ld a,(0c801h)		;8113   ; el enemigo
+	push af			;8116   ; se guarda
+	call 04403h		;8117   ; -> pagina1_d1 L_4403 | 0x4403
+	pop af			;811a   ; el enemigo
 	cp 009h		;811b
-	jp z,L_81A9		;811d
+	jp z,enemigo_comun		;811d
 	cp 00ah		;8120
-	jp z,L_8200		;8122
+	jp z,enemigo_0a		;8122
 	cp 012h		;8125
-	jp z,L_81A9		;8127
+	jp z,enemigo_comun		;8127
 	cp 013h		;812a
-	jp z,L_81B8		;812c
+	jp z,enemigo_13		;812c
 	cp 035h		;812f
-	jp z,L_820A		;8131
+	jp z,enemigo_35		;8131
 	cp 033h		;8134
-	jp z,L_81E6		;8136
+	jp z,enemigo_33		;8136
 	cp 027h		;8139
-	jp z,L_81A9		;813b
+	jp z,enemigo_comun		;813b
 	cp 028h		;813e
-	jp z,L_81AF		;8140
+	jp z,enemigo_fb		;8140
 	cp 029h		;8143
-	jp z,L_81D9		;8145
+	jp z,enemigo_29		;8145
 	cp 02ah		;8148
-	jp z,L_81AF		;814a
+	jp z,enemigo_fb		;814a
 	cp 02ch		;814d
-	jp z,L_81CF		;814f
+	jp z,enemigo_2c		;814f
 	cp 02bh		;8152
-	jp z,L_81C5		;8154
+	jp z,enemigo_2b		;8154
 	cp 02eh		;8157
-	jp z,L_81F0		;8159
+	jp z,enemigo_2e		;8159
 	cp 02fh		;815c
-	jp z,L_81AF		;815e
+	jp z,enemigo_fb		;815e
 	cp 030h		;8161
-	jp z,L_81A0		;8163
+	jp z,enemigo_30		;8163
 	cp 034h		;8166
-	jp z,L_8194		;8168
+	jp z,enemigo_34		;8168
 	cp 03ah		;816b
-	jp z,L_81A9		;816d
+	jp z,enemigo_comun		;816d
 	cp 03bh		;8170
-	jp z,L_81A9		;8172
+	jp z,enemigo_comun		;8172
 	cp 03ch		;8175
-	jp z,L_81A9		;8177
+	jp z,enemigo_comun		;8177
 	cp 03eh		;817a
-	jp z,L_81A9		;817c
+	jp z,enemigo_comun		;817c
 	cp 043h		;817f
-	jp z,L_81A9		;8181
+	jp z,enemigo_comun		;8181
 	cp 045h		;8184
-	jp z,L_81AF		;8186
+	jp z,enemigo_fb		;8186
 	cp 047h		;8189
-	jp z,L_81AF		;818b
+	jp z,enemigo_fb		;818b
 	cp 02dh		;818e
-	jp z,L_81A9		;8190
-	ret			;8193
-L_8194:
-	ld a,001h		;8194
-	ld (0c2f0h),a		;8196
-	ld (0c2eeh),a		;8199
-	ld (0c2fbh),a		;819c
-	ret			;819f
-L_81A0:
-	ld a,001h		;81a0
-	ld (0c2efh),a		;81a2
-	ld (0c2eeh),a		;81a5
-	ret			;81a8
-L_81A9:
-	ld a,001h		;81a9
-	ld (0c2eeh),a		;81ab
-	ret			;81ae
-L_81AF:
-	ld a,001h		;81af
-	ld (0c2fbh),a		;81b1
-	ld (0c2eeh),a		;81b4
-	ret			;81b7
-L_81B8:
-	ld a,001h		;81b8
-	ld (0c2fbh),a		;81ba
-	ld (0c2eeh),a		;81bd
-	ld a,044h		;81c0
-	jp L_A6AE		;81c2
-L_81C5:
-	ld a,001h		;81c5
-	ld (0c2eeh),a		;81c7
-	ld a,02ch		;81ca
-	jp L_A6AE		;81cc
-L_81CF:
-	ld a,001h		;81cf
-	ld (0c2eeh),a		;81d1
-	ld a,02bh		;81d4
-	jp L_A6AE		;81d6
-L_81D9:
-	ld a,001h		;81d9
-	ld (0c2eeh),a		;81db
-	ld (0c2fbh),a		;81de
-	ld a,033h		;81e1
-	jp L_A6AE		;81e3
-L_81E6:
-	ld a,001h		;81e6
-	ld (0c2eeh),a		;81e8
-	ld a,029h		;81eb
-	jp L_A6AE		;81ed
-L_81F0:
-	ld a,001h		;81f0
-	ld (0c2eeh),a		;81f2
-	ld bc,02e03h		;81f5
-	call L_8212		;81f8
-	ld a,02eh		;81fb
-	jp L_A6AE		;81fd
-L_8200:
-	ld a,001h		;8200
-	ld (0c2eeh),a		;8202
-	ld bc,00a05h		;8205
-	jr L_8212		;8208
-L_820A:
-	ld a,001h		;820a
-	ld (0c2eeh),a		;820c
-	ld bc,03505h		;820f
-L_8212:
-	ld hl,0c2cch		;8212
-	set 0,(hl)		;8215
-	ld a,c			;8217
-	ld (0c771h),a		;8218
-	ld a,b			;821b
-	ld (0c764h),a		;821c
-	ret			;821f
-L_8220:
-	push iy		;8220
+	jp z,enemigo_comun		;8190
+	ret			;8193   ; los demas: nada
+enemigo_34:		; El 0x34: 0xC2F0, 0xC2EE y 0xC2FB a 1
+	ld a,001h		;8194   ; 1
+	ld (0c2f0h),a		;8196   ; 0xC2F0
+	ld (0c2eeh),a		;8199   ; 0xC2EE
+	ld (0c2fbh),a		;819c   ; 0xC2FB
+	ret			;819f   ; vuelve
+enemigo_30:		; El 0x30: 0xC2EF y 0xC2EE a 1
+	ld a,001h		;81a0   ; 1
+	ld (0c2efh),a		;81a2   ; 0xC2EF
+	ld (0c2eeh),a		;81a5   ; 0xC2EE
+	ret			;81a8   ; vuelve
+enemigo_comun:		; 0xC2EE = 1
+	ld a,001h		;81a9   ; 1
+	ld (0c2eeh),a		;81ab   ; 0xC2EE
+	ret			;81ae   ; vuelve
+enemigo_fb:		; 0xC2FB y 0xC2EE a 1
+	ld a,001h		;81af   ; 1
+	ld (0c2fbh),a		;81b1   ; 0xC2FB
+	ld (0c2eeh),a		;81b4   ; 0xC2EE
+	ret			;81b7   ; vuelve
+enemigo_13:		; El 0x13: 0xC2FB y 0xC2EE a 1 y el texto 0x44
+	ld a,001h		;81b8   ; 1
+	ld (0c2fbh),a		;81ba   ; 0xC2FB
+	ld (0c2eeh),a		;81bd   ; 0xC2EE
+	ld a,044h		;81c0   ; el texto 0x44
+	jp L_A6AE		;81c2   ; se escribe
+enemigo_2b:		; El 0x2B: 0xC2EE = 1 y el texto 0x2C
+	ld a,001h		;81c5   ; 1
+	ld (0c2eeh),a		;81c7   ; 0xC2EE
+	ld a,02ch		;81ca   ; el texto 0x2C
+	jp L_A6AE		;81cc   ; se escribe
+enemigo_2c:		; El 0x2C: 0xC2EE = 1 y el texto 0x2B
+	ld a,001h		;81cf   ; 1
+	ld (0c2eeh),a		;81d1   ; 0xC2EE
+	ld a,02bh		;81d4   ; el texto 0x2B
+	jp L_A6AE		;81d6   ; se escribe
+enemigo_29:		; El 0x29: 0xC2EE y 0xC2FB a 1 y el texto 0x33
+	ld a,001h		;81d9   ; 1
+	ld (0c2eeh),a		;81db   ; 0xC2EE
+	ld (0c2fbh),a		;81de   ; 0xC2FB
+	ld a,033h		;81e1   ; el texto 0x33
+	jp L_A6AE		;81e3   ; se escribe
+enemigo_33:		; El 0x33: 0xC2EE = 1 y el texto 0x29
+	ld a,001h		;81e6   ; 1
+	ld (0c2eeh),a		;81e8   ; 0xC2EE
+	ld a,029h		;81eb   ; el texto 0x29
+	jp L_A6AE		;81ed   ; se escribe
+enemigo_2e:		; El 0x2E: 0xC2EE = 1, 0x8212 con 0x2E y 3, y el texto 0x2E
+	ld a,001h		;81f0   ; 1
+	ld (0c2eeh),a		;81f2   ; 0xC2EE
+	ld bc,02e03h		;81f5   ; 0x2E y 3
+	call refuerzo		;81f8   ; se ponen
+	ld a,02eh		;81fb   ; el texto 0x2E
+	jp L_A6AE		;81fd   ; se escribe
+enemigo_0a:		; El 0x0A: 0xC2EE = 1 y 0x8212 con 0x0A y 5
+	ld a,001h		;8200   ; 1
+	ld (0c2eeh),a		;8202   ; 0xC2EE
+	ld bc,00a05h		;8205   ; 0x0A y 5
+	jr refuerzo		;8208   ; se ponen
+enemigo_35:		; El 0x35: 0xC2EE = 1 y 0x8212 con 0x35 y 5
+	ld a,001h		;820a   ; 1
+	ld (0c2eeh),a		;820c   ; 0xC2EE
+	ld bc,03505h		;820f   ; 0x35 y 5
+refuerzo:		; El bit 0 de 0xC2CC, 0xC771 = C y 0xC764 = B
+	ld hl,0c2cch		;8212   ; 0xC2CC
+	set 0,(hl)		;8215   ; bit 0
+	ld a,c			;8217   ; C
+	ld (0c771h),a		;8218   ; 0xC771
+	ld a,b			;821b   ; B
+	ld (0c764h),a		;821c   ; 0xC764
+	ret			;821f   ; vuelve
+enemigo_carga:		; El enemigo A en IX (0xC800 o 0xCA40): su ficha de la tabla de 0xAE00 (0x8333); sus partes (la primera palabra: cuantas y 8 bytes cada una) a IX + 0x40 (32 bytes por parte, 0x82DC y 0x830D) y sus sumas (0x826D); luego 0x4F75 a +34, +24 y +2C
+	push iy		;8220   ; se guardan
 	push ix		;8222
-	call L_8333		;8224
-	jr c,L_8253		;8227
-	ex de,hl			;8229
-	ld e,(hl)			;822a
+	call ficha_enemigo		;8224   ; su ficha
+	jr c,L_8253		;8227   ; no esta
+	ex de,hl			;8229   ; HL = DE
+	ld e,(hl)			;822a   ; la lista...
 	inc hl			;822b
-	ld d,(hl)			;822c
-	ex de,hl			;822d
-	ld a,(hl)			;822e
-	inc hl			;822f
-	push ix		;8230
-	ld de,00040h		;8232
-	add ix,de		;8235
-	push ix		;8237
-	ld b,a			;8239
+	ld d,(hl)			;822c   ; ...de partes
+	ex de,hl			;822d   ; HL
+	ld a,(hl)			;822e   ; cuantas
+	inc hl			;822f   ; la primera
+	push ix		;8230   ; se guarda
+	ld de,00040h		;8232   ; +0x40...
+	add ix,de		;8235   ; ...las partes
+	push ix		;8237   ; se guarda
+	ld b,a			;8239   ; B = cuantas
 L_823A:
-	push bc			;823a
-	call L_82DC		;823b
-	push hl			;823e
-	call L_830D		;823f
-	pop hl			;8242
-	ld de,00020h		;8243
-	add ix,de		;8246
-	pop bc			;8248
-	djnz L_823A		;8249
-	pop iy		;824b
-	pop ix		;824d
-	call L_826D		;824f
-	or a			;8252
+	push bc			;823a   ; se guarda
+	call parte_lee		;823b   ; la parte
+	push hl			;823e   ; se guarda
+	call parte_guarda		;823f   ; a la copia
+	pop hl			;8242   ; la siguiente...
+	ld de,00020h		;8243   ; ...+32
+	add ix,de		;8246   ; sumado
+	pop bc			;8248   ; la cuenta
+	djnz L_823A		;8249   ; quedan
+	pop iy		;824b   ; IY = las partes
+	pop ix		;824d   ; IX = el enemigo
+	call partes_suma		;824f   ; las sumas
+	or a			;8252   ; sin acarreo
 L_8253:
-	pop ix		;8253
+	pop ix		;8253   ; se recuperan
 	pop iy		;8255
-	push ix		;8257
+	push ix		;8257   ; se guardan
 	push iy		;8259
-	call 04f75h		;825b   ; -> pagina1_d1 L_4F75
-	pop iy		;825e
+	call 04f75h		;825b   ; -> pagina1_d1 L_4F75 | 0x4F75
+	pop iy		;825e   ; se recuperan
 	pop ix		;8260
-	ld (ix+034h),a		;8262
-	ld (ix+024h),a		;8265
-	ld (ix+02ch),a		;8268
-	or a			;826b
-	ret			;826c
-L_826D:
-	push ix		;826d
+	ld (ix+034h),a		;8262   ; +34
+	ld (ix+024h),a		;8265   ; +24
+	ld (ix+02ch),a		;8268   ; +2C
+	or a			;826b   ; sin acarreo
+	ret			;826c   ; vuelve
+partes_suma:		; Suma a +20-+27 del enemigo (y su copia +28-+2F) los valores +0, +1, +2, +3, +4 y +7 de sus 16 partes
+	push ix		;826d   ; se guardan
 	push iy		;826f
-	push ix		;8271
+	push ix		;8271   ; IY = el enemigo
 	pop iy		;8273
-	ld de,00040h		;8275
-	add ix,de		;8278
-	ld b,010h		;827a
+	ld de,00040h		;8275   ; +0x40...
+	add ix,de		;8278   ; ...la primera parte
+	ld b,010h		;827a   ; 16 partes
 L_827C:
-	push bc			;827c
-	call L_828D		;827d
-	pop bc			;8280
-	ld de,00020h		;8281
-	add ix,de		;8284
-	djnz L_827C		;8286
-	pop iy		;8288
+	push bc			;827c   ; se guarda
+	call parte_suma		;827d   ; se suma
+	pop bc			;8280   ; la cuenta
+	ld de,00020h		;8281   ; la siguiente...
+	add ix,de		;8284   ; ...+32
+	djnz L_827C		;8286   ; quedan
+	pop iy		;8288   ; se recuperan
 	pop ix		;828a
-	ret			;828c
-L_828D:
-	ld a,(ix+002h)		;828d
-	ld b,(iy+022h)		;8290
-	add a,b			;8293
-	ld (iy+022h),a		;8294
-	ld (iy+02ah),a		;8297
-	ld a,(ix+000h)		;829a
-	ld b,(iy+020h)		;829d
-	add a,b			;82a0
-	ld (iy+020h),a		;82a1
-	ld (iy+028h),a		;82a4
-	ld a,(ix+004h)		;82a7
-	ld b,(iy+024h)		;82aa
-	add a,b			;82ad
-	ld (iy+024h),a		;82ae
-	ld (iy+02ch),a		;82b1
-	ld a,(ix+001h)		;82b4
-	ld b,(iy+021h)		;82b7
-	add a,b			;82ba
-	ld (iy+021h),a		;82bb
-	ld (iy+029h),a		;82be
-	ld a,(ix+003h)		;82c1
-	ld b,(iy+023h)		;82c4
-	add a,b			;82c7
-	ld (iy+023h),a		;82c8
-	ld (iy+02bh),a		;82cb
-	ld a,(ix+007h)		;82ce
-	ld b,(iy+027h)		;82d1
-	add a,b			;82d4
-	ld (iy+027h),a		;82d5
-	ld (iy+02fh),a		;82d8
-	ret			;82db
-L_82DC:
-	ld a,(hl)			;82dc
+	ret			;828c   ; vuelve
+parte_suma:		; Una parte (IX) a las sumas del enemigo (IY): +2 a +22, +0 a +20, +4 a +24, +1 a +21, +3 a +23, +7 a +27 (y a +2A, +28, +2C, +29, +2B, +2F)
+	ld a,(ix+002h)		;828d   ; +2 de la parte
+	ld b,(iy+022h)		;8290   ; la suma
+	add a,b			;8293   ; sumado
+	ld (iy+022h),a		;8294   ; +22
+	ld (iy+02ah),a		;8297   ; y +2A
+	ld a,(ix+000h)		;829a   ; +0
+	ld b,(iy+020h)		;829d   ; la suma
+	add a,b			;82a0   ; sumado
+	ld (iy+020h),a		;82a1   ; +20
+	ld (iy+028h),a		;82a4   ; y +28
+	ld a,(ix+004h)		;82a7   ; +4
+	ld b,(iy+024h)		;82aa   ; la suma
+	add a,b			;82ad   ; sumado
+	ld (iy+024h),a		;82ae   ; +24
+	ld (iy+02ch),a		;82b1   ; y +2C
+	ld a,(ix+001h)		;82b4   ; +1
+	ld b,(iy+021h)		;82b7   ; la suma
+	add a,b			;82ba   ; sumado
+	ld (iy+021h),a		;82bb   ; +21
+	ld (iy+029h),a		;82be   ; y +29
+	ld a,(ix+003h)		;82c1   ; +3
+	ld b,(iy+023h)		;82c4   ; la suma
+	add a,b			;82c7   ; sumado
+	ld (iy+023h),a		;82c8   ; +23
+	ld (iy+02bh),a		;82cb   ; y +2B
+	ld a,(ix+007h)		;82ce   ; +7
+	ld b,(iy+027h)		;82d1   ; la suma
+	add a,b			;82d4   ; sumado
+	ld (iy+027h),a		;82d5   ; +27
+	ld (iy+02fh),a		;82d8   ; y +2F
+	ret			;82db   ; vuelve
+parte_lee:		; Los 8 bytes de una parte (HL) a la parte IX en este orden: +2, +1, +4, +3, +0, +6, +5, +7
+	ld a,(hl)			;82dc   ; el primero
 	inc hl			;82dd
-	ld (ix+002h),a		;82de
-	ld a,(hl)			;82e1
+	ld (ix+002h),a		;82de   ; a +2
+	ld a,(hl)			;82e1   ; el segundo
 	inc hl			;82e2
-	ld (ix+001h),a		;82e3
-	ld a,(hl)			;82e6
+	ld (ix+001h),a		;82e3   ; a +1
+	ld a,(hl)			;82e6   ; el tercero
 	inc hl			;82e7
-	ld (ix+004h),a		;82e8
-	ld a,(hl)			;82eb
+	ld (ix+004h),a		;82e8   ; a +4
+	ld a,(hl)			;82eb   ; el cuarto
 	inc hl			;82ec
-	ld (ix+003h),a		;82ed
-	ld a,(hl)			;82f0
+	ld (ix+003h),a		;82ed   ; a +3
+	ld a,(hl)			;82f0   ; el quinto
 	inc hl			;82f1
-	ld (ix+000h),a		;82f2
-	ld a,(hl)			;82f5
+	ld (ix+000h),a		;82f2   ; a +0
+	ld a,(hl)			;82f5   ; el sexto
 	inc hl			;82f6
-	ld (ix+006h),a		;82f7
-	ld a,(hl)			;82fa
+	ld (ix+006h),a		;82f7   ; a +6
+	ld a,(hl)			;82fa   ; el septimo
 	inc hl			;82fb
-	ld (ix+005h),a		;82fc
-	ld a,(hl)			;82ff
+	ld (ix+005h),a		;82fc   ; a +5
+	ld a,(hl)			;82ff   ; el octavo
 	inc hl			;8300
-	ld (ix+007h),a		;8301
-	ret			;8304
-L_8305:
-	ld hl,00010h		;8305
-	ld de,00000h		;8308
-	jr L_8313		;830b
-L_830D:
-	ld hl,00000h		;830d
-	ld de,00008h		;8310
+	ld (ix+007h),a		;8301   ; a +7
+	ret			;8304   ; vuelve
+parte_restaura:		; Los 8 bytes de +10 de la parte IX a +0
+	ld hl,00010h		;8305   ; desde +10
+	ld de,00000h		;8308   ; a +0
+	jr L_8313		;830b   ; copia
+parte_guarda:		; Los 8 bytes de +0 de la parte IX a +8
+	ld hl,00000h		;830d   ; desde +0
+	ld de,00008h		;8310   ; a +8
 L_8313:
-	push ix		;8313
-	pop bc			;8315
-	add hl,bc			;8316
-	ex de,hl			;8317
-	add hl,bc			;8318
-	ld bc,00008h		;8319
-	ex de,hl			;831c
-	ldir		;831d
-	ret			;831f
-L_8320:
-	push bc			;8320
-	call L_8333		;8321
-	pop bc			;8324
-	ret c			;8325
-	ex de,hl			;8326
-	push hl			;8327
-	ld b,000h		;8328
-	add hl,bc			;832a
-	add hl,bc			;832b
-	ld e,(hl)			;832c
+	push ix		;8313   ; IX...
+	pop bc			;8315   ; ...a BC
+	add hl,bc			;8316   ; + el desde
+	ex de,hl			;8317   ; DE
+	add hl,bc			;8318   ; + el a
+	ld bc,00008h		;8319   ; 8 bytes
+	ex de,hl			;831c   ; HL = desde, DE = a
+	ldir		;831d   ; copia
+	ret			;831f   ; vuelve
+ficha_palabra:		; HL = la palabra C de la lista DE de la ficha del enemigo A; DE = la lista; acarreo si no esta
+	push bc			;8320   ; se guarda
+	call ficha_enemigo		;8321   ; la ficha
+	pop bc			;8324   ; C
+	ret c			;8325   ; no esta
+	ex de,hl			;8326   ; HL = DE
+	push hl			;8327   ; se guarda
+	ld b,000h		;8328   ; B = 0
+	add hl,bc			;832a   ; + C...
+	add hl,bc			;832b   ; ...x 2
+	ld e,(hl)			;832c   ; la palabra...
 	inc hl			;832d
-	ld d,(hl)			;832e
-	ex de,hl			;832f
-	pop de			;8330
-	or a			;8331
-	ret			;8332
-L_8333:
-	or a			;8333
-	scf			;8334
-	ret z			;8335
-	ld hl,0ae00h		;8336
-	ld de,00007h		;8339
+	ld d,(hl)			;832e   ; ...en DE
+	ex de,hl			;832f   ; HL
+	pop de			;8330   ; DE = la lista
+	or a			;8331   ; sin acarreo
+	ret			;8332   ; vuelve
+ficha_enemigo:		; La ficha del enemigo A en la tabla de 0xAE00 (7 bytes: numero, DE, BC, HL; un 0 al final): DE, BC y HL; acarreo si no esta (o si A es 0)
+	or a			;8333   ; 0?
+	scf			;8334   ; acarreo
+	ret z			;8335   ; si: vuelve
+	ld hl,0ae00h		;8336   ; la tabla
+	ld de,00007h		;8339   ; 7 bytes
 L_833C:
-	cp (hl)			;833c
-	jr z,L_8348		;833d
-	ex af,af'			;833f
-	ld a,(hl)			;8340
-	or a			;8341
-	scf			;8342
-	ret z			;8343
-	ex af,af'			;8344
-	add hl,de			;8345
-	jr L_833C		;8346
+	cp (hl)			;833c   ; el numero?
+	jr z,L_8348		;833d   ; encontrado
+	ex af,af'			;833f   ; se guarda A
+	ld a,(hl)			;8340   ; el numero
+	or a			;8341   ; 0: el final?
+	scf			;8342   ; acarreo
+	ret z			;8343   ; no esta
+	ex af,af'			;8344   ; A otra vez
+	add hl,de			;8345   ; la siguiente
+	jr L_833C		;8346   ; otra
 L_8348:
-	inc hl			;8348
-	ld e,(hl)			;8349
-	inc hl			;834a
-	ld d,(hl)			;834b
-	inc hl			;834c
-	ld c,(hl)			;834d
-	inc hl			;834e
-	ld b,(hl)			;834f
-	inc hl			;8350
-	ld a,(hl)			;8351
-	inc hl			;8352
-	ld h,(hl)			;8353
-	ld l,a			;8354
-	or a			;8355
-	ret			;8356
+	inc hl			;8348   ; +1
+	ld e,(hl)			;8349   ; E
+	inc hl			;834a   ; +2
+	ld d,(hl)			;834b   ; D
+	inc hl			;834c   ; +3
+	ld c,(hl)			;834d   ; C
+	inc hl			;834e   ; +4
+	ld b,(hl)			;834f   ; B
+	inc hl			;8350   ; +5
+	ld a,(hl)			;8351   ; L...
+	inc hl			;8352   ; +6
+	ld h,(hl)			;8353   ; H
+	ld l,a			;8354   ; L
+	or a			;8355   ; sin acarreo
+	ret			;8356   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8357..0x8390  (57 bytes)
-DATA_8357:
+; DATOS sin_trazar_8357: 57 bytes de codigo que el trazado no alcanza:
+;   llamadas con argumento en linea (call 0x95A3 / 0x95BF / 0x9475 y su byte
+;   detras)
+;   0x8357..0x8390  (57 bytes)
+DATA_sin_trazar_8357:
 	defb 0cdh,090h,083h,03eh,064h,0cdh,0a3h,095h,001h,0cdh,075h,094h,021h,031h,0cdh,0afh	; 8357  ...>d.....u.!1..
 	defb 095h,001h,0c9h,0c9h,0cdh,0abh,083h,013h,07ah,0b3h,020h,001h,01bh,072h,02bh,073h	; 8367  ........z. ..r+s
 	defb 0e5h,0cdh,094h,083h,021h,000h,064h,0cdh,0bfh,095h,003h,0cdh,075h,094h,034h,032h	; 8377  ....!.d.....u.42
@@ -484,12 +495,14 @@ DATA_8357:
 ; ======================================================================
 
 
-L_8390:
+nada_8390:		; ret
 	ret			;8390
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8391..0x839f  (14 bytes)
-DATA_8391:
+; DATOS sin_trazar_8391: 14 bytes de codigo que el trazado no alcanza: call
+;   0x83AB, ex de,hl, call 0x95BF (y su byte), call 0x9475 (y su palabra)
+;   0x8391..0x839f  (14 bytes)
+DATA_sin_trazar_8391:
 	defb 0cdh,0abh,083h,0ebh,0cdh,0bfh,095h,001h,0cdh,075h,094h,032h,051h,0c9h	; 8391  .........u.2Q.
 
 ; ======================================================================
@@ -497,308 +510,313 @@ DATA_8391:
 ; ======================================================================
 
 
-L_839F:
-	push hl			;839f
-	ld l,a			;83a0
-	ld h,000h		;83a1
-	ld de,0c3a1h		;83a3
-	call L_83B4		;83a6
-	pop hl			;83a9
-	ret			;83aa
-L_83AB:
-	ld a,(0c2a5h)		;83ab
-	ld l,a			;83ae
-	ld h,000h		;83af
-	ld de,0c3a3h		;83b1
-L_83B4:
-	add hl,hl			;83b4
+objeto_palabra:		; DE = la palabra +1/+2 del objeto A (0xC3A0 + A x 8: su cuenta)
+	push hl			;839f   ; se guarda
+	ld l,a			;83a0   ; L = A
+	ld h,000h		;83a1   ; H = 0
+	ld de,0c3a1h		;83a3   ; 0xC3A1
+	call palabra_x8		;83a6   ; la palabra
+	pop hl			;83a9   ; HL
+	ret			;83aa   ; vuelve
+objeto_elegido:		; DE = la palabra +3/+4 del objeto 0xC2A5 (0xC3A3 + A x 8)
+	ld a,(0c2a5h)		;83ab   ; el objeto
+	ld l,a			;83ae   ; L
+	ld h,000h		;83af   ; H = 0
+	ld de,0c3a3h		;83b1   ; 0xC3A3
+palabra_x8:		; DE = la palabra de DE + HL x 8
+	add hl,hl			;83b4   ; x 8
 	add hl,hl			;83b5
 	add hl,hl			;83b6
-	add hl,de			;83b7
-	ld e,(hl)			;83b8
-	inc hl			;83b9
-	ld d,(hl)			;83ba
-	ret			;83bb
-L_83BC:
-	ld c,040h		;83bc
-	jr L_83C6		;83be
-L_83C0:
-	ld c,000h		;83c0
-	jr L_83C6		;83c2
-L_83C4:
-	ld c,0a0h		;83c4
-L_83C6:
-	ld ix,0c800h		;83c6
-	call L_83D6		;83ca
-	ld a,(0c766h)		;83cd
-	or a			;83d0
-	ret nz			;83d1
-	ld ix,0ca40h		;83d2
+	add hl,de			;83b7   ; + DE
+	ld e,(hl)			;83b8   ; E
+	inc hl			;83b9   ; siguiente
+	ld d,(hl)			;83ba   ; D
+	ret			;83bb   ; vuelve
+partes_marca_40:		; Las partes de los enemigos con C = 0x40 (0x83C6)
+	ld c,040h		;83bc   ; 0x40
+	jr partes_marca		;83be   ; a marcar
+partes_marca_0:		; Con C = 0
+	ld c,000h		;83c0   ; 0
+	jr partes_marca		;83c2   ; a marcar
+partes_marca_a0:		; Con C = 0xA0
+	ld c,0a0h		;83c4   ; 0xA0
+partes_marca:		; Las banderas +1C de las 16 partes del primero y (si no son iguales) del segundo: con C, los bits de C que tengan (y bit 4: nada) dan 0x90; con C = 0 se quitan los bits 5 y 6 y, si tenia el 3, todo; el bit 7 de C pone el 7 si tiene el 3
+	ld ix,0c800h		;83c6   ; el primero
+	call L_83D6		;83ca   ; sus partes
+	ld a,(0c766h)		;83cd   ; dos iguales?
+	or a			;83d0   ; 0?
+	ret nz			;83d1   ; si: ya esta
+	ld ix,0ca40h		;83d2   ; el segundo
 L_83D6:
-	ld de,00040h		;83d6
-	add ix,de		;83d9
-	ld b,010h		;83db
+	ld de,00040h		;83d6   ; +0x40...
+	add ix,de		;83d9   ; ...la primera parte
+	ld b,010h		;83db   ; 16 partes
 L_83DD:
-	ld a,c			;83dd
-	or a			;83de
-	jr z,L_83F1		;83df
-	res 7,(ix+01ch)		;83e1
-	ld a,(ix+01ch)		;83e5
-	bit 4,a		;83e8
-	jr nz,L_841B		;83ea
-	and c			;83ec
-	jr nz,L_8413		;83ed
-	jr L_8403		;83ef
+	ld a,c			;83dd   ; C
+	or a			;83de   ; 0?
+	jr z,L_83F1		;83df   ; si
+	res 7,(ix+01ch)		;83e1   ; sin el bit 7
+	ld a,(ix+01ch)		;83e5   ; +1C
+	bit 4,a		;83e8   ; bit 4?
+	jr nz,L_841B		;83ea   ; si: nada
+	and c			;83ec   ; los bits de C?
+	jr nz,L_8413		;83ed   ; si: 0x90
+	jr L_8403		;83ef   ; no
 L_83F1:
-	res 6,(ix+01ch)		;83f1
-	res 5,(ix+01ch)		;83f5
-	bit 3,(ix+01ch)		;83f9
-	jr z,L_841B		;83fd
-	ld (ix+01ch),000h		;83ff
+	res 6,(ix+01ch)		;83f1   ; sin el bit 6
+	res 5,(ix+01ch)		;83f5   ; sin el bit 5
+	bit 3,(ix+01ch)		;83f9   ; bit 3?
+	jr z,L_841B		;83fd   ; no: nada
+	ld (ix+01ch),000h		;83ff   ; todo a 0
 L_8403:
-	bit 7,c		;8403
-	jr z,L_841B		;8405
-	bit 3,(ix+01ch)		;8407
-	jr z,L_841B		;840b
-	set 7,(ix+01ch)		;840d
-	jr L_841B		;8411
+	bit 7,c		;8403   ; bit 7 de C?
+	jr z,L_841B		;8405   ; no
+	bit 3,(ix+01ch)		;8407   ; bit 3?
+	jr z,L_841B		;840b   ; no
+	set 7,(ix+01ch)		;840d   ; el bit 7
+	jr L_841B		;8411   ; y sigue
 L_8413:
-	ld a,(ix+01ch)		;8413
-	or 090h		;8416
-	ld (ix+01ch),a		;8418
+	ld a,(ix+01ch)		;8413   ; +1C...
+	or 090h		;8416   ; ...con 0x90
+	ld (ix+01ch),a		;8418   ; a +1C
 L_841B:
-	ld de,00020h		;841b
-	add ix,de		;841e
-	djnz L_83DD		;8420
-	ret			;8422
-L_8423:
-	call L_9443		;8423
-	ld bc,00400h		;8426
+	ld de,00020h		;841b   ; la siguiente...
+	add ix,de		;841e   ; ...+32
+	djnz L_83DD		;8420   ; quedan
+	ret			;8422   ; vuelve
+sitio_busca:		; Busca un sitio libre en el campo: 4 intentos en orden y 4 mas, luego 15 al azar (0x8476); si no, 0x8492 con 20
+	call azar_c		;8423   ; al azar
+	ld bc,00400h		;8426   ; 4 intentos
 L_8429:
-	push bc			;8429
-	call L_845E		;842a
-	pop bc			;842d
-	ret c			;842e
-	djnz L_8429		;842f
-	ld bc,00401h		;8431
+	push bc			;8429   ; se guarda
+	call sitio_prueba		;842a   ; este
+	pop bc			;842d   ; la cuenta
+	ret c			;842e   ; encontrado
+	djnz L_8429		;842f   ; quedan
+	ld bc,00401h		;8431   ; 4 mas, C = 1
 L_8434:
-	push bc			;8434
-	call L_845E		;8435
-	pop bc			;8438
-	ret c			;8439
-	djnz L_8434		;843a
-	call L_9443		;843c
-	and 01eh		;843f
-	ld d,a			;8441
-	ld b,00fh		;8442
+	push bc			;8434   ; se guarda
+	call sitio_prueba		;8435   ; este
+	pop bc			;8438   ; la cuenta
+	ret c			;8439   ; encontrado
+	djnz L_8434		;843a   ; quedan
+	call azar_c		;843c   ; al azar
+	and 01eh		;843f   ; par, de 0 a 30
+	ld d,a			;8441   ; D
+	ld b,00fh		;8442   ; 15 intentos
 L_8444:
-	push bc			;8444
+	push bc			;8444   ; se guardan
 	push de			;8445
-	inc b			;8446
+	inc b			;8446   ; B + 4
 	inc b			;8447
 	inc b			;8448
 	inc b			;8449
-	call L_8476		;844a
-	pop de			;844d
+	call sitio_libre		;844a   ; este
+	pop de			;844d   ; se recuperan
 	pop bc			;844e
-	ret c			;844f
-	inc d			;8450
+	ret c			;844f   ; encontrado
+	inc d			;8450   ; dos mas...
 	inc d			;8451
-	ld a,d			;8452
+	ld a,d			;8452   ; ...de 0 a 30
 	and 01eh		;8453
-	ld d,a			;8455
-	djnz L_8444		;8456
-	ld b,014h		;8458
-	call L_8492		;845a
-	ret			;845d
-L_845E:
-	call L_849A		;845e
-	dec b			;8461
-	push bc			;8462
-	call L_84BC		;8463
-	pop bc			;8466
-	ret nc			;8467
-	push bc			;8468
-	call L_84F3		;8469
-	pop bc			;846c
-	ret nc			;846d
-	push bc			;846e
-	call L_84D6		;846f
-	pop bc			;8472
-	cp 01fh		;8473
-	ret nc			;8475
-L_8476:
-	push de			;8476
+	ld d,a			;8455   ; D
+	djnz L_8444		;8456   ; quedan
+	ld b,014h		;8458   ; 20
+	call sitio_pon		;845a   ; se queda
+	ret			;845d   ; vuelve
+sitio_prueba:		; Prueba el sitio B (tabla 0x84AC por 0xC270): libre de enemigos (0x84BC, 0x84F3) y su fila (0x84D6) menor que 31; luego 0x8476
+	call sitio_de		;845e   ; B = el sitio
+	dec b			;8461   ; desde 0
+	push bc			;8462   ; se guarda
+	call hay_enemigo		;8463   ; hay enemigo?
+	pop bc			;8466   ; B
+	ret nc			;8467   ; no
+	push bc			;8468   ; se guarda
+	call sitio_c		;8469   ; 0x84F3
+	pop bc			;846c   ; B
+	ret nc			;846d   ; no
+	push bc			;846e   ; se guarda
+	call fila_del_sitio		;846f   ; la fila
+	pop bc			;8472   ; B
+	cp 01fh		;8473   ; 31 o mas?
+	ret nc			;8475   ; no vale
+sitio_libre:		; Si la fila D esta libre de los dos enemigos (0x850B) y del otro de 0xC7A0/0xC7C0 (0x852C): +18 = B, +1F = D y acarreo
+	push de			;8476   ; se guardan
 	push iy		;8477
 	push bc			;8479
-	call L_850B		;847a
-	pop bc			;847d
+	call fila_libre		;847a   ; los enemigos
+	pop bc			;847d   ; se recuperan
 	pop iy		;847e
 	pop de			;8480
-	ret nc			;8481
-	push ix		;8482
+	ret nc			;8481   ; ocupado
+	push ix		;8482   ; se guardan
 	push iy		;8484
 	push bc			;8486
 	push de			;8487
-	call L_852C		;8488
-	pop de			;848b
+	call otro_fila		;8488   ; el otro
+	pop de			;848b   ; se recuperan
 	pop bc			;848c
 	pop iy		;848d
 	pop ix		;848f
-	ret nc			;8491
-L_8492:
-	ld (ix+018h),b		;8492
-	ld (ix+01fh),d		;8495
-	scf			;8498
-	ret			;8499
-L_849A:
-	ld a,(0c270h)		;849a
-	and 00ch		;849d
-	ld hl,084ach		;849f
-	call 009f5h		;84a2   ; -> motor suma_a_hl_m
-	ld a,b			;84a5
-	dec a			;84a6
-	call 009f5h		;84a7   ; -> motor suma_a_hl_m
-	ld b,(hl)			;84aa
-	ret			;84ab
+	ret nc			;8491   ; ocupado
+sitio_pon:		; +18 = B y +1F = D; acarreo
+	ld (ix+018h),b		;8492   ; +18
+	ld (ix+01fh),d		;8495   ; +1F
+	scf			;8498   ; acarreo
+	ret			;8499   ; vuelve
+sitio_de:		; B = el sitio B - 1 de la tabla 0x84AC (por los bits 2-3 de 0xC270)
+	ld a,(0c270h)		;849a   ; 0xC270
+	and 00ch		;849d   ; bits 2-3
+	ld hl,084ach		;849f   ; la tabla
+	call 009f5h		;84a2   ; -> motor suma_a_hl_m | + 0, 4, 8 o 12
+	ld a,b			;84a5   ; B...
+	dec a			;84a6   ; ...- 1
+	call 009f5h		;84a7   ; -> motor suma_a_hl_m | la entrada
+	ld b,(hl)			;84aa   ; B
+	ret			;84ab   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x84ac..0x84bc  (16 bytes)
-DATA_84AC:
-	defb 004h,002h,003h,001h,003h,001h,004h,002h,002h,004h,001h,003h,001h,003h,002h,004h	; 84ac  ................
+; DATOS sitios_orden: El orden de los 4 sitios por los bits 2-3 de 0xC270: 4 x
+;   4
+;   0x84ac..0x84bc  (16 bytes)
+DATA_sitios_orden:
+	defb 004h,002h,003h,001h	; 84ac
+	defb 003h,001h,004h,002h	; 84b0
+	defb 002h,004h,001h,003h	; 84b4
+	defb 001h,003h,002h,004h	; 84b8
 
 ; ======================================================================
 ; CODIGO 0x84bc..0x8576  (186 bytes)
 ; ======================================================================
 
 
-L_84BC:
-	push ix		;84bc
-	call L_84CA		;84be
-	ld a,(ix+001h)		;84c1
-	or a			;84c4
-	pop ix		;84c5
-	ret z			;84c7
-	scf			;84c8
-	ret			;84c9
-L_84CA:
-	bit 1,b		;84ca
-	ld ix,0c800h		;84cc
-	ret z			;84d0
-	ld ix,0ca40h		;84d1
-	ret			;84d5
-L_84D6:
-	push ix		;84d6
-	push bc			;84d8
-	call L_84CA		;84d9
-	pop bc			;84dc
-	ld a,(ix+003h)		;84dd
-	sub 002h		;84e0
-	ld d,a			;84e2
-	bit 0,b		;84e3
-	jr nz,L_84F0		;84e5
-	add a,(ix+009h)		;84e7
-	add a,(ix+009h)		;84ea
-	add a,002h		;84ed
-	ld d,a			;84ef
+hay_enemigo:		; Acarreo si el enemigo del sitio B (bit 1: 0xCA40; si no, 0xC800) existe (+1)
+	push ix		;84bc   ; se guarda
+	call enemigo_del_sitio		;84be   ; IX = el del sitio
+	ld a,(ix+001h)		;84c1   ; el enemigo
+	or a			;84c4   ; 0?
+	pop ix		;84c5   ; IX
+	ret z			;84c7   ; no hay
+	scf			;84c8   ; acarreo
+	ret			;84c9   ; vuelve
+enemigo_del_sitio:		; IX = 0xC800 si el bit 1 de B es 0, 0xCA40 si no
+	bit 1,b		;84ca   ; bit 1?
+	ld ix,0c800h		;84cc   ; el primero
+	ret z			;84d0   ; 0: ese
+	ld ix,0ca40h		;84d1   ; el segundo
+	ret			;84d5   ; vuelve
+fila_del_sitio:		; D = la fila junto al enemigo del sitio B: su +3 - 2 o, con el bit 0, +3 + 2 x ancho (+9) + 2... (detras)
+	push ix		;84d6   ; se guarda
+	push bc			;84d8   ; B
+	call enemigo_del_sitio		;84d9   ; el enemigo
+	pop bc			;84dc   ; B
+	ld a,(ix+003h)		;84dd   ; su +3
+	sub 002h		;84e0   ; - 2
+	ld d,a			;84e2   ; D
+	bit 0,b		;84e3   ; bit 0?
+	jr nz,L_84F0		;84e5   ; si: delante
+	add a,(ix+009h)		;84e7   ; + el ancho...
+	add a,(ix+009h)		;84ea   ; ...x 2...
+	add a,002h		;84ed   ; ...+ 2
+	ld d,a			;84ef   ; D
 L_84F0:
-	pop ix		;84f0
-	ret			;84f2
-L_84F3:
-	ld a,c			;84f3
-	or a			;84f4
-	scf			;84f5
-	ret nz			;84f6
-	push ix		;84f7
-	call L_853B		;84f9
-	jr nc,L_8507		;84fc
-	ld a,b			;84fe
-	cp (ix+018h)		;84ff
-	pop ix		;8502
-	ret z			;8504
-	scf			;8505
-	ret			;8506
+	pop ix		;84f0   ; IX
+	ret			;84f2   ; vuelve
+sitio_c:		; Con C no 0: acarreo; si no, acarreo salvo que el otro (0xC7A0/0xC7C0, 0x853B) este en el sitio B
+	ld a,c			;84f3   ; C
+	or a			;84f4   ; 0?
+	scf			;84f5   ; acarreo
+	ret nz			;84f6   ; no 0: vuelve
+	push ix		;84f7   ; se guarda
+	call el_otro		;84f9   ; el otro?
+	jr nc,L_8507		;84fc   ; no hay
+	ld a,b			;84fe   ; B
+	cp (ix+018h)		;84ff   ; su sitio?
+	pop ix		;8502   ; IX
+	ret z			;8504   ; el mismo: no
+	scf			;8505   ; acarreo
+	ret			;8506   ; vuelve
 L_8507:
-	pop ix		;8507
-	scf			;8509
-	ret			;850a
-L_850B:
-	ld iy,0c800h		;850b
-	call L_8517		;850f
-	ret nc			;8512
-	ld iy,0ca40h		;8513
-L_8517:
-	ld a,(iy+001h)		;8517
-	or a			;851a
-	scf			;851b
-	ret z			;851c
-	ld a,(iy+009h)		;851d
-	add a,a			;8520
-	ld c,a			;8521
-	ld a,(iy+003h)		;8522
-	ld e,a			;8525
-	ld a,d			;8526
-	sub e			;8527
-	ret c			;8528
-	cp c			;8529
-	ccf			;852a
-	ret			;852b
-L_852C:
-	push de			;852c
-	call L_853B		;852d
-	pop de			;8530
-	ccf			;8531
-	ret c			;8532
-	ld a,(ix+01fh)		;8533
-	cp d			;8536
-	scf			;8537
-	ret nz			;8538
-	or a			;8539
-	ret			;853a
-L_853B:
-	call L_8545		;853b
-	ld a,(ix+000h)		;853e
-	or a			;8541
-	ret z			;8542
-	scf			;8543
-	ret			;8544
-L_8545:
-	push ix		;8545
-	pop hl			;8547
-	ld ix,0c7a0h		;8548
-	push de			;854c
-	ld de,0c7a0h		;854d
-	or a			;8550
-	sbc hl,de		;8551
-	pop de			;8553
-	ret nz			;8554
-	ld ix,0c7c0h		;8555
-	ret			;8559
-L_855A:
-	cp 012h		;855a
-	jr nc,L_8572		;855c
-	push hl			;855e
+	pop ix		;8507   ; IX
+	scf			;8509   ; acarreo
+	ret			;850a   ; vuelve
+fila_libre:		; Acarreo si la fila D no cae en ninguno de los dos enemigos (0x8517)
+	ld iy,0c800h		;850b   ; el primero
+	call fila_libre_de		;850f   ; libre?
+	ret nc			;8512   ; no
+	ld iy,0ca40h		;8513   ; el segundo
+fila_libre_de:		; Acarreo si el enemigo IY no existe o la fila D no esta entre su +3 y +3 + 2 x ancho
+	ld a,(iy+001h)		;8517   ; el enemigo
+	or a			;851a   ; 0?
+	scf			;851b   ; acarreo
+	ret z			;851c   ; no hay
+	ld a,(iy+009h)		;851d   ; el ancho...
+	add a,a			;8520   ; ...x 2
+	ld c,a			;8521   ; C
+	ld a,(iy+003h)		;8522   ; +3
+	ld e,a			;8525   ; E
+	ld a,d			;8526   ; la fila...
+	sub e			;8527   ; ...- +3
+	ret c			;8528   ; antes: libre
+	cp c			;8529   ; contra el ancho
+	ccf			;852a   ; al reves
+	ret			;852b   ; vuelve
+otro_fila:		; Acarreo si el otro (0x853B) no esta o su +1F no es D
+	push de			;852c   ; se guarda
+	call el_otro		;852d   ; el otro
+	pop de			;8530   ; D
+	ccf			;8531   ; al reves
+	ret c			;8532   ; no hay: acarreo
+	ld a,(ix+01fh)		;8533   ; su +1F
+	cp d			;8536   ; D?
+	scf			;8537   ; acarreo
+	ret nz			;8538   ; distinto
+	or a			;8539   ; igual
+	ret			;853a   ; vuelve
+el_otro:		; IX = el otro de la pareja 0xC7A0/0xC7C0 (0x8545); acarreo si existe (+0)
+	call otro_de		;853b   ; el otro
+	ld a,(ix+000h)		;853e   ; +0
+	or a			;8541   ; 0?
+	ret z			;8542   ; no existe
+	scf			;8543   ; acarreo
+	ret			;8544   ; vuelve
+otro_de:		; IX = 0xC7C0 si IX era 0xC7A0; si no, 0xC7A0
+	push ix		;8545   ; IX...
+	pop hl			;8547   ; ...a HL
+	ld ix,0c7a0h		;8548   ; 0xC7A0
+	push de			;854c   ; se guarda
+	ld de,0c7a0h		;854d   ; 0xC7A0
+	or a			;8550   ; sin acarreo
+	sbc hl,de		;8551   ; era el?
+	pop de			;8553   ; DE
+	ret nz			;8554   ; no: ese
+	ld ix,0c7c0h		;8555   ; si: 0xC7C0
+	ret			;8559   ; vuelve
+tres_de:		; A, B y C = los 3 bytes de la entrada A (menos de 18) de la tabla 0x8576; con 18 o mas, 0
+	cp 012h		;855a   ; 18 o mas?
+	jr nc,L_8572		;855c   ; si: 0
+	push hl			;855e   ; se guardan
 	push de			;855f
-	ld c,a			;8560
-	add a,a			;8561
-	add a,c			;8562
-	ld hl,08576h		;8563
-	ld e,a			;8566
-	ld d,000h		;8567
-	add hl,de			;8569
-	ld a,(hl)			;856a
-	inc hl			;856b
-	ld b,(hl)			;856c
-	inc hl			;856d
-	ld c,(hl)			;856e
-	pop de			;856f
+	ld c,a			;8560   ; C = A
+	add a,a			;8561   ; x 2
+	add a,c			;8562   ; + A: x 3
+	ld hl,08576h		;8563   ; la tabla
+	ld e,a			;8566   ; E
+	ld d,000h		;8567   ; D = 0
+	add hl,de			;8569   ; la entrada
+	ld a,(hl)			;856a   ; A
+	inc hl			;856b   ; siguiente
+	ld b,(hl)			;856c   ; B
+	inc hl			;856d   ; siguiente
+	ld c,(hl)			;856e   ; C
+	pop de			;856f   ; se recuperan
 	pop hl			;8570
-	ret			;8571
+	ret			;8571   ; vuelve
 L_8572:
-	xor a			;8572
-	ld b,a			;8573
-	ld c,a			;8574
-	ret			;8575
+	xor a			;8572   ; 0
+	ld b,a			;8573   ; B = 0
+	ld c,a			;8574   ; C = 0
+	ret			;8575   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x8576..0x85ac  (54 bytes)
@@ -1039,7 +1057,7 @@ L_872F:
 	call 04f91h		;8737   ; -> pagina1_d1 L_4F91
 	ret			;873a
 L_873B:
-	call L_83AB		;873b
+	call objeto_elegido		;873b
 	dec hl			;873e
 	dec hl			;873f
 	ld d,(hl)			;8740
@@ -1089,7 +1107,7 @@ L_8775:
 	ret			;8777
 L_8778:
 	ld a,(0c2a5h)		;8778
-	call L_83AB		;877b
+	call objeto_elegido		;877b
 	inc de			;877e
 	ld a,d			;877f
 	or e			;8780
@@ -1099,10 +1117,10 @@ L_8778:
 	ld (hl),e			;8784
 	push hl			;8785
 	ex de,hl			;8786
-	call L_95BF		;8787
+	call hl_a_registro		;8787
 
 ; ----------------------------------------------------------------------
-; DATOS arg_878A: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_878A: Registro del interprete: r0 = HL / 256
 ;   0x878a..0x878b  (1 bytes)
 DATA_arg_878A:
 	defb 000h	; 878a
@@ -1112,10 +1130,10 @@ DATA_arg_878A:
 ; ======================================================================
 
 
-	call L_9475		;878b
+	call cuenta		;878b
 
 ; ----------------------------------------------------------------------
-; DATOS arg_878E: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_878E: Orden del interprete (0x9475): r1 = funcion 3 de r0
 ;   0x878e..0x8790  (2 bytes)
 DATA_arg_878E:
 	defb 031h,050h	; 878e
@@ -1126,10 +1144,10 @@ DATA_arg_878E:
 
 
 	ld hl,06400h		;8790
-	call L_95BF		;8793
+	call hl_a_registro		;8793
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8796: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_8796: Registro del interprete: r2 = HL / 256
 ;   0x8796..0x8797  (1 bytes)
 DATA_arg_8796:
 	defb 002h	; 8796
@@ -1139,10 +1157,10 @@ DATA_arg_8796:
 ; ======================================================================
 
 
-	call L_9475		;8797
+	call cuenta		;8797
 
 ; ----------------------------------------------------------------------
-; DATOS arg_879A: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_879A: Orden del interprete (0x9475): r3 = r1 x r2
 ;   0x879a..0x879c  (2 bytes)
 DATA_arg_879A:
 	defb 023h,031h	; 879a
@@ -1152,10 +1170,10 @@ DATA_arg_879A:
 ; ======================================================================
 
 
-	call L_95AF		;879c
+	call registro_a_byte		;879c
 
 ; ----------------------------------------------------------------------
-; DATOS arg_879F: Argumento en linea (1 bytes) de la llamada a 0x95AF
+; DATOS arg_879F: Registro del interprete: A = r3 (entero, 255 como mucho)
 ;   0x879f..0x87a0  (1 bytes)
 DATA_arg_879F:
 	defb 003h	; 879f
@@ -1266,11 +1284,11 @@ L_884C:
 	jp c,L_890D		;885b
 	ld a,(iy+010h)		;885e
 	push af			;8861
-	call L_855A		;8862
-	call L_95A3		;8865
+	call tres_de		;8862
+	call byte_a_registro		;8865
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8868: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8868: Registro del interprete: r0 = A (entero)
 ;   0x8868..0x8869  (1 bytes)
 DATA_arg_8868:
 	defb 000h	; 8868
@@ -1281,11 +1299,11 @@ DATA_arg_8868:
 
 
 	pop af			;8869
-	call L_8390		;886a
-	call L_95A3		;886d
+	call nada_8390		;886a
+	call byte_a_registro		;886d
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8870: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8870: Registro del interprete: r1 = A (entero)
 ;   0x8870..0x8871  (1 bytes)
 DATA_arg_8870:
 	defb 001h	; 8870
@@ -1295,10 +1313,10 @@ DATA_arg_8870:
 ; ======================================================================
 
 
-	call L_9475		;8871
+	call cuenta		;8871
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8874: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8874: Orden del interprete (0x9475): r4 = funcion 11 de r1
 ;   0x8874..0x8876  (2 bytes)
 DATA_arg_8874:
 	defb 0b4h,051h	; 8874
@@ -1308,10 +1326,10 @@ DATA_arg_8874:
 ; ======================================================================
 
 
-	call L_9475		;8876
+	call cuenta		;8876
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8879: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8879: Orden del interprete (0x9475): r5 = r0 x r4
 ;   0x8879..0x887b  (2 bytes)
 DATA_arg_8879:
 	defb 045h,030h	; 8879
@@ -1322,10 +1340,10 @@ DATA_arg_8879:
 
 
 	ld a,(0c2c5h)		;887b
-	call L_95A3		;887e
+	call byte_a_registro		;887e
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8881: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8881: Registro del interprete: r2 = A (entero)
 ;   0x8881..0x8882  (1 bytes)
 DATA_arg_8881:
 	defb 002h	; 8881
@@ -1335,10 +1353,10 @@ DATA_arg_8881:
 ; ======================================================================
 
 
-	call L_9475		;8882
+	call cuenta		;8882
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8885: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8885: Orden del interprete (0x9475): r3 = r5 + r2
 ;   0x8885..0x8887  (2 bytes)
 DATA_arg_8885:
 	defb 023h,005h	; 8885
@@ -1369,10 +1387,10 @@ L_88A5:
 	rr l		;88a9
 	srl h		;88ab
 	rr l		;88ad
-	call L_95BF		;88af
+	call hl_a_registro		;88af
 
 ; ----------------------------------------------------------------------
-; DATOS arg_88B2: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_88B2: Registro del interprete: r5 = HL / 256
 ;   0x88b2..0x88b3  (1 bytes)
 DATA_arg_88B2:
 	defb 005h	; 88b2
@@ -1382,10 +1400,10 @@ DATA_arg_88B2:
 ; ======================================================================
 
 
-	call L_9475		;88b3
+	call cuenta		;88b3
 
 ; ----------------------------------------------------------------------
-; DATOS arg_88B6: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_88B6: Orden del interprete (0x9475): r3 = r3 / r5
 ;   0x88b6..0x88b8  (2 bytes)
 DATA_arg_88B6:
 	defb 053h,043h	; 88b6
@@ -1395,10 +1413,10 @@ DATA_arg_88B6:
 ; ======================================================================
 
 
-	call L_95AF		;88b8
+	call registro_a_byte		;88b8
 
 ; ----------------------------------------------------------------------
-; DATOS arg_88BB: Argumento en linea (1 bytes) de la llamada a 0x95AF
+; DATOS arg_88BB: Registro del interprete: A = r3 (entero, 255 como mucho)
 ;   0x88bb..0x88bc  (1 bytes)
 DATA_arg_88BB:
 	defb 003h	; 88bb
@@ -1411,10 +1429,10 @@ DATA_arg_88BB:
 	ld (0d6e0h),a		;88bc
 L_88BF:
 	ld a,(0d6e0h)		;88bf
-	call L_95A3		;88c2
+	call byte_a_registro		;88c2
 
 ; ----------------------------------------------------------------------
-; DATOS arg_88C5: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_88C5: Registro del interprete: r3 = A (entero)
 ;   0x88c5..0x88c6  (1 bytes)
 DATA_arg_88C5:
 	defb 003h	; 88c5
@@ -1425,11 +1443,11 @@ DATA_arg_88C5:
 
 
 	ld a,(iy+010h)		;88c6
-	call L_855A		;88c9
+	call tres_de		;88c9
 	push bc			;88cc
 	ld a,(ix+001h)		;88cd
 	ld c,003h		;88d0
-	call L_8320		;88d2
+	call ficha_palabra		;88d2
 	pop bc			;88d5
 	ret c			;88d6
 	ld b,000h		;88d7
@@ -1445,10 +1463,10 @@ DATA_arg_88C5:
 	ld (0c2f8h),a		;88e6
 L_88E9:
 	pop af			;88e9
-	call L_95A3		;88ea
+	call byte_a_registro		;88ea
 
 ; ----------------------------------------------------------------------
-; DATOS arg_88ED: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_88ED: Registro del interprete: r0 = A (entero)
 ;   0x88ed..0x88ee  (1 bytes)
 DATA_arg_88ED:
 	defb 000h	; 88ed
@@ -1458,10 +1476,10 @@ DATA_arg_88ED:
 ; ======================================================================
 
 
-	call L_9475		;88ee
+	call cuenta		;88ee
 
 ; ----------------------------------------------------------------------
-; DATOS arg_88F1: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_88F1: Orden del interprete (0x9475): r1 = r3 x r0
 ;   0x88f1..0x88f3  (2 bytes)
 DATA_arg_88F1:
 	defb 001h,033h	; 88f1
@@ -1472,10 +1490,10 @@ DATA_arg_88F1:
 
 
 	ld a,0ffh		;88f3
-	call L_95A3		;88f5
+	call byte_a_registro		;88f5
 
 ; ----------------------------------------------------------------------
-; DATOS arg_88F8: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_88F8: Registro del interprete: r2 = A (entero)
 ;   0x88f8..0x88f9  (1 bytes)
 DATA_arg_88F8:
 	defb 002h	; 88f8
@@ -1485,10 +1503,10 @@ DATA_arg_88F8:
 ; ======================================================================
 
 
-	call L_9475		;88f9
+	call cuenta		;88f9
 
 ; ----------------------------------------------------------------------
-; DATOS arg_88FC: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_88FC: Orden del interprete (0x9475): r4 = r1 / r2
 ;   0x88fc..0x88fe  (2 bytes)
 DATA_arg_88FC:
 	defb 024h,041h	; 88fc
@@ -1498,10 +1516,10 @@ DATA_arg_88FC:
 ; ======================================================================
 
 
-	call L_95AF		;88fe
+	call registro_a_byte		;88fe
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8901: Argumento en linea (1 bytes) de la llamada a 0x95AF
+; DATOS arg_8901: Registro del interprete: A = r4 (entero, 255 como mucho)
 ;   0x8901..0x8902  (1 bytes)
 DATA_arg_8901:
 	defb 004h	; 8901
@@ -1524,10 +1542,10 @@ L_890D:
 	call L_8978		;8912
 	pop de			;8915
 	call L_8957		;8916
-	call L_9475		;8919
+	call cuenta		;8919
 
 ; ----------------------------------------------------------------------
-; DATOS arg_891C: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_891C: Orden del interprete (0x9475): compara r7 con r8
 ;   0x891c..0x891e  (2 bytes)
 DATA_arg_891C:
 	defb 080h,067h	; 891c
@@ -1538,10 +1556,10 @@ DATA_arg_891C:
 
 
 	jp p,L_8926		;891e
-	call L_9475		;8921
+	call cuenta		;8921
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8924: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8924: Orden del interprete (0x9475): r7 = r8
 ;   0x8924..0x8926  (2 bytes)
 DATA_arg_8924:
 	defb 007h,028h	; 8924
@@ -1553,7 +1571,7 @@ DATA_arg_8924:
 
 L_8926:
 	ld c,000h		;8926
-	call L_8320		;8928
+	call ficha_palabra		;8928
 	jr c,L_8932		;892b
 	ld a,(hl)			;892d
 	or a			;892e
@@ -1561,10 +1579,10 @@ L_8926:
 	inc a			;8931
 L_8932:
 	call L_89C7		;8932
-	call L_95A3		;8935
+	call byte_a_registro		;8935
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8938: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8938: Registro del interprete: r0 = A (entero)
 ;   0x8938..0x8939  (1 bytes)
 DATA_arg_8938:
 	defb 000h	; 8938
@@ -1575,10 +1593,10 @@ DATA_arg_8938:
 
 
 	pop af			;8939
-	call L_95A3		;893a
+	call byte_a_registro		;893a
 
 ; ----------------------------------------------------------------------
-; DATOS arg_893D: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_893D: Registro del interprete: r1 = A (entero)
 ;   0x893d..0x893e  (1 bytes)
 DATA_arg_893D:
 	defb 001h	; 893d
@@ -1588,10 +1606,10 @@ DATA_arg_893D:
 ; ======================================================================
 
 
-	call L_9475		;893e
+	call cuenta		;893e
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8941: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8941: Orden del interprete (0x9475): r2 = r0 - r1
 ;   0x8941..0x8943  (2 bytes)
 DATA_arg_8941:
 	defb 012h,010h	; 8941
@@ -1601,10 +1619,10 @@ DATA_arg_8941:
 ; ======================================================================
 
 
-	call L_9475		;8943
+	call cuenta		;8943
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8946: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8946: Orden del interprete (0x9475): r3 = funcion 15 de r2
 ;   0x8946..0x8948  (2 bytes)
 DATA_arg_8946:
 	defb 0f3h,052h	; 8946
@@ -1614,10 +1632,10 @@ DATA_arg_8946:
 ; ======================================================================
 
 
-	call L_9475		;8948
+	call cuenta		;8948
 
 ; ----------------------------------------------------------------------
-; DATOS arg_894B: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_894B: Orden del interprete (0x9475): r4 = r3 x r7
 ;   0x894b..0x894d  (2 bytes)
 DATA_arg_894B:
 	defb 074h,033h	; 894b
@@ -1627,10 +1645,10 @@ DATA_arg_894B:
 ; ======================================================================
 
 
-	call L_95AF		;894d
+	call registro_a_byte		;894d
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8950: Argumento en linea (1 bytes) de la llamada a 0x95AF
+; DATOS arg_8950: Registro del interprete: A = r4 (entero, 255 como mucho)
 ;   0x8950..0x8951  (1 bytes)
 DATA_arg_8950:
 	defb 004h	; 8950
@@ -1644,10 +1662,10 @@ DATA_arg_8950:
 	jp L_88BF		;8954
 L_8957:
 	ld a,d			;8957
-	call L_95A3		;8958
+	call byte_a_registro		;8958
 
 ; ----------------------------------------------------------------------
-; DATOS arg_895B: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_895B: Registro del interprete: r3 = A (entero)
 ;   0x895b..0x895c  (1 bytes)
 DATA_arg_895B:
 	defb 003h	; 895b
@@ -1659,10 +1677,10 @@ DATA_arg_895B:
 
 	call L_89AD		;895c
 	ret c			;895f
-	call L_9475		;8960
+	call cuenta		;8960
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8963: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8963: Orden del interprete (0x9475): r4 = r2 + r3
 ;   0x8963..0x8965  (2 bytes)
 DATA_arg_8963:
 	defb 034h,002h	; 8963
@@ -1672,10 +1690,10 @@ DATA_arg_8963:
 ; ======================================================================
 
 
-	call L_9475		;8965
+	call cuenta		;8965
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8968: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8968: Orden del interprete (0x9475): r5 = funcion 14 de r4
 ;   0x8968..0x896a  (2 bytes)
 DATA_arg_8968:
 	defb 0e5h,054h	; 8968
@@ -1686,10 +1704,10 @@ DATA_arg_8968:
 
 
 	call 034e6h		;896a   ; -> motor str_de_nivel
-	call L_95A3		;896d
+	call byte_a_registro		;896d
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8970: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8970: Registro del interprete: r6 = A (entero)
 ;   0x8970..0x8971  (1 bytes)
 DATA_arg_8970:
 	defb 006h	; 8970
@@ -1699,10 +1717,10 @@ DATA_arg_8970:
 ; ======================================================================
 
 
-	call L_9475		;8971
+	call cuenta		;8971
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8974: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8974: Orden del interprete (0x9475): r7 = r5 x r6
 ;   0x8974..0x8976  (2 bytes)
 DATA_arg_8974:
 	defb 067h,035h	; 8974
@@ -1716,10 +1734,10 @@ DATA_arg_8974:
 	ret			;8977
 L_8978:
 	ld a,e			;8978
-	call L_95A3		;8979
+	call byte_a_registro		;8979
 
 ; ----------------------------------------------------------------------
-; DATOS arg_897C: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_897C: Registro del interprete: r8 = A (entero)
 ;   0x897c..0x897d  (1 bytes)
 DATA_arg_897C:
 	defb 008h	; 897c
@@ -1759,10 +1777,10 @@ DATA_898F:
 
 L_89AD:
 	xor a			;89ad
-	call L_95A3		;89ae
+	call byte_a_registro		;89ae
 
 ; ----------------------------------------------------------------------
-; DATOS arg_89B1: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_89B1: Registro del interprete: r2 = A (entero)
 ;   0x89b1..0x89b2  (1 bytes)
 DATA_arg_89B1:
 	defb 002h	; 89b1
@@ -1773,10 +1791,10 @@ DATA_arg_89B1:
 
 
 	call L_89C7		;89b2
-	call L_95A3		;89b5
+	call byte_a_registro		;89b5
 
 ; ----------------------------------------------------------------------
-; DATOS arg_89B8: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_89B8: Registro del interprete: r0 = A (entero)
 ;   0x89b8..0x89b9  (1 bytes)
 DATA_arg_89B8:
 	defb 000h	; 89b8
@@ -1787,10 +1805,10 @@ DATA_arg_89B8:
 
 
 	ld a,(0ce84h)		;89b9
-	call L_95A3		;89bc
+	call byte_a_registro		;89bc
 
 ; ----------------------------------------------------------------------
-; DATOS arg_89BF: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_89BF: Registro del interprete: r1 = A (entero)
 ;   0x89bf..0x89c0  (1 bytes)
 DATA_arg_89BF:
 	defb 001h	; 89bf
@@ -1800,10 +1818,10 @@ DATA_arg_89BF:
 ; ======================================================================
 
 
-	call L_9475		;89c0
+	call cuenta		;89c0
 
 ; ----------------------------------------------------------------------
-; DATOS arg_89C3: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_89C3: Orden del interprete (0x9475): r2 = r1 - r0
 ;   0x89c3..0x89c5  (2 bytes)
 DATA_arg_89C3:
 	defb 002h,011h	; 89c3
@@ -1818,7 +1836,7 @@ DATA_arg_89C3:
 L_89C7:
 	ld a,(ix+001h)		;89c7
 	ld c,002h		;89ca
-	call L_8320		;89cc
+	call ficha_palabra		;89cc
 	ret c			;89cf
 	ld a,(hl)			;89d0
 	ret			;89d1
@@ -1943,7 +1961,7 @@ L_8AC0:
 	ld b,011h		;8acc
 L_8ACE:
 	push bc			;8ace
-	call L_8305		;8acf
+	call parte_restaura		;8acf
 	pop bc			;8ad2
 	ld de,00020h		;8ad3
 	add ix,de		;8ad6
@@ -2047,10 +2065,10 @@ L_8B8B:
 L_8B9F:
 	or a			;8b9f
 	jr z,$+41		;8ba0
-	call L_95A3		;8ba2
+	call byte_a_registro		;8ba2
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8BA5: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8BA5: Registro del interprete: r0 = A (entero)
 ;   0x8ba5..0x8ba6  (1 bytes)
 DATA_arg_8BA5:
 	defb 000h	; 8ba5
@@ -2061,10 +2079,10 @@ DATA_arg_8BA5:
 
 
 	ld a,(0d6e0h)		;8ba6
-	call L_95A3		;8ba9
+	call byte_a_registro		;8ba9
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8BAC: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8BAC: Registro del interprete: r1 = A (entero)
 ;   0x8bac..0x8bad  (1 bytes)
 DATA_arg_8BAC:
 	defb 001h	; 8bac
@@ -2074,10 +2092,10 @@ DATA_arg_8BAC:
 ; ======================================================================
 
 
-	call L_9475		;8bad
+	call cuenta		;8bad
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8BB0: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8BB0: Orden del interprete (0x9475): r2 = r1 / r0
 ;   0x8bb0..0x8bb2  (2 bytes)
 DATA_arg_8BB0:
 	defb 002h,041h	; 8bb0
@@ -2087,10 +2105,10 @@ DATA_arg_8BB0:
 ; ======================================================================
 
 
-	call L_9475		;8bb2
+	call cuenta		;8bb2
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8BB5: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8BB5: Orden del interprete (0x9475): r3 = funcion 2 de r2
 ;   0x8bb5..0x8bb7  (2 bytes)
 DATA_arg_8BB5:
 	defb 023h,052h	; 8bb5
@@ -2100,10 +2118,10 @@ DATA_arg_8BB5:
 ; ======================================================================
 
 
-	call L_9475		;8bb7
+	call cuenta		;8bb7
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8BBA: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8BBA: Orden del interprete (0x9475): r4 = r3 x r0
 ;   0x8bba..0x8bbc  (2 bytes)
 DATA_arg_8BBA:
 	defb 004h,033h	; 8bba
@@ -2114,10 +2132,10 @@ DATA_arg_8BBA:
 
 
 	call L_9438		;8bbc
-	call L_9475		;8bbf
+	call cuenta		;8bbf
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8BC2: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8BC2: Orden del interprete (0x9475): r5 = r4 + r8
 ;   0x8bc2..0x8bc4  (2 bytes)
 DATA_arg_8BC2:
 	defb 085h,004h	; 8bc2
@@ -2127,10 +2145,10 @@ DATA_arg_8BC2:
 ; ======================================================================
 
 
-	call L_95AF		;8bc4
+	call registro_a_byte		;8bc4
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8BC7: Argumento en linea (1 bytes) de la llamada a 0x95AF
+; DATOS arg_8BC7: Registro del interprete: A = r5 (entero, 255 como mucho)
 ;   0x8bc7..0x8bc8  (1 bytes)
 DATA_arg_8BC7:
 	defb 005h	; 8bc7
@@ -2430,10 +2448,10 @@ L_8DA8:
 	bit 7,(ix+01dh)		;8dad
 	jp z,L_8E19		;8db1
 	res 7,(ix+01dh)		;8db4
-	call L_95A3		;8db8
+	call byte_a_registro		;8db8
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8DBB: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8DBB: Registro del interprete: r1 = A (entero)
 ;   0x8dbb..0x8dbc  (1 bytes)
 DATA_arg_8DBB:
 	defb 001h	; 8dbb
@@ -2444,10 +2462,10 @@ DATA_arg_8DBB:
 
 
 	ld a,(ix+016h)		;8dbc
-	call L_95A3		;8dbf
+	call byte_a_registro		;8dbf
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8DC2: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8DC2: Registro del interprete: r0 = A (entero)
 ;   0x8dc2..0x8dc3  (1 bytes)
 DATA_arg_8DC2:
 	defb 000h	; 8dc2
@@ -2457,10 +2475,10 @@ DATA_arg_8DC2:
 ; ======================================================================
 
 
-	call L_9475		;8dc3
+	call cuenta		;8dc3
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8DC6: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8DC6: Orden del interprete (0x9475): r2 = r0 / r1
 ;   0x8dc6..0x8dc8  (2 bytes)
 DATA_arg_8DC6:
 	defb 012h,040h	; 8dc6
@@ -2470,10 +2488,10 @@ DATA_arg_8DC6:
 ; ======================================================================
 
 
-	call L_9475		;8dc8
+	call cuenta		;8dc8
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8DCB: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8DCB: Orden del interprete (0x9475): r3 = funcion 6 de r2
 ;   0x8dcb..0x8dcd  (2 bytes)
 DATA_arg_8DCB:
 	defb 063h,052h	; 8dcb
@@ -2500,10 +2518,10 @@ DATA_arg_8DCB:
 	ld (ix+017h),a		;8df7
 	ret			;8dfa
 L_8DFB:
-	call L_95A3		;8dfb
+	call byte_a_registro		;8dfb
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8DFE: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8DFE: Registro del interprete: r0 = A (entero)
 ;   0x8dfe..0x8dff  (1 bytes)
 DATA_arg_8DFE:
 	defb 000h	; 8dfe
@@ -2513,10 +2531,10 @@ DATA_arg_8DFE:
 ; ======================================================================
 
 
-	call L_9475		;8dff
+	call cuenta		;8dff
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8E02: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8E02: Orden del interprete (0x9475): r1 = r0 x r3
 ;   0x8e02..0x8e04  (2 bytes)
 DATA_arg_8E02:
 	defb 031h,030h	; 8e02
@@ -2527,10 +2545,10 @@ DATA_arg_8E02:
 
 
 	call L_8E11		;8e04
-	call L_9475		;8e07
+	call cuenta		;8e07
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8E0A: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8E0A: Orden del interprete (0x9475): r1 = r1 + r8
 ;   0x8e0a..0x8e0c  (2 bytes)
 DATA_arg_8E0A:
 	defb 081h,001h	; 8e0a
@@ -2540,10 +2558,10 @@ DATA_arg_8E0A:
 ; ======================================================================
 
 
-	call L_95AF		;8e0c
+	call registro_a_byte		;8e0c
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8E0F: Argumento en linea (1 bytes) de la llamada a 0x95AF
+; DATOS arg_8E0F: Registro del interprete: A = r1 (entero, 255 como mucho)
 ;   0x8e0f..0x8e10  (1 bytes)
 DATA_arg_8E0F:
 	defb 001h	; 8e0f
@@ -2556,10 +2574,10 @@ DATA_arg_8E0F:
 	ret			;8e10
 L_8E11:
 	ld hl,000ffh		;8e11
-	call L_95BF		;8e14
+	call hl_a_registro		;8e14
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8E17: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_8E17: Registro del interprete: r8 = HL / 256
 ;   0x8e17..0x8e18  (1 bytes)
 DATA_arg_8E17:
 	defb 008h	; 8e17
@@ -2666,10 +2684,10 @@ L_8EDC:
 	ld a,(ix+021h)		;8edc
 	or a			;8edf
 	ret z			;8ee0
-	call L_95A3		;8ee1
+	call byte_a_registro		;8ee1
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8EE4: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8EE4: Registro del interprete: r0 = A (entero)
 ;   0x8ee4..0x8ee5  (1 bytes)
 DATA_arg_8EE4:
 	defb 000h	; 8ee4
@@ -2680,10 +2698,10 @@ DATA_arg_8EE4:
 
 
 	ld a,(ix+02ah)		;8ee5
-	call L_95A3		;8ee8
+	call byte_a_registro		;8ee8
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8EEB: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8EEB: Registro del interprete: r8 = A (entero)
 ;   0x8eeb..0x8eec  (1 bytes)
 DATA_arg_8EEB:
 	defb 008h	; 8eeb
@@ -2694,10 +2712,10 @@ DATA_arg_8EEB:
 
 
 	ld a,(ix+022h)		;8eec
-	call L_95A3		;8eef
+	call byte_a_registro		;8eef
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8EF2: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8EF2: Registro del interprete: r7 = A (entero)
 ;   0x8ef2..0x8ef3  (1 bytes)
 DATA_arg_8EF2:
 	defb 007h	; 8ef2
@@ -2707,10 +2725,10 @@ DATA_arg_8EF2:
 ; ======================================================================
 
 
-	call L_9475		;8ef3
+	call cuenta		;8ef3
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8EF6: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8EF6: Orden del interprete (0x9475): r6 = r7 / r8
 ;   0x8ef6..0x8ef8  (2 bytes)
 DATA_arg_8EF6:
 	defb 086h,047h	; 8ef6
@@ -2721,10 +2739,10 @@ DATA_arg_8EF6:
 
 
 	ld hl,0004ch		;8ef8
-	call L_95BF		;8efb
+	call hl_a_registro		;8efb
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8EFE: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_8EFE: Registro del interprete: r7 = HL / 256
 ;   0x8efe..0x8eff  (1 bytes)
 DATA_arg_8EFE:
 	defb 007h	; 8efe
@@ -2734,10 +2752,10 @@ DATA_arg_8EFE:
 ; ======================================================================
 
 
-	call L_9475		;8eff
+	call cuenta		;8eff
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8F02: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8F02: Orden del interprete (0x9475): compara r6 con r7
 ;   0x8f02..0x8f04  (2 bytes)
 DATA_arg_8F02:
 	defb 070h,066h	; 8f02
@@ -2749,10 +2767,10 @@ DATA_arg_8F02:
 
 	jp p,L_8F13		;8f04
 	ld hl,00080h		;8f07
-	call L_95BF		;8f0a
+	call hl_a_registro		;8f0a
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8F0D: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_8F0D: Registro del interprete: r7 = HL / 256
 ;   0x8f0d..0x8f0e  (1 bytes)
 DATA_arg_8F0D:
 	defb 007h	; 8f0d
@@ -2762,10 +2780,10 @@ DATA_arg_8F0D:
 ; ======================================================================
 
 
-	call L_9475		;8f0e
+	call cuenta		;8f0e
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8F11: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8F11: Orden del interprete (0x9475): r0 = r7 x r0
 ;   0x8f11..0x8f13  (2 bytes)
 DATA_arg_8F11:
 	defb 000h,037h	; 8f11
@@ -2789,7 +2807,7 @@ L_8F21:
 	ld b,a			;8f21
 	push bc			;8f22
 	ld a,(0c2a5h)		;8f23
-	call L_855A		;8f26
+	call tres_de		;8f26
 	ld a,b			;8f29
 	pop bc			;8f2a
 	add a,b			;8f2b
@@ -2798,10 +2816,10 @@ L_8F21:
 	ld a,(0c2c6h)		;8f30
 	add a,c			;8f33
 	call c,L_8F58		;8f34
-	call L_95A3		;8f37
+	call byte_a_registro		;8f37
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8F3A: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8F3A: Registro del interprete: r1 = A (entero)
 ;   0x8f3a..0x8f3b  (1 bytes)
 DATA_arg_8F3A:
 	defb 001h	; 8f3a
@@ -2811,10 +2829,10 @@ DATA_arg_8F3A:
 ; ======================================================================
 
 
-	call L_9475		;8f3b
+	call cuenta		;8f3b
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8F3E: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8F3E: Orden del interprete (0x9475): r2 = r0 / r1
 ;   0x8f3e..0x8f40  (2 bytes)
 DATA_arg_8F3E:
 	defb 012h,040h	; 8f3e
@@ -2824,10 +2842,10 @@ DATA_arg_8F3E:
 ; ======================================================================
 
 
-	call L_9475		;8f40
+	call cuenta		;8f40
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8F43: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8F43: Orden del interprete (0x9475): r3 = funcion 5 de r2
 ;   0x8f43..0x8f45  (2 bytes)
 DATA_arg_8F43:
 	defb 053h,052h	; 8f43
@@ -2837,13 +2855,13 @@ DATA_arg_8F43:
 ; ======================================================================
 
 
-	call L_9443		;8f45
+	call azar_c		;8f45
 	ld l,a			;8f48
 	ld h,000h		;8f49
-	call L_95BF		;8f4b
+	call hl_a_registro		;8f4b
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8F4E: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_8F4E: Registro del interprete: r4 = HL / 256
 ;   0x8f4e..0x8f4f  (1 bytes)
 DATA_arg_8F4E:
 	defb 004h	; 8f4e
@@ -2853,10 +2871,10 @@ DATA_arg_8F4E:
 ; ======================================================================
 
 
-	call L_9475		;8f4f
+	call cuenta		;8f4f
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8F52: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8F52: Orden del interprete (0x9475): compara r3 con r4
 ;   0x8f52..0x8f54  (2 bytes)
 DATA_arg_8F52:
 	defb 040h,063h	; 8f52
@@ -2885,10 +2903,10 @@ L_8F5B:
 L_8F6E:
 	or a			;8f6e
 	ret z			;8f6f
-	call L_95A3		;8f70
+	call byte_a_registro		;8f70
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8F73: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8F73: Registro del interprete: r0 = A (entero)
 ;   0x8f73..0x8f74  (1 bytes)
 DATA_arg_8F73:
 	defb 000h	; 8f73
@@ -2922,10 +2940,10 @@ L_8F8D:
 	ld (0c305h),a		;8f96
 	add a,c			;8f99
 	call c,L_8F58		;8f9a
-	call L_95A3		;8f9d
+	call byte_a_registro		;8f9d
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8FA0: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_8FA0: Registro del interprete: r1 = A (entero)
 ;   0x8fa0..0x8fa1  (1 bytes)
 DATA_arg_8FA0:
 	defb 001h	; 8fa0
@@ -2935,10 +2953,10 @@ DATA_arg_8FA0:
 ; ======================================================================
 
 
-	call L_9475		;8fa1
+	call cuenta		;8fa1
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8FA4: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8FA4: Orden del interprete (0x9475): r2 = r1 - r0
 ;   0x8fa4..0x8fa6  (2 bytes)
 DATA_arg_8FA4:
 	defb 002h,011h	; 8fa4
@@ -2948,10 +2966,10 @@ DATA_arg_8FA4:
 ; ======================================================================
 
 
-	call L_9475		;8fa6
+	call cuenta		;8fa6
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8FA9: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8FA9: Orden del interprete (0x9475): r3 = funcion 9 de r2
 ;   0x8fa9..0x8fab  (2 bytes)
 DATA_arg_8FA9:
 	defb 093h,052h	; 8fa9
@@ -2961,13 +2979,13 @@ DATA_arg_8FA9:
 ; ======================================================================
 
 
-	call L_9443		;8fab
+	call azar_c		;8fab
 	ld l,a			;8fae
 	ld h,000h		;8faf
-	call L_95BF		;8fb1
+	call hl_a_registro		;8fb1
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8FB4: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_8FB4: Registro del interprete: r4 = HL / 256
 ;   0x8fb4..0x8fb5  (1 bytes)
 DATA_arg_8FB4:
 	defb 004h	; 8fb4
@@ -2977,10 +2995,10 @@ DATA_arg_8FB4:
 ; ======================================================================
 
 
-	call L_9475		;8fb5
+	call cuenta		;8fb5
 
 ; ----------------------------------------------------------------------
-; DATOS arg_8FB8: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_8FB8: Orden del interprete (0x9475): compara r3 con r4
 ;   0x8fb8..0x8fba  (2 bytes)
 DATA_arg_8FB8:
 	defb 040h,063h	; 8fb8
@@ -3012,7 +3030,7 @@ L_8FCB:
 	ld a,0e0h		;8fd9
 L_8FDB:
 	push af			;8fdb
-	call L_9443		;8fdc
+	call azar_c		;8fdc
 	pop bc			;8fdf
 	cp b			;8fe0
 	ccf			;8fe1
@@ -3068,7 +3086,7 @@ L_9028:
 	pop ix		;9036
 	ld a,(ix+001h)		;9038
 	ld c,001h		;903b
-	call L_8320		;903d
+	call ficha_palabra		;903d
 	call L_910B		;9040
 	ex de,hl			;9043
 	pop bc			;9044
@@ -3105,10 +3123,10 @@ L_9088:
 L_908C:
 	push de			;908c
 	ld hl,00180h		;908d
-	call L_95BF		;9090
+	call hl_a_registro		;9090
 
 ; ----------------------------------------------------------------------
-; DATOS arg_9093: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_9093: Registro del interprete: r3 = HL / 256
 ;   0x9093..0x9094  (1 bytes)
 DATA_arg_9093:
 	defb 003h	; 9093
@@ -3139,10 +3157,10 @@ L_909F:
 L_90B1:
 	cp 040h		;90b1
 	jr z,$+30		;90b3
-	call L_95A3		;90b5
+	call byte_a_registro		;90b5
 
 ; ----------------------------------------------------------------------
-; DATOS arg_90B8: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_90B8: Registro del interprete: r1 = A (entero)
 ;   0x90b8..0x90b9  (1 bytes)
 DATA_arg_90B8:
 	defb 001h	; 90b8
@@ -3154,12 +3172,12 @@ DATA_arg_90B8:
 
 	ld a,(ix+001h)		;90b9
 	ld c,002h		;90bc
-	call L_8320		;90be
+	call ficha_palabra		;90be
 	ld a,(hl)			;90c1
-	call L_95A3		;90c2
+	call byte_a_registro		;90c2
 
 ; ----------------------------------------------------------------------
-; DATOS arg_90C5: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_90C5: Registro del interprete: r0 = A (entero)
 ;   0x90c5..0x90c6  (1 bytes)
 DATA_arg_90C5:
 	defb 000h	; 90c5
@@ -3169,10 +3187,10 @@ DATA_arg_90C5:
 ; ======================================================================
 
 
-	call L_9475		;90c6
+	call cuenta		;90c6
 
 ; ----------------------------------------------------------------------
-; DATOS arg_90C9: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_90C9: Orden del interprete (0x9475): r2 = r0 - r1
 ;   0x90c9..0x90cb  (2 bytes)
 DATA_arg_90C9:
 	defb 012h,010h	; 90c9
@@ -3182,10 +3200,10 @@ DATA_arg_90C9:
 ; ======================================================================
 
 
-	call L_9475		;90cb
+	call cuenta		;90cb
 
 ; ----------------------------------------------------------------------
-; DATOS arg_90CE: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_90CE: Orden del interprete (0x9475): r3 = funcion 7 de r2
 ;   0x90ce..0x90d0  (2 bytes)
 DATA_arg_90CE:
 	defb 073h,052h	; 90ce
@@ -3198,10 +3216,10 @@ DATA_arg_90CE:
 	ret			;90d0
 L_90D1:
 	xor a			;90d1
-	call L_95A3		;90d2
+	call byte_a_registro		;90d2
 
 ; ----------------------------------------------------------------------
-; DATOS arg_90D5: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_90D5: Registro del interprete: r3 = A (entero)
 ;   0x90d5..0x90d6  (1 bytes)
 DATA_arg_90D5:
 	defb 003h	; 90d5
@@ -3236,10 +3254,10 @@ L_90F1:
 	ret			;90f2
 L_90F3:
 	push bc			;90f3
-	call L_95A3		;90f4
+	call byte_a_registro		;90f4
 
 ; ----------------------------------------------------------------------
-; DATOS arg_90F7: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_90F7: Registro del interprete: r5 = A (entero)
 ;   0x90f7..0x90f8  (1 bytes)
 DATA_arg_90F7:
 	defb 005h	; 90f7
@@ -3250,10 +3268,10 @@ DATA_arg_90F7:
 
 
 	call L_8E11		;90f8
-	call L_9475		;90fb
+	call cuenta		;90fb
 
 ; ----------------------------------------------------------------------
-; DATOS arg_90FE: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_90FE: Orden del interprete (0x9475): r6 = r5 x r3
 ;   0x90fe..0x9100  (2 bytes)
 DATA_arg_90FE:
 	defb 036h,035h	; 90fe
@@ -3263,10 +3281,10 @@ DATA_arg_90FE:
 ; ======================================================================
 
 
-	call L_9475		;9100
+	call cuenta		;9100
 
 ; ----------------------------------------------------------------------
-; DATOS arg_9103: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_9103: Orden del interprete (0x9475): r7 = r6 + r8
 ;   0x9103..0x9105  (2 bytes)
 DATA_arg_9103:
 	defb 087h,006h	; 9103
@@ -3276,10 +3294,10 @@ DATA_arg_9103:
 ; ======================================================================
 
 
-	call L_95AF		;9105
+	call registro_a_byte		;9105
 
 ; ----------------------------------------------------------------------
-; DATOS arg_9108: Argumento en linea (1 bytes) de la llamada a 0x95AF
+; DATOS arg_9108: Registro del interprete: A = r7 (entero, 255 como mucho)
 ;   0x9108..0x9109  (1 bytes)
 DATA_arg_9108:
 	defb 007h	; 9108
@@ -3567,10 +3585,10 @@ L_92EF:
 	ret			;92f6
 L_92F7:
 	ld a,001h		;92f7
-	call L_95A3		;92f9
+	call byte_a_registro		;92f9
 
 ; ----------------------------------------------------------------------
-; DATOS arg_92FC: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_92FC: Registro del interprete: r5 = A (entero)
 ;   0x92fc..0x92fd  (1 bytes)
 DATA_arg_92FC:
 	defb 005h	; 92fc
@@ -3581,10 +3599,10 @@ DATA_arg_92FC:
 
 
 	ld a,001h		;92fd
-	call L_95A3		;92ff
+	call byte_a_registro		;92ff
 
 ; ----------------------------------------------------------------------
-; DATOS arg_9302: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_9302: Registro del interprete: r6 = A (entero)
 ;   0x9302..0x9303  (1 bytes)
 DATA_arg_9302:
 	defb 006h	; 9302
@@ -3606,10 +3624,10 @@ L_9313:
 	ld a,004h		;9313
 L_9315:
 	push af			;9315
-	call L_95A3		;9316
+	call byte_a_registro		;9316
 
 ; ----------------------------------------------------------------------
-; DATOS arg_9319: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_9319: Registro del interprete: r5 = A (entero)
 ;   0x9319..0x931a  (1 bytes)
 DATA_arg_9319:
 	defb 005h	; 9319
@@ -3621,10 +3639,10 @@ DATA_arg_9319:
 
 	pop af			;931a
 	inc a			;931b
-	call L_95A3		;931c
+	call byte_a_registro		;931c
 
 ; ----------------------------------------------------------------------
-; DATOS arg_931F: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_931F: Registro del interprete: r6 = A (entero)
 ;   0x931f..0x9320  (1 bytes)
 DATA_arg_931F:
 	defb 006h	; 931f
@@ -3636,10 +3654,10 @@ DATA_arg_931F:
 
 L_9320:
 	ld a,(ix+022h)		;9320
-	call L_95A3		;9323
+	call byte_a_registro		;9323
 
 ; ----------------------------------------------------------------------
-; DATOS arg_9326: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_9326: Registro del interprete: r0 = A (entero)
 ;   0x9326..0x9327  (1 bytes)
 DATA_arg_9326:
 	defb 000h	; 9326
@@ -3649,10 +3667,10 @@ DATA_arg_9326:
 ; ======================================================================
 
 
-	call L_9475		;9327
+	call cuenta		;9327
 
 ; ----------------------------------------------------------------------
-; DATOS arg_932A: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_932A: Orden del interprete (0x9475): r0 = r0 x r5
 ;   0x932a..0x932c  (2 bytes)
 DATA_arg_932A:
 	defb 050h,030h	; 932a
@@ -3662,10 +3680,10 @@ DATA_arg_932A:
 ; ======================================================================
 
 
-	call L_9475		;932c
+	call cuenta		;932c
 
 ; ----------------------------------------------------------------------
-; DATOS arg_932F: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_932F: Orden del interprete (0x9475): r0 = r0 / r6
 ;   0x932f..0x9331  (2 bytes)
 DATA_arg_932F:
 	defb 060h,040h	; 932f
@@ -3686,10 +3704,10 @@ DATA_arg_932F:
 	jr z,L_9343		;933f
 	ld a,001h		;9341
 L_9343:
-	call L_95A3		;9343
+	call byte_a_registro		;9343
 
 ; ----------------------------------------------------------------------
-; DATOS arg_9346: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_9346: Registro del interprete: r1 = A (entero)
 ;   0x9346..0x9347  (1 bytes)
 DATA_arg_9346:
 	defb 001h	; 9346
@@ -3699,10 +3717,10 @@ DATA_arg_9346:
 ; ======================================================================
 
 
-	call L_9475		;9347
+	call cuenta		;9347
 
 ; ----------------------------------------------------------------------
-; DATOS arg_934A: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_934A: Orden del interprete (0x9475): r2 = r0 / r1
 ;   0x934a..0x934c  (2 bytes)
 DATA_arg_934A:
 	defb 012h,040h	; 934a
@@ -3712,10 +3730,10 @@ DATA_arg_934A:
 ; ======================================================================
 
 
-	call L_9475		;934c
+	call cuenta		;934c
 
 ; ----------------------------------------------------------------------
-; DATOS arg_934F: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_934F: Orden del interprete (0x9475): r3 = funcion 8 de r2
 ;   0x934f..0x9351  (2 bytes)
 DATA_arg_934F:
 	defb 083h,052h	; 934f
@@ -3725,13 +3743,13 @@ DATA_arg_934F:
 ; ======================================================================
 
 
-	call L_9443		;9351
+	call azar_c		;9351
 	ld l,a			;9354
 	ld h,000h		;9355
-	call L_95BF		;9357
+	call hl_a_registro		;9357
 
 ; ----------------------------------------------------------------------
-; DATOS arg_935A: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_935A: Registro del interprete: r4 = HL / 256
 ;   0x935a..0x935b  (1 bytes)
 DATA_arg_935A:
 	defb 004h	; 935a
@@ -3741,10 +3759,10 @@ DATA_arg_935A:
 ; ======================================================================
 
 
-	call L_9475		;935b
+	call cuenta		;935b
 
 ; ----------------------------------------------------------------------
-; DATOS arg_935E: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_935E: Orden del interprete (0x9475): compara r3 con r4
 ;   0x935e..0x9360  (2 bytes)
 DATA_arg_935E:
 	defb 040h,063h	; 935e
@@ -3800,10 +3818,10 @@ L_939C:
 L_93A3:
 	or a			;93a3
 	jr z,$+46		;93a4
-	call L_95A3		;93a6
+	call byte_a_registro		;93a6
 
 ; ----------------------------------------------------------------------
-; DATOS arg_93A9: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_93A9: Registro del interprete: r0 = A (entero)
 ;   0x93a9..0x93aa  (1 bytes)
 DATA_arg_93A9:
 	defb 000h	; 93a9
@@ -3816,10 +3834,10 @@ DATA_arg_93A9:
 	ld a,(0d6e0h)		;93aa
 	or a			;93ad
 	ret z			;93ae
-	call L_95A3		;93af
+	call byte_a_registro		;93af
 
 ; ----------------------------------------------------------------------
-; DATOS arg_93B2: Argumento en linea (1 bytes) de la llamada a 0x95A3
+; DATOS arg_93B2: Registro del interprete: r1 = A (entero)
 ;   0x93b2..0x93b3  (1 bytes)
 DATA_arg_93B2:
 	defb 001h	; 93b2
@@ -3829,10 +3847,10 @@ DATA_arg_93B2:
 ; ======================================================================
 
 
-	call L_9475		;93b3
+	call cuenta		;93b3
 
 ; ----------------------------------------------------------------------
-; DATOS arg_93B6: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_93B6: Orden del interprete (0x9475): r2 = r1 / r0
 ;   0x93b6..0x93b8  (2 bytes)
 DATA_arg_93B6:
 	defb 002h,041h	; 93b6
@@ -3842,10 +3860,10 @@ DATA_arg_93B6:
 ; ======================================================================
 
 
-	call L_9475		;93b8
+	call cuenta		;93b8
 
 ; ----------------------------------------------------------------------
-; DATOS arg_93BB: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_93BB: Orden del interprete (0x9475): r3 = funcion 2 de r2
 ;   0x93bb..0x93bd  (2 bytes)
 DATA_arg_93BB:
 	defb 023h,052h	; 93bb
@@ -3855,10 +3873,10 @@ DATA_arg_93BB:
 ; ======================================================================
 
 
-	call L_9475		;93bd
+	call cuenta		;93bd
 
 ; ----------------------------------------------------------------------
-; DATOS arg_93C0: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_93C0: Orden del interprete (0x9475): r4 = r3 x r0
 ;   0x93c0..0x93c2  (2 bytes)
 DATA_arg_93C0:
 	defb 004h,033h	; 93c0
@@ -3869,10 +3887,10 @@ DATA_arg_93C0:
 
 
 	call L_9438		;93c2
-	call L_9475		;93c5
+	call cuenta		;93c5
 
 ; ----------------------------------------------------------------------
-; DATOS arg_93C8: Argumento en linea (2 bytes) de la llamada a 0x9475
+; DATOS arg_93C8: Orden del interprete (0x9475): r5 = r4 + r8
 ;   0x93c8..0x93ca  (2 bytes)
 DATA_arg_93C8:
 	defb 085h,004h	; 93c8
@@ -3882,10 +3900,10 @@ DATA_arg_93C8:
 ; ======================================================================
 
 
-	call L_95AF		;93ca
+	call registro_a_byte		;93ca
 
 ; ----------------------------------------------------------------------
-; DATOS arg_93CD: Argumento en linea (1 bytes) de la llamada a 0x95AF
+; DATOS arg_93CD: Registro del interprete: A = r5 (entero, 255 como mucho)
 ;   0x93cd..0x93ce  (1 bytes)
 DATA_arg_93CD:
 	defb 005h	; 93cd
@@ -3963,567 +3981,987 @@ L_9431:
 	call 018e1h		;9434   ; -> motor pon_variable
 	ret			;9437
 L_9438:
-	call L_9443		;9438
+	call azar_c		;9438
 	ld l,a			;943b
 	ld h,000h		;943c
-	call L_95BF		;943e
+	call hl_a_registro		;943e
 
 ; ----------------------------------------------------------------------
-; DATOS arg_9441: Argumento en linea (1 bytes) de la llamada a 0x95BF
+; DATOS arg_9441: Registro del interprete: r8 = HL / 256
 ;   0x9441..0x9442  (1 bytes)
 DATA_arg_9441:
 	defb 008h	; 9441
 
 ; ======================================================================
-; CODIGO 0x9442..0x94d9  (151 bytes)
+; CODIGO 0x9442..0x94be  (124 bytes)
 ; ======================================================================
 
 
 	ret			;9442
-L_9443:
-	push hl			;9443
+
+; ----------------------------------------------------------------------
+; =====  El azar del combate y el interprete de cuentas: 16 registros de coma flotante en 0xD6A0 (4 bytes: mantisa de 16 bits con signo, la extension en 0xD692 al operar, y el exponente) y ordenes de 2 bytes detras de call 0x9475  =====
+; ----------------------------------------------------------------------
+azar_c:		; A = un numero al azar (0xC270 y 0xC272): el registro R + 0xC270 pasado dos veces por 0x945B
+	push hl			;9443   ; se guardan
 	push bc			;9444
-	ld a,r		;9445
-	ld b,a			;9447
-	ld a,(0c270h)		;9448
-	add a,b			;944b
-	call L_945B		;944c
-	call L_945B		;944f
-	ld (0c270h),a		;9452
-	ld (0c272h),a		;9455
-	pop bc			;9458
+	ld a,r		;9445   ; el registro R
+	ld b,a			;9447   ; B
+	ld a,(0c270h)		;9448   ; la semilla...
+	add a,b			;944b   ; ...+ R
+	call azar_vuelta		;944c   ; una vuelta
+	call azar_vuelta		;944f   ; otra
+	ld (0c270h),a		;9452   ; la semilla nueva
+	ld (0c272h),a		;9455   ; y 0xC272
+	pop bc			;9458   ; se recuperan
 	pop hl			;9459
-	ret			;945a
-L_945B:
-	ld b,a			;945b
-	ld a,(0c271h)		;945c
-	inc a			;945f
-	ld (0c271h),a		;9460
-	add a,b			;9463
-	ld h,040h		;9464
-	ld l,a			;9466
-	add a,(hl)			;9467
-	xor b			;9468
-	ld c,a			;9469
-	ld a,(0c270h)		;946a
-	and 007h		;946d
-	ld b,a			;946f
-	ld a,c			;9470
+	ret			;945a   ; vuelve
+azar_vuelta:		; Mezcla A con la cuenta 0xC271 (+1) y un byte del cartucho en 0x4000 + (A + cuenta) y lo gira a la derecha (los bits 0-2 de 0xC270) veces
+	ld b,a			;945b   ; B = A
+	ld a,(0c271h)		;945c   ; la cuenta...
+	inc a			;945f   ; ...+ 1
+	ld (0c271h),a		;9460   ; guardada
+	add a,b			;9463   ; + A
+	ld h,040h		;9464   ; 0x40..
+	ld l,a			;9466   ; ...HL = 0x4000 + A
+	add a,(hl)			;9467   ; + el byte de alli
+	xor b			;9468   ; xor A
+	ld c,a			;9469   ; C
+	ld a,(0c270h)		;946a   ; la semilla
+	and 007h		;946d   ; los bits 0-2
+	ld b,a			;946f   ; B = las vueltas
+	ld a,c			;9470   ; A = C
 L_9471:
-	rrca			;9471
-	djnz L_9471		;9472
-	ret			;9474
-L_9475:
-	ld (0d684h),hl		;9475
-	ex (sp),hl			;9478
-	push de			;9479
+	rrca			;9471   ; gira
+	djnz L_9471		;9472   ; las vueltas
+	ret			;9474   ; vuelve
+cuenta:		; Ejecuta la orden de 2 bytes que va detras del call (0x948E): primer byte, nibble bajo = el registro destino (0xD682), alto = el segundo operando (0xD681); segundo byte, nibble bajo = el primer operando (0xD680), alto = la orden (0x94A2); HL y A (0xD684, 0xD686) se conservan
+	ld (0d684h),hl		;9475   ; HL se guarda
+	ex (sp),hl			;9478   ; HL = la orden
+	push de			;9479   ; se guardan
 	push bc			;947a
-	ld e,(hl)			;947b
+	ld e,(hl)			;947b   ; E = el primer byte
 	inc hl			;947c
-	ld d,(hl)			;947d
-	inc hl			;947e
-	push hl			;947f
-	call L_948E		;9480
-	pop hl			;9483
-	pop bc			;9484
+	ld d,(hl)			;947d   ; D = el segundo
+	inc hl			;947e   ; detras de la orden
+	push hl			;947f   ; se guarda
+	call cuenta_guarda		;9480   ; se hace
+	pop hl			;9483   ; la vuelta
+	pop bc			;9484   ; se recuperan
 	pop de			;9485
-	ex (sp),hl			;9486
-	ld hl,(0d684h)		;9487
-	ld a,(0d686h)		;948a
-	ret			;948d
-L_948E:
-	exx			;948e
-	ex af,af'			;948f
-	push af			;9490
+	ex (sp),hl			;9486   ; la vuelta a la pila
+	ld hl,(0d684h)		;9487   ; HL como estaba
+	ld a,(0d686h)		;948a   ; A = 0xD686
+	ret			;948d   ; vuelve
+cuenta_guarda:		; 0x94A2 guardando los registros alternos
+	exx			;948e   ; los alternos
+	ex af,af'			;948f   ; AF'
+	push af			;9490   ; se guardan
 	push bc			;9491
 	push de			;9492
 	push hl			;9493
-	ex af,af'			;9494
-	exx			;9495
-	call L_94A2		;9496
-	exx			;9499
-	ex af,af'			;949a
-	pop hl			;949b
+	ex af,af'			;9494   ; AF
+	exx			;9495   ; los normales
+	call cuenta_hace		;9496   ; la orden
+	exx			;9499   ; los alternos
+	ex af,af'			;949a   ; AF'
+	pop hl			;949b   ; se recuperan
 	pop de			;949c
 	pop bc			;949d
 	pop af			;949e
-	ex af,af'			;949f
-	exx			;94a0
-	ret			;94a1
-L_94A2:
-	ld a,e			;94a2
-	and 00fh		;94a3
-	ld (0d682h),a		;94a5   ; 0xD682 sectores_trozo = A (sectores del trozo que se lee (lee_al_cartucho))
-	xor e			;94a8
-	rrca			;94a9
+	ex af,af'			;949f   ; AF
+	exx			;94a0   ; los normales
+	ret			;94a1   ; vuelve
+cuenta_hace:		; Separa los cuatro nibbles de DE (destino, operandos y orden) y salta a la orden (tabla 0x94BE): 0 suma, 1 resta, 2 copia, 3 multiplica, 4 divide, 5 una funcion, 6 compara, 7 lee de la memoria, 8 escribe en la memoria
+	ld a,e			;94a2   ; E
+	and 00fh		;94a3   ; el nibble bajo
+	ld (0d682h),a		;94a5   ; 0xD682 = el destino
+	xor e			;94a8   ; el alto...
+	rrca			;94a9   ; ...al bajo
 	rrca			;94aa
 	rrca			;94ab
 	rrca			;94ac
-	ld (0d681h),a		;94ad   ; 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	ld a,d			;94b0
-	and 00fh		;94b1
-	ld (0d680h),a		;94b3   ; 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	xor d			;94b6
-	rrca			;94b7
+	ld (0d681h),a		;94ad   ; 0xD681 = el segundo operando
+	ld a,d			;94b0   ; D
+	and 00fh		;94b1   ; el nibble bajo
+	ld (0d680h),a		;94b3   ; 0xD680 = el primer operando
+	xor d			;94b6   ; el alto...
+	rrca			;94b7   ; ...al bajo: la orden
 	rrca			;94b8
 	rrca			;94b9
 	rrca			;94ba
-	call 009ffh		;94bb   ; -> motor salta_tabla_m
-	ret nc			;94be
-	sub h			;94bf
-	exx			;94c0
-	sub h			;94c1
-	jp po,0eb94h		;94c2
-	sub h			;94c5
-	call p,02594h		;94c6   ; -> motor L_2594
-	sub l			;94c9
-	ld b,h			;94ca
-	sub l			;94cb
-	defb 0fdh,094h	;sub iyh		;94cc
-	ld de,0cd95h		;94ce
-	ld c,d			;94d1
-	sub l			;94d2
-	call L_95E1		;94d3
-	jp L_9586		;94d6
+	call 009ffh		;94bb   ; -> motor salta_tabla_m | salta
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x94d9..0x9555  (124 bytes)
-DATA_94D9:
-	defb 0cdh,04ah,095h,0cdh,0ech,095h,0c3h,086h,095h,03ah,080h,0d6h,0cdh,055h,095h,0c3h	; 94d9  .J.......:...U..
-	defb 086h,095h,0cdh,04ah,095h,0cdh,0f8h,095h,0c3h,086h,095h,0cdh,04ah,095h,0cdh,01ah	; 94e9  ...J........J...
-	defb 096h,0c3h,086h,095h,02ah,080h,0d6h,011h,000h,010h,019h,05eh,023h,056h,023h,07eh	; 94f9  ....*......^#V#~
-	defb 0ebh,0cdh,058h,095h,0afh,0c3h,08ch,095h,02ah,080h,0d6h,011h,000h,010h,019h,0e5h	; 9509  ..X.....*.......
-	defb 0afh,0cdh,055h,095h,0ebh,0e1h,073h,023h,072h,023h,077h,0c9h,02ah,080h,0d6h,0e5h	; 9519  ..U...s#r#w.*...
-	defb 02ah,082h,0d6h,0e5h,03ah,080h,0d6h,0cdh,055h,095h,03ah,081h,0d6h,0cdh,0d1h,097h	; 9529  *...:...U.:.....
-	defb 0e1h,022h,082h,0d6h,0e1h,022h,080h,0d6h,0c3h,086h,095h,0cdh,04ah,095h,0c3h,0d5h	; 9539  ."..."......J...
-	defb 095h,03ah,080h,0d6h,0cdh,055h,095h,03ah,081h,0d6h,018h,010h	; 9549  .:...U.:....
+; DATOS saltos_94BE: Tabla de saltos (9 destinos de codigo), tras el call de
+;   0x94BB
+;   0x94be..0x94d0  (18 bytes)
+DATA_saltos_94BE:
+	defw 094d0h,094d9h,094e2h,094ebh,094f4h,09525h,09544h,094fdh	; 94be
+	defw 09511h	; 94ce  -> orden_escribe
 
 ; ======================================================================
-; CODIGO 0x9555..0x9565  (16 bytes)
+; CODIGO 0x94d0..0x9735  (613 bytes)
 ; ======================================================================
 
 
-L_9555:
-	call L_9575		;9555
-	ld (0d690h),hl		;9558
-	ld hl,00000h		;955b
-	ld (0d692h),hl		;955e
-	ld (0d694h),a		;9561
-	ret			;9564
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9565..0x9575  (16 bytes)
-DATA_9565:
-	defb 0cdh,075h,095h,022h,098h,0d6h,021h,000h,000h,022h,09ah,0d6h,032h,09ch,0d6h,0c9h	; 9565  .u."..!.."..2...
-
-; ======================================================================
-; CODIGO 0x9575..0x95ca  (85 bytes)
-; ======================================================================
-
-
-L_9575:
-	ld hl,0d6a0h		;9575
-	ld c,a			;9578
-	add a,a			;9579
+orden_suma:		; Orden 0: destino = primero + segundo
+	call dos_operandos		;94d0   ; los dos operandos
+	call suma_hace		;94d3   ; suma
+	jp cuenta_al_destino		;94d6   ; al destino
+orden_resta:		; Orden 1: destino = primero - segundo
+	call dos_operandos		;94d9   ; los dos operandos
+	call resta_hace		;94dc   ; resta
+	jp cuenta_al_destino		;94df   ; al destino
+orden_copia:		; Orden 2: destino = primero
+	ld a,(0d680h)		;94e2   ; el primero
+	call a_cuenta_a		;94e5   ; a la cuenta
+	jp cuenta_al_destino		;94e8   ; al destino
+orden_multiplica:		; Orden 3: destino = primero x segundo
+	call dos_operandos		;94eb   ; los dos operandos
+	call multiplica_hace		;94ee   ; multiplica
+	jp cuenta_al_destino		;94f1   ; al destino
+orden_divide:		; Orden 4: destino = primero / segundo
+	call dos_operandos		;94f4   ; los dos operandos
+	call divide_hace		;94f7   ; divide
+	jp cuenta_al_destino		;94fa   ; al destino
+orden_lee:		; Orden 7: el registro 0 = los 3 bytes de la memoria en 0x1000 + (los dos operandos como una direccion: 0xD680/0xD681)
+	ld hl,(0d680h)		;94fd   ; la direccion
+	ld de,01000h		;9500   ; + 0x1000
+	add hl,de			;9503   ; sumado
+	ld e,(hl)			;9504   ; la mantisa...
+	inc hl			;9505
+	ld d,(hl)			;9506   ; ...en DE
+	inc hl			;9507   ; el exponente
+	ld a,(hl)			;9508   ; A
+	ex de,hl			;9509   ; HL = la mantisa
+	call hl_a_cuenta_a		;950a   ; a la cuenta
+	xor a			;950d   ; el registro 0
+	jp cuenta_a_registro		;950e   ; guardado
+orden_escribe:		; Orden 8: el registro 0 a los 3 bytes de la memoria en 0x1000 + la direccion
+	ld hl,(0d680h)		;9511   ; la direccion
+	ld de,01000h		;9514   ; + 0x1000
+	add hl,de			;9517   ; sumado
+	push hl			;9518   ; se guarda
+	xor a			;9519   ; el registro 0
+	call a_cuenta_a		;951a   ; a la cuenta
+	ex de,hl			;951d   ; DE = la mantisa
+	pop hl			;951e   ; la direccion
+	ld (hl),e			;951f   ; la mantisa
+	inc hl			;9520
+	ld (hl),d			;9521
+	inc hl			;9522   ; el exponente
+	ld (hl),a			;9523   ; escrito
+	ret			;9524   ; vuelve
+orden_funcion:		; Orden 5: destino = la funcion del segundo nibble (tabla 0x988A, 0x97D1) del primer operando (guardando 0xD680-0xD683)
+	ld hl,(0d680h)		;9525   ; los nibbles
+	push hl			;9528   ; se guardan
+	ld hl,(0d682h)		;9529   ; los otros
+	push hl			;952c   ; se guardan
+	ld a,(0d680h)		;952d   ; el operando
+	call a_cuenta_a		;9530   ; a la cuenta
+	ld a,(0d681h)		;9533   ; la funcion
+	call funcion		;9536   ; se hace
+	pop hl			;9539   ; los nibbles...
+	ld (0d682h),hl		;953a   ; ...otra vez
+	pop hl			;953d   ; los otros...
+	ld (0d680h),hl		;953e   ; ...otra vez
+	jp cuenta_al_destino		;9541   ; al destino
+orden_compara:		; Orden 6: primero - segundo sin guardarlo: los indicadores (signo y cero) dicen cual es mayor
+	call dos_operandos		;9544   ; los dos operandos
+	jp compara_hace		;9547   ; compara
+dos_operandos:		; El primer operando (0xD680) a la cuenta A (0xD690) y el segundo (0xD681) a la cuenta B (0xD698)
+	ld a,(0d680h)		;954a   ; el primero
+	call a_cuenta_a		;954d   ; a la cuenta A
+	ld a,(0d681h)		;9550   ; el segundo
+	jr a_cuenta_b		;9553   ; a la cuenta B
+a_cuenta_a:		; El registro A a la cuenta A (0xD690: mantisa, extension 0 y exponente en 0xD694)
+	call registro_lee		;9555   ; el registro
+hl_a_cuenta_a:		; HL y A (mantisa y exponente) a la cuenta A
+	ld (0d690h),hl		;9558   ; la mantisa
+	ld hl,00000h		;955b   ; sin extension
+	ld (0d692h),hl		;955e   ; 0
+	ld (0d694h),a		;9561   ; el exponente
+	ret			;9564   ; vuelve
+a_cuenta_b:		; El registro A a la cuenta B (0xD698, exponente en 0xD69C)
+	call registro_lee		;9565   ; el registro
+	ld (0d698h),hl		;9568   ; la mantisa
+	ld hl,00000h		;956b   ; sin extension
+	ld (0d69ah),hl		;956e   ; 0
+	ld (0d69ch),a		;9571   ; el exponente
+	ret			;9574   ; vuelve
+registro_lee:		; HL = la mantisa y A = el exponente del registro A (0xD6A0 + A x 4); C = A
+	ld hl,0d6a0h		;9575   ; los registros
+	ld c,a			;9578   ; C = A
+	add a,a			;9579   ; x 4
 	add a,a			;957a
-	ld e,a			;957b
-	ld d,000h		;957c
-	add hl,de			;957e
-	ld e,(hl)			;957f
+	ld e,a			;957b   ; E
+	ld d,000h		;957c   ; D = 0
+	add hl,de			;957e   ; el registro
+	ld e,(hl)			;957f   ; la mantisa...
 	inc hl			;9580
-	ld d,(hl)			;9581
-	inc hl			;9582
-	ld a,(hl)			;9583
-	ex de,hl			;9584
-	ret			;9585
-L_9586:
-	call L_96C0		;9586
-	ld a,(0d682h)		;9589   ; A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-L_958C:
-	ld hl,0d6a0h		;958c
-	ld c,a			;958f
-	add a,a			;9590
+	ld d,(hl)			;9581   ; ...en DE
+	inc hl			;9582   ; +2
+	ld a,(hl)			;9583   ; el exponente
+	ex de,hl			;9584   ; HL = la mantisa
+	ret			;9585   ; vuelve
+cuenta_al_destino:		; Normaliza la cuenta A (0x96C0) y la guarda en el registro destino (0xD682)
+	call normaliza_dos		;9586   ; normaliza
+	ld a,(0d682h)		;9589   ; el destino
+cuenta_a_registro:		; La cuenta A (mantisa 0xD690 y exponente 0xD694) al registro A
+	ld hl,0d6a0h		;958c   ; los registros
+	ld c,a			;958f   ; C
+	add a,a			;9590   ; x 4
 	add a,a			;9591
-	ld e,a			;9592
-	ld d,000h		;9593
-	add hl,de			;9595
-	ld bc,(0d690h)		;9596
-	ld (hl),c			;959a
+	ld e,a			;9592   ; E
+	ld d,000h		;9593   ; D = 0
+	add hl,de			;9595   ; el registro
+	ld bc,(0d690h)		;9596   ; la mantisa
+	ld (hl),c			;959a   ; guardada
 	inc hl			;959b
-	ld (hl),b			;959c
-	inc hl			;959d
-	ld a,(0d694h)		;959e
-	ld (hl),a			;95a1
-	ret			;95a2
-L_95A3:
-	pop hl			;95a3
-	ld c,(hl)			;95a4
-	inc hl			;95a5
-	push hl			;95a6
-	ld l,a			;95a7
-	ld h,000h		;95a8
-	ld b,00eh		;95aa
-	jp L_97A2		;95ac
-L_95AF:
-	pop hl			;95af
-	ld c,(hl)			;95b0
-	inc hl			;95b1
-	push hl			;95b2
-	ld b,00eh		;95b3
-	call L_97AF		;95b5
-	ld a,h			;95b8
-	or a			;95b9
-	ld a,l			;95ba
-	ret z			;95bb
-	ld a,0ffh		;95bc
-	ret			;95be
-L_95BF:
-	ex de,hl			;95bf
-	pop hl			;95c0
-	ld c,(hl)			;95c1
-	inc hl			;95c2
-	push hl			;95c3
-	ex de,hl			;95c4
-	ld b,006h		;95c5
-	jp L_97A2		;95c7
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x95ca..0x95d3  (9 bytes)
-DATA_95CA:
-	defb 0e1h,04eh,023h,0e5h,006h,006h,0c3h,0afh,097h	; 95ca  .N#......
-
-; ======================================================================
-; CODIGO 0x95d3..0x95d5  (2 bytes)
-; ======================================================================
-
-
-L_95D3:
-	ld b,b			;95d3
-	ret			;95d4
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x95d5..0x95e1  (12 bytes)
-DATA_95D5:
-	defb 0cdh,0c0h,096h,0cdh,03ch,096h,0b7h,0edh,052h,0c3h,02ah,097h	; 95d5  ....<...R.*.
-
-; ======================================================================
-; CODIGO 0x95e1..0x95ec  (11 bytes)
-; ======================================================================
-
-
-L_95E1:
-	call L_96C0		;95e1
-	call L_963C		;95e4
-	or a			;95e7
-	adc hl,de		;95e8
-	jr $+100		;95ea
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x95ec..0x963c  (80 bytes)
-DATA_95EC:
-	defb 0cdh,0c0h,096h,0cdh,03ch,096h,0b7h,0edh,052h,03fh,018h,056h,0cdh,0c0h,096h,0cdh	; 95ec  ....<...R?.V....
-	defb 0a1h,096h,0f5h,0cdh,07fh,096h,0f1h,0fch,042h,097h,03ah,09ch,0d6h,047h,03ah,094h	; 95fc  ........B.:..G:.
-	defb 0d6h,080h,0ech,0d3h,095h,0c6h,001h,0ech,0d3h,095h,032h,094h,0d6h,0c9h,0cdh,0c0h	; 960c  ..........2.....
-	defb 096h,0cdh,0a1h,096h,0f5h,0cdh,064h,096h,0f1h,0fch,042h,097h,03ah,09ch,0d6h,047h	; 961c  ......d...B.:..G
-	defb 03ah,094h,0d6h,090h,0ech,0d3h,095h,0c6h,00eh,0ech,0d3h,095h,032h,094h,0d6h,0c9h	; 962c  :...........2...
-
-; ======================================================================
-; CODIGO 0x963c..0x9664  (40 bytes)
-; ======================================================================
-
-
-L_963C:
-	ld hl,(0d690h)		;963c
-	ld a,(0d694h)		;963f
-	ld b,a			;9642
-	ld de,(0d698h)		;9643
-	ld a,(0d69ch)		;9647
-	ld c,a			;964a
-	jp L_96FF		;964b
-L_964E:
-	jp po,L_9656		;964e
-	rr h		;9651
-	rr l		;9653
-	inc b			;9655
+	ld (hl),b			;959c   ; alta
+	inc hl			;959d   ; +2
+	ld a,(0d694h)		;959e   ; el exponente
+	ld (hl),a			;95a1   ; guardado
+	ret			;95a2   ; vuelve
+byte_a_registro:		; El registro (el byte detras del call) = A como numero entero (exponente 14)
+	pop hl			;95a3   ; la vuelta
+	ld c,(hl)			;95a4   ; C = el registro
+	inc hl			;95a5   ; detras
+	push hl			;95a6   ; la vuelta
+	ld l,a			;95a7   ; L = A
+	ld h,000h		;95a8   ; H = 0
+	ld b,00eh		;95aa   ; exponente 14: entero
+	jp entero_a_registro		;95ac   ; al registro
+registro_a_byte:		; A = el registro (el byte detras del call) como entero (0xFF si pasa de 255)
+	pop hl			;95af   ; la vuelta
+	ld c,(hl)			;95b0   ; C = el registro
+	inc hl			;95b1   ; detras
+	push hl			;95b2   ; la vuelta
+	ld b,00eh		;95b3   ; exponente 14
+	call registro_a_entero		;95b5   ; HL = el entero
+	ld a,h			;95b8   ; alto...
+	or a			;95b9   ; ...0?
+	ld a,l			;95ba   ; A = el bajo
+	ret z			;95bb   ; si: ya esta
+	ld a,0ffh		;95bc   ; si no, 255
+	ret			;95be   ; vuelve
+hl_a_registro:		; El registro (el byte detras del call) = HL con exponente 6 (HL / 256)
+	ex de,hl			;95bf   ; DE = HL
+	pop hl			;95c0   ; la vuelta
+	ld c,(hl)			;95c1   ; C = el registro
+	inc hl			;95c2   ; detras
+	push hl			;95c3   ; la vuelta
+	ex de,hl			;95c4   ; HL otra vez
+	ld b,006h		;95c5   ; exponente 6
+	jp entero_a_registro		;95c7   ; al registro
+registro_a_hl:		; HL = el registro (el byte detras del call) con exponente 6
+	pop hl			;95ca   ; la vuelta
+	ld c,(hl)			;95cb   ; C = el registro
+	inc hl			;95cc   ; detras
+	push hl			;95cd   ; la vuelta
+	ld b,006h		;95ce   ; exponente 6
+	jp registro_a_entero		;95d0   ; HL
+desborde:		; Nada (el desborde de la cuenta no se trata)
+	ld b,b			;95d3   ; nada
+	ret			;95d4   ; vuelve
+compara_hace:		; Las dos cuentas normalizadas e igualadas (0x963C) y restadas: los indicadores (0x972A)
+	call normaliza_dos		;95d5   ; normaliza
+	call iguala		;95d8   ; iguala los exponentes
+	or a			;95db   ; sin acarreo
+	sbc hl,de		;95dc   ; resta
+	jp indicadores		;95de   ; los indicadores
+suma_hace:		; Cuenta A = A + B (igualando los exponentes; si se desborda, una vuelta a la derecha, 0x964E)
+	call normaliza_dos		;95e1   ; normaliza
+	call iguala		;95e4   ; iguala
+	or a			;95e7   ; sin acarreo
+	adc hl,de		;95e8   ; suma
+	jr desborde_ajusta		;95ea   ; el desborde
+resta_hace:		; Cuenta A = A - B
+	call normaliza_dos		;95ec   ; normaliza
+	call iguala		;95ef   ; iguala
+	or a			;95f2   ; sin acarreo
+	sbc hl,de		;95f3   ; resta
+	ccf			;95f5   ; el acarreo al reves
+	jr desborde_ajusta		;95f6   ; el desborde
+multiplica_hace:		; Cuenta A = A x B: los signos (0x96A1), las mantisas (0x967F), el signo del resultado y los exponentes sumados (+1)
+	call normaliza_dos		;95f8   ; normaliza
+	call signos		;95fb   ; sin signo
+	push af			;95fe   ; el signo
+	call mantisas_multiplica		;95ff   ; multiplica
+	pop af			;9602   ; el signo
+	call m,cambia_signo		;9603   ; negativo
+	ld a,(0d69ch)		;9606   ; el exponente de B
+	ld b,a			;9609   ; B
+	ld a,(0d694h)		;960a   ; el de A
+	add a,b			;960d   ; sumados
+	call pe,desborde		;960e   ; desborde
+	add a,001h		;9611   ; + 1
+	call pe,desborde		;9613   ; desborde
+	ld (0d694h),a		;9616   ; el exponente
+	ret			;9619   ; vuelve
+divide_hace:		; Cuenta A = A / B: los signos, las mantisas (0x9664), el signo y los exponentes restados (+14)
+	call normaliza_dos		;961a   ; normaliza
+	call signos		;961d   ; sin signo
+	push af			;9620   ; el signo
+	call mantisas_divide		;9621   ; divide
+	pop af			;9624   ; el signo
+	call m,cambia_signo		;9625   ; negativo
+	ld a,(0d69ch)		;9628   ; el exponente de B
+	ld b,a			;962b   ; B
+	ld a,(0d694h)		;962c   ; el de A
+	sub b			;962f   ; restados
+	call pe,desborde		;9630   ; desborde
+	add a,00eh		;9633   ; + 14
+	call pe,desborde		;9635   ; desborde
+	ld (0d694h),a		;9638   ; el exponente
+	ret			;963b   ; vuelve
+iguala:		; HL y B = la cuenta A, DE y C = la B, con los exponentes igualados (0x96FF)
+	ld hl,(0d690h)		;963c   ; la mantisa A
+	ld a,(0d694h)		;963f   ; su exponente
+	ld b,a			;9642   ; B
+	ld de,(0d698h)		;9643   ; la mantisa B
+	ld a,(0d69ch)		;9647   ; su exponente
+	ld c,a			;964a   ; C
+	jp exponentes_iguala		;964b   ; iguala
+desborde_ajusta:		; Si la suma se desbordo, una vuelta a la derecha y el exponente + 1; la cuenta A = HL con exponente B
+	jp po,L_9656		;964e   ; sin desborde
+	rr h		;9651   ; una vuelta...
+	rr l		;9653   ; ...a la derecha
+	inc b			;9655   ; exponente + 1
 L_9656:
-	ld a,b			;9656
-	ld (0d690h),hl		;9657
-	ld hl,00000h		;965a
-	ld (0d692h),hl		;965d
-	ld (0d694h),a		;9660
-	ret			;9663
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9664..0x96c0  (92 bytes)
-DATA_9664:
-	defb 0cdh,096h,096h,0d5h,0d9h,0d1h,001h,000h,000h,0d9h,044h,04dh,011h,000h,000h,0cdh	; 9664  ..........DM....
-	defb 0ech,00ah,0edh,043h,090h,0d6h,0edh,053h,092h,0d6h,0c9h,0cdh,096h,096h,0cdh,047h	; 9674  ...C...S.......G
-	defb 00ah,0ebh,0cbh,03ch,0cbh,01dh,0cbh,01ah,0cbh,01bh,022h,090h,0d6h,0edh,053h,092h	; 9684  ...<......"...S.
-	defb 0d6h,0c9h,0edh,05bh,090h,0d6h,02ah,098h,0d6h,029h,0ebh,029h,0c9h,03ah,091h,0d6h	; 9694  ...[..*..).).:..
-	defb 047h,03ah,099h,0d6h,0a8h,0f5h,0cdh,0b8h,096h,0cdh,059h,097h,0cdh,0b8h,096h,0cdh	; 96a4  G:........Y.....
-	defb 059h,097h,0f1h,0c9h,03ah,091h,0d6h,0b7h,0f0h,0c3h,042h,097h	; 96b4  Y...:.....B.
-
-; ======================================================================
-; CODIGO 0x96c0..0x9735  (117 bytes)
-; ======================================================================
-
-
-L_96C0:
-	call L_96CC		;96c0
-	call L_9759		;96c3
-	call L_96CC		;96c6
-	jp L_9759		;96c9
-L_96CC:
-	call L_978C		;96cc
-	ld a,h			;96cf
+	ld a,b			;9656   ; el exponente
+	ld (0d690h),hl		;9657   ; la mantisa
+	ld hl,00000h		;965a   ; sin extension
+	ld (0d692h),hl		;965d   ; 0
+	ld (0d694h),a		;9660   ; el exponente
+	ret			;9663   ; vuelve
+mantisas_divide:		; Las mantisas (x 2, 0x9696) divididas con la division de 32 bits del motor (0x0AEC): la cuenta A
+	call mantisas_x2		;9664   ; x 2
+	push de			;9667   ; se guarda
+	exx			;9668   ; los alternos
+	pop de			;9669   ; DE' = el divisor
+	ld bc,00000h		;966a   ; 0
+	exx			;966d   ; los normales
+	ld b,h			;966e   ; BC = el dividendo...
+	ld c,l			;966f
+	ld de,00000h		;9670   ; ...en 32 bits
+	call 00aech		;9673   ; -> motor divide_32 | divide
+	ld (0d690h),bc		;9676   ; la parte alta
+	ld (0d692h),de		;967a   ; la baja
+	ret			;967e   ; vuelve
+mantisas_multiplica:		; Las mantisas (x 2) multiplicadas (0x0A47, 32 bits) y una vuelta a la derecha: la cuenta A
+	call mantisas_x2		;967f   ; x 2
+	call 00a47h		;9682   ; -> motor L_0A47 | multiplica
+	ex de,hl			;9685   ; DE
+	srl h		;9686   ; una vuelta...
+	rr l		;9688   ; ...a la derecha...
+	rr d		;968a   ; ...los 32...
+	rr e		;968c   ; ...bits
+	ld (0d690h),hl		;968e   ; la parte alta
+	ld (0d692h),de		;9691   ; la baja
+	ret			;9695   ; vuelve
+mantisas_x2:		; HL = la mantisa A x 2 y DE = la B x 2
+	ld de,(0d690h)		;9696   ; la A
+	ld hl,(0d698h)		;969a   ; la B
+	add hl,hl			;969d   ; x 2
+	ex de,hl			;969e   ; se cambian
+	add hl,hl			;969f   ; x 2
+	ret			;96a0   ; vuelve
+signos:		; A = el signo de A xor el de B; las dos cuentas pasan a positivas (0x96B8, cambiandolas con 0x9759)
+	ld a,(0d691h)		;96a1   ; el signo de A
+	ld b,a			;96a4   ; B
+	ld a,(0d699h)		;96a5   ; el de B
+	xor b			;96a8   ; xor
+	push af			;96a9   ; se guarda
+	call positiva		;96aa   ; A positiva
+	call cuentas_cambia		;96ad   ; se cambian
+	call positiva		;96b0   ; B positiva
+	call cuentas_cambia		;96b3   ; se cambian
+	pop af			;96b6   ; el signo
+	ret			;96b7   ; vuelve
+positiva:		; Si la cuenta A es negativa, le cambia el signo (0x9742)
+	ld a,(0d691h)		;96b8   ; el byte alto
+	or a			;96bb   ; positivo?
+	ret p			;96bc   ; si
+	jp cambia_signo		;96bd   ; cambia el signo
+normaliza_dos:		; Normaliza las dos cuentas (0x96CC, cambiandolas con 0x9759)
+	call normaliza		;96c0   ; la A
+	call cuentas_cambia		;96c3   ; se cambian
+	call normaliza		;96c6   ; la B
+	jp cuentas_cambia		;96c9   ; se cambian
+normaliza:		; Normaliza la cuenta A: 0 queda 0; si no, sin signo se corre a la izquierda hasta el bit 6 (0x96F4) y se le devuelve el signo
+	call cuenta_a_lee		;96cc   ; la cuenta
+	ld a,h			;96cf   ; todo...
 	or l			;96d0
 	or d			;96d1
 	or e			;96d2
-	jr z,L_96E3		;96d3
-	ld a,h			;96d5
+	jr z,L_96E3		;96d3   ; ...0?
+	ld a,h			;96d5   ; el signo
 	or a			;96d6
-	push af			;96d7
-	call m,L_9742		;96d8
-	call L_96EB		;96db
-	pop af			;96de
-	ret p			;96df
-	jp L_9742		;96e0
+	push af			;96d7   ; se guarda
+	call m,cambia_signo		;96d8   ; negativa: positiva
+	call normaliza_corre		;96db   ; normaliza
+	pop af			;96de   ; el signo
+	ret p			;96df   ; positiva: ya esta
+	jp cambia_signo		;96e0   ; negativa otra vez
 L_96E3:
-	xor a			;96e3
+	xor a			;96e3   ; 0
 	ld h,a			;96e4
 	ld l,a			;96e5
 	ld d,a			;96e6
 	ld e,a			;96e7
-	jp L_9797		;96e8
-L_96EB:
-	call L_978C		;96eb
-	call L_96F4		;96ee
-	jp L_9797		;96f1
-L_96F4:
-	bit 6,h		;96f4
-	ret nz			;96f6
-	ex de,hl			;96f7
-	add hl,hl			;96f8
-	ex de,hl			;96f9
-	adc hl,hl		;96fa
-	dec a			;96fc
-	jr L_96F4		;96fd
-L_96FF:
-	ld a,h			;96ff
-	or l			;9700
-	jr nz,L_9704		;9701
-	ld b,c			;9703
+	jp cuenta_a_pon		;96e8   ; la cuenta a 0
+normaliza_corre:		; La cuenta A corrida a la izquierda hasta el bit 6 (0x96F4)
+	call cuenta_a_lee		;96eb   ; la cuenta
+	call hasta_bit6		;96ee   ; se corre
+	jp cuenta_a_pon		;96f1   ; guardada
+hasta_bit6:		; HL:DE a la izquierda (y A - 1 cada vez) hasta que el bit 6 de H se pone
+	bit 6,h		;96f4   ; el bit 6?
+	ret nz			;96f6   ; si: ya esta
+	ex de,hl			;96f7   ; DE...
+	add hl,hl			;96f8   ; ...x 2
+	ex de,hl			;96f9   ; HL...
+	adc hl,hl		;96fa   ; ...x 2 con el acarreo
+	dec a			;96fc   ; el exponente - 1
+	jr hasta_bit6		;96fd   ; otra
+exponentes_iguala:		; Si una mantisa es 0 toma el exponente de la otra; la del exponente menor se corre a la derecha (0x971D)
+	ld a,h			;96ff   ; HL...
+	or l			;9700   ; ...0?
+	jr nz,L_9704		;9701   ; no
+	ld b,c			;9703   ; B = C
 L_9704:
-	ld a,d			;9704
-	or e			;9705
-	jr nz,L_9709		;9706
-	ld c,b			;9708
+	ld a,d			;9704   ; DE...
+	or e			;9705   ; ...0?
+	jr nz,L_9709		;9706   ; no
+	ld c,b			;9708   ; C = B
 L_9709:
-	ld a,b			;9709
-	cp c			;970a
-	call L_972A		;970b
-	jp p,L_971D		;970e
-	ex de,hl			;9711
-	ld a,b			;9712
-	ld b,c			;9713
-	ld c,a			;9714
-	call L_971D		;9715
-	ex de,hl			;9718
-	ld a,b			;9719
-	ld b,c			;971a
-	ld c,a			;971b
-	ret			;971c
-L_971D:
-	ld a,b			;971d
-	sub c			;971e
-	or a			;971f
-	ret z			;9720
+	ld a,b			;9709   ; B...
+	cp c			;970a   ; ...contra C
+	call indicadores		;970b   ; los indicadores
+	jp p,corre_de		;970e   ; B mayor: se corre DE
+	ex de,hl			;9711   ; se cambian
+	ld a,b			;9712   ; B...
+	ld b,c			;9713   ; ...y C...
+	ld c,a			;9714   ; ...se cambian
+	call corre_de		;9715   ; se corre
+	ex de,hl			;9718   ; se cambian
+	ld a,b			;9719   ; B...
+	ld b,c			;971a   ; ...y C...
+	ld c,a			;971b   ; ...otra vez
+	ret			;971c   ; vuelve
+corre_de:		; DE a la derecha (con signo) B - C veces; C = B
+	ld a,b			;971d   ; B...
+	sub c			;971e   ; ...- C
+	or a			;971f   ; 0?
+	ret z			;9720   ; si: nada
 L_9721:
-	sra d		;9721
-	rr e		;9723
-	dec a			;9725
-	jr nz,L_9721		;9726
-	ld c,b			;9728
-	ret			;9729
-L_972A:
-	ret po			;972a
-	jp p,L_9732		;972b
-	ld a,001h		;972e
-	or a			;9730
-	ret			;9731
+	sra d		;9721   ; DE...
+	rr e		;9723   ; ...a la derecha
+	dec a			;9725   ; una menos
+	jr nz,L_9721		;9726   ; quedan
+	ld c,b			;9728   ; C = B
+	ret			;9729   ; vuelve
+indicadores:		; Con desborde, el signo al reves y no cero
+	ret po			;972a   ; sin desborde: vuelve
+	jp p,L_9732		;972b   ; positivo
+	ld a,001h		;972e   ; 1...
+	or a			;9730   ; ...no cero, positivo
+	ret			;9731   ; vuelve
 L_9732:
-	or 080h		;9732
-	ret			;9734
+	or 080h		;9732   ; negativo, no cero
+	ret			;9734   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9735..0x9742  (13 bytes)
-DATA_9735:
+; DATOS sin_trazar_9735: 13 bytes de codigo que el trazado no alcanza: cambia
+;   el signo de las dos cuentas (call 0x9742 y 0x9759 dos veces)
+;   0x9735..0x9742  (13 bytes)
+DATA_sin_trazar_9735:
 	defb 0cdh,042h,097h,0cdh,059h,097h,0cdh,042h,097h,0cdh,059h,097h,0c9h	; 9735  .B..Y..B..Y..
 
 ; ======================================================================
-; CODIGO 0x9742..0x97d1  (143 bytes)
+; CODIGO 0x9742..0x97ee  (172 bytes)
 ; ======================================================================
 
 
-L_9742:
-	call L_978F		;9742
-	call L_976C		;9745
-	call L_979A		;9748
-	ret nc			;974b
-	ld a,(0d694h)		;974c
-	add a,001h		;974f
-	ld (0d694h),a		;9751
-	ret po			;9754
-	call L_95D3		;9755
-	ret			;9758
-L_9759:
-	ld hl,0d690h		;9759
-	ld de,0d698h		;975c
-	ld b,005h		;975f
+cambia_signo:		; La cuenta A cambiada de signo (0x976C); si se desborda, el exponente + 1
+	call cuenta_a_mantisa		;9742   ; la cuenta
+	call complemento		;9745   ; cambia el signo
+	call cuenta_a_pon_mantisa		;9748   ; guardada
+	ret nc			;974b   ; sin desborde: vuelve
+	ld a,(0d694h)		;974c   ; el exponente...
+	add a,001h		;974f   ; ...+ 1
+	ld (0d694h),a		;9751   ; guardado
+	ret po			;9754   ; vuelve
+	call desborde		;9755   ; desborde
+	ret			;9758   ; vuelve
+cuentas_cambia:		; Cambia la cuenta A (0xD690) con la B (0xD698): 5 bytes
+	ld hl,0d690h		;9759   ; la A
+	ld de,0d698h		;975c   ; la B
+	ld b,005h		;975f   ; 5 bytes
 L_9761:
-	ld c,(hl)			;9761
-	ld a,(de)			;9762
-	ex de,hl			;9763
-	ld (hl),c			;9764
-	ld (de),a			;9765
-	ex de,hl			;9766
-	inc hl			;9767
+	ld c,(hl)			;9761   ; de la A
+	ld a,(de)			;9762   ; de la B
+	ex de,hl			;9763   ; a HL la B
+	ld (hl),c			;9764   ; la A a la B
+	ld (de),a			;9765   ; la B a la A
+	ex de,hl			;9766   ; otra vez
+	inc hl			;9767   ; siguiente
 	inc de			;9768
-	djnz L_9761		;9769
-	ret			;976b
-L_976C:
-	scf			;976c
-	ld a,e			;976d
-	cpl			;976e
-	adc a,000h		;976f
-	ld e,a			;9771
-	ld a,d			;9772
-	cpl			;9773
-	adc a,000h		;9774
-	ld d,a			;9776
-	ld a,l			;9777
-	cpl			;9778
-	adc a,000h		;9779
-	ld l,a			;977b
-	ld a,h			;977c
-	cpl			;977d
-	adc a,000h		;977e
-	ld h,a			;9780
-	ret po			;9781
-	srl h		;9782
-	rr l		;9784
+	djnz L_9761		;9769   ; quedan
+	ret			;976b   ; vuelve
+complemento:		; HL:DE = -HL:DE (complemento a dos de 32 bits); con desborde, una vuelta a la derecha y acarreo
+	scf			;976c   ; el 1 de mas
+	ld a,e			;976d   ; E...
+	cpl			;976e   ; ...al reves...
+	adc a,000h		;976f   ; ...+ 1
+	ld e,a			;9771   ; E
+	ld a,d			;9772   ; D...
+	cpl			;9773   ; ...al reves...
+	adc a,000h		;9774   ; ...+ el acarreo
+	ld d,a			;9776   ; D
+	ld a,l			;9777   ; L...
+	cpl			;9778   ; ...al reves...
+	adc a,000h		;9779   ; ...+ el acarreo
+	ld l,a			;977b   ; L
+	ld a,h			;977c   ; H...
+	cpl			;977d   ; ...al reves...
+	adc a,000h		;977e   ; ...+ el acarreo
+	ld h,a			;9780   ; H
+	ret po			;9781   ; sin desborde: vuelve
+	srl h		;9782   ; una vuelta...
+	rr l		;9784   ; ...a la derecha...
 	rr d		;9786
-	rr e		;9788
-	scf			;978a
-	ret			;978b
-L_978C:
-	ld a,(0d694h)		;978c
-L_978F:
-	ld hl,(0d690h)		;978f
-	ld de,(0d692h)		;9792
-	ret			;9796
-L_9797:
-	ld (0d694h),a		;9797
-L_979A:
-	ld (0d690h),hl		;979a
-	ld (0d692h),de		;979d
-	ret			;97a1
-L_97A2:
-	push bc			;97a2
-	ld a,b			;97a3
-	ld de,00000h		;97a4
-	call L_9797		;97a7
-	pop bc			;97aa
-	ld a,c			;97ab
-	jp L_958C		;97ac
-L_97AF:
-	push bc			;97af
-	ld a,c			;97b0
-	call L_9555		;97b1
-	call L_96CC		;97b4
-	call L_978C		;97b7
-	pop bc			;97ba
-	sub b			;97bb
-	call pe,L_97CD		;97bc
-	ret z			;97bf
-	jp p,L_97CD		;97c0
-	neg		;97c3
+	rr e		;9788   ; ...los 32 bits
+	scf			;978a   ; acarreo
+	ret			;978b   ; vuelve
+cuenta_a_lee:		; A = el exponente, HL:DE = la mantisa de la cuenta A
+	ld a,(0d694h)		;978c   ; el exponente
+cuenta_a_mantisa:		; HL:DE = la mantisa de la cuenta A
+	ld hl,(0d690h)		;978f   ; la alta
+	ld de,(0d692h)		;9792   ; la baja
+	ret			;9796   ; vuelve
+cuenta_a_pon:		; La cuenta A = HL:DE con exponente A
+	ld (0d694h),a		;9797   ; el exponente
+cuenta_a_pon_mantisa:		; La mantisa de la cuenta A = HL:DE
+	ld (0d690h),hl		;979a   ; la alta
+	ld (0d692h),de		;979d   ; la baja
+	ret			;97a1   ; vuelve
+entero_a_registro:		; El registro C = HL con exponente B
+	push bc			;97a2   ; se guarda
+	ld a,b			;97a3   ; A = el exponente
+	ld de,00000h		;97a4   ; sin extension
+	call cuenta_a_pon		;97a7   ; a la cuenta A
+	pop bc			;97aa   ; C
+	ld a,c			;97ab   ; el registro
+	jp cuenta_a_registro		;97ac   ; guardado
+registro_a_entero:		; HL = el registro C pasado a exponente B (normalizado y corrido a la derecha; 0 si no cabe)
+	push bc			;97af   ; se guarda
+	ld a,c			;97b0   ; el registro
+	call a_cuenta_a		;97b1   ; a la cuenta A
+	call normaliza		;97b4   ; normalizado
+	call cuenta_a_lee		;97b7   ; HL = la mantisa
+	pop bc			;97ba   ; B
+	sub b			;97bb   ; el exponente - B
+	call pe,L_97CD		;97bc   ; desborde: 0
+	ret z			;97bf   ; igual: ya esta
+	jp p,L_97CD		;97c0   ; mayor: no cabe
+	neg		;97c3   ; las vueltas
 L_97C5:
-	sra h		;97c5
-	rr l		;97c7
-	dec a			;97c9
-	jr nz,L_97C5		;97ca
-	ret			;97cc
+	sra h		;97c5   ; a la derecha...
+	rr l		;97c7   ; ...con signo
+	dec a			;97c9   ; una menos
+	jr nz,L_97C5		;97ca   ; quedan
+	ret			;97cc   ; vuelve
 L_97CD:
-	xor a			;97cd
+	xor a			;97cd   ; 0
 	ld h,a			;97ce
 	ld l,a			;97cf
-	ret			;97d0
+	ret			;97d0   ; vuelve
+funcion:		; La funcion A (tabla 0x988A) con el operando en el registro 9 (0x97E5 y 0x9856)
+	push af			;97d1   ; se guarda
+	ld a,009h		;97d2   ; el registro 9
+	call cuenta_a_registro		;97d4   ; = el operando
+	pop af			;97d7   ; la funcion
+	ld hl,0988ah		;97d8   ; la tabla
+	call 00a10h		;97db   ; -> motor palabra_de_tabla_m | HL = la funcion
+	call L_97E5		;97de   ; se prepara
+	call L_9856		;97e1   ; se hace
+	ret			;97e4   ; vuelve
+L_97E5:
+	ld (0d6e2h),hl		;97e5
+	ld hl,08000h		;97e8
+	call hl_a_registro		;97eb
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x97d1..0x9b9c  (971 bytes)
-DATA_97D1:
-	defb 0f5h,03eh,009h,0cdh,08ch,095h,0f1h,021h,08ah,098h,0cdh,010h,00ah,0cdh,0e5h,097h	; 97d1  .>.....!........
-	defb 0cdh,056h,098h,0c9h,022h,0e2h,0d6h,021h,000h,080h,0cdh,0bfh,095h,00fh,0cdh,037h	; 97e1  .V.."..!.......7
-	defb 098h,0cdh,075h,094h,0a0h,069h,0fah,021h,098h,0cdh,02ch,098h,0cdh,037h,098h,0cdh	; 97f1  ..u..i.!..,..7..
-	defb 075h,094h,0a0h,06fh,028h,009h,0cdh,075h,094h,0a0h,069h,0f2h,0fah,097h,0c9h,0cdh	; 9801  u..o(..u..i.....
-	defb 075h,094h,00ah,02ch,0cdh,075h,094h,00bh,02dh,021h,0ffh,07fh,0cdh,0bfh,095h,00ah	; 9811  u..,.u..-!......
-	defb 0cdh,02ch,098h,021h,001h,080h,0cdh,0bfh,095h,00ch,0c9h,0cdh,075h,094h,00ch,02ah	; 9821  .,.!........u..*
-	defb 0cdh,075h,094h,00dh,02bh,0c9h,02ah,0e2h,0d6h,05eh,023h,056h,023h,0ebh,0d5h,0cdh	; 9831  .u..+.*..^#V#...
-	defb 0bfh,095h,00ah,0d1h,0ebh,05eh,023h,056h,0ebh,0d5h,0cdh,0bfh,095h,00bh,0d1h,0ebh	; 9841  .....^#V........
-	defb 023h,022h,0e2h,0d6h,0c9h,0cdh,05eh,098h,0cdh,0cah,095h,00fh,0c9h,0cdh,075h,094h	; 9851  #"....^.......u.
-	defb 0d0h,06bh,028h,01fh,0cdh,075h,094h,0deh,01bh,0cdh,075h,094h,0cfh,01ah,0cdh,075h	; 9861  .k(..u....u....u
-	defb 094h,0feh,04eh,0cdh,075h,094h,0cfh,019h,0cdh,075h,094h,0feh,03eh,0cdh,075h,094h	; 9871  ..N.u....u..>.u.
-	defb 0dfh,00eh,0c9h,0cdh,075h,094h,00fh,02bh,0c9h,0b0h,098h,0d0h,098h,0f0h,098h,008h	; 9881  ....u..+........
-	defb 099h,02ch,099h,04ch,099h,078h,099h,088h,099h,0a8h,099h,0c8h,099h,0e0h,099h,0f4h	; 9891  .,.L.x..........
-	defb 099h,000h,09ah,020h,09ah,030h,09ah,044h,09ah,010h,09ah,000h,080h,000h,080h,000h	; 98a1  ... .0.D........
-	defb 000h,000h,001h,080h,000h,0f8h,000h,0c0h,000h,0e0h,000h,0e0h,000h,0a0h,000h,000h	; 98b1  ................
-	defb 001h,080h,000h,080h,001h,020h,000h,000h,002h,000h,000h,000h,080h,000h,080h,000h	; 98c1  ..... ..........
-	defb 000h,000h,001h,080h,000h,0f8h,000h,0c0h,000h,0e0h,000h,0e0h,000h,0a0h,000h,000h	; 98d1  ................
-	defb 001h,080h,000h,080h,001h,020h,000h,000h,002h,000h,000h,000h,080h,000h,080h,000h	; 98e1  ..... ..........
-	defb 000h,000h,000h,0c0h,000h,040h,000h,040h,001h,080h,000h,000h,002h,000h,001h,000h	; 98f1  .....@.@........
-	defb 070h,000h,070h,000h,080h,000h,080h,000h,000h,020h,000h,060h,000h,080h,000h,070h	; 9901  p.p...... .`...p
-	defb 000h,092h,000h,0a0h,000h,0a4h,000h,0b8h,000h,0b0h,000h,0c8h,000h,0c8h,000h,0d8h	; 9911  ................
-	defb 000h,0ech,000h,000h,001h,000h,001h,000h,080h,000h,080h,000h,000h,000h,001h,080h	; 9921  ................
-	defb 000h,0f8h,000h,0c0h,000h,0e0h,000h,0e0h,000h,0a0h,000h,000h,001h,080h,000h,080h	; 9931  ................
-	defb 001h,020h,000h,000h,002h,000h,000h,000h,080h,000h,080h,020h,000h,00ch,000h,040h	; 9941  . ......... ...@
-	defb 000h,019h,000h,080h,000h,033h,000h,0c0h,000h,04ch,000h,000h,001h,066h,000h,020h	; 9951  .....3...L...f.
-	defb 001h,080h,000h,040h,001h,0b3h,000h,080h,001h,0d9h,000h,000h,002h,0e6h,000h,000h	; 9961  ...@............
-	defb 004h,0f3h,000h,000h,080h,000h,080h,000h,000h,000h,000h,080h,000h,090h,000h,000h	; 9971  ................
-	defb 001h,000h,001h,000h,080h,000h,080h,000h,0f8h,020h,000h,000h,0fch,080h,000h,000h	; 9981  ......... ......
-	defb 000h,000h,001h,000h,002h,080h,001h,000h,004h,000h,002h,000h,006h,000h,004h,000h	; 9991  ................
-	defb 008h,000h,008h,000h,080h,000h,080h,000h,000h,000h,000h,020h,000h,010h,000h,040h	; 99a1  ........... ...@
-	defb 000h,020h,000h,080h,000h,040h,000h,000h,001h,080h,000h,000h,002h,0b0h,000h,000h	; 99b1  . ...@..........
-	defb 004h,0f0h,000h,000h,080h,000h,080h,000h,0f8h,010h,000h,000h,0feh,040h,000h,000h	; 99c1  .............@..
-	defb 000h,080h,000h,000h,002h,0c0h,000h,000h,008h,0f0h,000h,000h,080h,000h,080h,000h	; 99d1  ................
-	defb 000h,040h,000h,000h,001h,080h,000h,000h,002h,000h,001h,000h,070h,000h,070h,000h	; 99e1  .@..........p.p.
-	defb 080h,000h,080h,000h,000h,080h,000h,000h,001h,000h,001h,000h,080h,000h,080h,000h	; 99f1  ................
-	defb 0f9h,000h,001h,000h,000h,000h,003h,000h,007h,000h,006h,000h,080h,000h,080h,000h	; 9a01  ................
-	defb 001h,000h,002h,000h,020h,000h,001h,000h,040h,000h,0feh,000h,080h,000h,080h,000h	; 9a11  .... ...@.......
-	defb 0f9h,000h,002h,000h,000h,000h,003h,000h,007h,000h,005h,000h,080h,000h,080h,000h	; 9a21  ................
-	defb 0f8h,080h,000h,000h,000h,000h,004h,000h,004h,000h,008h,000h,00ch,000h,010h,000h	; 9a31  ................
-	defb 080h,000h,080h,000h,0fch,000h,002h,000h,000h,000h,001h,000h,004h,080h,000h,000h	; 9a41  ................
-	defb 008h,040h,000h,000h,010h,010h,000h,000h,080h,000h,080h,031h,037h,074h,087h,056h	; 9a51  .@.........17t.V
-	defb 031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h	; 9a61  17t.V17t.V17t.V1
-	defb 037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h	; 9a71  7t.V17t.V17t.V17
-	defb 074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h	; 9a81  t.V17t.V17t.V17t
-	defb 087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h	; 9a91  .V17t.V17t.V17t.
-	defb 056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h	; 9aa1  V17t.V17t.V17t.V
-	defb 031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h	; 9ab1  17t.V17t.V17t.V1
-	defb 037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h	; 9ac1  7t.V17t.V17t.V17
-	defb 074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h	; 9ad1  t.V17t.V17t.V17t
-	defb 087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h	; 9ae1  .V17t.V17t.V17t.
-	defb 056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h	; 9af1  V17t.V17t.V17t.V
-	defb 031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h	; 9b01  17t.V17t.V17t.V1
-	defb 037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h	; 9b11  7t.V17t.V17t.V17
-	defb 074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h	; 9b21  t.V17t.V17t.V17t
-	defb 087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h	; 9b31  .V17t.V17t.V17t.
-	defb 056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h	; 9b41  V17t.V17t.V17t.V
-	defb 031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h	; 9b51  17t.V17t.V17t.V1
-	defb 037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h	; 9b61  7t.V17t.V17t.V17
-	defb 074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h	; 9b71  t.V17t.V17t.V17t
-	defb 087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h	; 9b81  .V17t.V17t.V17t.
-	defb 056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h	; 9b91  V17t.V17t.V
+; DATOS arg_97EE: Registro del interprete: r15 = HL / 256
+;   0x97ee..0x97ef  (1 bytes)
+DATA_arg_97EE:
+	defb 00fh	; 97ee
+
+; ======================================================================
+; CODIGO 0x97ef..0x97f5  (6 bytes)
+; ======================================================================
+
+
+	call L_9837		;97ef
+	call cuenta		;97f2
+
+; ----------------------------------------------------------------------
+; DATOS arg_97F5: Orden del interprete (0x9475): compara r9 con r10
+;   0x97f5..0x97f7  (2 bytes)
+DATA_arg_97F5:
+	defb 0a0h,069h	; 97f5
+
+; ======================================================================
+; CODIGO 0x97f7..0x9803  (12 bytes)
+; ======================================================================
+
+
+	jp m,L_9821		;97f7
+L_97FA:
+	call L_982C		;97fa
+	call L_9837		;97fd
+	call cuenta		;9800
+
+; ----------------------------------------------------------------------
+; DATOS arg_9803: Orden del interprete (0x9475): compara r15 con r10
+;   0x9803..0x9805  (2 bytes)
+DATA_arg_9803:
+	defb 0a0h,06fh	; 9803
+
+; ======================================================================
+; CODIGO 0x9805..0x980a  (5 bytes)
+; ======================================================================
+
+
+	jr z,$+11		;9805
+	call cuenta		;9807
+
+; ----------------------------------------------------------------------
+; DATOS arg_980A: Orden del interprete (0x9475): compara r9 con r10
+;   0x980a..0x980c  (2 bytes)
+DATA_arg_980A:
+	defb 0a0h,069h	; 980a
+
+; ======================================================================
+; CODIGO 0x980c..0x9813  (7 bytes)
+; ======================================================================
+
+
+	jp p,L_97FA		;980c
+	ret			;980f
+L_9810:
+	call cuenta		;9810
+
+; ----------------------------------------------------------------------
+; DATOS arg_9813: Orden del interprete (0x9475): r10 = r12
+;   0x9813..0x9815  (2 bytes)
+DATA_arg_9813:
+	defb 00ah,02ch	; 9813
+
+; ======================================================================
+; CODIGO 0x9815..0x9818  (3 bytes)
+; ======================================================================
+
+
+	call cuenta		;9815
+
+; ----------------------------------------------------------------------
+; DATOS arg_9818: Orden del interprete (0x9475): r11 = r13
+;   0x9818..0x981a  (2 bytes)
+DATA_arg_9818:
+	defb 00bh,02dh	; 9818
+
+; ======================================================================
+; CODIGO 0x981a..0x9820  (6 bytes)
+; ======================================================================
+
+
+	ld hl,07fffh		;981a
+	call hl_a_registro		;981d
+
+; ----------------------------------------------------------------------
+; DATOS arg_9820: Registro del interprete: r10 = HL / 256
+;   0x9820..0x9821  (1 bytes)
+DATA_arg_9820:
+	defb 00ah	; 9820
+
+; ======================================================================
+; CODIGO 0x9821..0x982a  (9 bytes)
+; ======================================================================
+
+
+L_9821:
+	call L_982C		;9821
+	ld hl,08001h		;9824
+	call hl_a_registro		;9827
+
+; ----------------------------------------------------------------------
+; DATOS arg_982A: Registro del interprete: r12 = HL / 256
+;   0x982a..0x982b  (1 bytes)
+DATA_arg_982A:
+	defb 00ch	; 982a
+
+; ======================================================================
+; CODIGO 0x982b..0x982f  (4 bytes)
+; ======================================================================
+
+
+	ret			;982b
+L_982C:
+	call cuenta		;982c
+
+; ----------------------------------------------------------------------
+; DATOS arg_982F: Orden del interprete (0x9475): r12 = r10
+;   0x982f..0x9831  (2 bytes)
+DATA_arg_982F:
+	defb 00ch,02ah	; 982f
+
+; ======================================================================
+; CODIGO 0x9831..0x9834  (3 bytes)
+; ======================================================================
+
+
+	call cuenta		;9831
+
+; ----------------------------------------------------------------------
+; DATOS arg_9834: Orden del interprete (0x9475): r13 = r11
+;   0x9834..0x9836  (2 bytes)
+DATA_arg_9834:
+	defb 00dh,02bh	; 9834
+
+; ======================================================================
+; CODIGO 0x9836..0x9843  (13 bytes)
+; ======================================================================
+
+
+	ret			;9836
+L_9837:
+	ld hl,(0d6e2h)		;9837
+	ld e,(hl)			;983a
+	inc hl			;983b
+	ld d,(hl)			;983c
+	inc hl			;983d
+	ex de,hl			;983e
+	push de			;983f
+	call hl_a_registro		;9840
+
+; ----------------------------------------------------------------------
+; DATOS arg_9843: Registro del interprete: r10 = HL / 256
+;   0x9843..0x9844  (1 bytes)
+DATA_arg_9843:
+	defb 00ah	; 9843
+
+; ======================================================================
+; CODIGO 0x9844..0x984e  (10 bytes)
+; ======================================================================
+
+
+	pop de			;9844
+	ex de,hl			;9845
+	ld e,(hl)			;9846
+	inc hl			;9847
+	ld d,(hl)			;9848
+	ex de,hl			;9849
+	push de			;984a
+	call hl_a_registro		;984b
+
+; ----------------------------------------------------------------------
+; DATOS arg_984E: Registro del interprete: r11 = HL / 256
+;   0x984e..0x984f  (1 bytes)
+DATA_arg_984E:
+	defb 00bh	; 984e
+
+; ======================================================================
+; CODIGO 0x984f..0x985c  (13 bytes)
+; ======================================================================
+
+
+	pop de			;984f
+	ex de,hl			;9850
+	inc hl			;9851
+	ld (0d6e2h),hl		;9852
+	ret			;9855
+L_9856:
+	call L_985E		;9856
+	call registro_a_hl		;9859
+
+; ----------------------------------------------------------------------
+; DATOS arg_985C: Registro del interprete: HL = r15 x 256
+;   0x985c..0x985d  (1 bytes)
+DATA_arg_985C:
+	defb 00fh	; 985c
+
+; ======================================================================
+; CODIGO 0x985d..0x9861  (4 bytes)
+; ======================================================================
+
+
+	ret			;985d
+L_985E:
+	call cuenta		;985e
+
+; ----------------------------------------------------------------------
+; DATOS arg_9861: Orden del interprete (0x9475): compara r11 con r13
+;   0x9861..0x9863  (2 bytes)
+DATA_arg_9861:
+	defb 0d0h,06bh	; 9861
+
+; ======================================================================
+; CODIGO 0x9863..0x9868  (5 bytes)
+; ======================================================================
+
+
+	jr z,$+33		;9863
+	call cuenta		;9865
+
+; ----------------------------------------------------------------------
+; DATOS arg_9868: Orden del interprete (0x9475): r14 = r11 - r13
+;   0x9868..0x986a  (2 bytes)
+DATA_arg_9868:
+	defb 0deh,01bh	; 9868
+
+; ======================================================================
+; CODIGO 0x986a..0x986d  (3 bytes)
+; ======================================================================
+
+
+	call cuenta		;986a
+
+; ----------------------------------------------------------------------
+; DATOS arg_986D: Orden del interprete (0x9475): r15 = r10 - r12
+;   0x986d..0x986f  (2 bytes)
+DATA_arg_986D:
+	defb 0cfh,01ah	; 986d
+
+; ======================================================================
+; CODIGO 0x986f..0x9872  (3 bytes)
+; ======================================================================
+
+
+	call cuenta		;986f
+
+; ----------------------------------------------------------------------
+; DATOS arg_9872: Orden del interprete (0x9475): r14 = r14 / r15
+;   0x9872..0x9874  (2 bytes)
+DATA_arg_9872:
+	defb 0feh,04eh	; 9872
+
+; ======================================================================
+; CODIGO 0x9874..0x9877  (3 bytes)
+; ======================================================================
+
+
+	call cuenta		;9874
+
+; ----------------------------------------------------------------------
+; DATOS arg_9877: Orden del interprete (0x9475): r15 = r9 - r12
+;   0x9877..0x9879  (2 bytes)
+DATA_arg_9877:
+	defb 0cfh,019h	; 9877
+
+; ======================================================================
+; CODIGO 0x9879..0x987c  (3 bytes)
+; ======================================================================
+
+
+	call cuenta		;9879
+
+; ----------------------------------------------------------------------
+; DATOS arg_987C: Orden del interprete (0x9475): r14 = r14 x r15
+;   0x987c..0x987e  (2 bytes)
+DATA_arg_987C:
+	defb 0feh,03eh	; 987c
+
+; ======================================================================
+; CODIGO 0x987e..0x9881  (3 bytes)
+; ======================================================================
+
+
+	call cuenta		;987e
+
+; ----------------------------------------------------------------------
+; DATOS arg_9881: Orden del interprete (0x9475): r15 = r14 + r13
+;   0x9881..0x9883  (2 bytes)
+DATA_arg_9881:
+	defb 0dfh,00eh	; 9881
+
+; ======================================================================
+; CODIGO 0x9883..0x9887  (4 bytes)
+; ======================================================================
+
+
+	ret			;9883
+L_9884:
+	call cuenta		;9884
+
+; ----------------------------------------------------------------------
+; DATOS arg_9887: Orden del interprete (0x9475): r15 = r11
+;   0x9887..0x9889  (2 bytes)
+DATA_arg_9887:
+	defb 00fh,02bh	; 9887
+
+; ======================================================================
+; CODIGO 0x9889..0x988a  (1 bytes)
+; ======================================================================
+
+
+	ret			;9889
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x988a..0x9b9c  (786 bytes)
+DATA_988A:
+	defb 0b0h,098h,0d0h,098h,0f0h,098h,008h,099h,02ch,099h,04ch,099h,078h,099h,088h,099h	; 988a  ........,.L.x...
+	defb 0a8h,099h,0c8h,099h,0e0h,099h,0f4h,099h,000h,09ah,020h,09ah,030h,09ah,044h,09ah	; 989a  .......... .0.D.
+	defb 010h,09ah,000h,080h,000h,080h,000h,000h,000h,001h,080h,000h,0f8h,000h,0c0h,000h	; 98aa  ................
+	defb 0e0h,000h,0e0h,000h,0a0h,000h,000h,001h,080h,000h,080h,001h,020h,000h,000h,002h	; 98ba  ............ ...
+	defb 000h,000h,000h,080h,000h,080h,000h,000h,000h,001h,080h,000h,0f8h,000h,0c0h,000h	; 98ca  ................
+	defb 0e0h,000h,0e0h,000h,0a0h,000h,000h,001h,080h,000h,080h,001h,020h,000h,000h,002h	; 98da  ............ ...
+	defb 000h,000h,000h,080h,000h,080h,000h,000h,000h,000h,0c0h,000h,040h,000h,040h,001h	; 98ea  ............@.@.
+	defb 080h,000h,000h,002h,000h,001h,000h,070h,000h,070h,000h,080h,000h,080h,000h,000h	; 98fa  .......p.p......
+	defb 020h,000h,060h,000h,080h,000h,070h,000h,092h,000h,0a0h,000h,0a4h,000h,0b8h,000h	; 990a   .`...p.........
+	defb 0b0h,000h,0c8h,000h,0c8h,000h,0d8h,000h,0ech,000h,000h,001h,000h,001h,000h,080h	; 991a  ................
+	defb 000h,080h,000h,000h,000h,001h,080h,000h,0f8h,000h,0c0h,000h,0e0h,000h,0e0h,000h	; 992a  ................
+	defb 0a0h,000h,000h,001h,080h,000h,080h,001h,020h,000h,000h,002h,000h,000h,000h,080h	; 993a  ........ .......
+	defb 000h,080h,020h,000h,00ch,000h,040h,000h,019h,000h,080h,000h,033h,000h,0c0h,000h	; 994a  .. ...@.....3...
+	defb 04ch,000h,000h,001h,066h,000h,020h,001h,080h,000h,040h,001h,0b3h,000h,080h,001h	; 995a  L...f. ...@.....
+	defb 0d9h,000h,000h,002h,0e6h,000h,000h,004h,0f3h,000h,000h,080h,000h,080h,000h,000h	; 996a  ................
+	defb 000h,000h,080h,000h,090h,000h,000h,001h,000h,001h,000h,080h,000h,080h,000h,0f8h	; 997a  ................
+	defb 020h,000h,000h,0fch,080h,000h,000h,000h,000h,001h,000h,002h,080h,001h,000h,004h	; 998a   ...............
+	defb 000h,002h,000h,006h,000h,004h,000h,008h,000h,008h,000h,080h,000h,080h,000h,000h	; 999a  ................
+	defb 000h,000h,020h,000h,010h,000h,040h,000h,020h,000h,080h,000h,040h,000h,000h,001h	; 99aa  .. ...@. ...@...
+	defb 080h,000h,000h,002h,0b0h,000h,000h,004h,0f0h,000h,000h,080h,000h,080h,000h,0f8h	; 99ba  ................
+	defb 010h,000h,000h,0feh,040h,000h,000h,000h,080h,000h,000h,002h,0c0h,000h,000h,008h	; 99ca  ....@...........
+	defb 0f0h,000h,000h,080h,000h,080h,000h,000h,040h,000h,000h,001h,080h,000h,000h,002h	; 99da  ........@.......
+	defb 000h,001h,000h,070h,000h,070h,000h,080h,000h,080h,000h,000h,080h,000h,000h,001h	; 99ea  ...p.p..........
+	defb 000h,001h,000h,080h,000h,080h,000h,0f9h,000h,001h,000h,000h,000h,003h,000h,007h	; 99fa  ................
+	defb 000h,006h,000h,080h,000h,080h,000h,001h,000h,002h,000h,020h,000h,001h,000h,040h	; 9a0a  ........... ...@
+	defb 000h,0feh,000h,080h,000h,080h,000h,0f9h,000h,002h,000h,000h,000h,003h,000h,007h	; 9a1a  ................
+	defb 000h,005h,000h,080h,000h,080h,000h,0f8h,080h,000h,000h,000h,000h,004h,000h,004h	; 9a2a  ................
+	defb 000h,008h,000h,00ch,000h,010h,000h,080h,000h,080h,000h,0fch,000h,002h,000h,000h	; 9a3a  ................
+	defb 000h,001h,000h,004h,080h,000h,000h,008h,040h,000h,000h,010h,010h,000h,000h,080h	; 9a4a  ........@.......
+	defb 000h,080h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h	; 9a5a  ..17t.V17t.V17t.
+	defb 056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h	; 9a6a  V17t.V17t.V17t.V
+	defb 031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h	; 9a7a  17t.V17t.V17t.V1
+	defb 037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h	; 9a8a  7t.V17t.V17t.V17
+	defb 074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h	; 9a9a  t.V17t.V17t.V17t
+	defb 087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h	; 9aaa  .V17t.V17t.V17t.
+	defb 056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h	; 9aba  V17t.V17t.V17t.V
+	defb 031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h	; 9aca  17t.V17t.V17t.V1
+	defb 037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h	; 9ada  7t.V17t.V17t.V17
+	defb 074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h	; 9aea  t.V17t.V17t.V17t
+	defb 087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h	; 9afa  .V17t.V17t.V17t.
+	defb 056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h	; 9b0a  V17t.V17t.V17t.V
+	defb 031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h	; 9b1a  17t.V17t.V17t.V1
+	defb 037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h	; 9b2a  7t.V17t.V17t.V17
+	defb 074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h	; 9b3a  t.V17t.V17t.V17t
+	defb 087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h	; 9b4a  .V17t.V17t.V17t.
+	defb 056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h	; 9b5a  V17t.V17t.V17t.V
+	defb 031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h	; 9b6a  17t.V17t.V17t.V1
+	defb 037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h	; 9b7a  7t.V17t.V17t.V17
+	defb 074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h,087h,056h,031h,037h,074h	; 9b8a  t.V17t.V17t.V17t
+	defb 087h,056h	; 9b9a
 
 ; ======================================================================
 ; CODIGO 0x9b9c..0x9d08  (364 bytes)
@@ -4805,7 +5243,7 @@ L_9D77:
 	ld a,(hl)			;9d7b
 	push de			;9d7c
 	push hl			;9d7d
-	call L_839F		;9d7e
+	call objeto_palabra		;9d7e
 	ld a,d			;9d81
 	or e			;9d82
 	pop hl			;9d83
@@ -4963,12 +5401,12 @@ L_9E58:
 	pop hl			;9e67
 	jr z,L_9E75		;9e68
 	call nc,L_9E54		;9e6a
-	call L_9443		;9e6d
+	call azar_c		;9e6d
 	and 003h		;9e70
 	ret nz			;9e72
 	jr L_9E54		;9e73
 L_9E75:
-	call L_9443		;9e75
+	call azar_c		;9e75
 	or a			;9e78
 	rra			;9e79
 	ret c			;9e7a
@@ -5098,22 +5536,22 @@ L_9F2B:
 	ret			;9f3b
 L_9F3C:
 	ld hl,0c721h		;9f3c
-	ld (0d680h),hl		;9f3f   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d680h),hl		;9f3f   ; 0xD680 op_primero = HL (la orden en curso: el primer operando (nibble))
 	ld hl,0c720h		;9f42
-	ld (0d682h),hl		;9f45   ; 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
+	ld (0d682h),hl		;9f45   ; 0xD682 op_destino = HL (la orden en curso: el registro destino (nibble))
 	ld hl,0c741h		;9f48
-	ld (0d684h),hl		;9f4b
+	ld (0d684h),hl		;9f4b   ; 0xD684 op_hl = HL (HL guardado mientras se hace la orden)
 	ld hl,0c740h		;9f4e
 	ld (0d686h),hl		;9f51
 	xor a			;9f54
 	jr L_9F71		;9f55
 L_9F57:
 	ld hl,0c741h		;9f57
-	ld (0d680h),hl		;9f5a   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d680h),hl		;9f5a   ; 0xD680 op_primero = HL (la orden en curso: el primer operando (nibble))
 	ld hl,0c740h		;9f5d
-	ld (0d682h),hl		;9f60   ; 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
+	ld (0d682h),hl		;9f60   ; 0xD682 op_destino = HL (la orden en curso: el registro destino (nibble))
 	ld hl,0c721h		;9f63
-	ld (0d684h),hl		;9f66
+	ld (0d684h),hl		;9f66   ; 0xD684 op_hl = HL (HL guardado mientras se hace la orden)
 	ld hl,0c720h		;9f69
 	ld (0d686h),hl		;9f6c
 	ld a,001h		;9f6f
@@ -5124,10 +5562,10 @@ L_9F71:
 	ret z			;9f76
 L_9F77:
 	push bc			;9f77
-	ld hl,(0d680h)		;9f78   ; HL = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	ld de,(0d682h)		;9f7b   ; DE = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
+	ld hl,(0d680h)		;9f78   ; HL = 0xD680 op_primero (la orden en curso: el primer operando (nibble))
+	ld de,(0d682h)		;9f7b   ; DE = 0xD682 op_destino (la orden en curso: el registro destino (nibble))
 	exx			;9f7f
-	ld hl,(0d684h)		;9f80
+	ld hl,(0d684h)		;9f80   ; HL = 0xD684 op_hl (HL guardado mientras se hace la orden)
 	ld de,(0d686h)		;9f83
 	exx			;9f87
 	ld b,c			;9f88
@@ -5211,7 +5649,7 @@ L_9FFC:
 	and a			;a007
 	jr nz,L_A024		;a008
 	ld (hl),001h		;a00a
-	call L_9443		;a00c
+	call azar_c		;a00c
 	jr L_A012		;a00f
 L_A011:
 	ld a,c			;a011
@@ -5271,7 +5709,7 @@ L_A072:
 	ld a,00bh		;a072
 	jp L_A18F		;a074
 L_A077:
-	call L_9443		;a077
+	call azar_c		;a077
 	and 003h		;a07a
 	jr nz,L_A07F		;a07c
 	inc a			;a07e
@@ -5369,7 +5807,7 @@ L_A10A:
 	ld a,(ix+010h)		;a113
 	ld c,004h		;a116
 	ld b,005h		;a118
-	ld hl,0d680h		;a11a   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,0d680h		;a11a   ; HL apunta a 0xD680 op_primero (la orden en curso: el primer operando (nibble))
 	ld d,000h		;a11d
 L_A11F:
 	rra			;a11f
@@ -5382,9 +5820,9 @@ L_A125:
 	djnz L_A11F		;a126
 	ld a,d			;a128
 	dec a			;a129
-	ld hl,0d680h		;a12a   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,0d680h		;a12a   ; HL apunta a 0xD680 op_primero (la orden en curso: el primer operando (nibble))
 	jr z,L_A0EE		;a12d
-	call L_9443		;a12f
+	call azar_c		;a12f
 	rra			;a132
 	jr c,L_A0EE		;a133
 	inc hl			;a135
@@ -5425,7 +5863,7 @@ L_A156:
 L_A16C:
 	ld hl,0a197h		;a16c
 	call 009f5h		;a16f   ; -> motor suma_a_hl_m
-	call L_9443		;a172
+	call azar_c		;a172
 	and b			;a175
 	cp 006h		;a176
 	jr nz,L_A17C		;a178
@@ -5459,7 +5897,7 @@ DATA_A194:
 	defb 001h,001h,002h,002h,001h,001h,001h,001h,001h,001h,001h,001h	; a1d4  ............
 
 ; ======================================================================
-; CODIGO 0xa1e0..0xa24e  (110 bytes)
+; CODIGO 0xa1e0..0xa23c  (92 bytes)
 ; ======================================================================
 
 
@@ -5503,7 +5941,7 @@ L_A1FD:
 	ld d,001h		;a223
 L_A225:
 	push af			;a225
-	call L_9443		;a226
+	call azar_c		;a226
 	pop bc			;a229
 	and d			;a22a
 	cp b			;a22b
@@ -5518,36 +5956,69 @@ L_A234:
 	cp 005h		;a236
 	ret nc			;a238
 	call 009ffh		;a239   ; -> motor salta_tabla_m
-	ld b,(hl)			;a23c
-	and d			;a23d
-	ld c,(hl)			;a23e
-	and d			;a23f
-	ld d,(hl)			;a240
-	and d			;a241
-	ld e,e			;a242
-	and d			;a243
-	ld h,b			;a244
-	and d			;a245
+
+; ----------------------------------------------------------------------
+; DATOS saltos_A23C: Tabla de saltos (5 destinos de codigo), tras el call de
+;   0xA239
+;   0xa23c..0xa246  (10 bytes)
+DATA_saltos_A23C:
+	defw 0a246h,0a24eh,0a256h,0a25bh,0a260h	; a23c
+
+; ======================================================================
+; CODIGO 0xa246..0xa2dd  (151 bytes)
+; ======================================================================
+
+
+L_A246:
 	ld hl,0c218h		;a246
 	ld a,(hl)			;a249
 	and a			;a24a
 	ret nz			;a24b
 	xor a			;a24c
 	ret			;a24d
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0xa24e..0xa28d  (63 bytes)
-DATA_A24E:
-	defb 021h,065h,0c7h,07eh,0b7h,0c0h,0afh,0c9h,021h,066h,0c7h,018h,0f6h,021h,067h,0c7h	; a24e  !e.~....!f...!g.
-	defb 018h,0f1h,03ah,000h,0c8h,0a7h,028h,005h,03ah,040h,0cah,0a7h,0c0h,0ddh,07eh,001h	; a25e  ..:...(.:@....~.
-	defb 021h,076h,0a8h,0cdh,010h,00ah,07eh,047h,03dh,023h,07eh,028h,00dh,0cdh,043h,094h	; a26e  !v....~G=#~(..C.
-	defb 0e6h,003h,0b8h,038h,001h,0afh,0cdh,0f5h,009h,07eh,032h,064h,0c7h,0afh,0c9h	; a27e  ...8.....~2d...
-
-; ======================================================================
-; CODIGO 0xa28d..0xa2dd  (80 bytes)
-; ======================================================================
-
-
+L_A24E:
+	ld hl,0c765h		;a24e
+L_A251:
+	ld a,(hl)			;a251
+	or a			;a252
+	ret nz			;a253
+	xor a			;a254
+	ret			;a255
+L_A256:
+	ld hl,0c766h		;a256
+	jr L_A251		;a259
+L_A25B:
+	ld hl,0c767h		;a25b
+	jr L_A251		;a25e
+L_A260:
+	ld a,(0c800h)		;a260
+	and a			;a263
+	jr z,L_A26B		;a264
+	ld a,(0ca40h)		;a266
+	and a			;a269
+	ret nz			;a26a
+L_A26B:
+	ld a,(ix+001h)		;a26b
+	ld hl,0a876h		;a26e
+	call 00a10h		;a271   ; -> motor palabra_de_tabla_m
+	ld a,(hl)			;a274
+	ld b,a			;a275
+	dec a			;a276
+	inc hl			;a277
+	ld a,(hl)			;a278
+	jr z,L_A288		;a279
+	call azar_c		;a27b
+	and 003h		;a27e
+	cp b			;a280
+	jr c,L_A284		;a281
+	xor a			;a283
+L_A284:
+	call 009f5h		;a284   ; -> motor suma_a_hl_m
+	ld a,(hl)			;a287
+L_A288:
+	ld (0c764h),a		;a288
+	xor a			;a28b
+	ret			;a28c
 L_A28D:
 	ld hl,0c765h		;a28d
 	call L_A2AD		;a290
@@ -5948,7 +6419,7 @@ L_A50C:
 	jr z,$+36		;a518
 	dec a			;a51a
 	jr z,L_A529		;a51b
-	call L_9443		;a51d
+	call azar_c		;a51d
 	and 001h		;a520
 	ret z			;a522
 	jr L_A52B		;a523
@@ -5961,7 +6432,7 @@ L_A529:
 	ld a,(hl)			;a529
 	ret			;a52a
 L_A52B:
-	call L_9443		;a52b
+	call azar_c		;a52b
 	and 001h		;a52e
 	inc a			;a530
 	ret			;a531
@@ -5980,7 +6451,7 @@ L_A53C:
 	ld a,(0c740h)		;a53c
 	and a			;a53f
 	jr nz,L_A549		;a540
-	call L_9443		;a542
+	call azar_c		;a542
 	and 001h		;a545
 	jr $-34		;a547
 L_A549:
@@ -6030,7 +6501,7 @@ L_A587:
 	call L_A599		;a58b
 	ld a,(0c766h)		;a58e
 	or a			;a591
-	jp nz,L_8069		;a592
+	jp nz,gemelo_y		;a592
 	ld ix,0ca40h		;a595
 L_A599:
 	call L_A5C9		;a599
@@ -6227,7 +6698,7 @@ L_A6E5:
 	inc hl			;a6ee
 	jr L_A6E5		;a6ef
 L_A6F1:
-	call L_9443		;a6f1
+	call azar_c		;a6f1
 	cp (hl)			;a6f4
 	ld a,001h		;a6f5
 	jr c,L_A6FA		;a6f7

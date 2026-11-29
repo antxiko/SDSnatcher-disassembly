@@ -3561,6 +3561,7 @@ texto_orden_m:		; Si no hay texto en pausa (0xC0B6): 0xC0C0 = 0; las ordenes 0xF
 	jr nz,L_1AEF		;1ae4
 	inc hl			;1ae6
 	ld a,(hl)			;1ae7   ; cual
+L_1AE8:
 	dec hl			;1ae8
 	cp 008h		;1ae9   ; 0x08
 	ret z			;1aeb
@@ -4625,7 +4626,7 @@ L_234B:
 	ret			;2353
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2354..0x2520  (460 bytes)
+; DATOS sin identificar  0x2354..0x25bc  (616 bytes)
 DATA_2354:
 	defb 0e5h,0cdh,05dh,023h,0e1h,022h,0a2h,0c0h,0c9h,0cdh,07dh,01ch,03ah,0c9h,0c0h,0cdh	; 2354  ..]#."....}.:...
 	defb 031h,035h,0e5h,0ddh,0e1h,03ah,0c9h,0c0h,0feh,00ch,038h,009h,0feh,016h,038h,05bh	; 2364  15...:....8...8[
@@ -4655,64 +4656,17 @@ DATA_2354:
 	defb 025h,0c3h,04dh,024h,0cdh,05dh,019h,0cdh,0c4h,018h,0f5h,013h,0cdh,0c4h,018h,057h	; 24e4  %.M$.].........W
 	defb 0f1h,05fh,0c9h,021h,0b9h,0c0h,018h,036h,021h,0b9h,0c0h,018h,026h,021h,0b9h,0c0h	; 24f4  ._.!...6!...&!..
 	defb 018h,01ah,021h,0b9h,0c0h,018h,00ah,021h,0b9h,0c0h,079h,0e6h,00fh,0c6h,050h,077h	; 2504  ..!....!..y...Pw
-	defb 023h,07ah,01fh,01fh,01fh,01fh,0e6h,00fh,0c6h,050h,077h,023h	; 2514  #z.......Pw#
-
-; ======================================================================
-; CODIGO 0x2520..0x2541  (33 bytes)
-; ======================================================================
-
-
-L_2520:
-	ld a,d			;2520
-	and 00fh		;2521
-	add a,050h		;2523
-	ld (hl),a			;2525
-	inc hl			;2526
-	ld a,e			;2527
-	rra			;2528
-	rra			;2529
-	rra			;252a
-	rra			;252b
-	and 00fh		;252c
-	add a,050h		;252e
-	ld (hl),a			;2530
-	inc hl			;2531
-	ld a,e			;2532
-	and 00fh		;2533
-	add a,050h		;2535
-	ld (hl),a			;2537
-	inc hl			;2538
-	ld (hl),0ffh		;2539
-	ld hl,0c0b9h		;253b   ; HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
-	jp L_1EDC		;253e
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x2541..0x2594  (83 bytes)
-DATA_2541:
-	defb 079h,0e6h,00fh,020h,0c5h,07ah,0e6h,0f0h,020h,0bbh,07ah,0e6h,00fh,020h,0b1h,07bh	; 2541  y.. .z.. .z.. .{
-	defb 0e6h,0f0h,020h,0a7h,018h,0a0h,021h,0b9h,0c0h,018h,025h,021h,0b9h,0c0h,018h,018h	; 2551  .. ...!...%!....
-	defb 021h,0b9h,0c0h,018h,00bh,021h,0b9h,0c0h,079h,0e6h,00fh,020h,09dh,036h,0feh,023h	; 2561  !....!..y.. .6.#
-	defb 07ah,0e6h,0f0h,020h,09fh,036h,0feh,023h,07ah,0e6h,00fh,020h,0a2h,036h,0feh,023h	; 2571  z.. .6.#z.. .6.#
-	defb 07bh,0e6h,0f0h,020h,0a1h,036h,0feh,023h,018h,0a7h,021h,0b9h,0c0h,018h,000h,07ah	; 2581  {.. .6.#..!....z
-	defb 0e6h,00fh,028h	; 2591
-
-; ======================================================================
-; CODIGO 0x2594..0x259a  (6 bytes)
-; ======================================================================
-
-
-L_2594:
-	dec b			;2594
-	ld (hl),0ech		;2595
-	inc hl			;2597
-	jr $-120		;2598
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x259a..0x25bc  (34 bytes)
-DATA_259A:
-	defb 036h,0feh,023h,07bh,0e6h,0f0h,028h,006h,036h,0ech,023h,0c3h,027h,025h,036h,0feh	; 259a  6.#{..(.6.#.'%6.
-	defb 023h,07bh,0e6h,00fh,028h,006h,036h,0ech,023h,0c3h,032h,025h,036h,0feh,023h,0c3h	; 25aa  #{..(.6.#.2%6.#.
-	defb 032h,025h	; 25ba
+	defb 023h,07ah,01fh,01fh,01fh,01fh,0e6h,00fh,0c6h,050h,077h,023h,07ah,0e6h,00fh,0c6h	; 2514  #z.......Pw#z...
+	defb 050h,077h,023h,07bh,01fh,01fh,01fh,01fh,0e6h,00fh,0c6h,050h,077h,023h,07bh,0e6h	; 2524  Pw#{.......Pw#{.
+	defb 00fh,0c6h,050h,077h,023h,036h,0ffh,021h,0b9h,0c0h,0c3h,0dch,01eh,079h,0e6h,00fh	; 2534  ..Pw#6.!.....y..
+	defb 020h,0c5h,07ah,0e6h,0f0h,020h,0bbh,07ah,0e6h,00fh,020h,0b1h,07bh,0e6h,0f0h,020h	; 2544   .z.. .z.. .{..
+	defb 0a7h,018h,0a0h,021h,0b9h,0c0h,018h,025h,021h,0b9h,0c0h,018h,018h,021h,0b9h,0c0h	; 2554  ...!...%!....!..
+	defb 018h,00bh,021h,0b9h,0c0h,079h,0e6h,00fh,020h,09dh,036h,0feh,023h,07ah,0e6h,0f0h	; 2564  ..!..y.. .6.#z..
+	defb 020h,09fh,036h,0feh,023h,07ah,0e6h,00fh,020h,0a2h,036h,0feh,023h,07bh,0e6h,0f0h	; 2574   .6.#z.. .6.#{..
+	defb 020h,0a1h,036h,0feh,023h,018h,0a7h,021h,0b9h,0c0h,018h,000h,07ah,0e6h,00fh,028h	; 2584   .6.#..!....z..(
+	defb 005h,036h,0ech,023h,018h,086h,036h,0feh,023h,07bh,0e6h,0f0h,028h,006h,036h,0ech	; 2594  .6.#..6.#{..(.6.
+	defb 023h,0c3h,027h,025h,036h,0feh,023h,07bh,0e6h,00fh,028h,006h,036h,0ech,023h,0c3h	; 25a4  #.'%6.#{..(.6.#.
+	defb 032h,025h,036h,0feh,023h,0c3h,032h,025h	; 25b4  2%6.#.2%
 
 ; ======================================================================
 ; CODIGO 0x25bc..0x26e0  (292 bytes)

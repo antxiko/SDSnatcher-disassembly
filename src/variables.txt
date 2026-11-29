@@ -325,3 +325,21 @@
 # tramos donde IY es un actor (0x843B: el del mapa de un enemigo del combate; 0x890E: los choques)
 0x843B 0x8450
 0x890E 0x8A54
+
+[m:combate]
+# en el combate 0xD680-0xD6FF es el trabajo del interprete de cuentas (0x9475)
+0xD680 1 op_primero  la orden en curso: el primer operando (nibble)
+0xD681 1 op_segundo  la orden en curso: el segundo operando (nibble)
+0xD682 1 op_destino  la orden en curso: el registro destino (nibble)
+0xD684 2 op_hl  HL guardado mientras se hace la orden
+0xD690 2 cuenta_a  la cuenta A: mantisa
+0xD692 2 cuenta_a_ext  la cuenta A: la extension de la mantisa
+0xD694 1 cuenta_a_exp  la cuenta A: el exponente
+0xD698 2 cuenta_b  la cuenta B: mantisa
+0xD69A 2 cuenta_b_ext  la cuenta B: la extension de la mantisa
+0xD69C 1 cuenta_b_exp  la cuenta B: el exponente
+0xD6A0 64 registros_c  los 16 registros del interprete (4 bytes: mantisa, exponente y uno libre)
+0xC270 1 azar_semilla  la semilla del azar del combate
+0xC271 1 azar_cuenta  la cuenta que se mezcla en el azar
+0xC272 1 azar_ultimo  el ultimo numero al azar
+

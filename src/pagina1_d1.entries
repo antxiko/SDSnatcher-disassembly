@@ -26,9 +26,3 @@
 !tabla_n 0x68FF 9
 !tabla_n 0x6C95 3
 # --- fin de tablas_call.py ---
-# rutinas del combate con el argumento detras del call (pop hl / ld c,(hl) / inc hl / push hl; 0x9475: una palabra)
-!skip 0x95A3 1
-!skip 0x95AF 1
-!skip 0x95BF 1
-!skip 0x95CA 1
-!skip 0x9475 2

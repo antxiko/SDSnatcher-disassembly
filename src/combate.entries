@@ -5,3 +5,8 @@
 !skip 0x95BF 1
 !skip 0x95CA 1
 !skip 0x9475 2
+# --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
+!tabla 0x09FF
+!tabla_n 0x94BB 9
+!tabla_n 0xA239 5
+# --- fin de tablas_call.py ---
