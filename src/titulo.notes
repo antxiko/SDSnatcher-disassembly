@@ -1748,11 +1748,6 @@ C 0x4E18 salta segun el estado (tabla de detras)
 C 0x4F8F un cuadro menos de espera
 C 0x4F90 aun no
 # --- fin de modismos.py ---
-# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
-C 0x213C al registro R#15 puntero de estado
-C 0x2148 al registro R#15 puntero de estado
-C 0x21B0 al registro R#16 puntero de paleta
-# --- fin de vdp_notas.py ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x20F4 D = la pagina (borra_pagina)
 C 0x20F9 D = la pagina (borra_pagina)
@@ -2164,6 +2159,11 @@ C 0x57E4 HL = desde (vram_relleno)
 C 0x57E7 A = el byte (vram_relleno)
 C 0x57E9 BC = cuantos (vram_relleno)
 # --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+C 0x213C al registro R#15 puntero de estado
+C 0x2148 al registro R#15 puntero de estado
+C 0x21B0 al registro R#16 puntero de paleta
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x2043 0xC93E escena = A (escena del titulo)
 C 0x2046 0xC90C c90c = A (a 0 al empezar)

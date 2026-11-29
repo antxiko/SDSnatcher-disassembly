@@ -133,7 +133,7 @@ L_6010:
 L_60A4:
 	call L_60AE		;60a4
 	call L_6120		;60a7
-	call 032d2h		;60aa   ; -> motor sprites_libres
+	call 032d2h		;60aa   ; -> motor bloques_borra
 	ret			;60ad
 L_60AE:
 	ld hl,0c940h		;60ae

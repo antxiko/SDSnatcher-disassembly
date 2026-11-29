@@ -1,1 +1,19 @@
 # notas de combate
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+C 0x94A5 0xD682 sectores_trozo = A (sectores del trozo que se lee (lee_al_cartucho))
+C 0x94AD 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x94B3 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x9589 A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
+C 0x9F3F 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x9F45 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
+C 0x9F5A 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x9F60 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
+C 0x9F78 HL = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x9F7B DE = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
+C 0xA11A HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0xA12A HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+# --- fin de variables.py ---

@@ -258,3 +258,33 @@
 0xDD23 1 sprites_cambia  1: cambiar de tablas de sprites
 0xD680 1 disco_pedido_m  el disco que se pide
 0xD700 256 dir_bufer  una parte del directorio (o el sector 0) leida
+
+[juego]
+0xC318 2 bloques_ahora  la tabla de bloques de la pantalla que se esta haciendo (32 x 18)
+0xC31A 2 bloques_antes  la tabla de bloques del cuadro anterior
+0xC31C 2 bloques_pagina  la tabla de bloques que hay pintada en la pagina que se pinta ahora (la de hace dos cuadros)
+0xC31E 1 bloques_turno  cual de las tres tablas toca (0-2)
+0xC320 1 vista_y  la fila del mapa en lo alto de la pantalla (en bloques; se ven 18)
+0xC321 1 vista_x  la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30)
+0xC322 2 sala_filas  la primera y la ultima fila de la sala en el mapa (bloques)
+0xC324 2 sala_columnas  la primera y la ultima columna de la sala en el mapa (bloques)
+0xC1A5 1 encuentro  el actor con el que se ha chocado (16 - lo que quedaba de la cuenta; 0: ninguno)
+0xC21C 1 combate_actor  el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056)
+0xC21D 1 combate_enemigo  el enemigo del combate (el byte +1F del actor, o la variable 0x2056)
+
+[m:partida]
+# en la partida 0xD680-0xD6FF es trabajo de los actores y de la pantalla (no lo del disco del motor)
+0xD680 2 tr_paginas  trabajo: las paginas y la operacion de la copia de bloques
+0xD682 1 tr_columna  trabajo: la columna del bloque dentro del actor (o la fila de los bloques)
+0xD683 1 tr_fila  trabajo: el bloque del actor que se pinta
+0xD684 2 tr_punto  trabajo: el punto (x, y) donde se pinta el bloque
+0xD686 2 tr_sitio  trabajo: columna y fila del bloque en la pantalla (0xFFFF: fuera)
+0xD688 2 tr_en_tabla  trabajo: el sitio del bloque en la tabla de bloques
+0xD68A 2 tr_paginas_act  trabajo: las paginas para pintar los actores
+0xD68C 1 lista_cuantos  cuantos actores hay en la lista de 0xD690
+0xD68D 3 lista_cambio  trabajo: una entrada de la lista al ordenarla
+0xD690 48 lista_actores  los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion)
+0xD6E0 1 tr_detras  trabajo: 1 si se pinta un actor de detras
+0xD6E1 1 tr_tapa  trabajo: 1 si el bloque tapa al actor
+0xD6E2 2 tr_origen  trabajo: el origen de los dibujos de los bloques
+

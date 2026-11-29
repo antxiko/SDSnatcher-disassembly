@@ -7,8 +7,836 @@ F 0x9084 w8
 D 0x9BAE 0x9BC4 saltos_9BAE  Tabla de saltos (11 destinos de codigo), tras el call de 0x9BAB
 F 0x9BAE w8
 # --- fin de tablas_notas.py ---
-# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
-# --- fin de vdp_notas.py ---
+B 0x8000 =====  Las entradas de la partida: los jp que llama el motor (y tres sitios vacios)  =====
+L 0x8069 sala_prepara  Empieza una sala: borra el estado de la sala (0xC237-0xC266), los actores (0x9118), la musica (0x80C2), el jugador quieto y al estado 1 (0xC1B8 = 1)
+C 0x8069 0
+C 0x806A 0xC326 = 0
+C 0x806D 0xC327 = 0
+C 0x8070 0xC1B9 = 0
+C 0x8073 0xC339 = 0
+C 0x8076 0xFF
+C 0x8077 0xC33A = 0xFF
+C 0x807A 0xC237...
+C 0x807D DE = HL + 1
+C 0x8080 ...48 bytes...
+C 0x8083 ...a cero
+C 0x8085 copia
+C 0x8087 los actores de la sala
+C 0x808A la musica
+C 0x808D 2
+C 0x808F 0xC1BB = 2
+C 0x8097 0x0805
+C 0x809A 0xC1D2 = 0x0805
+C 0x809D el jugador (actor 0)...
+C 0x809E ...+2 = 0
+C 0x80A1 +1D = 0
+C 0x80A4 +3 = 0
+C 0x80A7 +0E = 0
+C 0x80AA +5 = 0
+C 0x80AD 2
+C 0x80AF 0xC267 = 2
+C 0x80B2 un cuadro de la partida
+C 0x80B5 ningun encuentro
+C 0x80B6 0xC1A5 = 0
+C 0x80B9 0xC1A7 = 0: ningun actor con musica
+C 0x80BC 0xFF
+C 0x80BE +2 del jugador = 0xFF
+C 0x80C1 vuelve
+L 0x80C2 musica_sala_pide  La musica de la sala: 0xC1BA (0xFF: 0x97D4; si no, 0x97D0 con C = 0xC1BA) con HL = 0xC1C3
+C 0x80C2 HL = 0xC1C3
+C 0x80C5 la musica de la sala
+C 0x80C8 C = la musica
+C 0x80C9 0xFF?
+C 0x80CA 0xFF: 0x97D4
+C 0x80CD si no, 0x97D0
+L 0x80D0 partida_cuadro  Un cuadro de la partida: 0x96AC, 0x9778; si no se esta empezando (0xC1B8 = 2): 0xA46E y, cada dos cuadros (o siempre con 0xC21B), 0x87B3 y 0x8B9D; luego los choques (0x88F0), 0x91F5, el combate (0x811E) y 0x94EE
+C 0x80D9 2: se esta empezando
+C 0x80DB no se mueve nada
+C 0x80E0 0xC21B
+C 0x80E3 0?
+C 0x80E4 puesto: siempre
+C 0x80E6 0xC1C5...
+C 0x80EC ...y el cuadro...
+C 0x80ED ...impar...
+C 0x80EF ...no
+C 0x80F1 en los pares
+C 0x80F7 los choques del jugador con los actores
+C 0x80FD el combate, si toca
+C 0x8103 vuelve
+C 0x8107 el bit 0: impar
+C 0x8108 en los impares
+C 0x810E y sigue
+L 0x8110 partida_quieta  0xA46E, 0x96AC y 0x94EE (sin mover a nadie)
+C 0x8119 vuelve
+L 0x811A partida_solo_96AC  0x96AC
+C 0x811D vuelve
+L 0x811E combate_empieza  Si hubo encuentro (0xC1A5) con un actor de tipo 5 o mas y sin el bit 1 de 0xC317: 0xC21C = el actor, 0xC21D y la variable 0x2035 = su +1F (el enemigo), sonido 0x50 y la pausa (al estado 8: el combate). Sin encuentro, el combate pedido por la variable 0x2056 (0x815B)
+C 0x811E el encuentro
+C 0x8121 0?
+C 0x8122 ninguno: el pedido
+C 0x8124 HL = el actor
+C 0x8127 su tipo
+C 0x8128 menos de 5...
+C 0x812A ...no hay combate
+C 0x812B 0xC317
+C 0x812E bit 1...
+C 0x8130 ...puesto: no
+C 0x8131 el actor
+C 0x8132 el encuentro...
+C 0x8135 A
+C 0x8136 ...a 0xC21C
+C 0x8139 HL = el actor
+C 0x813A A = su +1F (el enemigo)
+C 0x813D 0xC21D = el enemigo
+C 0x8140 la pausa...
+C 0x8143 ...+1: al combate
+C 0x8144 vuelve
+L 0x8145 enemigo_del_actor  A = el byte +1F del actor HL (el enemigo); lo pone en la variable 0x2035 y pide el sonido 0x50 por el canal 2
+C 0x8147 HL = +1F
+C 0x814B se guarda
+C 0x8152 el sonido 0x50...
+C 0x8154 ...por el canal 2
+C 0x8156 se pide
+C 0x8159 A = el enemigo
+C 0x815A vuelve
+L 0x815B combate_pedido  Si la variable 0x2056 tiene un enemigo: la pone a 0, 0xC21C = 0xFF, 0xC21D = el enemigo y la pausa (al combate)
+C 0x8161 0: ninguno
+C 0x8162 vuelve
+C 0x8163 se guarda
+C 0x8168 la variable 0x2056 a 0
+C 0x816B 0xFF...
+C 0x816D ...a 0xC21C: sin actor
+C 0x8170 el enemigo
+C 0x8171 0xC21D = el enemigo
+C 0x8174 la pausa...
+C 0x8177 ...+1: al combate
+C 0x8178 vuelve
+L 0x8179 copia_c090  Copia 0xC090, 0xC092, 0xC094 (+1) y 0xC096 a 0xC214-0xC217 (un byte de cada palabra)
+C 0x8179 desde 0xC090
+C 0x817C a 0xC214
+C 0x817F el primero
+C 0x8182 el segundo
+C 0x8185 el tercero...
+C 0x8186 ...+1
+C 0x8187 copiado
+C 0x818B el byte
+C 0x818C copiado
+C 0x818D se salta uno
+C 0x818F el siguiente
+C 0x8190 vuelve
+L 0x8191 partida_nueva_p  0x8006: empieza la partida: 0xA3CF, el jugador de partida nueva (0x8335), pantalla apagada, 0xC1B5 = 1 y 0x2C29
+C 0x8194 el jugador
+C 0x8197 la pantalla apagada
+C 0x819D 0xC1B5 = 1
+C 0x81A2 vuelve
+L 0x81A3 sala_entra  0x8003: entra en la sala (0xDD1D = 1 mientras): 0xA3D6, prepara la sala (0x8069), la carga (0x1974) y 0xC267 = 1
+C 0x81A3 1
+C 0x81A5 0xDD1D = 1
+C 0x81AB prepara la sala
+C 0x81AE la carga
+C 0x81B1 1
+C 0x81B3 0xC267 = 1
+C 0x81B6 0
+C 0x81B7 0xDD1D = 0
+C 0x81BA vuelve
+L 0x81BB sala_vuelve  0x803F: 0xA3D6, 0xA418, carga la sala (0x1974) y pide la paleta
+C 0x81C1 carga la sala
+C 0x81C4 1
+C 0x81C9 vuelve
+L 0x81CA tras_combate  0x8009 (estado 10, al acabar el combate): 0x2C29, 0x83B1, +2 del jugador a 0xFF si era 0, la pantalla (0x81E9), R#8 = 0x0A, 0xC341 = 0 y 0x3051
+C 0x81D0 +2 del jugador
+C 0x81D3 A
+C 0x81D4 0?
+C 0x81D5 no
+C 0x81D7 0xFF
+C 0x81D8 el cuadro y la pantalla
+C 0x81DB R#8 = 0x0A
+C 0x81E1 0
+C 0x81E2 0xC341 = 0
+C 0x81E8 vuelve
+L 0x81E9 partida_y_pantalla  0x8000: un cuadro de la partida (0x80D0) y la pantalla: tabla de bloques (0x8206), los bloques cambiados (0x82D2), 0x846E y 0x8746
+C 0x81E9 la partida
+C 0x81EC la tabla de bloques
+C 0x81EF pinta los cambiados
+C 0x81F8 vuelve
+L 0x81F9 pantalla_quieta  0x8012: sin mover a nadie (0x8110), la tabla de bloques, los cambiados y 0x846E
+C 0x81FC la tabla de bloques
+C 0x81FF pinta los cambiados
+C 0x8205 vuelve
+L 0x8206 bloques_de_la_sala  La tabla de bloques de este cuadro: la borra (0x829A), recorta la sala a lo que se ve (0x820E) y copia ese trozo del mapa (0x8252)
+C 0x8206 a cero
+C 0x8209 lo que se ve
+C 0x820C se copia
+L 0x820E sala_recorta  Recorta las filas (0xC322) y columnas (0xC324) de la sala a la vista (0xC320, 18 filas; 0xC321, 30 columnas): HL = esquina en el mapa (x, y), DE = esquina en la pantalla, B = ancho, C = alto
+C 0x8215 se guardan
+C 0x8216 DE = las filas
+C 0x8217 la vista...
+C 0x821A ...H = la primera fila
+C 0x821B 18 filas
+C 0x821D recortadas
+C 0x8220 HL = las columnas
+C 0x8221 las filas recortadas
+C 0x8222 DE = las columnas
+C 0x8223 la vista...
+C 0x8226 ...H = la primera columna
+C 0x8227 30 columnas
+C 0x8229 recortadas
+C 0x822C las filas
+C 0x822D HL = columnas, DE = filas
+C 0x822E B = la primera columna
+C 0x822F C = la primera fila
+C 0x8230 la esquina
+C 0x8231 L = la ultima fila
+C 0x8232 la ultima columna...
+C 0x8233 ...menos la primera...
+C 0x8234 ...H = ancho
+C 0x8235 la ultima fila...
+C 0x8236 ...menos la primera...
+C 0x8237 ...L = alto
+C 0x8238 se guardan
+C 0x8239 la vista
+C 0x823C la primera fila...
+C 0x823D ...menos la de la vista...
+C 0x823E ...E = fila en la pantalla
+C 0x823F la columna de la vista
+C 0x8240 la primera columna...
+C 0x8241 ...menos la de la vista...
+C 0x8242 ...D = columna en la pantalla
+C 0x8243 BC = ancho y alto
+C 0x8244 HL = la esquina en el mapa
+C 0x8245 vuelve
+L 0x8246 recorta  E = max(E, H); D = min(D, H + L)
+C 0x8246 el principio de la vista
+C 0x8247 contra E
+C 0x8248 E mayor: se queda
+C 0x824A E = H
+C 0x824B el principio...
+C 0x824C ...+ lo que se ve
+C 0x824D contra D
+C 0x824E D menor: se queda
+C 0x8250 D = el final de la vista
+C 0x8251 vuelve
+L 0x8252 mapa_a_bloques  Si hay ancho (B) y alto (C), copia ese trozo del mapa (128 bloques por fila en 0x4000) a la tabla de bloques (32 por fila)
+C 0x8252 0
+C 0x8253 ancho?
+C 0x8254 nada
+C 0x8255 alto?
+C 0x8256 nada
+C 0x8257 HL = en el mapa, DE = en la tabla
+C 0x825A el ancho...
+C 0x825B se guardan
+C 0x825C los dos sitios
+C 0x825D ...a BC
+C 0x825E B = 0
+C 0x8260 una fila
+C 0x8262 la fila de la tabla...
+C 0x8263 ...+32
+C 0x8266 sumado
+C 0x8267 DE = la siguiente
+C 0x8268 la fila del mapa...
+C 0x8269 ...+128
+C 0x826C sumado
+C 0x826D ancho y alto
+C 0x826E una fila menos
+C 0x826F quedan
+C 0x8271 vuelve
+L 0x8272 punto_del_mapa  HL = 0x4000 + y * 128 + x (H = x, L = y): el bloque en el mapa; DE = 0xC318 + fila * 32 + columna (D, E): en la tabla de bloques
+C 0x8272 A = x
+C 0x8273 H = y
+C 0x8274 L = 0
+C 0x8276 y * 128...
+C 0x8278 en HL
+C 0x827A ...+ x
+C 0x827B L
+C 0x827C sin acarreo
+C 0x827E acarreo
+C 0x827F el mapa...
+C 0x8281 ...esta en 0x4000
+C 0x8282 H
+C 0x8283 se guarda
+C 0x8284 la fila en la pantalla...
+C 0x8285 H = 0
+C 0x8287 ...x 32
+C 0x828C L
+C 0x828D + la columna
+C 0x828E L
+C 0x828F sin acarreo
+C 0x8291 acarreo
+C 0x8292 DE
+C 0x8293 la tabla de este cuadro
+C 0x8296 + lo de la pantalla
+C 0x8297 DE = en la tabla
+C 0x8298 HL = en el mapa
+C 0x8299 vuelve
+L 0x829A bloques_a_cero  La tabla de bloques de este cuadro (0xC318) a 0 (32 x 18)
+C 0x829A la tabla
+C 0x829D DE = HL + 1
+C 0x82A0 576 bytes...
+C 0x82A3 ...a 0
+C 0x82A5 copia
+C 0x82A7 vuelve
+L 0x82D2 pinta_cambiados  Compara la tabla de bloques de este cuadro con la de la pagina que se pinta (0xC31C) y copia (HMMM 8 x 8) cada bloque que cambia (0x82F5): 30 columnas x 18 filas
+C 0x82D2 la pagina y el origen de los bloques
+C 0x82D5 la tabla de ahora
+C 0x82D9 la que hay en la pagina
+C 0x82DC 30 x 18
+C 0x82DF filas
+C 0x82E0 el bloque de ahora
+C 0x82E1 el de la pagina
+C 0x82E2 distinto: se pinta
+C 0x82E5 el siguiente
+C 0x82E6 en las dos
+C 0x82E7 la fila
+C 0x82E9 las dos columnas...
+C 0x82EC DE...
+C 0x82ED ...que no se ven
+C 0x82EE en las dos
+C 0x82EF en las dos
+C 0x82F0 filas
+C 0x82F1 una fila menos
+C 0x82F2 quedan
+C 0x82F4 vuelve
+L 0x82F5 pinta_bloque  Copia el bloque (A) de la pagina de los bloques a su sitio de la pantalla (DE en la tabla)
+C 0x82F5 se guardan
+C 0x82F8 el bloque (A) a su punto en la pagina de bloques
+C 0x82FB la fila de los bloques...
+C 0x82FE ...se suma
+C 0x82FF L
+C 0x8300 la fuente
+C 0x8301 DE = el punto en la pantalla
+C 0x8304 HL = el bloque
+C 0x830E se recuperan
+C 0x8311 vuelve
+L 0x8312 bloque_en_pantalla  DE = la columna y la fila en la pantalla del sitio DE de la tabla
+C 0x8312 sin acarreo
+C 0x8313 la tabla
+C 0x8316 HL = el sitio
+C 0x8317 menos la tabla
+C 0x8319 a columna y fila
+C 0x831C DE
+C 0x831D vuelve
+L 0x831E bloque_a_puntos  DE = (x, y) en puntos del sitio DE de la tabla, +8 (el borde de la pantalla)
+C 0x831E columna y fila...
+C 0x8321 +8
+C 0x8323 sumado
+C 0x8324 x
+C 0x8325 +8
+C 0x8327 sumado
+C 0x8328 y
+C 0x8329 vuelve
+L 0x832A paginas_bloques  0xD680/0xD681 = las paginas para la copia y 0xD682/0xD683 = la fila de los bloques (0x871A)
+C 0x832D 0xD680 = las paginas
+C 0x8331 0xD682 = el origen de los bloques
+C 0x8334 vuelve
+L 0x8335 jugador_nuevo  Si no viene de cargar (0xDD1E): el jugador (actor 0) desde la plantilla 0x8385, la vista a 0, la musica (0xC1C3 = 0x83A5) y el resto de la partida nueva
+C 0x8335 0xDD1E
+C 0x8338 0?
+C 0x8339 cargada: nada
+C 0x833A el actor 0...
+C 0x833D ...desde la plantilla...
+C 0x8340 ...32 bytes
+C 0x8343 copia
+C 0x8345 0
+C 0x8348 la vista a (0, 0)
+C 0x834B 15
+C 0x834D 0xC337 = 15
+C 0x8350 0xFF
+C 0x8352 0xC1BA = 0xFF: sin musica de sala
+C 0x8355 0x83A5
+C 0x8358 0xC1C3 = 0x83A5
+C 0x835B 0
+C 0x835C 0xC1A2 = 0
+C 0x835F 0xC207 = 0
+C 0x8362 0xFF
+C 0x8363 0xC1C6 = 0xFF
+C 0x8366 0xC1C7 = 0xFF
+C 0x8369 2
+C 0x836E 0
+C 0x836F 0xC21C = 0
+C 0x8372 0xC21E = 0
+C 0x8375 +8 y +9 del jugador...
+C 0x8378 ...a 0xC1BF
+C 0x837B 2 bytes
+C 0x837E copia
+C 0x8380 0xC1BF...
+C 0x8383 ...+1
+C 0x8384 vuelve
+D 0x8385 0x83A5 jugador_plantilla  El actor 0 (el jugador) de una partida nueva: 32 bytes que 0x8335 copia a 0xC500 (tipo 1, +8/+9 = 0x0D/0x04, +0A/+0B = 0x0D/0x04, +0F = 2, +15 = 4, +16 = 0x22)
+F 0x8385 8
+D 0x83A5 0x83B1 musica_inicial  Lo que 0x8335 pone en 0xC1C3 (la musica de la sala) en una partida nueva: 12 bytes
+F 0x83A5 4
+L 0x83B1 tras_combate_actores  Al volver del combate: cuenta los actores de tipo 8 (0x83D8), quita del mapa a los enemigos del combate (0x840C); sin la bandera 0x1104: 0x3B98, la variable 0x2035 = 0xC2A7 y el sonido 0x50 por el canal 0
+C 0x83B1 los de tipo 8
+C 0x83B4 los del combate
+C 0x83BD puesta?
+C 0x83BE no
+C 0x83C0 0
+C 0x83C1 0xC2A7 = 0
+C 0x83C4 vuelve
+C 0x83C5 0x3B98
+C 0x83CE la variable 0x2035 = 0xC2A7
+C 0x83D1 el sonido 0x50...
+C 0x83D3 ...por el canal 0
+C 0x83D5 se pide
+L 0x83D8 cuenta_tipo_8  Pasa los 15 actores (0xC520-): con los de tipo 8 llama 0x9493 y los cuenta en C; si no hay ninguno y 0xC801 no es 0x3C, la bandera 0x103C a 0
+C 0x83D8 IX = el actor 1
+C 0x83DC 15 actores
+C 0x83DE C = 0: ninguno
+C 0x83E0 el tipo
+C 0x83E3 8?
+C 0x83E5 si: 0x9493
+C 0x83E8 el siguiente...
+C 0x83EB ...+32
+C 0x83ED quedan
+C 0x83EF acabado
+L 0x83F1 tipo_8_cuenta  0x9493 con el actor IX y C + 1
+C 0x83F1 se guardan
+C 0x83F4 el actor de tipo 8
+C 0x83F7 se recuperan
+C 0x83FA uno mas
+C 0x83FB vuelve
+L 0x83FC tipo_8_ninguno  Si no hubo ninguno de tipo 8 y 0xC801 no es 0x3C: la bandera 0x103C a 0
+C 0x83FC cuantos
+C 0x83FD 0?
+C 0x83FE alguno: vuelve
+C 0x83FF 0xC801
+C 0x8402 0x3C?
+C 0x8404 si: vuelve
+C 0x8409 la bandera 0x103C a 0
+L 0x840C combate_quita  Si el combate tenia enemigos (0xC800 o 0xCA40): el jugador vuelve a su sitio de antes (0x8450) y cada uno de los dos (0x8420) se quita del mapa
+C 0x840C el primer enemigo del combate
+C 0x840F el segundo
+C 0x8412 alguno?
+C 0x8413 ninguno: vuelve
+C 0x8414 el jugador donde estaba
+C 0x8417 el primero
+C 0x841A se quita
+C 0x841D el segundo
+L 0x8420 enemigo_quita  HL = un enemigo del combate (0xC800 o 0xCA40): si +0 no es 0 y +20 es 0, los dos primeros bytes a 0; si no, 0xC2A7 (0x8462) y el actor del mapa (+0, menos de 16) con +0E = 16 y, si es de tipo 4 o mas y no 5, el bit 3 de su +2 (ya no choca)
+C 0x8420 el actor del mapa
+C 0x8421 0?
+C 0x8422 ninguno: vuelve
+C 0x8423 +32...
+C 0x8426 sumado
+C 0x8427 A = +20
+C 0x8428 0?
+C 0x8429 HL otra vez
+C 0x842B (el and)
+C 0x842C 0: se borran los dos bytes
+C 0x842E 0xC2A7
+C 0x8431 el actor del mapa...
+C 0x8432 ...y se borra
+C 0x8434 16 o mas...
+C 0x8436 ...no es un actor
+C 0x8437 HL = el actor
+C 0x843A IY = el actor
+C 0x843D 16
+C 0x843F +0E = 16
+C 0x8442 el tipo
+C 0x8445 menos de 4...
+C 0x8447 ...nada mas
+C 0x8448 5...
+C 0x844A ...tampoco
+C 0x844B el bit 3 de +2: ya no choca
+C 0x844F vuelve
+L 0x8450 jugador_a_antes  El sitio de antes del jugador (+10/+11) otra vez en +8/+9
+C 0x8450 +10 del jugador...
+C 0x8453 ...a +8
+C 0x8456 2 bytes
+C 0x8459 copia
+C 0x845B vuelve
+L 0x845C dos_a_cero  (HL) y (HL+1) a 0
+C 0x845C el primero
+C 0x845E el segundo
+C 0x845F a 0
+C 0x8461 vuelve
+L 0x8462 c2a7_pon  Si 0xC2A7 es 0, toma el byte siguiente a HL
+C 0x8462 0xC2A7
+C 0x8465 0?
+C 0x8466 ya tiene: vuelve
+C 0x8467 HL + 1
+C 0x8468 el byte
+C 0x8469 0xC2A7 = el byte
+C 0x846C HL
+C 0x846D vuelve
+L 0x846E actores_pinta  Los actores a la tabla de bloques: paginas (0x870F), la lista de los que se ven ordenada (0x8581) y, si hay alguno, los de detras (0x8494) y cada uno (0x84B8 con A = 0)
+C 0x846E paginas y origen
+C 0x8471 la lista ordenada
+C 0x8474 cuantos en la lista
+C 0x8477 0?
+C 0x8478 ninguno: vuelve
+C 0x8479 se guarda
+C 0x847A los de detras
+C 0x847D cuantos
+C 0x847E B = cuantos
+C 0x847F la lista
+C 0x8482 la direccion del actor...
+C 0x8484 ...en DE
+C 0x8486 se guardan
+C 0x8487 la cuenta
+C 0x8488 el actor...
+C 0x8489 ...a IX
+C 0x848B A = 0
+C 0x848C se pinta
+C 0x848F la cuenta
+C 0x8490 la lista
+C 0x8491 quedan
+C 0x8493 vuelve
+L 0x8494 actores_detras  Si 0xC1CA esta puesto: recorre la lista hacia atras y pinta (0x84B8 con A = 1) los actores para los que 0xA4B5 da acarreo
+C 0x8494 B = cuantos
+C 0x8495 0xC1CA
+C 0x8498 0?
+C 0x8499 no: vuelve
+C 0x849A cuantos...
+C 0x849C la lista
+C 0x84A2 hacia atras
+C 0x84A3 el actor...
+C 0x84A5 ...en DE
+C 0x84A6 se guardan
+C 0x84A7 la cuenta
+C 0x84A8 el actor...
+C 0x84A9 ...a IX
+C 0x84AB toca?
+C 0x84AE A = 1
+C 0x84B0 si: se pinta
+C 0x84B3 la cuenta
+C 0x84B4 la lista
+C 0x84B5 quedan
+C 0x84B7 vuelve
+L 0x84B8 actor_a_bloques  Pinta el actor IX en la tabla de bloques, bloque a bloque (B columnas x C filas que da 0x9449): 0xD6E0 = A, la columna en 0xD682 y la fila en 0xD683 relativas
+C 0x84B8 0xD6E0 = A
+C 0x84BB 0
+C 0x84BE 0xD681/0xD682 = 0
+C 0x84C1 0
+C 0x84C2 0xD683 = 0
+C 0x84C5 B y C: el tamano en bloques
+C 0x84C8 se guarda
+C 0x84C9 un bloque
+C 0x84CC la cuenta
+C 0x84CD 0xD683...
+C 0x84D0 ...+1
+C 0x84D1 0xD682...
+C 0x84D4 ...+1
+C 0x84D5 la fila
+C 0x84D7 0xD682 = 0
+C 0x84D9 0xD681...
+C 0x84DA ...+1
+C 0x84DB B otra vez
+C 0x84DE una fila menos
+C 0x84DF quedan
+C 0x84E1 vuelve
+L 0x84E2 actor_un_bloque  Un bloque del actor: 0xD6E1 segun 0xA4BA (con 0xD6E0); si cae en la pantalla (0x8639), su punto (0xD684) y lo pinta (0x8533); marca el sitio en la tabla (0xFF, o 0xFE/0xFF+1 con 0xC1A4)
+C 0x84E2 0xD6E0
+C 0x84E5 0?
+C 0x84E6 si
+C 0x84EB 0xA4BA
+C 0x84EE sin acarreo: vuelve
+C 0x84EF y sigue con 0
+C 0x84F4 0xA4BA
+C 0x84F7 sin acarreo: 0
+C 0x84F9 0xD6E1...
+C 0x84FC ...= 1
+C 0x84FE y sigue
+C 0x8500 0xD6E1...
+C 0x8503 ...= 0
+C 0x8505 en la pantalla?
+C 0x8508 no: vuelve
+C 0x8509 columna y fila...
+C 0x850C ...x 8
+C 0x850F + 8 y 8
+C 0x8512 sumado
+C 0x8513 0xD684 = el punto
+C 0x8516 se pinta
+C 0x8519 el sitio en la tabla
+C 0x851C 0xC1A4
+C 0x851F 0?
+C 0x8520 no
+C 0x8522 0xFF
+C 0x8524 vuelve
+C 0x8525 B = la marca
+C 0x8528 en la tabla
+C 0x8529 vuelve
+L 0x852A marca_siguiente  B = 0xFE si (HL) es 0 o 0xFE; si no, 0xFF
+C 0x852A el sitio
+C 0x852B 0?
+C 0x852C 0xFE
+C 0x852E 0: 0xFE
+C 0x852F 0xFE?
+C 0x8530 si: 0xFE
+C 0x8531 0xFF
+C 0x8532 vuelve
+L 0x8533 bloque_actor_pinta  El bloque de la tabla bajo el actor (0x8668) decide como se pinta: el dibujo del actor encima (0x856C) y el fondo (0x86D4) segun 0xC330, 0xD6E1 y 0xC1A4
+C 0x8533 el bloque de la tabla
+C 0x8536 B = el bloque
+C 0x8537 0xC1A4
+C 0x853A 0?
+C 0x853B A = el bloque
+C 0x853C 0
+C 0x853E contra 0xC330
+C 0x8541 acarreo
+C 0x8543 0xFE o mas?
+C 0x8545 no
+C 0x8547 +2: 0xFE da 0
+C 0x8549 si no, 0x8683
+C 0x854C y sigue
+C 0x854E contra 0xC330
+C 0x8551 acarreo
+C 0x8553 0xFF?
+C 0x8555 no
+C 0x8557 0x8683
+C 0x855A 0xC330
+C 0x855D contra el bloque
+C 0x855E el dibujo
+C 0x8561 si es menor, el fondo
+C 0x8564 vuelve
+C 0x8565 el dibujo
+C 0x8568 el fondo
+C 0x856B vuelve
+L 0x856C actor_dibujo  El dibujo del bloque del actor (0x8695) copiado a su punto (0x86B9)
+C 0x856C se guarda
+C 0x856D el dibujo
+C 0x8570 se copia
+C 0x8573 A
+C 0x8574 vuelve
+L 0x8575 bloque_contra_c330  Si 0xD6E1 es 0: compara el bloque A con 0xC330 (acarreo si es menor)
+C 0x8575 B = el bloque
+C 0x8576 0xD6E1
+C 0x8579 0?
+C 0x857A no: vuelve
+C 0x857B A = el bloque
+C 0x857C 0xC330
+C 0x857F compara
+C 0x8580 vuelve
+L 0x8581 actores_lista  La lista de los actores que se ven (0x85E8), ordenada por su fila (0x858B) y dejada en parejas (0x85D0)
+C 0x8581 la lista
+C 0x8584 ordenada
+C 0x8587 sin la fila
+C 0x858A vuelve
+L 0x858B lista_ordena  Ordena la lista de 0xD690 (3 bytes: fila, actor) de menor a mayor fila: cuantos - 1 pasadas, cada una lleva el mayor de lo que queda al final (con 0xD68D de intercambio)
+C 0x858B cuantos
+C 0x858E 0?
+C 0x858F ninguno
+C 0x8590 menos 1
+C 0x8591 uno: ya esta
+C 0x8592 B = pasadas
+C 0x8593 se guarda
+C 0x8594 la lista
+C 0x8597 la fila del primero
+C 0x8598 C = 1
+C 0x859A D = 0: el primero
+C 0x859C la siguiente entrada...
+C 0x859F ...su fila contra la mayor
+C 0x85A0 no es mayor
+C 0x85A2 D = esta
+C 0x85A3 A = su fila
+C 0x85A4 la siguiente
+C 0x85A5 quedan
+C 0x85A7 la mayor...
+C 0x85A8 ...x 3
+C 0x85AA DE = la ultima mirada
+C 0x85AB la lista
+C 0x85AE HL = la mayor
+C 0x85B1 se guardan
+C 0x85B3 DE = la ultima
+C 0x85B4 la mayor...
+C 0x85B7 ...3 bytes...
+C 0x85BA ...a 0xD68D
+C 0x85BC la ultima
+C 0x85BD a la de la mayor
+C 0x85BE 3 bytes
+C 0x85C1 copia
+C 0x85C3 la mayor...
+C 0x85C6 ...a la ultima
+C 0x85C7 3 bytes
+C 0x85CA copia
+C 0x85CC la cuenta
+C 0x85CD otra pasada
+C 0x85CF vuelve
+L 0x85D0 lista_sin_fila  Deja en 0xD690 solo las direcciones de los actores (quita la fila de cada entrada de 3 bytes)
+C 0x85D0 desde la lista
+C 0x85D3 a la lista
+C 0x85D6 cuantos
+C 0x85D9 0?
+C 0x85DA ninguno
+C 0x85DB B = cuantos
+C 0x85DC se salta la fila
+C 0x85DD la direccion...
+C 0x85DE ...copiada
+C 0x85DF el byte alto
+C 0x85E2 copiado
+C 0x85E4 siguiente
+C 0x85E5 quedan
+C 0x85E7 vuelve
+L 0x85E8 actores_visibles  Pasa los 16 actores: los que tienen tipo y no el bit 6 de +1D entran en la lista de 0xD690 con su fila de abajo (+8 mas el alto de +16, menos 1; 0 para los de tipo 7) y su direccion; 0xD68C = cuantos
+C 0x85E8 0
+C 0x85E9 0xD68C = 0
+C 0x85EC el actor 0
+C 0x85EF la lista
+C 0x85F2 16 actores
+C 0x85F4 se guarda
+C 0x85F5 el tipo
+C 0x85F6 0?
+C 0x85F7 vacio
+C 0x85F9 el actor
+C 0x85FA +1D...
+C 0x85FD sumado
+C 0x85FE ...bit 6
+C 0x8600 el actor
+C 0x8601 puesto: no se ve
+C 0x8603 tipo 7?
+C 0x8605 fila 0
+C 0x8607 +8...
+C 0x860A sumado
+C 0x860B la fila
+C 0x860C se guarda
+C 0x860D +16...
+C 0x8610 sumado
+C 0x8611 el tamano...
+C 0x8612 ...el alto
+C 0x8614 B = la fila
+C 0x8615 fila + alto...
+C 0x8616 ...menos 1
+C 0x8617 a la lista
+C 0x8618 siguiente
+C 0x8619 22...
+C 0x861C sin acarreo
+C 0x861D ...atras: el actor
+C 0x861F a HL
+C 0x8620 la direccion...
+C 0x8622 ...a la lista
+C 0x8624 DE
+C 0x8625 cuantos...
+C 0x8628 ...+1
+C 0x862C el siguiente...
+C 0x862F ...+32
+C 0x8630 la cuenta
+C 0x8631 quedan
+C 0x8633 vuelve
+C 0x8634 0
+C 0x8635 fila 0
+C 0x8636 siguiente
+C 0x8637 y sigue
+L 0x8639 bloque_en_vista  El bloque (0xD681/0xD682) del actor IX (+0A columna, +0B fila): si cae en la pantalla (30 x 18), 0xD686 = columna y fila y NZ; si no, 0xD686 = 0xFFFF y Z
+C 0x8639 el bloque relativo
+C 0x863C +0A: la columna
+C 0x863F L...
+C 0x8640 ...+ columna
+C 0x8641 L
+C 0x8642 +0B: la fila
+C 0x8645 H...
+C 0x8646 ...+ fila
+C 0x8647 H
+C 0x8648 A = H
+C 0x8649 negativo?
+C 0x864A fuera
+C 0x864D 30 o mas?
+C 0x864F fuera
+C 0x8651 A = L
+C 0x8652 negativo?
+C 0x8653 fuera
+C 0x8656 18 o mas?
+C 0x8658 fuera
+C 0x865A 0xD686 = el sitio
+C 0x865D 0...
+C 0x865E ...+1: NZ
+C 0x865F vuelve
+C 0x8660 0xFFFF...
+C 0x8663 ...a 0xD686
+C 0x8666 Z
+C 0x8667 vuelve
+L 0x8668 bloque_de_tabla  A = el bloque de la tabla de este cuadro en la fila y columna de 0xD686/0xD687; 0xD688 = su sitio
+C 0x8668 la fila...
+C 0x866B ...x 4
+C 0x866D L
+C 0x866E H = 0
+C 0x8670 ...x 32 en total
+C 0x8676 + la columna
+C 0x8679 DE
+C 0x867D sumado
+C 0x867E el bloque
+C 0x867F 0xD688 = su sitio
+C 0x8682 vuelve
+L 0x8683 bloque_bajo_actor  El bloque del mapa bajo el bloque del actor (+8/+9 mas 0xD681/0xD682), por 0x939D
+C 0x8683 lo relativo
+C 0x8686 +8...
+C 0x8689 ...+ lo relativo
+C 0x868A E
+C 0x868B el otro
+C 0x868C +9...
+C 0x868F ...+ lo relativo
+C 0x8690 D
+C 0x8691 HL
+C 0x8692 al mapa
+L 0x8695 actor_dibujo_de  HL = el dibujo del bloque 0xD683 del actor: de su lista +13/+14, en la entrada que dan +15 y +0F (la mitad con el bit 7 de +1D) por 0x3347
+C 0x8695 bit 7 de +1D?
+C 0x8699 no
+C 0x869B +0F...
+C 0x869E ...la mitad
+C 0x86A0 y sigue
+C 0x86A2 +0F
+C 0x86A5 +15
+C 0x86A8 la entrada
+C 0x86AB el bloque...
+C 0x86AF la lista...
+C 0x86B2 ...+13/+14
+C 0x86B5 HL = el dibujo
+C 0x86B8 vuelve
+L 0x86B9 dibujo_copia  Copia el dibujo HL (bit 7: de la fila 0x80; si no, 0x50 y 2) al punto 0xD684 (8 x 8 con LMMM, 0x86F9)
+C 0x86B9 bit 7?
+C 0x86BB 0x50 y 2
+C 0x86BE no
+C 0x86C0 0x80 y 0
+C 0x86C3 sin el bit 7
+C 0x86C5 se guarda
+C 0x86C6 a su punto
+C 0x86C9 las filas
+C 0x86CA la fila...
+C 0x86CB ...se suma
+C 0x86CC L
+C 0x86CD A = C
+C 0x86CE DE = el destino
+C 0x86D2 a 0x86F9
+L 0x86D4 fondo_copia  El bloque de fondo (A) a su punto: de la fila 0xD6E3, al punto 0xD684 (0x8706)
+C 0x86D4 su punto
+C 0x86D7 la fila...
+C 0x86DA ...se suma
+C 0x86DB L
+C 0x86DC DE = el destino
+C 0x86E0 a 0x8706
+D 0x86E2 0x86F9 sin_trazar_86E2  23 bytes de codigo que el trazado no alcanza (nadie salta aqui): call 0x332C, ld a,(0xD6E2), add a,l, ld l,a, ld de,(0xD684), jr y una copia HMMM 8 x 8 (jp 0x0F0C): como 0x86D4 pero con HMMM
+L 0x86F9 copia_8x8_tinta  Copia 8 x 8 con LMMM (0x0F92): las paginas de 0xD68A con la de la fuente cambiada por A (bits 0-1 a 6-7)
+C 0x86F9 los bits 0-1...
+C 0x86FA ...a 6-7
+C 0x86FB solo esos
+C 0x86FD C
+C 0x86FE las paginas
+C 0x8701 sin la fuente
+C 0x8703 con la nueva
+C 0x8704 y copia
+L 0x8706 copia_8x8_fondo  Copia 8 x 8 con LMMM y las paginas de 0xD68A
+C 0x8706 las paginas
+C 0x870C copia
+L 0x870F paginas_actores  0xD68A = las paginas y 0xD6E2 = el origen de los dibujos (0x871A)
+C 0x8712 0xD68A = las paginas
+C 0x8716 0xD6E2 = el origen
+C 0x8719 vuelve
+L 0x871A paginas_de_ahora  DE = las paginas para copiar (tabla 0x873E por la pagina que se ve, +2 si 0xC326 es 3); HL = el origen de los bloques (0x4000, o 0xF0B0 si 0xC326 es 1)
+C 0x871A 0xC326
+C 0x871D 3?
+C 0x871F 2
+C 0x8721 si: 2
+C 0x8723 0
+C 0x8724 la pagina que se ve
+C 0x872E se guarda
+C 0x872F 0xC326
+C 0x8732 1?
+C 0x8734 0x4000
+C 0x8737 no
+C 0x8739 0xF0B0
+C 0x873C DE = las paginas
+C 0x873D vuelve
+D 0x873E 0x8746 paginas_copia  Las paginas y la operacion para copiar los bloques, por la pagina que se ve (+2 con 0xC326 = 3): 0x0698, 0x0288, 0x07D8, 0x03C8
+F 0x873E w4
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x8145 A = lo que se suma a HL (suma_a_hl)
 C 0x814A A = el valor (pon_variable)
@@ -27,8 +855,6 @@ C 0x849B A = lo que se suma a HL (suma_a_hl)
 C 0x85A9 A = lo que se suma a HL (suma_a_hl)
 C 0x8673 A = lo que se suma a HL (suma_a_hl)
 C 0x86AE A = lo que se suma a HL (suma_a_hl)
-C 0x86F0 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
-C 0x86F3 BC = ancho x alto (copia_hmmm)
 C 0x8709 BC = ancho x alto (copia_lmmm)
 C 0x8727 A = la entrada (palabra_de_tabla)
 C 0x8728 HL = la tabla de palabras (palabra_de_tabla)
@@ -154,48 +980,84 @@ C 0xA933 A = el valor (pon_variable)
 C 0xA95D DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0xA960 A = el valor (pon_variable)
 # --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x8094 0xC1B8 c1b8 = A (2: al estado 1)
 C 0x80D6 A = 0xC1B8 c1b8 (2: al estado 1)
 C 0x80E9 HL apunta a 0xC030 cuadro_pintado (cuadros pintados)
 C 0x8104 A = 0xC030 cuadro_pintado (cuadros pintados)
-C 0x8140 HL apunta a 0xC1A1 pausa (distinto de 0: pausa (estado 8))
-C 0x8174 HL apunta a 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 C 0x819A HL apunta a 0xC1B5 enciende (2: encender la pantalla)
 C 0x81C6 0xC036 paleta_pide = A (1: poner la copia de la paleta en el VDP)
-C 0x82FB A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-C 0x832D 0xD680 disco_pedido_m = DE (el disco que se pide)
-C 0x8331 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
+C 0x820E HL = 0xC322 sala_filas (la primera y la ultima fila de la sala en el mapa (bloques))
+C 0x8211 DE = 0xC324 sala_columnas (la primera y la ultima columna de la sala en el mapa (bloques))
 C 0x836B 0xC1B8 c1b8 = A (2: al estado 1)
-C 0x84BE 0xD681 tmp_d680+1 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0x84D1 HL apunta a 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-C 0x84E8 HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0x84F1 HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0x8639 HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0x8724 HL apunta a 0xC028 pagina (la pagina que se ve (0 o 1))
+C 0x84E8 HL = 0xD681 tr_paginas+1 (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x84F1 HL = 0xD681 tr_paginas+1 (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8629 0xD68C lista_cuantos = A (cuantos actores hay en la lista de 0xD690)
+C 0x867A HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
+C 0x8776 HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 C 0x8792 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x87DC HL = 0xD680 disco_pedido_m (el disco que se pide)
-C 0x8800 0xD680 disco_pedido_m = HL (el disco que se pide)
+C 0x87AB DE = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
+C 0x87D1 0xD684 tr_punto = HL (trabajo: el punto (x, y) donde se pinta el bloque)
+C 0x87DC HL = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x87F2 HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+C 0x87F9 HL = 0xD684 tr_punto (trabajo: el punto (x, y) donde se pinta el bloque)
+C 0x8800 0xD680 tr_paginas = HL (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x881D HL = 0xD684 tr_punto (trabajo: el punto (x, y) donde se pinta el bloque)
+C 0x8827 HL apunta a 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 C 0x8855 A = 0xC1B8 c1b8 (2: al estado 1)
 C 0x8864 A = 0xC01B pulsado_m (lo pulsado en este cuadro)
 C 0x8868 A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 C 0x88AF A = 0xC030 cuadro_pintado (cuadros pintados)
-C 0x894A 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0x8950 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0x8A29 A = 0xD680 disco_pedido_m (el disco que se pide)
-C 0x8A30 A = 0xD680 disco_pedido_m (el disco que se pide)
+C 0x8944 0xC1A5 encuentro = A (el actor con el que se ha chocado (16 - lo que quedaba de la cuenta; 0: ninguno))
+C 0x894A 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8950 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8970 0xC1A5 encuentro = A (el actor con el que se ha chocado (16 - lo que quedaba de la cuenta; 0: ninguno))
+C 0x8A29 A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8A30 A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8A5E 0xC320 vista_y = HL (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+C 0x8BF9 A = 0xD6A4 lista_actores+20 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+C 0x8D9C 0xD6A4 lista_actores+20 = A (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+C 0x8DAA 0xD6A0 lista_actores+16 = HL (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+C 0x8DAE HL = 0xD6A0 lista_actores+16 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+C 0x8DB4 0xD6A2 lista_actores+18 = HL (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+C 0x8DB7 HL = 0xD6A0 lista_actores+16 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+C 0x8DBB HL = 0xD6A0 lista_actores+16 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+C 0x8DC1 0xD6A2 lista_actores+18 = HL (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+C 0x8DC5 HL = 0xD6A2 lista_actores+18 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+C 0x8DCB HL = 0xD6A0 lista_actores+16 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+C 0x8DCF HL = 0xD6A2 lista_actores+18 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 C 0x8E32 A = 0xC1B8 c1b8 (2: al estado 1)
-C 0x8E46 HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
-C 0x8E67 HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
-C 0x8ED4 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0x8F21 A = 0xD680 disco_pedido_m (el disco que se pide)
-C 0x8FC9 0xD681 tmp_d680+1 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0x8FE1 HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0x8FFA HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+C 0x8E3A 0xD688 tr_en_tabla = A (trabajo: el sitio del bloque en la tabla de bloques)
+C 0x8E46 HL apunta a 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8E67 HL apunta a 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8EA1 DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+C 0x8EB2 A = 0xD688 tr_en_tabla (trabajo: el sitio del bloque en la tabla de bloques)
+C 0x8EB7 DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+C 0x8ED4 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8F21 A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8FC9 0xD681 tr_paginas+1 = HL (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8FE1 HL = 0xD681 tr_paginas+1 (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x8FFA HL = 0xD681 tr_paginas+1 (trabajo: las paginas y la operacion de la copia de bloques)
+C 0x9006 DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+C 0x902E DE apunta a 0xD68A tr_paginas_act (trabajo: las paginas para pintar los actores)
+C 0x9039 DE apunta a 0xD68A tr_paginas_act (trabajo: las paginas para pintar los actores)
+C 0x920E HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+C 0x9234 HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+C 0x9263 0xC320 vista_y = A (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+C 0x926E 0xC320 vista_y = A (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+C 0x9296 0xC321 vista_x = A (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
+C 0x92A1 0xC321 vista_x = A (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
+C 0x950A DE apunta a 0xC322 sala_filas (la primera y la ultima fila de la sala en el mapa (bloques))
+C 0x9595 DE apunta a 0xC322 sala_filas (la primera y la ultima fila de la sala en el mapa (bloques))
+C 0x95D3 DE apunta a 0xC322 sala_filas (la primera y la ultima fila de la sala en el mapa (bloques))
 C 0x9778 HL apunta a 0xC1B8 c1b8 (2: al estado 1)
 C 0x9790 HL apunta a 0xC1B8 c1b8 (2: al estado 1)
 C 0x97AD HL apunta a 0xC1B8 c1b8 (2: al estado 1)
 C 0x97B7 HL apunta a 0xC1B8 c1b8 (2: al estado 1)
+C 0x97FB 0xC320 vista_y = A (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+C 0x9805 0xC321 vista_x = A (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
 C 0x9971 A = 0xC01B pulsado_m (lo pulsado en este cuadro)
 C 0x9A62 DE apunta a 0xC343 copia_paleta_m (copia de la paleta (16 colores x 2 bytes))
 C 0x9CAD A = 0xC028 pagina (la pagina que se ve (0 o 1))
@@ -212,34 +1074,34 @@ C 0x9EA8 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x9ED0 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x9ED5 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 C 0x9FD9 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0xA025 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0xA029 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0xA047 HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
+C 0xA025 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA029 0xD681 tr_paginas+1 = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA047 HL apunta a 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 C 0xA080 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0xA0C5 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0xA19C A = 0xCE81 nivel_antes (el nivel de antes)
 C 0xA1C2 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0xA1C7 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 C 0xA24B A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
-C 0xA4EC 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0xA510 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0xA51E 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0xA521 A = 0xD680 disco_pedido_m (el disco que se pide)
-C 0xA534 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0xA53F A = 0xD680 disco_pedido_m (el disco que se pide)
-C 0xA548 A = 0xD680 disco_pedido_m (el disco que se pide)
-C 0xA555 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0xA568 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-C 0xA57A A = 0xD680 disco_pedido_m (el disco que se pide)
-C 0xA590 A = 0xD680 disco_pedido_m (el disco que se pide)
-C 0xA5C9 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0xA5D4 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0xA616 0xD680 disco_pedido_m = A (el disco que se pide)
+C 0xA4EC 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA510 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA51E 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA521 A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA534 0xD681 tr_paginas+1 = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA53F A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA548 A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA555 0xD681 tr_paginas+1 = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA568 0xD681 tr_paginas+1 = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA57A A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA590 A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA5C9 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA5D4 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA616 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 C 0xA677 HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
 C 0xA68E 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
 C 0xA691 BC apunta a 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0xA6F6 0xD680 disco_pedido_m = A (el disco que se pide)
-C 0xA70F A = 0xD680 disco_pedido_m (el disco que se pide)
+C 0xA6F6 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
+C 0xA70F A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 C 0xA721 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0xA8B4 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0xA8B7 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)

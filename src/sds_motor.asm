@@ -4684,7 +4684,7 @@ L_2520:
 	ld (hl),a			;2537
 	inc hl			;2538
 	ld (hl),0ffh		;2539
-	ld hl,0c0b9h		;253b
+	ld hl,0c0b9h		;253b   ; HL apunta a 0xC0B9 cifras (el numero en decimal que se escribe)
 	jp L_1EDC		;253e
 
 ; ----------------------------------------------------------------------
@@ -6599,7 +6599,7 @@ L_327E:
 	ld c,001h		;3288
 	jp L_11BD		;328a
 vuelve_pagina0:		; Sprites libres; si se ve la pagina 1, la copia a la 0 (YMMM) y vuelve a la 0
-	call sprites_libres		;328d
+	call bloques_borra		;328d
 	ld a,(0c028h)		;3290   ; la pagina
 	and a			;3293
 	ret z			;3294   ; la 0: nada
@@ -6634,44 +6634,46 @@ L_32CA:
 	ld hl,000a0h		;32ca
 	ld bc,00034h		;32cd
 	jr L_32B8		;32d0
-sprites_libres:		; Las tablas de 0xB800 (0x6C0 bytes) a 0xFF y sus punteros (0xC318, 0xC31A, 0xC31C)
+bloques_borra:		; Las tres tablas de bloques de la pantalla (0xB800, 0xBA40, 0xBC80: 32 x 18 cada una) a 0xFF y sus punteros: 0xC318 la que se hace, 0xC31A la de antes, 0xC31C la que hay en la pagina que se pinta ahora
 	xor a			;32d2   ; 0
-	ld (0c31eh),a		;32d3
+	ld (0c31eh),a		;32d3   ; 0xC31E bloques_turno = A (cual de las tres tablas toca (0-2))
 	ld hl,0b800h		;32d6   ; 0xB800
-	ld (0c318h),hl		;32d9
+	ld (0c318h),hl		;32d9   ; 0xC318 bloques_ahora = HL (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
 	ld hl,0bc80h		;32dc   ; 0xBC80
-	ld (0c31ah),hl		;32df
+	ld (0c31ah),hl		;32df   ; 0xC31A bloques_antes = HL (la tabla de bloques del cuadro anterior)
 	ld hl,0ba40h		;32e2   ; 0xBA40
-	ld (0c31ch),hl		;32e5
+	ld (0c31ch),hl		;32e5   ; 0xC31C bloques_pagina = HL (la tabla de bloques que hay pintada en la pagina que se pinta ahora (la de hace dos cuadros))
 	ld hl,0b800h		;32e8   ; 0xB800...
 	ld de,0b801h		;32eb
 	ld bc,006bfh		;32ee   ; ...0x6C0 bytes...
 	ld (hl),0ffh		;32f1   ; ...a 0xFF
 	ldir		;32f3
 	ret			;32f5
-L_32F6:
-	ld hl,0c31eh		;32f6
+bloques_siguiente:		; 0xC31E + 1 (0, 1, 2) y rota las tablas de bloques (0x3300)
+	ld hl,0c31eh		;32f6   ; HL apunta a 0xC31E bloques_turno (cual de las tres tablas toca (0-2))
 	ld a,(hl)			;32f9
 	inc a			;32fa
 	cp 003h		;32fb
-	jr c,sprites_turno		;32fd
+	jr c,bloques_turno		;32fd
 	xor a			;32ff
-sprites_turno:		; Rota los punteros de las tablas de sprites (0xC318 -> 0xC31A -> 0xC31C) y elige el nuevo segun 0xC31E (tabla 0x331A)
+bloques_turno:		; Rota los punteros de las tablas de bloques (0xC318 -> 0xC31A -> 0xC31C) y toma la siguiente segun 0xC31E (tabla 0x331A)
 	ld (hl),a			;3300
-	ld hl,(0c31ah)		;3301
-	ld (0c31ch),hl		;3304
-	ld hl,(0c318h)		;3307
-	ld (0c31ah),hl		;330a
-	ld a,(0c31eh)		;330d
+	ld hl,(0c31ah)		;3301   ; HL = 0xC31A bloques_antes (la tabla de bloques del cuadro anterior)
+	ld (0c31ch),hl		;3304   ; 0xC31C bloques_pagina = HL (la tabla de bloques que hay pintada en la pagina que se pinta ahora (la de hace dos cuadros))
+	ld hl,(0c318h)		;3307   ; HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
+	ld (0c31ah),hl		;330a   ; 0xC31A bloques_antes = HL (la tabla de bloques del cuadro anterior)
+	ld a,(0c31eh)		;330d   ; A = 0xC31E bloques_turno (cual de las tres tablas toca (0-2))
 	ld hl,0331ah		;3310
 	call palabra_de_tabla_m		;3313
-	ld (0c318h),hl		;3316
+	ld (0c318h),hl		;3316   ; 0xC318 bloques_ahora = HL (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
 	ret			;3319
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x331a..0x3320  (6 bytes)
+; DATOS tablas_bloques: Las tres tablas de bloques de la pantalla: 0xB800,
+;   0xBA40, 0xBC80
+;   0x331a..0x3320  (6 bytes)
 DATA_331A:
-	defb 000h,0b8h,040h,0bah,080h,0bch	; 331a
+	defw 0b800h,0ba40h,0bc80h	; 331a
 
 ; ======================================================================
 ; CODIGO 0x3320..0x333a  (26 bytes)
@@ -6828,7 +6830,7 @@ L_3407:
 	jr z,L_3407		;340c
 	jr mira_disco_partidas		;340e
 L_3410:
-	call sprites_libres		;3410
+	call bloques_borra		;3410
 	call L_10E2		;3413
 L_3416:
 	ld hl,00000h		;3416
@@ -7132,7 +7134,7 @@ DATA_saltos_35DF:
 
 
 estado_0:		; Prepara (0x32D2) y la partida (0x8006); al estado 1
-	call sprites_libres		;35f7
+	call bloques_borra		;35f7
 	call 08006h		;35fa   ; -> partida L_8006
 estado_siguiente_m:		; 0xC1A0 + 1
 	ld hl,0c1a0h		;35fd   ; HL apunta a 0xC1A0 c1a0 (por debajo de 8, sin sprites)
@@ -7224,7 +7226,7 @@ L_36A2:
 	call bandera_1181_estado		;36ad
 	ret			;36b0
 estado_10:		; Prepara, la partida 0x8009 y al estado 11
-	call sprites_libres		;36b1
+	call bloques_borra		;36b1
 	call 08009h		;36b4   ; -> partida L_8009
 	call pide_redibujar		;36b7
 	jp estado_siguiente_m		;36ba
@@ -7318,7 +7320,7 @@ pantalla_enciende:		; Si 0xC1B5 = 2: 0 y pantalla encendida
 	ret			;3757
 pinta_cuadro:		; Cambia de pagina (0x375F) y 0x32F6
 	call cambia_pagina		;3758
-	call L_32F6		;375b
+	call bloques_siguiente		;375b
 	ret			;375e
 cambia_pagina:		; 0xC030 + 1, espera la orden y cambia de pagina (0xC028)
 	ld hl,0c030h		;375f   ; HL apunta a 0xC030 cuadro_pintado (cuadros pintados)
@@ -7702,7 +7704,7 @@ L_397C:
 	call L_39DC		;3987
 	call lista_destinos		;398a
 	call elige_bucle		;398d
-	jp sprites_libres		;3990
+	jp bloques_borra		;3990
 elige_bucle:		; Espera: disparo A elige; arriba/abajo cambian (0x3A59, sonido 0x64)
 	call espera_cuadro_m		;3993   ; un cuadro
 	call lee_mandos_m		;3996   ; el mando

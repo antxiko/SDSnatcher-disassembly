@@ -357,7 +357,7 @@ L_D284:
 	pop af			;d2b7
 	call z,sonido_si		;d2b8   ; no
 	call 02c29h		;d2bb   ; -> motor L_2C29
-	call 032d2h		;d2be   ; -> motor sprites_libres
+	call 032d2h		;d2be   ; -> motor bloques_borra
 	call 010e2h		;d2c1   ; -> motor L_10E2
 	xor a			;d2c4   ; A = el valor (pon_variable)
 	ld de,010a7h		;d2c5   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)

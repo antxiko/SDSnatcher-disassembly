@@ -25,22 +25,26 @@ l9502h:	equ 0x09502
 ; ======================================================================
 
 
+
+; ----------------------------------------------------------------------
+; =====  Las entradas de la partida: los jp que llama el motor (y tres sitios vacios)  =====
+; ----------------------------------------------------------------------
 L_8000:
-	jp L_81E9		;8000
+	jp partida_y_pantalla		;8000
 L_8003:
-	jp L_81A3		;8003
+	jp sala_entra		;8003
 L_8006:
-	jp L_8191		;8006
+	jp partida_nueva_p		;8006
 L_8009:
-	jp L_81CA		;8009
+	jp tras_combate		;8009
 L_800C:
 	jp L_9D47		;800c
 L_800F:
 	jp 00000h		;800f   ; BIOS CHKRAM - Tests RAM and sets RAM slot for the system  [alias: STARTUP, RESET, BOOT]
 L_8012:
-	jp L_81F9		;8012
+	jp pantalla_quieta		;8012
 L_8015:
-	jp L_811A		;8015
+	jp partida_solo_96AC		;8015
 L_8018:
 	jp 0291bh		;8018   ; -> motor L_291B
 L_801B:
@@ -75,9 +79,9 @@ L_8036:
 L_8039:
 	jp L_9908		;8039
 L_803C:
-	jp L_8179		;803c
+	jp copia_c090		;803c
 L_803F:
-	jp L_81BB		;803f
+	jp sala_vuelve		;803f
 L_8042:
 	jp L_A4D1		;8042
 L_8045:
@@ -129,333 +133,333 @@ DATA_8060:
 
 L_8066:
 	jp L_A8B1		;8066
-L_8069:
-	xor a			;8069
-	ld (0c326h),a		;806a
-	ld (0c327h),a		;806d
-	ld (0c1b9h),a		;8070
-	ld (0c339h),a		;8073
-	dec a			;8076
-	ld (0c33ah),a		;8077
-	ld hl,0c237h		;807a
-	ld de,0c238h		;807d
-	ld bc,0002fh		;8080
-	ld (hl),000h		;8083
-	ldir		;8085
-	call L_9118		;8087
-	call L_80C2		;808a
-	ld a,002h		;808d
-	ld (0c1bbh),a		;808f
+sala_prepara:		; Empieza una sala: borra el estado de la sala (0xC237-0xC266), los actores (0x9118), la musica (0x80C2), el jugador quieto y al estado 1 (0xC1B8 = 1)
+	xor a			;8069   ; 0
+	ld (0c326h),a		;806a   ; 0xC326 = 0
+	ld (0c327h),a		;806d   ; 0xC327 = 0
+	ld (0c1b9h),a		;8070   ; 0xC1B9 = 0
+	ld (0c339h),a		;8073   ; 0xC339 = 0
+	dec a			;8076   ; 0xFF
+	ld (0c33ah),a		;8077   ; 0xC33A = 0xFF
+	ld hl,0c237h		;807a   ; 0xC237...
+	ld de,0c238h		;807d   ; DE = HL + 1
+	ld bc,0002fh		;8080   ; ...48 bytes...
+	ld (hl),000h		;8083   ; ...a cero
+	ldir		;8085   ; copia
+	call L_9118		;8087   ; los actores de la sala
+	call musica_sala_pide		;808a   ; la musica
+	ld a,002h		;808d   ; 2
+	ld (0c1bbh),a		;808f   ; 0xC1BB = 2
 	ld a,001h		;8092
 	ld (0c1b8h),a		;8094   ; 0xC1B8 c1b8 = A (2: al estado 1)
-	ld hl,00805h		;8097
-	ld (0c1d2h),hl		;809a
-	xor a			;809d
-	ld (0c502h),a		;809e
-	ld (0c51dh),a		;80a1
-	ld (0c503h),a		;80a4
-	ld (0c50eh),a		;80a7
-	ld (0c505h),a		;80aa
-	ld a,002h		;80ad
-	ld (0c267h),a		;80af
-	call L_80D0		;80b2
-	xor a			;80b5
-	ld (0c1a5h),a		;80b6
-	ld (0c1a7h),a		;80b9
-	ld a,0ffh		;80bc
-	ld (0c502h),a		;80be
-	ret			;80c1
-L_80C2:
-	ld hl,(0c1c3h)		;80c2
-	ld a,(0c1bah)		;80c5
-	ld c,a			;80c8
-	inc a			;80c9
-	jp z,L_97D4		;80ca
-	jp L_97D0		;80cd
-L_80D0:
+	ld hl,00805h		;8097   ; 0x0805
+	ld (0c1d2h),hl		;809a   ; 0xC1D2 = 0x0805
+	xor a			;809d   ; el jugador (actor 0)...
+	ld (0c502h),a		;809e   ; ...+2 = 0
+	ld (0c51dh),a		;80a1   ; +1D = 0
+	ld (0c503h),a		;80a4   ; +3 = 0
+	ld (0c50eh),a		;80a7   ; +0E = 0
+	ld (0c505h),a		;80aa   ; +5 = 0
+	ld a,002h		;80ad   ; 2
+	ld (0c267h),a		;80af   ; 0xC267 = 2
+	call partida_cuadro		;80b2   ; un cuadro de la partida
+	xor a			;80b5   ; ningun encuentro
+	ld (0c1a5h),a		;80b6   ; 0xC1A5 = 0
+	ld (0c1a7h),a		;80b9   ; 0xC1A7 = 0: ningun actor con musica
+	ld a,0ffh		;80bc   ; 0xFF
+	ld (0c502h),a		;80be   ; +2 del jugador = 0xFF
+	ret			;80c1   ; vuelve
+musica_sala_pide:		; La musica de la sala: 0xC1BA (0xFF: 0x97D4; si no, 0x97D0 con C = 0xC1BA) con HL = 0xC1C3
+	ld hl,(0c1c3h)		;80c2   ; HL = 0xC1C3
+	ld a,(0c1bah)		;80c5   ; la musica de la sala
+	ld c,a			;80c8   ; C = la musica
+	inc a			;80c9   ; 0xFF?
+	jp z,L_97D4		;80ca   ; 0xFF: 0x97D4
+	jp L_97D0		;80cd   ; si no, 0x97D0
+partida_cuadro:		; Un cuadro de la partida: 0x96AC, 0x9778; si no se esta empezando (0xC1B8 = 2): 0xA46E y, cada dos cuadros (o siempre con 0xC21B), 0x87B3 y 0x8B9D; luego los choques (0x88F0), 0x91F5, el combate (0x811E) y 0x94EE
 	call L_96AC		;80d0
 	call L_9778		;80d3
 	ld a,(0c1b8h)		;80d6   ; A = 0xC1B8 c1b8 (2: al estado 1)
-	cp 002h		;80d9
-	jr z,L_80F7		;80db
+	cp 002h		;80d9   ; 2: se esta empezando
+	jr z,L_80F7		;80db   ; no se mueve nada
 	call L_A46E		;80dd
-	ld a,(0c21bh)		;80e0
-	and a			;80e3
-	jr nz,L_8104		;80e4
-	ld a,(0c1c5h)		;80e6
+	ld a,(0c21bh)		;80e0   ; 0xC21B
+	and a			;80e3   ; 0?
+	jr nz,L_8104		;80e4   ; puesto: siempre
+	ld a,(0c1c5h)		;80e6   ; 0xC1C5...
 	ld hl,0c030h		;80e9   ; HL apunta a 0xC030 cuadro_pintado (cuadros pintados)
-	and (hl)			;80ec
-	and 001h		;80ed
-	jr nz,L_80F7		;80ef
-	call L_87B3		;80f1
+	and (hl)			;80ec   ; ...y el cuadro...
+	and 001h		;80ed   ; ...impar...
+	jr nz,L_80F7		;80ef   ; ...no
+	call L_87B3		;80f1   ; en los pares
 	call L_8B9D		;80f4
 L_80F7:
-	call L_88F0		;80f7
+	call L_88F0		;80f7   ; los choques del jugador con los actores
 	call L_91F5		;80fa
-	call L_811E		;80fd
+	call combate_empieza		;80fd   ; el combate, si toca
 	call L_94EE		;8100
-	ret			;8103
+	ret			;8103   ; vuelve
 L_8104:
 	ld a,(0c030h)		;8104   ; A = 0xC030 cuadro_pintado (cuadros pintados)
-	rra			;8107
-	call c,L_87B3		;8108
+	rra			;8107   ; el bit 0: impar
+	call c,L_87B3		;8108   ; en los impares
 	call L_8B9D		;810b
-	jr L_80F7		;810e
-L_8110:
+	jr L_80F7		;810e   ; y sigue
+partida_quieta:		; 0xA46E, 0x96AC y 0x94EE (sin mover a nadie)
 	call L_A46E		;8110
 	call L_96AC		;8113
 	call L_94EE		;8116
-	ret			;8119
-L_811A:
+	ret			;8119   ; vuelve
+partida_solo_96AC:		; 0x96AC
 	call L_96AC		;811a
-	ret			;811d
-L_811E:
-	ld a,(0c1a5h)		;811e
-	and a			;8121
-	jr z,L_815B		;8122
-	call 03350h		;8124   ; -> motor actor
-	ld a,(hl)			;8127
-	cp 005h		;8128
-	ret c			;812a
-	ld a,(0c317h)		;812b
-	bit 1,a		;812e
-	ret nz			;8130
-	push hl			;8131
-	ld hl,0c1a5h		;8132
-	ld a,(hl)			;8135
-	ld (0c21ch),a		;8136
-	pop hl			;8139
-	call L_8145		;813a
-	ld (0c21dh),a		;813d
-	ld hl,0c1a1h		;8140   ; HL apunta a 0xC1A1 pausa (distinto de 0: pausa (estado 8))
-	inc (hl)			;8143
-	ret			;8144
-L_8145:
+	ret			;811d   ; vuelve
+combate_empieza:		; Si hubo encuentro (0xC1A5) con un actor de tipo 5 o mas y sin el bit 1 de 0xC317: 0xC21C = el actor, 0xC21D y la variable 0x2035 = su +1F (el enemigo), sonido 0x50 y la pausa (al estado 8: el combate). Sin encuentro, el combate pedido por la variable 0x2056 (0x815B)
+	ld a,(0c1a5h)		;811e   ; el encuentro
+	and a			;8121   ; 0?
+	jr z,combate_pedido		;8122   ; ninguno: el pedido
+	call 03350h		;8124   ; -> motor actor | HL = el actor
+	ld a,(hl)			;8127   ; su tipo
+	cp 005h		;8128   ; menos de 5...
+	ret c			;812a   ; ...no hay combate
+	ld a,(0c317h)		;812b   ; 0xC317
+	bit 1,a		;812e   ; bit 1...
+	ret nz			;8130   ; ...puesto: no
+	push hl			;8131   ; el actor
+	ld hl,0c1a5h		;8132   ; el encuentro...
+	ld a,(hl)			;8135   ; A
+	ld (0c21ch),a		;8136   ; ...a 0xC21C
+	pop hl			;8139   ; HL = el actor
+	call enemigo_del_actor		;813a   ; A = su +1F (el enemigo)
+	ld (0c21dh),a		;813d   ; 0xC21D = el enemigo
+	ld hl,0c1a1h		;8140   ; la pausa...
+	inc (hl)			;8143   ; ...+1: al combate
+	ret			;8144   ; vuelve
+enemigo_del_actor:		; A = el byte +1F del actor HL (el enemigo); lo pone en la variable 0x2035 y pide el sonido 0x50 por el canal 2
 	ld a,01fh		;8145   ; A = lo que se suma a HL (suma_a_hl)
-	call 009f5h		;8147   ; -> motor suma_a_hl_m
+	call 009f5h		;8147   ; -> motor suma_a_hl_m | HL = +1F
 	ld a,(hl)			;814a   ; A = el valor (pon_variable)
-	push af			;814b
+	push af			;814b   ; se guarda
 	ld de,02035h		;814c   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	call 018e1h		;814f   ; -> motor pon_variable
-	ld a,050h		;8152
-	ld c,002h		;8154
-	call 011bdh		;8156   ; -> motor L_11BD
-	pop af			;8159
-	ret			;815a
-L_815B:
+	ld a,050h		;8152   ; el sonido 0x50...
+	ld c,002h		;8154   ; ...por el canal 2
+	call 011bdh		;8156   ; -> motor L_11BD | se pide
+	pop af			;8159   ; A = el enemigo
+	ret			;815a   ; vuelve
+combate_pedido:		; Si la variable 0x2056 tiene un enemigo: la pone a 0, 0xC21C = 0xFF, 0xC21D = el enemigo y la pausa (al combate)
 	ld de,02056h		;815b   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 	call 018c4h		;815e   ; -> motor lee_variable
-	or a			;8161
-	ret z			;8162
-	push af			;8163
+	or a			;8161   ; 0: ninguno
+	ret z			;8162   ; vuelve
+	push af			;8163   ; se guarda
 	xor a			;8164   ; A = el valor (pon_variable)
 	ld de,02056h		;8165   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;8168   ; -> motor pon_variable
-	ld a,0ffh		;816b
-	ld (0c21ch),a		;816d
-	pop af			;8170
-	ld (0c21dh),a		;8171
-	ld hl,0c1a1h		;8174   ; HL apunta a 0xC1A1 pausa (distinto de 0: pausa (estado 8))
-	inc (hl)			;8177
-	ret			;8178
-L_8179:
-	ld hl,0c090h		;8179
-	ld de,0c214h		;817c
-	call L_818B		;817f
-	call L_818B		;8182
-	ld a,(hl)			;8185
-	inc a			;8186
-	ld (de),a			;8187
+	call 018e1h		;8168   ; -> motor pon_variable | la variable 0x2056 a 0
+	ld a,0ffh		;816b   ; 0xFF...
+	ld (0c21ch),a		;816d   ; ...a 0xC21C: sin actor
+	pop af			;8170   ; el enemigo
+	ld (0c21dh),a		;8171   ; 0xC21D = el enemigo
+	ld hl,0c1a1h		;8174   ; la pausa...
+	inc (hl)			;8177   ; ...+1: al combate
+	ret			;8178   ; vuelve
+copia_c090:		; Copia 0xC090, 0xC092, 0xC094 (+1) y 0xC096 a 0xC214-0xC217 (un byte de cada palabra)
+	ld hl,0c090h		;8179   ; desde 0xC090
+	ld de,0c214h		;817c   ; a 0xC214
+	call L_818B		;817f   ; el primero
+	call L_818B		;8182   ; el segundo
+	ld a,(hl)			;8185   ; el tercero...
+	inc a			;8186   ; ...+1
+	ld (de),a			;8187   ; copiado
 	inc hl			;8188
 	inc hl			;8189
 	inc de			;818a
 L_818B:
-	ld a,(hl)			;818b
-	ld (de),a			;818c
-	inc hl			;818d
+	ld a,(hl)			;818b   ; el byte
+	ld (de),a			;818c   ; copiado
+	inc hl			;818d   ; se salta uno
 	inc hl			;818e
-	inc de			;818f
-	ret			;8190
-L_8191:
+	inc de			;818f   ; el siguiente
+	ret			;8190   ; vuelve
+partida_nueva_p:		; 0x8006: empieza la partida: 0xA3CF, el jugador de partida nueva (0x8335), pantalla apagada, 0xC1B5 = 1 y 0x2C29
 	call L_A3CF		;8191
-	call L_8335		;8194
-	call 00ce6h		;8197   ; -> motor pantalla_off_m
+	call jugador_nuevo		;8194   ; el jugador
+	call 00ce6h		;8197   ; -> motor pantalla_off_m | la pantalla apagada
 	ld hl,0c1b5h		;819a   ; HL apunta a 0xC1B5 enciende (2: encender la pantalla)
-	ld (hl),001h		;819d
+	ld (hl),001h		;819d   ; 0xC1B5 = 1
 	call 02c29h		;819f   ; -> motor L_2C29
-	ret			;81a2
-L_81A3:
-	ld a,001h		;81a3
-	ld (0dd1dh),a		;81a5
+	ret			;81a2   ; vuelve
+sala_entra:		; 0x8003: entra en la sala (0xDD1D = 1 mientras): 0xA3D6, prepara la sala (0x8069), la carga (0x1974) y 0xC267 = 1
+	ld a,001h		;81a3   ; 1
+	ld (0dd1dh),a		;81a5   ; 0xDD1D = 1
 	call L_A3D6		;81a8
-	call L_8069		;81ab
-	call 01974h		;81ae   ; -> motor carga_sala_actual
-	ld a,001h		;81b1
-	ld (0c267h),a		;81b3
-	xor a			;81b6
-	ld (0dd1dh),a		;81b7
-	ret			;81ba
-L_81BB:
+	call sala_prepara		;81ab   ; prepara la sala
+	call 01974h		;81ae   ; -> motor carga_sala_actual | la carga
+	ld a,001h		;81b1   ; 1
+	ld (0c267h),a		;81b3   ; 0xC267 = 1
+	xor a			;81b6   ; 0
+	ld (0dd1dh),a		;81b7   ; 0xDD1D = 0
+	ret			;81ba   ; vuelve
+sala_vuelve:		; 0x803F: 0xA3D6, 0xA418, carga la sala (0x1974) y pide la paleta
 	call L_A3D6		;81bb
 	call L_A418		;81be
-	call 01974h		;81c1   ; -> motor carga_sala_actual
-	ld a,001h		;81c4
+	call 01974h		;81c1   ; -> motor carga_sala_actual | carga la sala
+	ld a,001h		;81c4   ; 1
 	ld (0c036h),a		;81c6   ; 0xC036 paleta_pide = A (1: poner la copia de la paleta en el VDP)
-	ret			;81c9
-L_81CA:
+	ret			;81c9   ; vuelve
+tras_combate:		; 0x8009 (estado 10, al acabar el combate): 0x2C29, 0x83B1, +2 del jugador a 0xFF si era 0, la pantalla (0x81E9), R#8 = 0x0A, 0xC341 = 0 y 0x3051
 	call 02c29h		;81ca   ; -> motor L_2C29
-	call L_83B1		;81cd
-	ld hl,0c502h		;81d0
-	ld a,(hl)			;81d3
-	and a			;81d4
-	jr nz,L_81D8		;81d5
-	dec (hl)			;81d7
+	call tras_combate_actores		;81cd
+	ld hl,0c502h		;81d0   ; +2 del jugador
+	ld a,(hl)			;81d3   ; A
+	and a			;81d4   ; 0?
+	jr nz,L_81D8		;81d5   ; no
+	dec (hl)			;81d7   ; 0xFF
 L_81D8:
-	call L_81E9		;81d8
-	ld bc,00a08h		;81db
+	call partida_y_pantalla		;81d8   ; el cuadro y la pantalla
+	ld bc,00a08h		;81db   ; R#8 = 0x0A
 	call 00c93h		;81de   ; -> motor vdp_registro_m
-	xor a			;81e1
-	ld (0c341h),a		;81e2
+	xor a			;81e1   ; 0
+	ld (0c341h),a		;81e2   ; 0xC341 = 0
 	call 03051h		;81e5   ; -> motor L_3051
-	ret			;81e8
-L_81E9:
-	call L_80D0		;81e9
-	call L_8206		;81ec
-	call L_82D2		;81ef
-	call L_846E		;81f2
+	ret			;81e8   ; vuelve
+partida_y_pantalla:		; 0x8000: un cuadro de la partida (0x80D0) y la pantalla: tabla de bloques (0x8206), los bloques cambiados (0x82D2), 0x846E y 0x8746
+	call partida_cuadro		;81e9   ; la partida
+	call bloques_de_la_sala		;81ec   ; la tabla de bloques
+	call pinta_cambiados		;81ef   ; pinta los cambiados
+	call actores_pinta		;81f2
 	call L_8746		;81f5
-	ret			;81f8
-L_81F9:
-	call L_8110		;81f9
-	call L_8206		;81fc
-	call L_82D2		;81ff
-	call L_846E		;8202
-	ret			;8205
-L_8206:
-	call L_829A		;8206
-	call L_820E		;8209
-	jr L_8252		;820c
-L_820E:
-	ld hl,(0c322h)		;820e
-	ld de,(0c324h)		;8211
-	push de			;8215
-	ex de,hl			;8216
-	ld a,(0c320h)		;8217
-	ld h,a			;821a
-	ld l,012h		;821b
-	call L_8246		;821d
-	pop hl			;8220
-	push de			;8221
-	ex de,hl			;8222
-	ld a,(0c321h)		;8223
-	ld h,a			;8226
-	ld l,01eh		;8227
-	call L_8246		;8229
-	pop hl			;822c
-	ex de,hl			;822d
-	ld b,l			;822e
-	ld c,e			;822f
-	push bc			;8230
-	ld l,d			;8231
-	ld a,h			;8232
-	sub b			;8233
-	ld h,a			;8234
-	ld a,l			;8235
-	sub c			;8236
-	ld l,a			;8237
-	push hl			;8238
-	ld hl,0c320h		;8239
-	ld a,c			;823c
-	sub (hl)			;823d
-	ld e,a			;823e
-	inc hl			;823f
-	ld a,b			;8240
-	sub (hl)			;8241
-	ld d,a			;8242
-	pop bc			;8243
-	pop hl			;8244
-	ret			;8245
-L_8246:
-	ld a,h			;8246
-	cp e			;8247
-	jr c,L_824B		;8248
-	ld e,h			;824a
+	ret			;81f8   ; vuelve
+pantalla_quieta:		; 0x8012: sin mover a nadie (0x8110), la tabla de bloques, los cambiados y 0x846E
+	call partida_quieta		;81f9
+	call bloques_de_la_sala		;81fc   ; la tabla de bloques
+	call pinta_cambiados		;81ff   ; pinta los cambiados
+	call actores_pinta		;8202
+	ret			;8205   ; vuelve
+bloques_de_la_sala:		; La tabla de bloques de este cuadro: la borra (0x829A), recorta la sala a lo que se ve (0x820E) y copia ese trozo del mapa (0x8252)
+	call bloques_a_cero		;8206   ; a cero
+	call sala_recorta		;8209   ; lo que se ve
+	jr mapa_a_bloques		;820c   ; se copia
+sala_recorta:		; Recorta las filas (0xC322) y columnas (0xC324) de la sala a la vista (0xC320, 18 filas; 0xC321, 30 columnas): HL = esquina en el mapa (x, y), DE = esquina en la pantalla, B = ancho, C = alto
+	ld hl,(0c322h)		;820e   ; HL = 0xC322 sala_filas (la primera y la ultima fila de la sala en el mapa (bloques))
+	ld de,(0c324h)		;8211   ; DE = 0xC324 sala_columnas (la primera y la ultima columna de la sala en el mapa (bloques))
+	push de			;8215   ; se guardan
+	ex de,hl			;8216   ; DE = las filas
+	ld a,(0c320h)		;8217   ; la vista...
+	ld h,a			;821a   ; ...H = la primera fila
+	ld l,012h		;821b   ; 18 filas
+	call recorta		;821d   ; recortadas
+	pop hl			;8220   ; HL = las columnas
+	push de			;8221   ; las filas recortadas
+	ex de,hl			;8222   ; DE = las columnas
+	ld a,(0c321h)		;8223   ; la vista...
+	ld h,a			;8226   ; ...H = la primera columna
+	ld l,01eh		;8227   ; 30 columnas
+	call recorta		;8229   ; recortadas
+	pop hl			;822c   ; las filas
+	ex de,hl			;822d   ; HL = columnas, DE = filas
+	ld b,l			;822e   ; B = la primera columna
+	ld c,e			;822f   ; C = la primera fila
+	push bc			;8230   ; la esquina
+	ld l,d			;8231   ; L = la ultima fila
+	ld a,h			;8232   ; la ultima columna...
+	sub b			;8233   ; ...menos la primera...
+	ld h,a			;8234   ; ...H = ancho
+	ld a,l			;8235   ; la ultima fila...
+	sub c			;8236   ; ...menos la primera...
+	ld l,a			;8237   ; ...L = alto
+	push hl			;8238   ; se guardan
+	ld hl,0c320h		;8239   ; la vista
+	ld a,c			;823c   ; la primera fila...
+	sub (hl)			;823d   ; ...menos la de la vista...
+	ld e,a			;823e   ; ...E = fila en la pantalla
+	inc hl			;823f   ; la columna de la vista
+	ld a,b			;8240   ; la primera columna...
+	sub (hl)			;8241   ; ...menos la de la vista...
+	ld d,a			;8242   ; ...D = columna en la pantalla
+	pop bc			;8243   ; BC = ancho y alto
+	pop hl			;8244   ; HL = la esquina en el mapa
+	ret			;8245   ; vuelve
+recorta:		; E = max(E, H); D = min(D, H + L)
+	ld a,h			;8246   ; el principio de la vista
+	cp e			;8247   ; contra E
+	jr c,L_824B		;8248   ; E mayor: se queda
+	ld e,h			;824a   ; E = H
 L_824B:
-	ld a,h			;824b
-	add a,l			;824c
-	cp d			;824d
-	jr nc,L_8251		;824e
-	ld d,a			;8250
+	ld a,h			;824b   ; el principio...
+	add a,l			;824c   ; ...+ lo que se ve
+	cp d			;824d   ; contra D
+	jr nc,L_8251		;824e   ; D menor: se queda
+	ld d,a			;8250   ; D = el final de la vista
 L_8251:
-	ret			;8251
-L_8252:
-	xor a			;8252
-	cp b			;8253
-	ret p			;8254
-	cp c			;8255
-	ret p			;8256
-	call L_8272		;8257
+	ret			;8251   ; vuelve
+mapa_a_bloques:		; Si hay ancho (B) y alto (C), copia ese trozo del mapa (128 bloques por fila en 0x4000) a la tabla de bloques (32 por fila)
+	xor a			;8252   ; 0
+	cp b			;8253   ; ancho?
+	ret p			;8254   ; nada
+	cp c			;8255   ; alto?
+	ret p			;8256   ; nada
+	call punto_del_mapa		;8257   ; HL = en el mapa, DE = en la tabla
 L_825A:
-	push bc			;825a
-	push hl			;825b
-	push de			;825c
-	ld c,b			;825d
-	ld b,000h		;825e
-	ldir		;8260
-	pop hl			;8262
-	ld bc,00020h		;8263
-	add hl,bc			;8266
-	ex de,hl			;8267
-	pop hl			;8268
-	ld bc,00080h		;8269
-	add hl,bc			;826c
-	pop bc			;826d
-	dec c			;826e
-	jr nz,L_825A		;826f
-	ret			;8271
-L_8272:
-	ld a,h			;8272
-	ld h,l			;8273
-	ld l,000h		;8274
-	srl h		;8276
-	rr l		;8278
-	add a,l			;827a
-	ld l,a			;827b
-	jr nc,L_827F		;827c
-	inc h			;827e
+	push bc			;825a   ; el ancho...
+	push hl			;825b   ; se guardan
+	push de			;825c   ; los dos sitios
+	ld c,b			;825d   ; ...a BC
+	ld b,000h		;825e   ; B = 0
+	ldir		;8260   ; una fila
+	pop hl			;8262   ; la fila de la tabla...
+	ld bc,00020h		;8263   ; ...+32
+	add hl,bc			;8266   ; sumado
+	ex de,hl			;8267   ; DE = la siguiente
+	pop hl			;8268   ; la fila del mapa...
+	ld bc,00080h		;8269   ; ...+128
+	add hl,bc			;826c   ; sumado
+	pop bc			;826d   ; ancho y alto
+	dec c			;826e   ; una fila menos
+	jr nz,L_825A		;826f   ; quedan
+	ret			;8271   ; vuelve
+punto_del_mapa:		; HL = 0x4000 + y * 128 + x (H = x, L = y): el bloque en el mapa; DE = 0xC318 + fila * 32 + columna (D, E): en la tabla de bloques
+	ld a,h			;8272   ; A = x
+	ld h,l			;8273   ; H = y
+	ld l,000h		;8274   ; L = 0
+	srl h		;8276   ; y * 128...
+	rr l		;8278   ; en HL
+	add a,l			;827a   ; ...+ x
+	ld l,a			;827b   ; L
+	jr nc,L_827F		;827c   ; sin acarreo
+	inc h			;827e   ; acarreo
 L_827F:
-	ld a,040h		;827f
-	add a,h			;8281
-	ld h,a			;8282
-	push hl			;8283
-	ld l,e			;8284
-	ld h,000h		;8285
-	add hl,hl			;8287
+	ld a,040h		;827f   ; el mapa...
+	add a,h			;8281   ; ...esta en 0x4000
+	ld h,a			;8282   ; H
+	push hl			;8283   ; se guarda
+	ld l,e			;8284   ; la fila en la pantalla...
+	ld h,000h		;8285   ; H = 0
+	add hl,hl			;8287   ; ...x 32
 	add hl,hl			;8288
 	add hl,hl			;8289
 	add hl,hl			;828a
 	add hl,hl			;828b
-	ld a,l			;828c
-	add a,d			;828d
-	ld l,a			;828e
-	jr nc,L_8292		;828f
-	inc h			;8291
+	ld a,l			;828c   ; L
+	add a,d			;828d   ; + la columna
+	ld l,a			;828e   ; L
+	jr nc,L_8292		;828f   ; sin acarreo
+	inc h			;8291   ; acarreo
 L_8292:
-	ex de,hl			;8292
-	ld hl,(0c318h)		;8293
-	add hl,de			;8296
-	ex de,hl			;8297
-	pop hl			;8298
-	ret			;8299
-L_829A:
-	ld hl,(0c318h)		;829a
-	ld e,l			;829d
+	ex de,hl			;8292   ; DE
+	ld hl,(0c318h)		;8293   ; la tabla de este cuadro
+	add hl,de			;8296   ; + lo de la pantalla
+	ex de,hl			;8297   ; DE = en la tabla
+	pop hl			;8298   ; HL = en el mapa
+	ret			;8299   ; vuelve
+bloques_a_cero:		; La tabla de bloques de este cuadro (0xC318) a 0 (32 x 18)
+	ld hl,(0c318h)		;829a   ; la tabla
+	ld e,l			;829d   ; DE = HL + 1
 	ld d,h			;829e
 	inc de			;829f
-	ld bc,0023fh		;82a0
-	ld (hl),000h		;82a3
-	ldir		;82a5
-	ret			;82a7
+	ld bc,0023fh		;82a0   ; 576 bytes...
+	ld (hl),000h		;82a3   ; ...a 0
+	ldir		;82a5   ; copia
+	ret			;82a7   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x82a8..0x82d2  (42 bytes)
@@ -469,617 +473,633 @@ DATA_82A8:
 ; ======================================================================
 
 
-L_82D2:
-	call L_832A		;82d2
-	ld de,(0c318h)		;82d5
-	ld hl,(0c31ch)		;82d9
-	ld bc,01e12h		;82dc
+pinta_cambiados:		; Compara la tabla de bloques de este cuadro con la de la pagina que se pinta (0xC31C) y copia (HMMM 8 x 8) cada bloque que cambia (0x82F5): 30 columnas x 18 filas
+	call paginas_bloques		;82d2   ; la pagina y el origen de los bloques
+	ld de,(0c318h)		;82d5   ; la tabla de ahora
+	ld hl,(0c31ch)		;82d9   ; la que hay en la pagina
+	ld bc,01e12h		;82dc   ; 30 x 18
 L_82DF:
-	push bc			;82df
+	push bc			;82df   ; filas
 L_82E0:
-	ld a,(de)			;82e0
-	cp (hl)			;82e1
-	call nz,L_82F5		;82e2
-	inc de			;82e5
-	inc hl			;82e6
-	djnz L_82E0		;82e7
-	ld bc,00002h		;82e9
-	ex de,hl			;82ec
-	add hl,bc			;82ed
-	ex de,hl			;82ee
-	add hl,bc			;82ef
-	pop bc			;82f0
-	dec c			;82f1
-	jr nz,L_82DF		;82f2
-	ret			;82f4
-L_82F5:
-	push hl			;82f5
+	ld a,(de)			;82e0   ; el bloque de ahora
+	cp (hl)			;82e1   ; el de la pagina
+	call nz,pinta_bloque		;82e2   ; distinto: se pinta
+	inc de			;82e5   ; el siguiente
+	inc hl			;82e6   ; en las dos
+	djnz L_82E0		;82e7   ; la fila
+	ld bc,00002h		;82e9   ; las dos columnas...
+	ex de,hl			;82ec   ; DE...
+	add hl,bc			;82ed   ; ...que no se ven
+	ex de,hl			;82ee   ; en las dos
+	add hl,bc			;82ef   ; en las dos
+	pop bc			;82f0   ; filas
+	dec c			;82f1   ; una fila menos
+	jr nz,L_82DF		;82f2   ; quedan
+	ret			;82f4   ; vuelve
+pinta_bloque:		; Copia el bloque (A) de la pagina de los bloques a su sitio de la pantalla (DE en la tabla)
+	push hl			;82f5   ; se guardan
 	push de			;82f6
 	push bc			;82f7
-	call 0332ch		;82f8   ; -> motor bloque_a_punto_m
-	ld a,(0d682h)		;82fb   ; A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-	add a,l			;82fe
-	ld l,a			;82ff
-	push hl			;8300
-	call L_831E		;8301
-	pop hl			;8304
+	call 0332ch		;82f8   ; -> motor bloque_a_punto_m | el bloque (A) a su punto en la pagina de bloques
+	ld a,(0d682h)		;82fb   ; la fila de los bloques...
+	add a,l			;82fe   ; ...se suma
+	ld l,a			;82ff   ; L
+	push hl			;8300   ; la fuente
+	call bloque_a_puntos		;8301   ; DE = el punto en la pantalla
+	pop hl			;8304   ; HL = el bloque
 	ld bc,00808h		;8305   ; BC = ancho x alto (copia_hmmm)
 	ld a,(0d681h)		;8308   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 00f0ch		;830b   ; -> motor copia_hmmm_nucleo
-	pop bc			;830e
+	pop bc			;830e   ; se recuperan
 	pop de			;830f
 	pop hl			;8310
-	ret			;8311
-L_8312:
-	xor a			;8312
-	ld hl,(0c318h)		;8313
-	ex de,hl			;8316
-	sbc hl,de		;8317
-	call 03320h		;8319   ; -> motor punto_a_bloque
-	ex de,hl			;831c
-	ret			;831d
-L_831E:
-	call L_8312		;831e
-	ld a,008h		;8321
-	add a,d			;8323
-	ld d,a			;8324
-	ld a,008h		;8325
-	add a,e			;8327
-	ld e,a			;8328
-	ret			;8329
-L_832A:
-	call L_871A		;832a
-	ld (0d680h),de		;832d   ; 0xD680 disco_pedido_m = DE (el disco que se pide)
-	ld (0d682h),hl		;8331   ; 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
-	ret			;8334
-L_8335:
-	ld a,(0dd1eh)		;8335
-	or a			;8338
-	ret nz			;8339
-	ld de,0c500h		;833a
-	ld hl,08385h		;833d
-	ld bc,00020h		;8340
-	ldir		;8343
-	ld hl,00000h		;8345
-	ld (0c320h),hl		;8348
-	ld a,00fh		;834b
-	ld (0c337h),a		;834d
-	ld a,0ffh		;8350
-	ld (0c1bah),a		;8352
-	ld hl,083a5h		;8355
-	ld (0c1c3h),hl		;8358
-	xor a			;835b
-	ld (0c1a2h),a		;835c
-	ld (0c207h),a		;835f
-	dec a			;8362
-	ld (0c1c6h),a		;8363
-	ld (0c1c7h),a		;8366
-	ld a,002h		;8369
+	ret			;8311   ; vuelve
+bloque_en_pantalla:		; DE = la columna y la fila en la pantalla del sitio DE de la tabla
+	xor a			;8312   ; sin acarreo
+	ld hl,(0c318h)		;8313   ; la tabla
+	ex de,hl			;8316   ; HL = el sitio
+	sbc hl,de		;8317   ; menos la tabla
+	call 03320h		;8319   ; -> motor punto_a_bloque | a columna y fila
+	ex de,hl			;831c   ; DE
+	ret			;831d   ; vuelve
+bloque_a_puntos:		; DE = (x, y) en puntos del sitio DE de la tabla, +8 (el borde de la pantalla)
+	call bloque_en_pantalla		;831e   ; columna y fila...
+	ld a,008h		;8321   ; +8
+	add a,d			;8323   ; sumado
+	ld d,a			;8324   ; x
+	ld a,008h		;8325   ; +8
+	add a,e			;8327   ; sumado
+	ld e,a			;8328   ; y
+	ret			;8329   ; vuelve
+paginas_bloques:		; 0xD680/0xD681 = las paginas para la copia y 0xD682/0xD683 = la fila de los bloques (0x871A)
+	call paginas_de_ahora		;832a
+	ld (0d680h),de		;832d   ; 0xD680 = las paginas
+	ld (0d682h),hl		;8331   ; 0xD682 = el origen de los bloques
+	ret			;8334   ; vuelve
+jugador_nuevo:		; Si no viene de cargar (0xDD1E): el jugador (actor 0) desde la plantilla 0x8385, la vista a 0, la musica (0xC1C3 = 0x83A5) y el resto de la partida nueva
+	ld a,(0dd1eh)		;8335   ; 0xDD1E
+	or a			;8338   ; 0?
+	ret nz			;8339   ; cargada: nada
+	ld de,0c500h		;833a   ; el actor 0...
+	ld hl,08385h		;833d   ; ...desde la plantilla...
+	ld bc,00020h		;8340   ; ...32 bytes
+	ldir		;8343   ; copia
+	ld hl,00000h		;8345   ; 0
+	ld (0c320h),hl		;8348   ; la vista a (0, 0)
+	ld a,00fh		;834b   ; 15
+	ld (0c337h),a		;834d   ; 0xC337 = 15
+	ld a,0ffh		;8350   ; 0xFF
+	ld (0c1bah),a		;8352   ; 0xC1BA = 0xFF: sin musica de sala
+	ld hl,083a5h		;8355   ; 0x83A5
+	ld (0c1c3h),hl		;8358   ; 0xC1C3 = 0x83A5
+	xor a			;835b   ; 0
+	ld (0c1a2h),a		;835c   ; 0xC1A2 = 0
+	ld (0c207h),a		;835f   ; 0xC207 = 0
+	dec a			;8362   ; 0xFF
+	ld (0c1c6h),a		;8363   ; 0xC1C6 = 0xFF
+	ld (0c1c7h),a		;8366   ; 0xC1C7 = 0xFF
+	ld a,002h		;8369   ; 2
 	ld (0c1b8h),a		;836b   ; 0xC1B8 c1b8 = A (2: al estado 1)
-	xor a			;836e
-	ld (0c21ch),a		;836f
-	ld (0c21eh),a		;8372
-	ld hl,0c508h		;8375
-	ld de,0c1bfh		;8378
-	ld bc,00002h		;837b
-	ldir		;837e
-	ld hl,0c1bfh		;8380
-	inc (hl)			;8383
-	ret			;8384
+	xor a			;836e   ; 0
+	ld (0c21ch),a		;836f   ; 0xC21C = 0
+	ld (0c21eh),a		;8372   ; 0xC21E = 0
+	ld hl,0c508h		;8375   ; +8 y +9 del jugador...
+	ld de,0c1bfh		;8378   ; ...a 0xC1BF
+	ld bc,00002h		;837b   ; 2 bytes
+	ldir		;837e   ; copia
+	ld hl,0c1bfh		;8380   ; 0xC1BF...
+	inc (hl)			;8383   ; ...+1
+	ret			;8384   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8385..0x83b1  (44 bytes)
-DATA_8385:
-	defb 001h,000h,000h,000h,000h,000h,000h,000h,00dh,004h,00dh,004h,000h,000h,000h,002h	; 8385  ................
-	defb 000h,000h,000h,000h,000h,004h,022h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; 8395  ......".........
-	defb 000h,000h,00fh,04bh,000h,000h,000h,000h,008h,042h,000h,000h	; 83a5  ...K.....B..
+; DATOS jugador_plantilla: El actor 0 (el jugador) de una partida nueva: 32
+;   bytes que 0x8335 copia a 0xC500 (tipo 1, +8/+9 = 0x0D/0x04, +0A/+0B =
+;   0x0D/0x04, +0F = 2, +15 = 4, +16 = 0x22)
+;   0x8385..0x83a5  (32 bytes)
+DATA_jugador_plantilla:
+	defb 001h,000h,000h,000h,000h,000h,000h,000h	; 8385  ........
+	defb 00dh,004h,00dh,004h,000h,000h,000h,002h	; 838d  ........
+	defb 000h,000h,000h,000h,000h,004h,022h,000h	; 8395  ......".
+	defb 000h,000h,000h,000h,000h,000h,000h,000h	; 839d  ........
+
+; ----------------------------------------------------------------------
+; DATOS musica_inicial: Lo que 0x8335 pone en 0xC1C3 (la musica de la sala) en
+;   una partida nueva: 12 bytes
+;   0x83a5..0x83b1  (12 bytes)
+DATA_musica_inicial:
+	defb 000h,000h,00fh,04bh	; 83a5
+	defb 000h,000h,000h,000h	; 83a9
+	defb 008h,042h,000h,000h	; 83ad
 
 ; ======================================================================
 ; CODIGO 0x83b1..0x86e2  (817 bytes)
 ; ======================================================================
 
 
-L_83B1:
-	call L_83D8		;83b1
-	call L_840C		;83b4
+tras_combate_actores:		; Al volver del combate: cuenta los actores de tipo 8 (0x83D8), quita del mapa a los enemigos del combate (0x840C); sin la bandera 0x1104: 0x3B98, la variable 0x2035 = 0xC2A7 y el sonido 0x50 por el canal 0
+	call cuenta_tipo_8		;83b1   ; los de tipo 8
+	call combate_quita		;83b4   ; los del combate
 	ld de,01104h		;83b7   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 	call 018c4h		;83ba   ; -> motor lee_variable
-	and a			;83bd
-	jr z,L_83C5		;83be
-	xor a			;83c0
-	ld (0c2a7h),a		;83c1
-	ret			;83c4
+	and a			;83bd   ; puesta?
+	jr z,L_83C5		;83be   ; no
+	xor a			;83c0   ; 0
+	ld (0c2a7h),a		;83c1   ; 0xC2A7 = 0
+	ret			;83c4   ; vuelve
 L_83C5:
-	call 03b98h		;83c5   ; -> motor L_3B98
+	call 03b98h		;83c5   ; -> motor L_3B98 | 0x3B98
 	ld a,(0c2a7h)		;83c8   ; A = el valor (pon_variable)
 	ld de,02035h		;83cb   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;83ce   ; -> motor pon_variable
-	ld a,050h		;83d1
-	ld c,000h		;83d3
-	jp 011bdh		;83d5   ; -> motor L_11BD
-L_83D8:
-	ld ix,0c520h		;83d8
-	ld b,00fh		;83dc
-	ld c,000h		;83de
+	call 018e1h		;83ce   ; -> motor pon_variable | la variable 0x2035 = 0xC2A7
+	ld a,050h		;83d1   ; el sonido 0x50...
+	ld c,000h		;83d3   ; ...por el canal 0
+	jp 011bdh		;83d5   ; -> motor L_11BD | se pide
+cuenta_tipo_8:		; Pasa los 15 actores (0xC520-): con los de tipo 8 llama 0x9493 y los cuenta en C; si no hay ninguno y 0xC801 no es 0x3C, la bandera 0x103C a 0
+	ld ix,0c520h		;83d8   ; IX = el actor 1
+	ld b,00fh		;83dc   ; 15 actores
+	ld c,000h		;83de   ; C = 0: ninguno
 L_83E0:
-	ld a,(ix+000h)		;83e0
-	cp 008h		;83e3
-	call z,L_83F1		;83e5
-	ld de,00020h		;83e8
-	add ix,de		;83eb
-	djnz L_83E0		;83ed
-	jr L_83FC		;83ef
-L_83F1:
-	push bc			;83f1
+	ld a,(ix+000h)		;83e0   ; el tipo
+	cp 008h		;83e3   ; 8?
+	call z,tipo_8_cuenta		;83e5   ; si: 0x9493
+	ld de,00020h		;83e8   ; el siguiente...
+	add ix,de		;83eb   ; ...+32
+	djnz L_83E0		;83ed   ; quedan
+	jr tipo_8_ninguno		;83ef   ; acabado
+tipo_8_cuenta:		; 0x9493 con el actor IX y C + 1
+	push bc			;83f1   ; se guardan
 	push ix		;83f2
-	call L_9493		;83f4
-	pop ix		;83f7
+	call L_9493		;83f4   ; el actor de tipo 8
+	pop ix		;83f7   ; se recuperan
 	pop bc			;83f9
-	inc c			;83fa
-	ret			;83fb
-L_83FC:
-	ld a,c			;83fc
-	or a			;83fd
-	ret nz			;83fe
-	ld a,(0c801h)		;83ff
-	cp 03ch		;8402
-	ret z			;8404
+	inc c			;83fa   ; uno mas
+	ret			;83fb   ; vuelve
+tipo_8_ninguno:		; Si no hubo ninguno de tipo 8 y 0xC801 no es 0x3C: la bandera 0x103C a 0
+	ld a,c			;83fc   ; cuantos
+	or a			;83fd   ; 0?
+	ret nz			;83fe   ; alguno: vuelve
+	ld a,(0c801h)		;83ff   ; 0xC801
+	cp 03ch		;8402   ; 0x3C?
+	ret z			;8404   ; si: vuelve
 	xor a			;8405   ; A = el valor (pon_variable)
 	ld de,0103ch		;8406   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	jp 018e1h		;8409   ; -> motor pon_variable
-L_840C:
-	ld a,(0c800h)		;840c
-	ld hl,0ca40h		;840f
-	or (hl)			;8412
-	ret z			;8413
-	call L_8450		;8414
-	ld hl,0c800h		;8417
-	call L_8420		;841a
-	ld hl,0ca40h		;841d
-L_8420:
-	ld a,(hl)			;8420
-	and a			;8421
-	ret z			;8422
-	ld bc,00020h		;8423
-	add hl,bc			;8426
-	ld a,(hl)			;8427
-	and a			;8428
-	sbc hl,bc		;8429
-	and a			;842b
-	jr z,L_845C		;842c
-	call L_8462		;842e
-	ld a,(hl)			;8431
-	ld (hl),000h		;8432
-	cp 010h		;8434
-	ret nc			;8436
-	call 03350h		;8437   ; -> motor actor
-	push hl			;843a
+	jp 018e1h		;8409   ; -> motor pon_variable | la bandera 0x103C a 0
+combate_quita:		; Si el combate tenia enemigos (0xC800 o 0xCA40): el jugador vuelve a su sitio de antes (0x8450) y cada uno de los dos (0x8420) se quita del mapa
+	ld a,(0c800h)		;840c   ; el primer enemigo del combate
+	ld hl,0ca40h		;840f   ; el segundo
+	or (hl)			;8412   ; alguno?
+	ret z			;8413   ; ninguno: vuelve
+	call jugador_a_antes		;8414   ; el jugador donde estaba
+	ld hl,0c800h		;8417   ; el primero
+	call enemigo_quita		;841a   ; se quita
+	ld hl,0ca40h		;841d   ; el segundo
+enemigo_quita:		; HL = un enemigo del combate (0xC800 o 0xCA40): si +0 no es 0 y +20 es 0, los dos primeros bytes a 0; si no, 0xC2A7 (0x8462) y el actor del mapa (+0, menos de 16) con +0E = 16 y, si es de tipo 4 o mas y no 5, el bit 3 de su +2 (ya no choca)
+	ld a,(hl)			;8420   ; el actor del mapa
+	and a			;8421   ; 0?
+	ret z			;8422   ; ninguno: vuelve
+	ld bc,00020h		;8423   ; +32...
+	add hl,bc			;8426   ; sumado
+	ld a,(hl)			;8427   ; A = +20
+	and a			;8428   ; 0?
+	sbc hl,bc		;8429   ; HL otra vez
+	and a			;842b   ; (el and)
+	jr z,dos_a_cero		;842c   ; 0: se borran los dos bytes
+	call c2a7_pon		;842e   ; 0xC2A7
+	ld a,(hl)			;8431   ; el actor del mapa...
+	ld (hl),000h		;8432   ; ...y se borra
+	cp 010h		;8434   ; 16 o mas...
+	ret nc			;8436   ; ...no es un actor
+	call 03350h		;8437   ; -> motor actor | HL = el actor
+	push hl			;843a   ; IY = el actor
 	pop iy		;843b
-	ld a,010h		;843d
-	ld (iy+00eh),a		;843f
-	ld a,(iy+000h)		;8442
-	cp 004h		;8445
-	ret c			;8447
-	cp 005h		;8448
-	ret z			;844a
-	set 3,(iy+002h)		;844b
-	ret			;844f
-L_8450:
-	ld hl,0c510h		;8450
-	ld de,0c508h		;8453
-	ld bc,00002h		;8456
-	ldir		;8459
-	ret			;845b
-L_845C:
-	ld (hl),000h		;845c
-	inc hl			;845e
-	ld (hl),000h		;845f
-	ret			;8461
-L_8462:
-	ld a,(0c2a7h)		;8462
-	and a			;8465
-	ret nz			;8466
-	inc hl			;8467
-	ld a,(hl)			;8468
-	ld (0c2a7h),a		;8469
-	dec hl			;846c
-	ret			;846d
-L_846E:
-	call L_870F		;846e
-	call L_8581		;8471
-	ld a,(0d68ch)		;8474
-	and a			;8477
-	ret z			;8478
-	push af			;8479
-	call L_8494		;847a
-	pop af			;847d
-	ld b,a			;847e
-	ld hl,0d690h		;847f
+	ld a,010h		;843d   ; 16
+	ld (iy+00eh),a		;843f   ; +0E = 16
+	ld a,(iy+000h)		;8442   ; el tipo
+	cp 004h		;8445   ; menos de 4...
+	ret c			;8447   ; ...nada mas
+	cp 005h		;8448   ; 5...
+	ret z			;844a   ; ...tampoco
+	set 3,(iy+002h)		;844b   ; el bit 3 de +2: ya no choca
+	ret			;844f   ; vuelve
+jugador_a_antes:		; El sitio de antes del jugador (+10/+11) otra vez en +8/+9
+	ld hl,0c510h		;8450   ; +10 del jugador...
+	ld de,0c508h		;8453   ; ...a +8
+	ld bc,00002h		;8456   ; 2 bytes
+	ldir		;8459   ; copia
+	ret			;845b   ; vuelve
+dos_a_cero:		; (HL) y (HL+1) a 0
+	ld (hl),000h		;845c   ; el primero
+	inc hl			;845e   ; el segundo
+	ld (hl),000h		;845f   ; a 0
+	ret			;8461   ; vuelve
+c2a7_pon:		; Si 0xC2A7 es 0, toma el byte siguiente a HL
+	ld a,(0c2a7h)		;8462   ; 0xC2A7
+	and a			;8465   ; 0?
+	ret nz			;8466   ; ya tiene: vuelve
+	inc hl			;8467   ; HL + 1
+	ld a,(hl)			;8468   ; el byte
+	ld (0c2a7h),a		;8469   ; 0xC2A7 = el byte
+	dec hl			;846c   ; HL
+	ret			;846d   ; vuelve
+actores_pinta:		; Los actores a la tabla de bloques: paginas (0x870F), la lista de los que se ven ordenada (0x8581) y, si hay alguno, los de detras (0x8494) y cada uno (0x84B8 con A = 0)
+	call paginas_actores		;846e   ; paginas y origen
+	call actores_lista		;8471   ; la lista ordenada
+	ld a,(0d68ch)		;8474   ; cuantos en la lista
+	and a			;8477   ; 0?
+	ret z			;8478   ; ninguno: vuelve
+	push af			;8479   ; se guarda
+	call actores_detras		;847a   ; los de detras
+	pop af			;847d   ; cuantos
+	ld b,a			;847e   ; B = cuantos
+	ld hl,0d690h		;847f   ; la lista
 L_8482:
-	ld e,(hl)			;8482
+	ld e,(hl)			;8482   ; la direccion del actor...
 	inc hl			;8483
-	ld d,(hl)			;8484
+	ld d,(hl)			;8484   ; ...en DE
 	inc hl			;8485
-	push hl			;8486
-	push bc			;8487
-	push de			;8488
-	pop ix		;8489
-	xor a			;848b
-	call L_84B8		;848c
-	pop bc			;848f
-	pop hl			;8490
-	djnz L_8482		;8491
-	ret			;8493
-L_8494:
-	ld b,a			;8494
-	ld a,(0c1cah)		;8495
-	and a			;8498
-	ret z			;8499
-	ld a,b			;849a
+	push hl			;8486   ; se guardan
+	push bc			;8487   ; la cuenta
+	push de			;8488   ; el actor...
+	pop ix		;8489   ; ...a IX
+	xor a			;848b   ; A = 0
+	call actor_a_bloques		;848c   ; se pinta
+	pop bc			;848f   ; la cuenta
+	pop hl			;8490   ; la lista
+	djnz L_8482		;8491   ; quedan
+	ret			;8493   ; vuelve
+actores_detras:		; Si 0xC1CA esta puesto: recorre la lista hacia atras y pinta (0x84B8 con A = 1) los actores para los que 0xA4B5 da acarreo
+	ld b,a			;8494   ; B = cuantos
+	ld a,(0c1cah)		;8495   ; 0xC1CA
+	and a			;8498   ; 0?
+	ret z			;8499   ; no: vuelve
+	ld a,b			;849a   ; cuantos...
 	add a,a			;849b   ; A = lo que se suma a HL (suma_a_hl)
-	ld hl,0d690h		;849c
+	ld hl,0d690h		;849c   ; la lista
 	call 009f5h		;849f   ; -> motor suma_a_hl_m
 L_84A2:
-	dec hl			;84a2
-	ld d,(hl)			;84a3
+	dec hl			;84a2   ; hacia atras
+	ld d,(hl)			;84a3   ; el actor...
 	dec hl			;84a4
-	ld e,(hl)			;84a5
-	push hl			;84a6
-	push bc			;84a7
-	push de			;84a8
-	pop ix		;84a9
-	call L_A4B5		;84ab
-	ld a,001h		;84ae
-	call c,L_84B8		;84b0
-	pop bc			;84b3
-	pop hl			;84b4
-	djnz L_84A2		;84b5
-	ret			;84b7
-L_84B8:
-	ld (0d6e0h),a		;84b8
-	ld hl,00000h		;84bb
-	ld (0d681h),hl		;84be   ; 0xD681 tmp_d680+1 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	xor a			;84c1
-	ld (0d683h),a		;84c2
-	call L_9449		;84c5
+	ld e,(hl)			;84a5   ; ...en DE
+	push hl			;84a6   ; se guardan
+	push bc			;84a7   ; la cuenta
+	push de			;84a8   ; el actor...
+	pop ix		;84a9   ; ...a IX
+	call L_A4B5		;84ab   ; toca?
+	ld a,001h		;84ae   ; A = 1
+	call c,actor_a_bloques		;84b0   ; si: se pinta
+	pop bc			;84b3   ; la cuenta
+	pop hl			;84b4   ; la lista
+	djnz L_84A2		;84b5   ; quedan
+	ret			;84b7   ; vuelve
+actor_a_bloques:		; Pinta el actor IX en la tabla de bloques, bloque a bloque (B columnas x C filas que da 0x9449): 0xD6E0 = A, la columna en 0xD682 y la fila en 0xD683 relativas
+	ld (0d6e0h),a		;84b8   ; 0xD6E0 = A
+	ld hl,00000h		;84bb   ; 0
+	ld (0d681h),hl		;84be   ; 0xD681/0xD682 = 0
+	xor a			;84c1   ; 0
+	ld (0d683h),a		;84c2   ; 0xD683 = 0
+	call L_9449		;84c5   ; B y C: el tamano en bloques
 L_84C8:
-	push bc			;84c8
-	call L_84E2		;84c9
-	pop bc			;84cc
-	ld hl,0d683h		;84cd
-	inc (hl)			;84d0
-	ld hl,0d682h		;84d1   ; HL apunta a 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-	inc (hl)			;84d4
-	djnz L_84C8		;84d5
-	ld (hl),000h		;84d7
-	dec hl			;84d9
-	inc (hl)			;84da
-	call L_9444		;84db
-	dec c			;84de
-	jr nz,L_84C8		;84df
-	ret			;84e1
-L_84E2:
-	ld a,(0d6e0h)		;84e2
-	and a			;84e5
-	jr z,L_84F1		;84e6
-	ld hl,(0d681h)		;84e8   ; HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	call L_A4BA		;84eb
-	ret nc			;84ee
-	jr L_8500		;84ef
+	push bc			;84c8   ; se guarda
+	call actor_un_bloque		;84c9   ; un bloque
+	pop bc			;84cc   ; la cuenta
+	ld hl,0d683h		;84cd   ; 0xD683...
+	inc (hl)			;84d0   ; ...+1
+	ld hl,0d682h		;84d1   ; 0xD682...
+	inc (hl)			;84d4   ; ...+1
+	djnz L_84C8		;84d5   ; la fila
+	ld (hl),000h		;84d7   ; 0xD682 = 0
+	dec hl			;84d9   ; 0xD681...
+	inc (hl)			;84da   ; ...+1
+	call L_9444		;84db   ; B otra vez
+	dec c			;84de   ; una fila menos
+	jr nz,L_84C8		;84df   ; quedan
+	ret			;84e1   ; vuelve
+actor_un_bloque:		; Un bloque del actor: 0xD6E1 segun 0xA4BA (con 0xD6E0); si cae en la pantalla (0x8639), su punto (0xD684) y lo pinta (0x8533); marca el sitio en la tabla (0xFF, o 0xFE/0xFF+1 con 0xC1A4)
+	ld a,(0d6e0h)		;84e2   ; 0xD6E0
+	and a			;84e5   ; 0?
+	jr z,L_84F1		;84e6   ; si
+	ld hl,(0d681h)		;84e8   ; HL = 0xD681 tr_paginas+1 (trabajo: las paginas y la operacion de la copia de bloques)
+	call L_A4BA		;84eb   ; 0xA4BA
+	ret nc			;84ee   ; sin acarreo: vuelve
+	jr L_8500		;84ef   ; y sigue con 0
 L_84F1:
-	ld hl,(0d681h)		;84f1   ; HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	call L_A4BA		;84f4
-	jr nc,L_8500		;84f7
-	ld hl,0d6e1h		;84f9
-	ld (hl),001h		;84fc
-	jr L_8505		;84fe
+	ld hl,(0d681h)		;84f1   ; HL = 0xD681 tr_paginas+1 (trabajo: las paginas y la operacion de la copia de bloques)
+	call L_A4BA		;84f4   ; 0xA4BA
+	jr nc,L_8500		;84f7   ; sin acarreo: 0
+	ld hl,0d6e1h		;84f9   ; 0xD6E1...
+	ld (hl),001h		;84fc   ; ...= 1
+	jr L_8505		;84fe   ; y sigue
 L_8500:
-	ld hl,0d6e1h		;8500
-	ld (hl),000h		;8503
+	ld hl,0d6e1h		;8500   ; 0xD6E1...
+	ld (hl),000h		;8503   ; ...= 0
 L_8505:
-	call L_8639		;8505
-	ret z			;8508
-	ld hl,(0d686h)		;8509
-	add hl,hl			;850c
+	call bloque_en_vista		;8505   ; en la pantalla?
+	ret z			;8508   ; no: vuelve
+	ld hl,(0d686h)		;8509   ; columna y fila...
+	add hl,hl			;850c   ; ...x 8
 	add hl,hl			;850d
 	add hl,hl			;850e
-	ld bc,00808h		;850f
-	add hl,bc			;8512
-	ld (0d684h),hl		;8513
-	call L_8533		;8516
-	ld hl,(0d688h)		;8519
-	ld a,(0c1a4h)		;851c
-	and a			;851f
-	jr nz,L_8525		;8520
-	ld (hl),0ffh		;8522
-	ret			;8524
+	ld bc,00808h		;850f   ; + 8 y 8
+	add hl,bc			;8512   ; sumado
+	ld (0d684h),hl		;8513   ; 0xD684 = el punto
+	call bloque_actor_pinta		;8516   ; se pinta
+	ld hl,(0d688h)		;8519   ; el sitio en la tabla
+	ld a,(0c1a4h)		;851c   ; 0xC1A4
+	and a			;851f   ; 0?
+	jr nz,L_8525		;8520   ; no
+	ld (hl),0ffh		;8522   ; 0xFF
+	ret			;8524   ; vuelve
 L_8525:
-	call L_852A		;8525
-	ld (hl),b			;8528
-	ret			;8529
-L_852A:
-	ld a,(hl)			;852a
-	and a			;852b
-	ld b,0feh		;852c
-	ret z			;852e
-	cp b			;852f
-	ret z			;8530
-	inc b			;8531
-	ret			;8532
-L_8533:
-	call L_8668		;8533
-	ld b,a			;8536
-	ld a,(0c1a4h)		;8537
-	and a			;853a
-	ld a,b			;853b
-	jr z,L_854E		;853c
-	call L_8575		;853e
-	jr c,L_8565		;8541
-	cp 0feh		;8543
-	jr c,L_856C		;8545
-	inc a			;8547
+	call marca_siguiente		;8525   ; B = la marca
+	ld (hl),b			;8528   ; en la tabla
+	ret			;8529   ; vuelve
+marca_siguiente:		; B = 0xFE si (HL) es 0 o 0xFE; si no, 0xFF
+	ld a,(hl)			;852a   ; el sitio
+	and a			;852b   ; 0?
+	ld b,0feh		;852c   ; 0xFE
+	ret z			;852e   ; 0: 0xFE
+	cp b			;852f   ; 0xFE?
+	ret z			;8530   ; si: 0xFE
+	inc b			;8531   ; 0xFF
+	ret			;8532   ; vuelve
+bloque_actor_pinta:		; El bloque de la tabla bajo el actor (0x8668) decide como se pinta: el dibujo del actor encima (0x856C) y el fondo (0x86D4) segun 0xC330, 0xD6E1 y 0xC1A4
+	call bloque_de_tabla		;8533   ; el bloque de la tabla
+	ld b,a			;8536   ; B = el bloque
+	ld a,(0c1a4h)		;8537   ; 0xC1A4
+	and a			;853a   ; 0?
+	ld a,b			;853b   ; A = el bloque
+	jr z,L_854E		;853c   ; 0
+	call bloque_contra_c330		;853e   ; contra 0xC330
+	jr c,L_8565		;8541   ; acarreo
+	cp 0feh		;8543   ; 0xFE o mas?
+	jr c,actor_dibujo		;8545   ; no
+	inc a			;8547   ; +2: 0xFE da 0
 	inc a			;8548
-	call nz,L_8683		;8549
-	jr L_855A		;854c
+	call nz,bloque_bajo_actor		;8549   ; si no, 0x8683
+	jr L_855A		;854c   ; y sigue
 L_854E:
-	call L_8575		;854e
-	jr c,L_8565		;8551
-	cp 0ffh		;8553
-	jr nz,L_856C		;8555
-	call L_8683		;8557
+	call bloque_contra_c330		;854e   ; contra 0xC330
+	jr c,L_8565		;8551   ; acarreo
+	cp 0ffh		;8553   ; 0xFF?
+	jr nz,actor_dibujo		;8555   ; no
+	call bloque_bajo_actor		;8557   ; 0x8683
 L_855A:
-	ld hl,0c330h		;855a
-	cp (hl)			;855d
-	call L_856C		;855e
-	call c,L_86D4		;8561
-	ret			;8564
+	ld hl,0c330h		;855a   ; 0xC330
+	cp (hl)			;855d   ; contra el bloque
+	call actor_dibujo		;855e   ; el dibujo
+	call c,fondo_copia		;8561   ; si es menor, el fondo
+	ret			;8564   ; vuelve
 L_8565:
-	call L_856C		;8565
-	call L_86D4		;8568
-	ret			;856b
-L_856C:
-	push af			;856c
-	call L_8695		;856d
-	call L_86B9		;8570
-	pop af			;8573
-	ret			;8574
-L_8575:
-	ld b,a			;8575
-	ld a,(0d6e1h)		;8576
-	and a			;8579
-	ret nz			;857a
-	ld a,b			;857b
-	ld hl,0c330h		;857c
-	cp (hl)			;857f
-	ret			;8580
-L_8581:
-	call L_85E8		;8581
-	call L_858B		;8584
-	call L_85D0		;8587
-	ret			;858a
-L_858B:
-	ld a,(0d68ch)		;858b
-	and a			;858e
-	ret z			;858f
-	dec a			;8590
-	ret z			;8591
-	ld b,a			;8592
+	call actor_dibujo		;8565   ; el dibujo
+	call fondo_copia		;8568   ; el fondo
+	ret			;856b   ; vuelve
+actor_dibujo:		; El dibujo del bloque del actor (0x8695) copiado a su punto (0x86B9)
+	push af			;856c   ; se guarda
+	call actor_dibujo_de		;856d   ; el dibujo
+	call dibujo_copia		;8570   ; se copia
+	pop af			;8573   ; A
+	ret			;8574   ; vuelve
+bloque_contra_c330:		; Si 0xD6E1 es 0: compara el bloque A con 0xC330 (acarreo si es menor)
+	ld b,a			;8575   ; B = el bloque
+	ld a,(0d6e1h)		;8576   ; 0xD6E1
+	and a			;8579   ; 0?
+	ret nz			;857a   ; no: vuelve
+	ld a,b			;857b   ; A = el bloque
+	ld hl,0c330h		;857c   ; 0xC330
+	cp (hl)			;857f   ; compara
+	ret			;8580   ; vuelve
+actores_lista:		; La lista de los actores que se ven (0x85E8), ordenada por su fila (0x858B) y dejada en parejas (0x85D0)
+	call actores_visibles		;8581   ; la lista
+	call lista_ordena		;8584   ; ordenada
+	call lista_sin_fila		;8587   ; sin la fila
+	ret			;858a   ; vuelve
+lista_ordena:		; Ordena la lista de 0xD690 (3 bytes: fila, actor) de menor a mayor fila: cuantos - 1 pasadas, cada una lleva el mayor de lo que queda al final (con 0xD68D de intercambio)
+	ld a,(0d68ch)		;858b   ; cuantos
+	and a			;858e   ; 0?
+	ret z			;858f   ; ninguno
+	dec a			;8590   ; menos 1
+	ret z			;8591   ; uno: ya esta
+	ld b,a			;8592   ; B = pasadas
 L_8593:
-	push bc			;8593
-	ld hl,0d690h		;8594
-	ld a,(hl)			;8597
-	ld c,001h		;8598
-	ld d,000h		;859a
+	push bc			;8593   ; se guarda
+	ld hl,0d690h		;8594   ; la lista
+	ld a,(hl)			;8597   ; la fila del primero
+	ld c,001h		;8598   ; C = 1
+	ld d,000h		;859a   ; D = 0: el primero
 L_859C:
-	inc hl			;859c
+	inc hl			;859c   ; la siguiente entrada...
 	inc hl			;859d
 	inc hl			;859e
-	cp (hl)			;859f
-	jr nc,L_85A4		;85a0
-	ld d,c			;85a2
-	ld a,(hl)			;85a3
+	cp (hl)			;859f   ; ...su fila contra la mayor
+	jr nc,L_85A4		;85a0   ; no es mayor
+	ld d,c			;85a2   ; D = esta
+	ld a,(hl)			;85a3   ; A = su fila
 L_85A4:
-	inc c			;85a4
-	djnz L_859C		;85a5
-	ld a,d			;85a7
-	add a,a			;85a8
+	inc c			;85a4   ; la siguiente
+	djnz L_859C		;85a5   ; quedan
+	ld a,d			;85a7   ; la mayor...
+	add a,a			;85a8   ; ...x 3
 	add a,d			;85a9   ; A = lo que se suma a HL (suma_a_hl)
-	ex de,hl			;85aa
-	ld hl,0d690h		;85ab
-	call 009f5h		;85ae   ; -> motor suma_a_hl_m
-	push de			;85b1
+	ex de,hl			;85aa   ; DE = la ultima mirada
+	ld hl,0d690h		;85ab   ; la lista
+	call 009f5h		;85ae   ; -> motor suma_a_hl_m | HL = la mayor
+	push de			;85b1   ; se guardan
 	push hl			;85b2
-	push de			;85b3
-	ld de,0d68dh		;85b4
-	ld bc,00003h		;85b7
-	ldir		;85ba
-	pop hl			;85bc
-	pop de			;85bd
-	ld bc,00003h		;85be
-	ldir		;85c1
-	ld hl,0d68dh		;85c3
-	pop de			;85c6
-	ld bc,00003h		;85c7
-	ldir		;85ca
-	pop bc			;85cc
-	djnz L_8593		;85cd
-	ret			;85cf
-L_85D0:
-	ld hl,0d690h		;85d0
-	ld de,0d690h		;85d3
-	ld a,(0d68ch)		;85d6
-	and a			;85d9
-	ret z			;85da
-	ld b,a			;85db
+	push de			;85b3   ; DE = la ultima
+	ld de,0d68dh		;85b4   ; la mayor...
+	ld bc,00003h		;85b7   ; ...3 bytes...
+	ldir		;85ba   ; ...a 0xD68D
+	pop hl			;85bc   ; la ultima
+	pop de			;85bd   ; a la de la mayor
+	ld bc,00003h		;85be   ; 3 bytes
+	ldir		;85c1   ; copia
+	ld hl,0d68dh		;85c3   ; la mayor...
+	pop de			;85c6   ; ...a la ultima
+	ld bc,00003h		;85c7   ; 3 bytes
+	ldir		;85ca   ; copia
+	pop bc			;85cc   ; la cuenta
+	djnz L_8593		;85cd   ; otra pasada
+	ret			;85cf   ; vuelve
+lista_sin_fila:		; Deja en 0xD690 solo las direcciones de los actores (quita la fila de cada entrada de 3 bytes)
+	ld hl,0d690h		;85d0   ; desde la lista
+	ld de,0d690h		;85d3   ; a la lista
+	ld a,(0d68ch)		;85d6   ; cuantos
+	and a			;85d9   ; 0?
+	ret z			;85da   ; ninguno
+	ld b,a			;85db   ; B = cuantos
 L_85DC:
-	inc hl			;85dc
-	ld a,(hl)			;85dd
-	ld (de),a			;85de
-	inc hl			;85df
+	inc hl			;85dc   ; se salta la fila
+	ld a,(hl)			;85dd   ; la direccion...
+	ld (de),a			;85de   ; ...copiada
+	inc hl			;85df   ; el byte alto
 	inc de			;85e0
 	ld a,(hl)			;85e1
-	ld (de),a			;85e2
+	ld (de),a			;85e2   ; copiado
 	inc hl			;85e3
-	inc de			;85e4
-	djnz L_85DC		;85e5
-	ret			;85e7
-L_85E8:
-	xor a			;85e8
-	ld (0d68ch),a		;85e9
-	ld hl,0c500h		;85ec
-	ld de,0d690h		;85ef
-	ld b,010h		;85f2
+	inc de			;85e4   ; siguiente
+	djnz L_85DC		;85e5   ; quedan
+	ret			;85e7   ; vuelve
+actores_visibles:		; Pasa los 16 actores: los que tienen tipo y no el bit 6 de +1D entran en la lista de 0xD690 con su fila de abajo (+8 mas el alto de +16, menos 1; 0 para los de tipo 7) y su direccion; 0xD68C = cuantos
+	xor a			;85e8   ; 0
+	ld (0d68ch),a		;85e9   ; 0xD68C = 0
+	ld hl,0c500h		;85ec   ; el actor 0
+	ld de,0d690h		;85ef   ; la lista
+	ld b,010h		;85f2   ; 16 actores
 L_85F4:
-	push bc			;85f4
-	ld a,(hl)			;85f5
-	and a			;85f6
-	jr z,L_862C		;85f7
-	push hl			;85f9
-	ld bc,0001dh		;85fa
-	add hl,bc			;85fd
-	bit 6,(hl)		;85fe
-	pop hl			;8600
-	jr nz,L_862C		;8601
-	cp 007h		;8603
-	jr z,L_8634		;8605
-	ld bc,00008h		;8607
-	add hl,bc			;860a
-	ld a,(hl)			;860b
-	push af			;860c
-	ld bc,0000eh		;860d
-	add hl,bc			;8610
-	ld a,(hl)			;8611
-	and 00fh		;8612
-	pop bc			;8614
-	add a,b			;8615
-	dec a			;8616
-	ld (de),a			;8617
-	inc de			;8618
-	ld bc,00016h		;8619
-	xor a			;861c
-	sbc hl,bc		;861d
+	push bc			;85f4   ; se guarda
+	ld a,(hl)			;85f5   ; el tipo
+	and a			;85f6   ; 0?
+	jr z,L_862C		;85f7   ; vacio
+	push hl			;85f9   ; el actor
+	ld bc,0001dh		;85fa   ; +1D...
+	add hl,bc			;85fd   ; sumado
+	bit 6,(hl)		;85fe   ; ...bit 6
+	pop hl			;8600   ; el actor
+	jr nz,L_862C		;8601   ; puesto: no se ve
+	cp 007h		;8603   ; tipo 7?
+	jr z,L_8634		;8605   ; fila 0
+	ld bc,00008h		;8607   ; +8...
+	add hl,bc			;860a   ; sumado
+	ld a,(hl)			;860b   ; la fila
+	push af			;860c   ; se guarda
+	ld bc,0000eh		;860d   ; +16...
+	add hl,bc			;8610   ; sumado
+	ld a,(hl)			;8611   ; el tamano...
+	and 00fh		;8612   ; ...el alto
+	pop bc			;8614   ; B = la fila
+	add a,b			;8615   ; fila + alto...
+	dec a			;8616   ; ...menos 1
+	ld (de),a			;8617   ; a la lista
+	inc de			;8618   ; siguiente
+	ld bc,00016h		;8619   ; 22...
+	xor a			;861c   ; sin acarreo
+	sbc hl,bc		;861d   ; ...atras: el actor
 L_861F:
-	ex de,hl			;861f
-	ld (hl),e			;8620
+	ex de,hl			;861f   ; a HL
+	ld (hl),e			;8620   ; la direccion...
 	inc hl			;8621
-	ld (hl),d			;8622
+	ld (hl),d			;8622   ; ...a la lista
 	inc hl			;8623
-	ex de,hl			;8624
-	ld a,(0d68ch)		;8625
-	inc a			;8628
-	ld (0d68ch),a		;8629
+	ex de,hl			;8624   ; DE
+	ld a,(0d68ch)		;8625   ; cuantos...
+	inc a			;8628   ; ...+1
+	ld (0d68ch),a		;8629   ; 0xD68C lista_cuantos = A (cuantos actores hay en la lista de 0xD690)
 L_862C:
-	ld bc,00020h		;862c
-	add hl,bc			;862f
-	pop bc			;8630
-	djnz L_85F4		;8631
-	ret			;8633
+	ld bc,00020h		;862c   ; el siguiente...
+	add hl,bc			;862f   ; ...+32
+	pop bc			;8630   ; la cuenta
+	djnz L_85F4		;8631   ; quedan
+	ret			;8633   ; vuelve
 L_8634:
-	xor a			;8634
-	ld (de),a			;8635
-	inc de			;8636
-	jr L_861F		;8637
-L_8639:
-	ld hl,(0d681h)		;8639   ; HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	ld e,(ix+00ah)		;863c
-	ld a,l			;863f
-	add a,e			;8640
-	ld l,a			;8641
-	ld d,(ix+00bh)		;8642
-	ld a,h			;8645
-	add a,d			;8646
-	ld h,a			;8647
-	ld a,h			;8648
-	and a			;8649
-	jp m,L_8660		;864a
-	cp 01eh		;864d
-	jr nc,L_8660		;864f
-	ld a,l			;8651
-	and a			;8652
-	jp m,L_8660		;8653
-	cp 012h		;8656
-	jr nc,L_8660		;8658
-	ld (0d686h),hl		;865a
-	xor a			;865d
-	inc a			;865e
-	ret			;865f
+	xor a			;8634   ; 0
+	ld (de),a			;8635   ; fila 0
+	inc de			;8636   ; siguiente
+	jr L_861F		;8637   ; y sigue
+bloque_en_vista:		; El bloque (0xD681/0xD682) del actor IX (+0A columna, +0B fila): si cae en la pantalla (30 x 18), 0xD686 = columna y fila y NZ; si no, 0xD686 = 0xFFFF y Z
+	ld hl,(0d681h)		;8639   ; el bloque relativo
+	ld e,(ix+00ah)		;863c   ; +0A: la columna
+	ld a,l			;863f   ; L...
+	add a,e			;8640   ; ...+ columna
+	ld l,a			;8641   ; L
+	ld d,(ix+00bh)		;8642   ; +0B: la fila
+	ld a,h			;8645   ; H...
+	add a,d			;8646   ; ...+ fila
+	ld h,a			;8647   ; H
+	ld a,h			;8648   ; A = H
+	and a			;8649   ; negativo?
+	jp m,L_8660		;864a   ; fuera
+	cp 01eh		;864d   ; 30 o mas?
+	jr nc,L_8660		;864f   ; fuera
+	ld a,l			;8651   ; A = L
+	and a			;8652   ; negativo?
+	jp m,L_8660		;8653   ; fuera
+	cp 012h		;8656   ; 18 o mas?
+	jr nc,L_8660		;8658   ; fuera
+	ld (0d686h),hl		;865a   ; 0xD686 = el sitio
+	xor a			;865d   ; 0...
+	inc a			;865e   ; ...+1: NZ
+	ret			;865f   ; vuelve
 L_8660:
-	ld hl,0ffffh		;8660
-	ld (0d686h),hl		;8663
-	xor a			;8666
-	ret			;8667
-L_8668:
-	ld a,(0d686h)		;8668
-	add a,a			;866b
+	ld hl,0ffffh		;8660   ; 0xFFFF...
+	ld (0d686h),hl		;8663   ; ...a 0xD686
+	xor a			;8666   ; Z
+	ret			;8667   ; vuelve
+bloque_de_tabla:		; A = el bloque de la tabla de este cuadro en la fila y columna de 0xD686/0xD687; 0xD688 = su sitio
+	ld a,(0d686h)		;8668   ; la fila...
+	add a,a			;866b   ; ...x 4
 	add a,a			;866c
-	ld l,a			;866d
-	ld h,000h		;866e
-	add hl,hl			;8670
+	ld l,a			;866d   ; L
+	ld h,000h		;866e   ; H = 0
+	add hl,hl			;8670   ; ...x 32 en total
 	add hl,hl			;8671
 	add hl,hl			;8672
 	ld a,(0d687h)		;8673   ; A = lo que se suma a HL (suma_a_hl)
-	call 009f5h		;8676   ; -> motor suma_a_hl_m
-	ex de,hl			;8679
-	ld hl,(0c318h)		;867a
-	add hl,de			;867d
-	ld a,(hl)			;867e
-	ld (0d688h),hl		;867f
-	ret			;8682
-L_8683:
-	ld hl,0d681h		;8683
-	ld a,(ix+008h)		;8686
-	add a,(hl)			;8689
-	ld e,a			;868a
-	inc hl			;868b
-	ld a,(ix+009h)		;868c
-	add a,(hl)			;868f
-	ld d,a			;8690
-	ex de,hl			;8691
-	jp L_939D		;8692
-L_8695:
-	bit 7,(ix+01dh)		;8695
-	jr z,L_86A2		;8699
-	ld b,(ix+00fh)		;869b
-	srl b		;869e
-	jr L_86A5		;86a0
+	call 009f5h		;8676   ; -> motor suma_a_hl_m | + la columna
+	ex de,hl			;8679   ; DE
+	ld hl,(0c318h)		;867a   ; HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
+	add hl,de			;867d   ; sumado
+	ld a,(hl)			;867e   ; el bloque
+	ld (0d688h),hl		;867f   ; 0xD688 = su sitio
+	ret			;8682   ; vuelve
+bloque_bajo_actor:		; El bloque del mapa bajo el bloque del actor (+8/+9 mas 0xD681/0xD682), por 0x939D
+	ld hl,0d681h		;8683   ; lo relativo
+	ld a,(ix+008h)		;8686   ; +8...
+	add a,(hl)			;8689   ; ...+ lo relativo
+	ld e,a			;868a   ; E
+	inc hl			;868b   ; el otro
+	ld a,(ix+009h)		;868c   ; +9...
+	add a,(hl)			;868f   ; ...+ lo relativo
+	ld d,a			;8690   ; D
+	ex de,hl			;8691   ; HL
+	jp L_939D		;8692   ; al mapa
+actor_dibujo_de:		; HL = el dibujo del bloque 0xD683 del actor: de su lista +13/+14, en la entrada que dan +15 y +0F (la mitad con el bit 7 de +1D) por 0x3347
+	bit 7,(ix+01dh)		;8695   ; bit 7 de +1D?
+	jr z,L_86A2		;8699   ; no
+	ld b,(ix+00fh)		;869b   ; +0F...
+	srl b		;869e   ; ...la mitad
+	jr L_86A5		;86a0   ; y sigue
 L_86A2:
-	ld b,(ix+00fh)		;86a2
+	ld b,(ix+00fh)		;86a2   ; +0F
 L_86A5:
-	ld a,(ix+015h)		;86a5
-	call 03347h		;86a8   ; -> motor L_3347
-	ld hl,0d683h		;86ab
+	ld a,(ix+015h)		;86a5   ; +15
+	call 03347h		;86a8   ; -> motor L_3347 | la entrada
+	ld hl,0d683h		;86ab   ; el bloque...
 	add a,(hl)			;86ae   ; A = lo que se suma a HL (suma_a_hl)
-	ld l,(ix+013h)		;86af
-	ld h,(ix+014h)		;86b2
-	call 009f5h		;86b5   ; -> motor suma_a_hl_m
-	ret			;86b8
-L_86B9:
-	bit 7,h		;86b9
-	ld bc,05002h		;86bb
-	jr z,L_86C3		;86be
-	ld bc,08000h		;86c0
+	ld l,(ix+013h)		;86af   ; la lista...
+	ld h,(ix+014h)		;86b2   ; ...+13/+14
+	call 009f5h		;86b5   ; -> motor suma_a_hl_m | HL = el dibujo
+	ret			;86b8   ; vuelve
+dibujo_copia:		; Copia el dibujo HL (bit 7: de la fila 0x80; si no, 0x50 y 2) al punto 0xD684 (8 x 8 con LMMM, 0x86F9)
+	bit 7,h		;86b9   ; bit 7?
+	ld bc,05002h		;86bb   ; 0x50 y 2
+	jr z,L_86C3		;86be   ; no
+	ld bc,08000h		;86c0   ; 0x80 y 0
 L_86C3:
-	res 7,h		;86c3
-	push bc			;86c5
-	call 03320h		;86c6   ; -> motor punto_a_bloque
-	pop bc			;86c9
-	ld a,b			;86ca
-	add a,l			;86cb
-	ld l,a			;86cc
-	ld a,c			;86cd
-	ld de,(0d684h)		;86ce
-	jr $+39		;86d2
-L_86D4:
-	call 0332ch		;86d4   ; -> motor bloque_a_punto_m
-	ld a,(0d6e3h)		;86d7
-	add a,l			;86da
-	ld l,a			;86db
-	ld de,(0d684h)		;86dc
-	jr $+38		;86e0
+	res 7,h		;86c3   ; sin el bit 7
+	push bc			;86c5   ; se guarda
+	call 03320h		;86c6   ; -> motor punto_a_bloque | a su punto
+	pop bc			;86c9   ; las filas
+	ld a,b			;86ca   ; la fila...
+	add a,l			;86cb   ; ...se suma
+	ld l,a			;86cc   ; L
+	ld a,c			;86cd   ; A = C
+	ld de,(0d684h)		;86ce   ; DE = el destino
+	jr $+39		;86d2   ; a 0x86F9
+fondo_copia:		; El bloque de fondo (A) a su punto: de la fila 0xD6E3, al punto 0xD684 (0x8706)
+	call 0332ch		;86d4   ; -> motor bloque_a_punto_m | su punto
+	ld a,(0d6e3h)		;86d7   ; la fila...
+	add a,l			;86da   ; ...se suma
+	ld l,a			;86db   ; L
+	ld de,(0d684h)		;86dc   ; DE = el destino
+	jr $+38		;86e0   ; a 0x8706
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x86e2..0x86f9  (23 bytes)
-DATA_86E2:
+; DATOS sin_trazar_86E2: 23 bytes de codigo que el trazado no alcanza (nadie
+;   salta aqui): call 0x332C, ld a,(0xD6E2), add a,l, ld l,a, ld de,(0xD684),
+;   jr y una copia HMMM 8 x 8 (jp 0x0F0C): como 0x86D4 pero con HMMM
+;   0x86e2..0x86f9  (23 bytes)
+DATA_sin_trazar_86E2:
 	defb 0cdh,02ch,033h,03ah,0e2h,0d6h,085h,06fh,0edh,05bh,084h,0d6h,018h,000h,03ah,08bh	; 86e2  .,3:...o.[....:.
 	defb 0d6h,001h,008h,008h,0c3h,00ch,00fh	; 86f2
 
@@ -1088,50 +1108,52 @@ DATA_86E2:
 ; ======================================================================
 
 
-L_86F9:
-	rrca			;86f9
-	rrca			;86fa
-	and 0c0h		;86fb
-	ld c,a			;86fd
-	ld a,(0d68ah)		;86fe
-	and 03fh		;8701
-	or c			;8703
-	jr L_8709		;8704
-L_8706:
-	ld a,(0d68ah)		;8706
+copia_8x8_tinta:		; Copia 8 x 8 con LMMM (0x0F92): las paginas de 0xD68A con la de la fuente cambiada por A (bits 0-1 a 6-7)
+	rrca			;86f9   ; los bits 0-1...
+	rrca			;86fa   ; ...a 6-7
+	and 0c0h		;86fb   ; solo esos
+	ld c,a			;86fd   ; C
+	ld a,(0d68ah)		;86fe   ; las paginas
+	and 03fh		;8701   ; sin la fuente
+	or c			;8703   ; con la nueva
+	jr L_8709		;8704   ; y copia
+copia_8x8_fondo:		; Copia 8 x 8 con LMMM y las paginas de 0xD68A
+	ld a,(0d68ah)		;8706   ; las paginas
 L_8709:
 	ld bc,00808h		;8709   ; BC = ancho x alto (copia_lmmm)
-	jp 00f92h		;870c   ; -> motor copia_lmmm_nucleo
-L_870F:
-	call L_871A		;870f
-	ld (0d68ah),de		;8712
-	ld (0d6e2h),hl		;8716
-	ret			;8719
-L_871A:
-	ld a,(0c326h)		;871a
-	cp 003h		;871d
-	ld a,002h		;871f
-	jr z,L_8724		;8721
-	xor a			;8723
+	jp 00f92h		;870c   ; -> motor copia_lmmm_nucleo | copia
+paginas_actores:		; 0xD68A = las paginas y 0xD6E2 = el origen de los dibujos (0x871A)
+	call paginas_de_ahora		;870f
+	ld (0d68ah),de		;8712   ; 0xD68A = las paginas
+	ld (0d6e2h),hl		;8716   ; 0xD6E2 = el origen
+	ret			;8719   ; vuelve
+paginas_de_ahora:		; DE = las paginas para copiar (tabla 0x873E por la pagina que se ve, +2 si 0xC326 es 3); HL = el origen de los bloques (0x4000, o 0xF0B0 si 0xC326 es 1)
+	ld a,(0c326h)		;871a   ; 0xC326
+	cp 003h		;871d   ; 3?
+	ld a,002h		;871f   ; 2
+	jr z,L_8724		;8721   ; si: 2
+	xor a			;8723   ; 0
 L_8724:
-	ld hl,0c028h		;8724   ; HL apunta a 0xC028 pagina (la pagina que se ve (0 o 1))
+	ld hl,0c028h		;8724   ; la pagina que se ve
 	add a,(hl)			;8727   ; A = la entrada (palabra_de_tabla)
 	ld hl,0873eh		;8728   ; HL = la tabla de palabras (palabra_de_tabla)
 	call 00a10h		;872b   ; -> motor palabra_de_tabla_m
-	push hl			;872e
-	ld a,(0c326h)		;872f
-	cp 001h		;8732
-	ld hl,04000h		;8734
-	jr nz,L_873C		;8737
-	ld hl,0f0b0h		;8739
+	push hl			;872e   ; se guarda
+	ld a,(0c326h)		;872f   ; 0xC326
+	cp 001h		;8732   ; 1?
+	ld hl,04000h		;8734   ; 0x4000
+	jr nz,L_873C		;8737   ; no
+	ld hl,0f0b0h		;8739   ; 0xF0B0
 L_873C:
-	pop de			;873c
-	ret			;873d
+	pop de			;873c   ; DE = las paginas
+	ret			;873d   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x873e..0x8746  (8 bytes)
-DATA_873E:
-	defb 098h,006h,088h,002h,0d8h,007h,0c8h,003h	; 873e  ........
+; DATOS paginas_copia: Las paginas y la operacion para copiar los bloques, por
+;   la pagina que se ve (+2 con 0xC326 = 3): 0x0698, 0x0288, 0x07D8, 0x03C8
+;   0x873e..0x8746  (8 bytes)
+DATA_paginas_copia:
+	defw 00698h,00288h,007d8h,003c8h	; 873e
 
 ; ======================================================================
 ; CODIGO 0x8746..0x88e6  (416 bytes)
@@ -1179,7 +1201,7 @@ L_8765:
 	jr nz,L_8763		;8773
 	ret			;8775
 L_8776:
-	ld hl,(0c320h)		;8776
+	ld hl,(0c320h)		;8776   ; HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	ld a,d			;8779
 	sub h			;877a
 	ret c			;877b
@@ -1216,7 +1238,7 @@ L_8776:
 	add hl,hl			;87a6
 	add hl,hl			;87a7
 	call 009f5h		;87a8   ; -> motor suma_a_hl_m
-	ld de,(0c318h)		;87ab
+	ld de,(0c318h)		;87ab   ; DE = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
 	add hl,de			;87af
 	ld (hl),0ffh		;87b0
 	ret			;87b2
@@ -1232,11 +1254,11 @@ L_87BB:
 	call z,L_9135		;87c8
 	inc (ix+004h)		;87cb
 	call L_91C3		;87ce
-	ld (0d684h),hl		;87d1
+	ld (0d684h),hl		;87d1   ; 0xD684 tr_punto = HL (trabajo: el punto (x, y) donde se pinta el bloque)
 	call L_91D5		;87d4
 	call L_87F9		;87d7
 	jr nc,L_87E5		;87da
-	ld hl,(0d680h)		;87dc   ; HL = 0xD680 disco_pedido_m (el disco que se pide)
+	ld hl,(0d680h)		;87dc   ; HL = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	ld (ix+008h),l		;87df
 	ld (ix+009h),h		;87e2
 L_87E5:
@@ -1246,14 +1268,14 @@ L_87E5:
 	call L_91E2		;87ee
 	ret			;87f1
 L_87F2:
-	ld hl,(0c320h)		;87f2
+	ld hl,(0c320h)		;87f2   ; HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	ld (0c1d0h),hl		;87f5
 	ret			;87f8
 L_87F9:
-	ld hl,(0d684h)		;87f9
+	ld hl,(0d684h)		;87f9   ; HL = 0xD684 tr_punto (trabajo: el punto (x, y) donde se pinta el bloque)
 	call L_8804		;87fc
 	ret nc			;87ff
-	ld (0d680h),hl		;8800   ; 0xD680 disco_pedido_m = HL (el disco que se pide)
+	ld (0d680h),hl		;8800   ; 0xD680 tr_paginas = HL (trabajo: las paginas y la operacion de la copia de bloques)
 	ret			;8803
 L_8804:
 	ld a,(ix+002h)		;8804
@@ -1268,12 +1290,12 @@ L_8816:
 	ld a,h			;8819
 	or l			;881a
 	jr nz,L_8824		;881b
-	ld hl,(0d684h)		;881d
+	ld hl,(0d684h)		;881d   ; HL = 0xD684 tr_punto (trabajo: el punto (x, y) donde se pinta el bloque)
 	call L_9231		;8820
 	ret			;8823
 L_8824:
 	ld de,0c329h		;8824
-	ld hl,0c320h		;8827
+	ld hl,0c320h		;8827   ; HL apunta a 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	call L_882F		;882a
 	inc de			;882d
 	inc hl			;882e
@@ -1451,15 +1473,15 @@ L_893A:
 	djnz L_8912		;8941
 L_8943:
 	xor a			;8943
-	ld (0c1a5h),a		;8944
+	ld (0c1a5h),a		;8944   ; 0xC1A5 encuentro = A (el actor con el que se ha chocado (16 - lo que quedaba de la cuenta; 0: ninguno))
 	ret			;8947
 L_8948:
 	ld a,001h		;8948
-	ld (0d680h),a		;894a   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;894a   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 	jr L_8953		;894d
 L_894F:
 	xor a			;894f
-	ld (0d680h),a		;8950   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;8950   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 L_8953:
 	pop hl			;8953
 	pop bc			;8954
@@ -1477,7 +1499,7 @@ L_8962:
 	pop bc			;896c
 	ld a,010h		;896d
 	sub b			;896f
-	ld (0c1a5h),a		;8970
+	ld (0c1a5h),a		;8970   ; 0xC1A5 encuentro = A (el actor con el que se ha chocado (16 - lo que quedaba de la cuenta; 0: ninguno))
 	ret			;8973
 L_8974:
 	ld a,(iy+000h)		;8974
@@ -1584,12 +1606,12 @@ L_8A17:
 	ld a,(iy+006h)		;8a21
 	or (iy+007h)		;8a24
 	jr z,L_8A47		;8a27
-	ld a,(0d680h)		;8a29   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	ld a,(0d680h)		;8a29   ; A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	and a			;8a2c
 	jr nz,L_8A47		;8a2d
 	ret			;8a2f
 L_8A30:
-	ld a,(0d680h)		;8a30   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	ld a,(0d680h)		;8a30   ; A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	and a			;8a33
 	jr nz,L_8A47		;8a34
 L_8A36:
@@ -1612,7 +1634,7 @@ L_8A54:
 	ld hl,(0c510h)		;8a55
 	ld (0c508h),hl		;8a58
 	ld hl,(0c1d0h)		;8a5b
-	ld (0c320h),hl		;8a5e
+	ld (0c320h),hl		;8a5e   ; 0xC320 vista_y = HL (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	pop hl			;8a61
 	ret			;8a62
 L_8A63:
@@ -1869,7 +1891,7 @@ L_8BD4:
 L_8BF3:
 	call L_920C		;8bf3
 	call L_91E2		;8bf6
-	ld a,(0d6a4h)		;8bf9
+	ld a,(0d6a4h)		;8bf9   ; A = 0xD6A4 lista_actores+20 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 	call L_91A1		;8bfc
 	ret			;8bff
 L_8C00:
@@ -2113,32 +2135,32 @@ L_8D97:
 	ret			;8d98
 L_8D99:
 	ld a,(ix+00fh)		;8d99
-	ld (0d6a4h),a		;8d9c
+	ld (0d6a4h),a		;8d9c   ; 0xD6A4 lista_actores+20 = A (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 	bit 5,(ix+01dh)		;8d9f
 	call z,L_9135		;8da3
 	ret			;8da6
 L_8DA7:
 	call L_91C3		;8da7
-	ld (0d6a0h),hl		;8daa
+	ld (0d6a0h),hl		;8daa   ; 0xD6A0 lista_actores+16 = HL (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 	ret			;8dad
 L_8DAE:
-	ld hl,(0d6a0h)		;8dae
+	ld hl,(0d6a0h)		;8dae   ; HL = 0xD6A0 lista_actores+16 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 	call L_92AA		;8db1
-	ld (0d6a2h),hl		;8db4
-	ld hl,(0d6a0h)		;8db7
+	ld (0d6a2h),hl		;8db4   ; 0xD6A2 lista_actores+18 = HL (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
+	ld hl,(0d6a0h)		;8db7   ; HL = 0xD6A0 lista_actores+16 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 	ret			;8dba
 L_8DBB:
-	ld hl,(0d6a0h)		;8dbb
+	ld hl,(0d6a0h)		;8dbb   ; HL = 0xD6A0 lista_actores+16 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 	call L_92A5		;8dbe
-	ld (0d6a2h),hl		;8dc1
+	ld (0d6a2h),hl		;8dc1   ; 0xD6A2 lista_actores+18 = HL (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 	ret			;8dc4
 L_8DC5:
-	ld hl,(0d6a2h)		;8dc5
+	ld hl,(0d6a2h)		;8dc5   ; HL = 0xD6A2 lista_actores+18 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 	call L_8DE8		;8dc8
-	ld hl,(0d6a0h)		;8dcb
+	ld hl,(0d6a0h)		;8dcb   ; HL = 0xD6A0 lista_actores+16 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 	ret			;8dce
 L_8DCF:
-	ld hl,(0d6a2h)		;8dcf
+	ld hl,(0d6a2h)		;8dcf   ; HL = 0xD6A2 lista_actores+18 (los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion))
 	ld (ix+008h),l		;8dd2
 	ld (ix+009h),h		;8dd5
 	ret			;8dd8
@@ -2209,12 +2231,12 @@ L_8E25:
 	jr z,L_8E3A		;8e36
 	ld a,001h		;8e38
 L_8E3A:
-	ld (0d688h),a		;8e3a
+	ld (0d688h),a		;8e3a   ; 0xD688 tr_en_tabla = A (trabajo: el sitio del bloque en la tabla de bloques)
 	ld a,(0c207h)		;8e3d
 	call L_9474		;8e40
 	push hl			;8e43
 	pop iy		;8e44
-	ld hl,0d680h		;8e46   ; HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
+	ld hl,0d680h		;8e46   ; HL apunta a 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	ld (hl),c			;8e49
 L_8E4A:
 	ld a,(iy+000h)		;8e4a
@@ -2231,7 +2253,7 @@ L_8E4A:
 	jr z,L_8E67		;8e62
 	call L_8ED9		;8e64
 L_8E67:
-	ld hl,0d680h		;8e67   ; HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
+	ld hl,0d680h		;8e67   ; HL apunta a 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	inc (hl)			;8e6a
 	ld bc,0000ch		;8e6b
 	add iy,bc		;8e6e
@@ -2262,17 +2284,17 @@ L_8E83:
 	call L_8EC3		;8e9c
 	ccf			;8e9f
 	ret c			;8ea0
-	ld de,(0c320h)		;8ea1
+	ld de,(0c320h)		;8ea1   ; DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	ld b,005h		;8ea5
 	call L_8ECB		;8ea7
 	ld bc,0281ch		;8eaa
 	call L_8EC3		;8ead
 	ccf			;8eb0
 	ret c			;8eb1
-	ld a,(0d688h)		;8eb2
+	ld a,(0d688h)		;8eb2   ; A = 0xD688 tr_en_tabla (trabajo: el sitio del bloque en la tabla de bloques)
 	and a			;8eb5
 	ret nz			;8eb6
-	ld de,(0c320h)		;8eb7
+	ld de,(0c320h)		;8eb7   ; DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	ld b,001h		;8ebb
 	call L_8ECB		;8ebd
 	ld bc,02014h		;8ec0
@@ -2295,7 +2317,7 @@ L_8ECB:
 	ret			;8ed1
 L_8ED2:
 	ld a,0ffh		;8ed2
-	ld (0d680h),a		;8ed4   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;8ed4   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 	jr L_8EDC		;8ed7
 L_8ED9:
 	inc (iy+000h)		;8ed9
@@ -2323,7 +2345,7 @@ L_8EDC:
 	ld (ix+01ah),a		;8f18
 	call L_8F48		;8f1b
 	call L_920C		;8f1e
-	ld a,(0d680h)		;8f21   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	ld a,(0d680h)		;8f21   ; A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	ld (ix+012h),a		;8f24
 	call L_8FE1		;8f27
 	ld (ix+015h),c		;8f2a
@@ -2408,7 +2430,7 @@ L_8FBA:
 	call 009f5h		;8fc4   ; -> motor suma_a_hl_m
 	add hl,hl			;8fc7
 	add hl,de			;8fc8
-	ld (0d681h),hl		;8fc9   ; 0xD681 tmp_d680+1 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d681h),hl		;8fc9   ; 0xD681 tr_paginas+1 = HL (trabajo: las paginas y la operacion de la copia de bloques)
 	ret			;8fcc
 
 ; ----------------------------------------------------------------------
@@ -2423,7 +2445,7 @@ DATA_8FCD:
 
 
 L_8FE1:
-	ld hl,(0d681h)		;8fe1   ; HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,(0d681h)		;8fe1   ; HL = 0xD681 tr_paginas+1 (trabajo: las paginas y la operacion de la copia de bloques)
 	push hl			;8fe4
 	ld a,(hl)			;8fe5
 	call L_8FF2		;8fe6
@@ -2442,7 +2464,7 @@ L_8FF2:
 	pop hl			;8ff6
 	jp 00a3ah		;8ff7   ; -> motor multiplica
 L_8FFA:
-	ld hl,(0d681h)		;8ffa   ; HL = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,(0d681h)		;8ffa   ; HL = 0xD681 tr_paginas+1 (trabajo: las paginas y la operacion de la copia de bloques)
 	inc hl			;8ffd
 	inc hl			;8ffe
 	inc hl			;8fff
@@ -2453,7 +2475,7 @@ L_8FFA:
 	ld c,(hl)			;9004
 	ret			;9005
 L_9006:
-	ld de,(0c320h)		;9006
+	ld de,(0c320h)		;9006   ; DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	ld b,008h		;900a
 	call L_8ECB		;900c
 	ld bc,02e22h		;900f
@@ -2472,12 +2494,12 @@ L_9016:
 L_902A:
 	push hl			;902a
 	ld hl,0d689h		;902b
-	ld de,0d68ah		;902e
+	ld de,0d68ah		;902e   ; DE apunta a 0xD68A tr_paginas_act (trabajo: las paginas para pintar los actores)
 	ld bc,0000bh		;9031
 	ld (hl),000h		;9034
 	ldir		;9036
 	pop hl			;9038
-	ld de,0d68ah		;9039
+	ld de,0d68ah		;9039   ; DE apunta a 0xD68A tr_paginas_act (trabajo: las paginas para pintar los actores)
 	ld bc,00003h		;903c
 	ldir		;903f
 	push hl			;9041
@@ -2784,7 +2806,7 @@ L_91FB:
 L_920C:
 	push hl			;920c
 	push de			;920d
-	ld hl,(0c320h)		;920e
+	ld hl,(0c320h)		;920e   ; HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	ld e,(ix+008h)		;9211
 	ld d,(ix+009h)		;9214
 	call L_9223		;9217
@@ -2813,7 +2835,7 @@ L_9231:
 	ld a,h			;9231
 	push af			;9232
 	ld a,l			;9233
-	ld hl,(0c320h)		;9234
+	ld hl,(0c320h)		;9234   ; HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	call L_923F		;9237
 	pop af			;923a
 	call L_9272		;923b
@@ -2843,7 +2865,7 @@ L_925A:
 	cp l			;9260
 	ret z			;9261
 	ld a,l			;9262
-	ld (0c320h),a		;9263
+	ld (0c320h),a		;9263   ; 0xC320 vista_y = A (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	ret			;9266
 L_9267:
 	dec l			;9267
@@ -2851,7 +2873,7 @@ L_9267:
 	cp l			;926b
 	ret z			;926c
 	ld a,l			;926d
-	ld (0c320h),a		;926e
+	ld (0c320h),a		;926e   ; 0xC320 vista_y = A (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	ret			;9271
 L_9272:
 	push af			;9272
@@ -2878,7 +2900,7 @@ L_928D:
 	cp h			;9293
 	ret z			;9294
 	ld a,h			;9295
-	ld (0c321h),a		;9296
+	ld (0c321h),a		;9296   ; 0xC321 vista_x = A (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
 	ret			;9299
 L_929A:
 	dec h			;929a
@@ -2886,7 +2908,7 @@ L_929A:
 	cp h			;929e
 	ret z			;929f
 	ld a,h			;92a0
-	ld (0c321h),a		;92a1
+	ld (0c321h),a		;92a1   ; 0xC321 vista_x = A (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
 	ret			;92a4
 L_92A5:
 	call L_9338		;92a5
@@ -3316,7 +3338,7 @@ L_9502:
 L_9507:
 	ld hl,0957fh		;9507
 L_950A:
-	ld de,0c322h		;950a
+	ld de,0c322h		;950a   ; DE apunta a 0xC322 sala_filas (la primera y la ultima fila de la sala en el mapa (bloques))
 	jr L_9512		;950d
 L_950F:
 	ld de,0c33dh		;950f
@@ -3417,7 +3439,7 @@ L_9583:
 	ret			;9591
 L_9592:
 	ld hl,0c33dh		;9592
-	ld de,0c322h		;9595
+	ld de,0c322h		;9595   ; DE apunta a 0xC322 sala_filas (la primera y la ultima fila de la sala en el mapa (bloques))
 	ld c,000h		;9598
 	call L_95AE		;959a
 	call L_95B6		;959d
@@ -3462,7 +3484,7 @@ L_95CC:
 	call L_95E3		;95cc
 	ld c,a			;95cf
 	ld hl,0c33dh		;95d0
-	ld de,0c322h		;95d3
+	ld de,0c322h		;95d3   ; DE apunta a 0xC322 sala_filas (la primera y la ultima fila de la sala en el mapa (bloques))
 	ld b,004h		;95d6
 L_95D8:
 	rr c		;95d8
@@ -3844,13 +3866,13 @@ L_97E2:
 	ld b,a			;97f6
 	inc b			;97f7
 	call z,L_9869		;97f8
-	ld (0c320h),a		;97fb
+	ld (0c320h),a		;97fb   ; 0xC320 vista_y = A (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	inc de			;97fe
 	ld a,(de)			;97ff
 	ld b,a			;9800
 	inc b			;9801
 	call z,L_9879		;9802
-	ld (0c321h),a		;9805
+	ld (0c321h),a		;9805   ; 0xC321 vista_x = A (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
 	call L_9861		;9808
 	call L_91D5		;980b
 L_980E:
@@ -4095,7 +4117,7 @@ L_99B4:
 	ld a,(0c1a2h)		;99d3
 	ld (0c1c6h),a		;99d6
 	call L_9A9D		;99d9
-	call 032d2h		;99dc   ; -> motor sprites_libres
+	call 032d2h		;99dc   ; -> motor bloques_borra
 	ret			;99df
 L_99E0:
 	ld hl,0ae18h		;99e0
@@ -4507,7 +4529,7 @@ L_9C82:
 	jr L_9C63		;9c85
 L_9C87:
 	call 032aah		;9c87   ; -> motor L_32AA
-	jp 032d2h		;9c8a   ; -> motor sprites_libres
+	jp 032d2h		;9c8a   ; -> motor bloques_borra
 L_9C8D:
 	push ix		;9c8d
 	inc ix		;9c8f
@@ -4667,7 +4689,7 @@ L_9D7E:
 	call z,L_9EC9		;9d88
 	pop af			;9d8b
 	call nz,L_9E08		;9d8c
-	call 032d2h		;9d8f   ; -> motor sprites_libres
+	call 032d2h		;9d8f   ; -> motor bloques_borra
 	ret			;9d92
 L_9D93:
 	ld hl,05040h		;9d93
@@ -4962,9 +4984,9 @@ L_A01A:
 	call 00b68h		;a021   ; -> motor hl_a_bcd
 L_A024:
 	ld a,e			;a024
-	ld (0d680h),a		;a025   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;a025   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 	ld a,d			;a028   ; A = la entrada (palabra_de_tabla)
-	ld (0d681h),a		;a029   ; 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d681h),a		;a029   ; 0xD681 tr_paginas+1 = A (trabajo: las paginas y la operacion de la copia de bloques)
 	pop af			;a02c
 	push af			;a02d
 	ld hl,0a053h		;a02e   ; HL = la tabla de palabras (palabra_de_tabla)
@@ -4981,7 +5003,7 @@ L_A040:
 	pop af			;a042
 	cp 003h		;a043
 	jr c,L_A04D		;a045
-	ld hl,0d680h		;a047   ; HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
+	ld hl,0d680h		;a047   ; HL apunta a 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	jp 02fcfh		;a04a   ; -> motor L_2FCF
 L_A04D:
 	ld hl,0d681h		;a04d
@@ -5324,7 +5346,7 @@ L_A418:
 	ld hl,0a42ah		;a41e   ; HL = la tabla de palabras (palabra_de_tabla)
 	call 00a10h		;a421   ; -> motor palabra_de_tabla_m
 	call 005cah		;a424   ; -> motor carga_grupo
-	jp 032d2h		;a427   ; -> motor sprites_libres
+	jp 032d2h		;a427   ; -> motor bloques_borra
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0xa42a..0xa46e  (68 bytes)
@@ -5430,7 +5452,7 @@ DATA_A4DB:
 
 L_A4E9:
 	ld a,(0c092h)		;a4e9
-	ld (0d680h),a		;a4ec   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;a4ec   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 	push af			;a4ef
 	call 03531h		;a4f0   ; -> motor entrada_c3a0
 	pop af			;a4f3
@@ -5448,16 +5470,16 @@ L_A506:
 	call 018c4h		;a509   ; -> motor lee_variable
 	cp 0ffh		;a50c
 	jr z,L_A51B		;a50e
-	ld (0d680h),a		;a510   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;a510   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 	call 03531h		;a513   ; -> motor entrada_c3a0
 	ld a,(hl)			;a516
 	cp 001h		;a517
 	jr z,L_A521		;a519
 L_A51B:
 	call L_A5C2		;a51b
-	ld (0d680h),a		;a51e   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;a51e   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 L_A521:
-	ld a,(0d680h)		;a521   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	ld a,(0d680h)		;a521   ; A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	push af			;a524
 	call 03531h		;a525   ; -> motor entrada_c3a0
 	inc hl			;a528
@@ -5468,23 +5490,23 @@ L_A521:
 	push hl			;a52d
 	ld hl,0a5afh		;a52e   ; HL = la tabla de bytes (byte_de_tabla)
 	call 00a09h		;a531   ; -> motor byte_de_tabla_m
-	ld (0d681h),a		;a534   ; 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d681h),a		;a534   ; 0xD681 tr_paginas+1 = A (trabajo: las paginas y la operacion de la copia de bloques)
 	call 009fah		;a537   ; -> motor suma_a_de_m
 	pop hl			;a53a
 	ld a,001h		;a53b
 	jr L_A570		;a53d
 L_A53F:
-	ld a,(0d680h)		;a53f   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	ld a,(0d680h)		;a53f   ; A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	call L_A5F9		;a542
 	call c,L_A5BB		;a545
-	ld a,(0d680h)		;a548   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	ld a,(0d680h)		;a548   ; A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	call 03531h		;a54b   ; -> motor entrada_c3a0
 	inc hl			;a54e
 	ld e,(hl)			;a54f
 	inc hl			;a550
 	ld d,(hl)			;a551
 	ld a,(0c094h)		;a552
-	ld (0d681h),a		;a555   ; 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d681h),a		;a555   ; 0xD681 tr_paginas+1 = A (trabajo: las paginas y la operacion de la copia de bloques)
 	call 009fah		;a558   ; -> motor suma_a_de_m
 	ld a,001h		;a55b
 	jr L_A570		;a55d
@@ -5495,7 +5517,7 @@ L_A55F:
 	inc hl			;a563
 	ld d,(hl)			;a564
 	ld a,(0c094h)		;a565
-	ld (0d681h),a		;a568   ; 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d681h),a		;a568   ; 0xD681 tr_paginas+1 = A (trabajo: las paginas y la operacion de la copia de bloques)
 	call 009fah		;a56b   ; -> motor suma_a_de_m
 	ld a,002h		;a56e
 L_A570:
@@ -5505,7 +5527,7 @@ L_A570:
 	call 018e1h		;a575   ; -> motor pon_variable
 	pop hl			;a578
 	pop de			;a579
-	ld a,(0d680h)		;a57a   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	ld a,(0d680h)		;a57a   ; A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	call 03549h		;a57d   ; -> motor L_3549
 	call L_A605		;a580
 	jr nc,L_A590		;a583
@@ -5517,7 +5539,7 @@ L_A570:
 	call 018e1h		;a58c   ; -> motor pon_variable
 	pop de			;a58f
 L_A590:
-	ld a,(0d680h)		;a590   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	ld a,(0d680h)		;a590   ; A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	call 03531h		;a593   ; -> motor entrada_c3a0
 	inc hl			;a596
 	ld (hl),e			;a597
@@ -5553,13 +5575,13 @@ L_A5C2:
 L_A5C7:
 	inc hl			;a5c7
 	ld a,(hl)			;a5c8
-	ld (0d680h),a		;a5c9   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;a5c9   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 	cp 0ffh		;a5cc
 	ret nz			;a5ce
 	djnz L_A5C7		;a5cf
 	pop hl			;a5d1
 	ld a,0ffh		;a5d2
-	ld (0d680h),a		;a5d4   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;a5d4   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 	xor a			;a5d7   ; A = el valor (pon_variable)
 	ld de,020a5h		;a5d8   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	call 018e1h		;a5db   ; -> motor pon_variable
@@ -5606,7 +5628,7 @@ L_A60B:
 	ld de,020a5h		;a60d   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	call 018e1h		;a610   ; -> motor pon_variable
 	ld a,(0c092h)		;a613
-	ld (0d680h),a		;a616   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;a616   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 	or a			;a619
 	jr z,L_A621		;a61a
 	cp 016h		;a61c
@@ -5735,7 +5757,7 @@ L_A6EF:
 	ld a,(0c090h)		;a6f0
 	cp 023h		;a6f3
 	ret nc			;a6f5
-	ld (0d680h),a		;a6f6   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	ld (0d680h),a		;a6f6   ; 0xD680 tr_paginas = A (trabajo: las paginas y la operacion de la copia de bloques)
 L_A6F9:
 	ld de,0a74eh		;a6f9
 	call 01ab4h		;a6fc   ; -> motor L_1AB4
@@ -5747,7 +5769,7 @@ L_A6F9:
 	ld a,092h		;a70a
 L_A70C:
 	call 00257h		;a70c   ; -> motor L_0257
-	ld a,(0d680h)		;a70f   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	ld a,(0d680h)		;a70f   ; A = 0xD680 tr_paginas (trabajo: las paginas y la operacion de la copia de bloques)
 	ld bc,01810h		;a712
 	cp 00ch		;a715
 	jr c,L_A71B		;a717

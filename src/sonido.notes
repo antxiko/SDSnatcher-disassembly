@@ -690,10 +690,10 @@ D 0x59FE 0x5AB2 tabla_ondas  90 punteros a las ondas del SCC (32 bytes cada una)
 F 0x59FE w8
 D 0x5AB2 0x6000 ondas  Las ondas del SCC: 32 muestras con signo cada una (la ultima sigue en el banco 9)
 F 0x5AB2 16
-# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
-# --- fin de vdp_notas.py ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x449E 0xDD18 musica_sonando = A (la musica que suena (para volver a ella))
 C 0x4527 A = 0x4240 estado_sonido (bit 0 fundido en marcha, 1 melodia corta, 2 fundido pendiente, 4-7 que fundido)

@@ -24,7 +24,7 @@ L_6000:
 	call L_6119		;6000
 	call L_600C		;6003
 	call L_6107		;6006
-	jp 032d2h		;6009   ; -> motor sprites_libres
+	jp 032d2h		;6009   ; -> motor bloques_borra
 L_600C:
 	xor a			;600c
 	ld (0c931h),a		;600d
