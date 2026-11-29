@@ -469,7 +469,7 @@ limpia_pagina0:		; D = 0: la pagina 0 a color 0 (rectangulo de 256 x 212)
 L_0463:
 	ld hl,00000h		;0463   ; desde (0, 0)...
 	ld bc,000d4h		;0466   ; ...212 lineas
-	xor a			;0469
+	xor a			;0469   ; A = byte de color (rect_lleno)
 	jp rect_lleno		;046a
 scroll_a_cero:		; R#23 = 0 (scroll vertical)
 	ld bc,00017h		;046d   ; R#23 = 0
@@ -477,14 +477,14 @@ scroll_a_cero:		; R#23 = 0 (scroll vertical)
 pantalla_on:		; R#1 bit 6 (BL): se ve la pantalla
 	ld a,(0f3e0h)		;0473   ; RG1SAV: la copia de R#1
 	or 040h		;0476   ; bit 6: pantalla encendida
-	ld b,a			;0478
+	ld b,a			;0478   ; B = el valor (vdp_registro)
 	ld c,001h		;0479   ; R#1
 	call vdp_registro		;047b
 	ret			;047e
 pantalla_off:		; R#1 sin el bit 6: pantalla apagada; y los sprites fuera
 	ld a,(0f3e0h)		;047f   ; la copia de R#1
 	and 0bfh		;0482   ; sin el bit 6
-	ld b,a			;0484
+	ld b,a			;0484   ; B = el valor (vdp_registro)
 	ld c,001h		;0485   ; R#1
 	call vdp_registro		;0487
 	call sprites_off		;048a   ; sin sprites
@@ -492,18 +492,18 @@ pantalla_off:		; R#1 sin el bit 6: pantalla apagada; y los sprites fuera
 sprites_off:		; R#8 bit 1 (SPD): sin sprites
 	ld a,(0ffe7h)		;048e   ; la copia de R#8
 	or 002h		;0491   ; bit 1 (SPD): sin sprites
-	ld b,a			;0493
+	ld b,a			;0493   ; B = el valor (vdp_registro)
 	ld c,008h		;0494   ; R#8
 	jp vdp_registro		;0496
 sprites_on:		; R#8 sin el bit 1: con sprites
 	ld a,(0ffe7h)		;0499   ; la copia de R#8
 	and 0fdh		;049c   ; sin el bit 1 (SPD)
-	ld b,a			;049e
+	ld b,a			;049e   ; B = el valor (vdp_registro)
 	ld c,008h		;049f   ; R#8
 	jp vdp_registro		;04a1
 color_borde:		; R#7 = A (y su copia en 0xF3EB)
 	ld (0f3ebh),a		;04a4   ; BDRCLR: la copia del color del borde
-	ld b,a			;04a7
+	ld b,a			;04a7   ; B = el valor (vdp_registro)
 	ld c,007h		;04a8   ; R#7
 	jp vdp_registro		;04aa
 paleta_color:		; El color A de la paleta = D (0RRR0BBB), E (00000GGG)
@@ -576,7 +576,7 @@ paleta_lista:		; Lista de colores (numero, RB, G) hasta 0xFF
 	inc hl			;0521
 	inc a			;0522   ; 0xFF: fin
 	ret z			;0523
-	dec a			;0524
+	dec a			;0524   ; A = el color (paleta_color)
 	ld d,(hl)			;0525   ; rojo y azul
 	inc hl			;0526
 	ld e,(hl)			;0527   ; verde
@@ -1102,7 +1102,7 @@ ram_en_1_y_2:		; La RAM (RAMAD1, RAMAD2) en las paginas 1 y 2
 	di			;0814
 	ld a,(0f343h)		;0815   ; RAMAD2: el slot de la RAM de la pagina 2
 slot_pagina2:		; ENASLT de A en la pagina 2 (apuntado en 0xDD03)
-	ld (0dd03h),a		;0818   ; 0xDD03 slot_pagina2 = A (el slot puesto en la pagina 2)
+	ld (0dd03h),a		;0818   ; apuntado
 	ld h,080h		;081b   ; pagina 2
 	jp 00024h		;081d   ; BIOS ENASLT - Switches to specified slot and page definitively
 ram_en_1:		; La RAM (RAMAD1) en la pagina 1
@@ -1260,9 +1260,9 @@ L_0909:
 L_092A:
 	ld (0cc88h),a		;092a   ; 0xCC88: el banco elegido
 	call banco_8000		;092d   ; en 0x8000
-	ld a,(0d682h)		;0930   ; A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
-	ld de,(0d680h)		;0933   ; DE = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	ld bc,(0c031h)		;0937   ; BC = 0xC031 sector_leyendo (el sector siguiente (lee_al_cartucho))
+	ld a,(0d682h)		;0930   ; A = cuantos sectores (lee_sectores)
+	ld de,(0d680h)		;0933   ; DE = donde (lee_sectores)
+	ld bc,(0c031h)		;0937   ; BC = el primero (lee_sectores)
 	call lee_sectores		;093b   ; lee el trozo
 	ld a,(0d682h)		;093e   ; A = 0xD682 sectores_trozo (sectores del trozo que se lee (lee_al_cartucho))
 	ld b,a			;0941
@@ -1271,7 +1271,7 @@ L_092A:
 	ld (0c033h),a		;0946   ; 0xC033 sectores_quedan = A (los sectores que quedan (lee_al_cartucho))
 	ret z			;0949   ; acabado
 	ld hl,(0c031h)		;094a   ; el sector siguiente
-	ld a,b			;094d
+	ld a,b			;094d   ; A = lo que se suma a HL (suma_a_hl)
 	call suma_a_hl		;094e
 	ld (0c031h),hl		;0951   ; 0xC031 sector_leyendo = HL (el sector siguiente (lee_al_cartucho))
 	sla b		;0954   ; la direccion virtual + 512 por sector
@@ -1289,7 +1289,7 @@ L_0966:
 	ret z			;0968
 	push hl			;0969
 	ld bc,00000h		;096a   ; el sector 0...
-	ld a,001h		;096d
+	ld a,001h		;096d   ; A = cuantos sectores (lee_sectores)
 	ld de,0d700h		;096f   ; ...en 0xD700
 	call lee_sectores		;0972
 	pop hl			;0975
@@ -1425,7 +1425,7 @@ en_bruto:		; Tipo 2: copia sin comprimir; el largo es (HL+3) * 128
 	inc hl			;0a6a
 	inc hl			;0a6b
 	ld b,(hl)			;0a6c   ; las filas...
-	ld c,000h		;0a6d
+	ld c,000h		;0a6d   ; BC = cuantos bytes (ram_a_vram)
 	srl b		;0a6f   ; ...por 128 bytes
 	rr c		;0a71
 	push bc			;0a73
@@ -1638,9 +1638,9 @@ letra_hmmc:		; La letra A de la fuente de 0x7000 pasada a 4 bits y llevada con H
 	call letra_a_4bits		;0b6d   ; a 4 bits en 0xCC90
 	pop de			;0b70
 	push de			;0b71
-	ld hl,0cc90h		;0b72
+	ld hl,0cc90h		;0b72   ; HL = los bytes (hmmc)
 	ld bc,00808h		;0b75   ; 8 x 8 puntos
-	ld a,(0d700h)		;0b78   ; A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+	ld a,(0d700h)		;0b78   ; A = la pagina (hmmc)
 	call hmmc		;0b7b   ; HMMC
 	pop de			;0b7e
 	call siguiente_letra		;0b7f   ; x + 8
@@ -1971,7 +1971,7 @@ L_0D34:
 	push af			;0d34
 	push hl			;0d35
 	call aplica_fundido		;0d36   ; aplica el paso A
-	ld a,(0c90fh)		;0d39   ; A = 0xC90F fundido_cuadros (cuadros por paso del fundido)
+	ld a,(0c90fh)		;0d39   ; A = cuadros que se espera (espera_n)
 	call espera_n		;0d3c
 	pop hl			;0d3f
 	pop af			;0d40
@@ -2004,7 +2004,7 @@ L_0D63:
 	sub 007h		;0d65   ; paso 7 - n: cada vez menos
 	neg		;0d67
 	call aplica_fundido		;0d69
-	ld a,(0c90fh)		;0d6c   ; A = 0xC90F fundido_cuadros (cuadros por paso del fundido)
+	ld a,(0c90fh)		;0d6c   ; A = cuadros que se espera (espera_n)
 	call espera_n		;0d6f
 	pop hl			;0d72
 	pop af			;0d73
@@ -2091,10 +2091,10 @@ L_0DDC:
 	call fundido_byte		;0deb   ; rojo y azul
 	ld hl,0d681h		;0dee
 	call fundido_byte		;0df1   ; verde
-	ld a,(0c91ah)		;0df4   ; A = 0xC91A fundido_color_n (el color del fundido de un color)
+	ld a,(0c91ah)		;0df4   ; A = el color (paleta_color)
 	ld de,(0d680h)		;0df7   ; DE = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	call paleta_color		;0dfb   ; al VDP
-	ld a,(0c90fh)		;0dfe   ; A = 0xC90F fundido_cuadros (cuadros por paso del fundido)
+	ld a,(0c90fh)		;0dfe   ; A = cuadros que se espera (espera_n)
 	call espera_n		;0e01
 	pop af			;0e04
 	inc a			;0e05
@@ -2128,10 +2128,10 @@ L_0E2A:
 	call fundido_byte		;0e35
 	ld hl,0d681h		;0e38
 	call fundido_byte		;0e3b
-	ld a,(0c91ah)		;0e3e   ; A = 0xC91A fundido_color_n (el color del fundido de un color)
+	ld a,(0c91ah)		;0e3e   ; A = el color (paleta_color)
 	ld de,(0d680h)		;0e41   ; DE = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	call paleta_color		;0e45
-	ld a,(0c90fh)		;0e48   ; A = 0xC90F fundido_cuadros (cuadros por paso del fundido)
+	ld a,(0c90fh)		;0e48   ; A = cuadros que se espera (espera_n)
 	call espera_n		;0e4b
 	pop af			;0e4e
 	inc a			;0e4f
@@ -2177,7 +2177,7 @@ copia_paleta_lista:		; Lista de colores (numero, RB, G hasta 0xFF) a la copia
 	inc hl			;0e89
 	inc a			;0e8a   ; 0xFF: fin
 	ret z			;0e8b
-	dec a			;0e8c
+	dec a			;0e8c   ; A = el color (copia_paleta_color)
 	ld d,(hl)			;0e8d   ; rojo y azul
 	inc hl			;0e8e
 	ld e,(hl)			;0e8f   ; verde
@@ -2334,7 +2334,7 @@ texto_orden:		; Lee la orden del texto y llama a su rutina (tabla de 0x0FAA, esc
 	ret			;0f8e
 L_0F8F:
 	ld a,(0c0afh)		;0f8f   ; lo que ocupa la orden (tabla de 0x0FF9)...
-	ld hl,00ff9h		;0f92
+	ld hl,00ff9h		;0f92   ; HL = la tabla de bytes (byte_de_tabla)
 	call byte_de_tabla		;0f95
 	ld hl,(0c0a2h)		;0f98   ; ...se salta en el texto
 	call suma_a_hl		;0f9b
@@ -2443,14 +2443,14 @@ cursor_al_principio:		; 0xC0A4 = (0xC0AA, 0xC0A7 + 0xC0AB)
 borra_rect:		; Rectangulo de (H, L) a (D, E) con el color 0xC0B5 en la pagina 0xC0B7 (LMMV)
 	ld a,d			;107e
 	sub h			;107f
-	ld b,a			;1080
+	ld b,a			;1080   ; B = ancho (rect_logico)
 	ld a,e			;1081
 	sub l			;1082
-	ld c,a			;1083
+	ld c,a			;1083   ; C = alto (rect_logico)
 	ld a,(0c0b7h)		;1084   ; A = 0xC0B7 texto_pagina (la pagina de la VRAM donde se escribe)
 	and 001h		;1087
-	ld d,a			;1089
-	ld a,(0c0b5h)		;108a   ; A = 0xC0B5 texto_fondo (color (y operacion) del fondo de la ventana)
+	ld d,a			;1089   ; D = pagina (rect_logico)
+	ld a,(0c0b5h)		;108a   ; A = operacion y color (rect_logico)
 	call rect_logico		;108d
 	ret			;1090
 sube_texto:		; Sube el texto una linea (LMMM) y borra la de abajo
@@ -2461,7 +2461,7 @@ sube_texto:		; Sube el texto una linea (LMMM) y borra la de abajo
 L_109B:
 	push hl			;109b
 	push de			;109c
-	ld a,(0c0ceh)		;109d   ; A = 0xC0CE texto_separa (puntos de mas entre letras)
+	ld a,(0c0ceh)		;109d   ; la separacion entre letras
 	ld c,a			;10a0   ; C = la separacion
 	ld a,e			;10a1   ; alto que se mueve: todo menos una linea
 	sub l			;10a2   ; alto de la ventana...
@@ -2482,11 +2482,11 @@ L_109B:
 	and 003h		;10b8   ; la pagina...
 	rrca			;10ba
 	rrca			;10bb
-	ld d,a			;10bc
+	ld d,a			;10bc   ; DE = a (x, y) (copia_lmmm)
 	rrca			;10bd
 	rrca			;10be
 	or d			;10bf   ; ...como fuente y como destino
-	and 0f0h		;10c0
+	and 0f0h		;10c0   ; A = paginas y operacion logica (copia_lmmm)
 	pop hl			;10c2   ; HL = fuente, DE = destino
 	pop de			;10c3
 	call copia_lmmm		;10c4   ; copia una linea mas arriba
@@ -2498,11 +2498,11 @@ L_109B:
 	ld a,d			;10cd   ; el ancho
 	sub h			;10ce
 	add a,008h		;10cf
-	ld b,a			;10d1
+	ld b,a			;10d1   ; B = ancho (rect_logico)
 	ld c,008h		;10d2   ; y la ultima linea (8 puntos)...
 	ld a,(0c0b7h)		;10d4   ; A = 0xC0B7 texto_pagina (la pagina de la VRAM donde se escribe)
-	ld d,a			;10d7
-	ld a,(0c0b5h)		;10d8   ; A = 0xC0B5 texto_fondo (color (y operacion) del fondo de la ventana)
+	ld d,a			;10d7   ; D = pagina (rect_logico)
+	ld a,(0c0b5h)		;10d8   ; A = operacion y color (rect_logico)
 	call rect_logico		;10db   ; ...con el fondo
 	ret			;10de
 esquina_ventana:		; HL = la esquina de la ventana (0xC0A6) + columnas (0xC0AA * (8 + 0xC0CE))
@@ -2883,10 +2883,10 @@ L_1338:
 	jr nc,L_1343		;1340
 	inc c			;1342
 L_1343:
-	ld hl,01352h		;1343
+	ld hl,01352h		;1343   ; HL = la tabla de bytes (byte_de_tabla)
 	add hl,bc			;1346
 	ld a,(0c0c5h)		;1347   ; el sonido de la tabla (2 por cada 0xC0C5)
-	add a,a			;134a
+	add a,a			;134a   ; A = la entrada (byte_de_tabla)
 	call byte_de_tabla		;134b
 	call pide_sonido		;134e
 	ret			;1351
@@ -2932,14 +2932,14 @@ L_1381:
 	ld hl,000d0h		;1384   ; ...desde (0, 0xD0)
 	ld de,07850h		;1387   ; ...a (0x50, 0x78)
 	ld bc,01010h		;138a   ; 16 x 16
-	ld a,002h		;138d
+	ld a,002h		;138d   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;138f
 	ret			;1392
 L_1393:
 	ld hl,010d0h		;1393   ; boca cerrada: desde (0x10, 0xD0)
-	ld de,07850h		;1396
-	ld bc,01010h		;1399
-	ld a,002h		;139c
+	ld de,07850h		;1396   ; DE = a (x, y) (copia_hmmm)
+	ld bc,01010h		;1399   ; BC = ancho x alto (copia_hmmm)
+	ld a,002h		;139c   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;139e
 	ret			;13a1
 L_13A2:
@@ -2954,8 +2954,8 @@ L_13A2:
 L_13B4:
 	call sitio_boca_2		;13b4   ; boca cerrada
 	ld hl,030d0h		;13b7   ; la pieza (0x30, 0xD0)
-	ld bc,01010h		;13ba
-	ld a,002h		;13bd
+	ld bc,01010h		;13ba   ; BC = ancho x alto (copia_hmmm)
+	ld a,002h		;13bd   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;13bf
 	ret			;13c2
 sitio_boca_2:		; DE = 0xC973 + (0x10, 0x30): la boca del retrato 2
@@ -2972,15 +2972,15 @@ L_13D0:
 	jr z,L_13E2		;13d1
 	call sitio_boca_3		;13d3   ; donde va su boca
 	ld hl,000e0h		;13d6   ; la pieza (0, 0xE0) de 16 x 16 de la pagina 2
-	ld bc,01010h		;13d9
-	ld a,002h		;13dc
+	ld bc,01010h		;13d9   ; BC = ancho x alto (copia_hmmm)
+	ld a,002h		;13dc   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;13de
 	ret			;13e1
 L_13E2:
 	call sitio_boca_3		;13e2
 	ld hl,010e0h		;13e5   ; la pieza (0x10, 0xE0)
-	ld bc,01010h		;13e8
-	ld a,002h		;13eb
+	ld bc,01010h		;13e8   ; BC = ancho x alto (copia_hmmm)
+	ld a,002h		;13eb   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;13ed
 	ret			;13f0
 sitio_boca_3:		; DE = 0xC975 + (0x18, 0x18)
@@ -2997,15 +2997,15 @@ L_13FE:
 	jr z,L_1410		;13ff
 	call sitio_boca_4		;1401   ; donde va su boca
 	ld hl,020e0h		;1404   ; la pieza (0x20, 0xE0)
-	ld bc,01010h		;1407
-	ld a,002h		;140a
+	ld bc,01010h		;1407   ; BC = ancho x alto (copia_hmmm)
+	ld a,002h		;140a   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;140c
 	ret			;140f
 L_1410:
 	call sitio_boca_4		;1410
 	ld hl,030e0h		;1413   ; la pieza (0x30, 0xE0)
-	ld bc,01010h		;1416
-	ld a,002h		;1419
+	ld bc,01010h		;1416   ; BC = ancho x alto (copia_hmmm)
+	ld a,002h		;1419   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;141b
 	ret			;141e
 sitio_boca_4:		; DE = 0xC977 + (0x20, 0x18)
@@ -3022,19 +3022,19 @@ ventana:		; Ventana: rectangulo lleno con el color E (en los dos nibbles) y su m
 	push de			;142d
 	push bc			;142e
 	ld a,000h		;142f
-	ld d,a			;1431
+	ld d,a			;1431   ; D = pagina (rect_lleno)
 	ld a,e			;1432
 	rlca			;1433   ; el color en los dos nibbles del byte
 	rlca			;1434
 	rlca			;1435
 	rlca			;1436
-	or e			;1437
+	or e			;1437   ; A = byte de color (rect_lleno)
 	call rect_lleno		;1438   ; el fondo
 	pop de			;143b
 	pop bc			;143c
 	pop hl			;143d
 	ld c,b			;143e   ; y el marco
-	ld a,000h		;143f
+	ld a,000h		;143f   ; A = la pagina (marco)
 	jp marco		;1441
 letra_con_fuente:		; 0xC044 = H (de donde sale la fuente) y pinta la letra A
 	push af			;1444
@@ -3045,7 +3045,7 @@ letra_con_fuente:		; 0xC044 = H (de donde sale la fuente) y pinta la letra A
 letra_fuente_1:		; pinta_letra con 0xC044 = 1. Ningun call ni jp la nombra (buscado en todos los modulos)
 	push af			;144c
 	ld a,001h		;144d
-	ld (0c044h),a		;144f
+	ld (0c044h),a		;144f   ; 0xC044 fuente_alta = A (de donde sale la fuente al pintar una letra (H de letra_con_fuente))
 	pop af			;1452
 pinta_letra:		; Pinta la letra A en DE (B = bit 16 de la VRAM, C = colores)
 	push bc			;1453
@@ -3364,9 +3364,9 @@ L_1607:
 fuente_a_vram:		; La fuente de 0x165B (0x580 bytes: 176 letras de 8 x 8 a 1 bit) a la VRAM 0x1FA80
 	ld a,003h		;160b   ; 0xFAF6 = 3: con 0xFA80 da 0x1FA80
 	ld (0faf6h),a		;160d   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-	ld hl,0165bh		;1610
-	ld de,0fa80h		;1613
-	ld bc,00580h		;1616
+	ld hl,0165bh		;1610   ; HL = desde (RAM) (ram_a_vram)
+	ld de,0fa80h		;1613   ; DE = a (VRAM) (ram_a_vram)
+	ld bc,00580h		;1616   ; BC = cuantos bytes (ram_a_vram)
 	call ram_a_vram		;1619
 	ret			;161c
 fuente_a_ram:		; 0x280 bytes de HL a 0x7000 y la fuente de 0x165B detras (0x7280): la fuente entera en la RAM
@@ -3383,16 +3383,16 @@ fuente_pintada:		; Pinta las 176 letras de la fuente en la VRAM tres veces, con 
 	ld a,003h		;1631
 	ld (0faf6h),a		;1633   ; 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 	ld bc,0b02fh		;1636   ; 176 letras, colores 0x2F
-	ld de,080d0h		;1639
-	ld hl,0165bh		;163c
+	ld de,080d0h		;1639   ; DE = donde (y, x) (letras)
+	ld hl,0165bh		;163c   ; HL = las letras de 1 bit (letras)
 	call letras		;163f
 	ld bc,0b021h		;1642   ; colores 0x21
-	ld de,080a0h		;1645
-	ld hl,0165bh		;1648
+	ld de,080a0h		;1645   ; DE = donde (y, x) (letras)
+	ld hl,0165bh		;1648   ; HL = las letras de 1 bit (letras)
 	call letras		;164b
 	ld bc,0b001h		;164e   ; colores 0x01
-	ld de,08070h		;1651
-	ld hl,0165bh		;1654
+	ld de,08070h		;1651   ; DE = donde (y, x) (letras)
+	ld hl,0165bh		;1654   ; HL = las letras de 1 bit (letras)
 	call letras		;1657
 	ret			;165a
 
@@ -3645,12 +3645,12 @@ ventana_crece:		; Modo 0: 2 puntos mas cada paso, copiando desde la pagina de la
 	ld bc,(0c96ch)		;1c4a   ; BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
 	ld a,b			;1c4e
 	add a,d			;1c4f
-	ld b,a			;1c50
+	ld b,a			;1c50   ; BC = ancho x alto (copia_hmmm)
 	ld a,h			;1c51
 	sub d			;1c52
-	ld h,a			;1c53
-	ld d,000h		;1c54
-	ld a,(0c96fh)		;1c56   ; A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+	ld h,a			;1c53   ; HL = desde (x, y) (copia_hmmm)
+	ld d,000h		;1c54   ; DE = a (x, y) (copia_hmmm)
+	ld a,(0c96fh)		;1c56   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;1c59   ; copia la parte nueva
 	jp ventana_acabo		;1c5c
 L_1C5F:
@@ -3660,13 +3660,13 @@ L_1C64:
 	ld hl,(0c966h)		;1c64   ; HL = 0xC966 vent_fuente (efecto de ventana: el punto de la fuente)
 	dec h			;1c67
 	dec h			;1c68
-	ld de,(0c968h)		;1c69   ; DE = 0xC968 vent_destino (efecto de ventana: el punto del destino)
+	ld de,(0c968h)		;1c69   ; DE = a (x, y) (copia_hmmm)
 	dec d			;1c6d
 	dec d			;1c6e
-	ld bc,(0c96ch)		;1c6f   ; BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
+	ld bc,(0c96ch)		;1c6f   ; BC = ancho x alto (copia_hmmm)
 	inc b			;1c73
 	inc b			;1c74
-	ld a,(0c96fh)		;1c75   ; A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+	ld a,(0c96fh)		;1c75   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;1c78
 ventana_acabo:		; Acaba cuando el tamano llega al final (0xC96B)
 	ld a,(0c969h)		;1c7b   ; A = 0xC969 vent_destino+1 (efecto de ventana: el punto del destino)
@@ -3689,25 +3689,25 @@ ventana_mengua:		; Modo 1: 2 puntos menos cada paso
 	add a,(hl)			;1c99
 	cp 0feh		;1c9a
 	jr z,L_1CB6		;1c9c
-	ld hl,(0c966h)		;1c9e   ; HL = 0xC966 vent_fuente (efecto de ventana: el punto de la fuente)
-	ld de,(0c968h)		;1ca1   ; DE = 0xC968 vent_destino (efecto de ventana: el punto del destino)
+	ld hl,(0c966h)		;1c9e   ; HL = desde (x, y) (copia_hmmm)
+	ld de,(0c968h)		;1ca1   ; DE = a (x, y) (copia_hmmm)
 	ld bc,(0c96ch)		;1ca5   ; BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
 	ld a,b			;1ca9
 	neg		;1caa
-	ld b,a			;1cac
-	ld a,(0c96fh)		;1cad   ; A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+	ld b,a			;1cac   ; BC = ancho x alto (copia_hmmm)
+	ld a,(0c96fh)		;1cad   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;1cb0
 	jp ventana_acabo		;1cb3
 L_1CB6:
 	ld a,002h		;1cb6
 	ld (0c971h),a		;1cb8   ; 0xC971 vent_marcha = A (efecto de ventana: 0 parado, 1 en marcha, 2 ultimo paso)
 L_1CBB:
-	ld hl,(0c966h)		;1cbb   ; HL = 0xC966 vent_fuente (efecto de ventana: el punto de la fuente)
-	ld de,(0c968h)		;1cbe   ; DE = 0xC968 vent_destino (efecto de ventana: el punto del destino)
-	ld bc,(0c96ch)		;1cc2   ; BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
+	ld hl,(0c966h)		;1cbb   ; HL = desde (x, y) (copia_hmmm)
+	ld de,(0c968h)		;1cbe   ; DE = a (x, y) (copia_hmmm)
+	ld bc,(0c96ch)		;1cc2   ; BC = ancho x alto (copia_hmmm)
 	inc b			;1cc6
 	inc b			;1cc7
-	ld a,(0c96fh)		;1cc8   ; A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+	ld a,(0c96fh)		;1cc8   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;1ccb
 	jp ventana_acabo		;1cce
 ventana_baja:		; Modo 2: crece 2 lineas hacia abajo cada paso
@@ -3726,12 +3726,12 @@ ventana_baja:		; Modo 2: crece 2 lineas hacia abajo cada paso
 	ld bc,(0c96ch)		;1ceb   ; BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
 	ld a,c			;1cef
 	add a,e			;1cf0
-	ld c,a			;1cf1
+	ld c,a			;1cf1   ; BC = ancho x alto (copia_hmmm)
 	ld a,l			;1cf2
 	sub e			;1cf3
-	ld l,a			;1cf4
-	ld e,000h		;1cf5
-	ld a,(0c96fh)		;1cf7   ; A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+	ld l,a			;1cf4   ; HL = desde (x, y) (copia_hmmm)
+	ld e,000h		;1cf5   ; DE = a (x, y) (copia_hmmm)
+	ld a,(0c96fh)		;1cf7   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;1cfa   ; copia la parte nueva
 	jp ventana_acabo_v		;1cfd
 L_1D00:
@@ -3741,13 +3741,13 @@ L_1D05:
 	ld hl,(0c966h)		;1d05   ; HL = 0xC966 vent_fuente (efecto de ventana: el punto de la fuente)
 	dec l			;1d08
 	dec l			;1d09
-	ld de,(0c968h)		;1d0a   ; DE = 0xC968 vent_destino (efecto de ventana: el punto del destino)
+	ld de,(0c968h)		;1d0a   ; DE = a (x, y) (copia_hmmm)
 	dec e			;1d0e
 	dec e			;1d0f
-	ld bc,(0c96ch)		;1d10   ; BC = 0xC96C vent_tamano (efecto de ventana: el tamano de ahora)
+	ld bc,(0c96ch)		;1d10   ; BC = ancho x alto (copia_hmmm)
 	inc c			;1d14
 	inc c			;1d15
-	ld a,(0c96fh)		;1d16   ; A = 0xC96F vent_paginas (efecto de ventana: las paginas (fuente y destino))
+	ld a,(0c96fh)		;1d16   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call copia_hmmm		;1d19
 ventana_acabo_v:		; Acaba cuando el alto llega al final (0xC96A)
 	ld a,(0c968h)		;1d1c   ; A = 0xC968 vent_destino (efecto de ventana: el punto del destino)

@@ -1,7 +1,7 @@
 # notas de titulo
 D 0x2385 0x23A4 carga_motor  Los 31 bytes que 0x2377 copia a 0xDB00 y ejecuta alli: su listado es sds_carga_motor.asm
 D 0x2E58 0x2E9C cuadros_figura  Los cuadros de la figura animada: 4 bytes cada uno (ancho, alto, x e y de donde sale en la pagina 2); pinta_figura
-D 0x36A3 0x36DF tabla_36a3  Tabla de grupos de 3 bytes (0xE0/0x48, 0, n): no es codigo
+D 0x36A3 0x36DF sprites_escena  Los 4 sprites (y, x, patron) de la escena: 12 bytes con todos escondidos (y = 0xE0) y 12 por cada cuadro de la animacion
 B 0x2000 =====  El programa del titulo: puesta en marcha  =====
 L 0x2000 titulo  Entrada (el arranque salta aqui): prepara la maquina, busca el cartucho de sonido y entra en el bucle del titulo
 C 0x2001 0x38 = ret mientras se prepara
@@ -335,6 +335,492 @@ L 0x321C sub_texto_583a  Graficos de la escena, color 1 a blanco y el texto de 0
 L 0x3236 sub_espera_texto  Mientras se escribe el texto, la animacion (0x3AF3)
 L 0x3245 sub_anima  Animacion hasta que acabe la espera; luego borra
 L 0x325B sub_texto_5844  El texto de 0x5844
+L 0x3272 sub_fin_texto  Cuando acaba el texto: sonido 0xF5 y 120 cuadros de espera
+C 0x3272 el texto sigue: nada
+C 0x3277 el sonido 0xF5
+C 0x327C 120 cuadros
+L 0x3284 sub_funde  Al acabar la espera, fundido a negro (6 cuadros por paso), borra y otros 120 cuadros
+C 0x3284 espera
+C 0x3289 fundido a negro
+C 0x328E pantalla limpia
+L 0x3299 sub_acaba  Al acabar la espera, el sonido 1 y al estado siguiente
+L 0x32A4 estado_5  Salta por la tabla de 0x32AA segun el subestado
+D 0x32AA 0x32B4 tabla_estado_5  5 subestados de estado_5
+F 0x32AA w5
+L 0x32B4 sub5_0  El sonido 5 y prepara la escena (0x3EEA)
+L 0x32BF sub5_1  Pinta la escena (0x3F07) y el texto de 0x584E
+L 0x32CE sub5_2  Anima la escena (0x3F12) hasta que 0xC804 lo diga
+L 0x32D9 sub5_3  Espera a que acabe el texto
+L 0x32E6 sub5_4  Espera y al estado siguiente
+L 0x32EE estado_6  Salta por la tabla de 0x32F4 segun el subestado
+D 0x32F4 0x32FE tabla_estado_6  5 subestados de estado_6
+F 0x32F4 w5
+L 0x32FE sub6_0  Prepara (0x3B7E) y el texto de 0x5858
+L 0x330D sub6_1  Anima (0x3BB3) hasta que acaben el texto y 0xC952
+L 0x3321 sub6_2  Anima un cuadro mas
+L 0x3331 sub6_3  Anima, y al acabar 0x3CC6 y 20 cuadros
+L 0x3344 sub6_4  Espera y al estado siguiente
+L 0x334C estado_7  Subestados: sonido 0x3F y 0x3CDD; 0x3D00 hasta 0xC804; 0x3D88 hasta 0xC804 y 30 cuadros; espera
+C 0x3358 el sonido 0x3F
+C 0x3363 subestado 1
+C 0x3372 subestado 2
+C 0x3382 subestado 3: espera
+L 0x338A estado_8  La escena animada de la figura (escena_cuadro) hasta que acabe (0xC92D)
+C 0x3390 0xC92D = 1: la escena en marcha
+C 0x3396 desde su estado 0
+L 0x33A7 estado_9  0x3F65 y luego 0x3F72 hasta que 0xC961 sea 0
+L 0x33BE estado_10  Salta por la tabla de 0x33C4 segun el subestado
+D 0x33C4 0x33D2 tabla_estado_10  7 subestados de estado_10
+F 0x33C4 w7
+L 0x33D2 sub10_0  0xC93A y 0xC931 a 0; 0x4606 y 0x4197
+L 0x33E2 sub10_1  0x4643 hasta que 0xC984 sea 0; luego 0xC93A + 1 y 10 cuadros
+L 0x33F6 sub10_2  Espera
+L 0x33FE sub10_3  0x41AC hasta que 0xC985 sea 0; 8 vueltas (0xC931) al subestado 1; luego 60 cuadros
+L 0x3423 sub10_4  Al acabar la espera, el sonido 0xF5 y 110 cuadros
+L 0x3435 sub10_5  Fundido a negro (8 cuadros por paso), 50 cuadros, sonido 1 y 40 cuadros
+L 0x3452 sub10_6  Al acabar la espera, 0xC817 = 1: fin de la presentacion
+B 0x345D =====  El prologo (tras pedir el nombre)  =====
+L 0x345D prologo_prepara  Lee 0x50A x14 (graficos del prologo), la fuente con las letras de la escena b, lee 0x470 x16 al banco 11 y todo a cero
+C 0x345D desde el sector 0x50A...
+C 0x3460 ...14 sectores
+L 0x3479 prologo  0xC93E = 1, prepara, 256 cuadros, y los estados del prologo (tabla 0x34A2) hasta que 0xC817 lo diga
+C 0x3486 0xC805 = 0
+C 0x3489 un paso
+C 0x348C espera a la interrupcion
+C 0x3492 acabo?
+L 0x3499 prologo_cuadro  El texto y el estado 0xC800 por la tabla de 0x34A2
+L 0x34AA prologo_0  0x542D y el texto de 0x586C; luego 0x5437 hasta que 0xC92F sea 0
+L 0x34CA prologo_1  Pantalla negra, paleta y el texto de 0x5876; espera a que acabe
+C 0x34EE el texto sigue: nada
+C 0x34F3 fundido a negro, 5 cuadros por paso
+L 0x34FB prologo_2  Paleta de 0x385D, copia un dibujo de la pagina 3 (0x80, 0) a (0x20, 0x30) de la pagina 0 y el texto de 0x5880; al acabar, fundido y prepara el desplazamiento
+C 0x3507 la paleta de la escena
+C 0x3512 de (0x80, 0x00)...
+C 0x3515 ...a (0x20, 0x30)...
+C 0x3518 ...0x38 x 0x60...
+C 0x351B ...de la pagina 3 a la 0
+C 0x3523 el texto
+C 0x352F espera a que acabe el texto
+C 0x3539 la posicion del desplazamiento (0x35FD) a 0...
+C 0x353F ...y la velocidad (0x35FF) a 0x100
+L 0x3548 prologo_3  La escena con sprites y desplazamiento: prepara (paleta 0x3882, fondos, sprites) y cada cuadro mueve, pinta y pone los sprites hasta que 0xC804 lo diga
+C 0x354E hoja de bloques 1
+C 0x3559 la paleta de la escena
+C 0x3564 fondos
+C 0x356A los sprites
+C 0x3570 con sprites
+C 0x3577 animacion parada
+C 0x357E la cuenta de cuadros de la escena (0xC807) a 0
+C 0x3587 lo que toca segun el cuadro
+C 0x358D el desplazamiento avanza
+C 0x3590 pinta el fondo
+C 0x3593 mueve las piezas
+C 0x3596 anima
+C 0x3599 los sprites a la VRAM
+C 0x359C acabo?
+C 0x35A1 sin sprites
+C 0x35A4 fundido a negro
+C 0x35A9 fin de la presentacion
+L 0x35AF guion_escena  Segun el cuadro de la escena (0xC807): en 0x40 y 0xE8 se para, en 0xC8 va a 0x400 por cuadro, en 0xC2 empieza la animacion, en 0xF8 acaba
+C 0x35B2 un cuadro mas
+C 0x35B6 cuadro 0x40
+C 0x35BE cuadro 0xC2
+C 0x35C6 cuadro 0xC8
+C 0x35CE cuadro 0xE8
+C 0x35D6 cuadro 0xF8: fin
+L 0x35DF fin_escena  0xC804 = 1
+L 0x35E5 velocidad_400  Velocidad del desplazamiento 0x400
+L 0x35EA velocidad_0  Velocidad 0: parado
+L 0x35F1 avanza  Posicion (0x35FD) + velocidad (0x35FF)
+D 0x35FD 0x3601 desplazamiento  Dos palabras dentro del codigo: la posicion del desplazamiento (0x35FD, 8.8) y su velocidad (0x35FF)
+F 0x35FD w2
+L 0x3601 anima_empieza  Animacion en marcha: paso 0 (0xC942), modo 1 (0xC940), cada cuadro (0xC941)
+L 0x360D anima  Cada 2 cuadros: modo 1, los 3 cuadros de 0x3640 en 0xC944; luego modo 2, que alterna 0 y 1
+D 0x3640 0x3643 anima_cuadros  Los 3 cuadros de la animacion
+L 0x3643 mueve_piezas  10 piezas de la tabla 0x38B2: copia cada posicion nueva sobre la vieja (6 bytes por pieza)
+L 0x3655 sprites_a_vram  Monta los 4 sprites en 0xD600 y copia los 128 bytes a la tabla de atributos (VRAM 0x6E00)
+C 0x3658 0xD600...
+C 0x365B ...a la VRAM 0x6E00 (atributos de los sprites)
+L 0x3665 monta_sprites  Los 4 sprites (y, x, patron) de la tabla de 0x36A3 o de 0x36AF segun la posicion y el cuadro 0xC944, con la y movida por el desplazamiento
+C 0x3665 la y de los sprites: 0xC0 - la posicion + 0x1A
+C 0x3670 fuera de la zona: la tabla de 0x36A3
+C 0x367B dentro: segun el cuadro de la animacion (12 bytes por cuadro)
+C 0x3689 4 sprites a 0xD600
+C 0x368E la x
+C 0x3695 la y, desplazada
+C 0x3699 el patron
+C 0x369D el color (atributo) a 0
+L 0x36DF prepara_sprites  Los patrones de 0x38EC (0x140 bytes) a la VRAM 0x7800, los colores de los sprites (0x6C00, lineas de 0x01 y 0x42) y todos los sprites escondidos (y = 0xE0)
+C 0x36E3 los patrones...
+C 0x36E6 ...a 0x7800
+C 0x36EF colores del sprite 0: 0x01
+C 0x36FA del 1: 0x42
+C 0x371B los 32 sprites con y = 0xE0: escondidos
+D 0x3729 0x372A byte_3729  Un byte suelto entre dos rutinas (0x00)
+L 0x372A pinta_fondo  Monta el fondo de la escena con piezas (0x377E) desde las tablas 0x38B3, 0x38DD y 0x38C5, y lo copia con LMMM/HMMM segun la posicion
+L 0x377E pon_piezas  Pone las piezas de la lista HL (pares de coordenadas) en la pagina 0xD700, B por C
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+C 0x210A H = x (rect_lleno)
+C 0x210B L = y (rect_lleno)
+C 0x210C B = ancho (rect_lleno)
+C 0x210D C = alto (rect_lleno)
+C 0x22BC A = el color del borde (color_borde)
+C 0x22FE DE = a (VRAM) (ram_a_vram)
+C 0x2301 BC = cuantos bytes (ram_a_vram)
+C 0x2321 DE = a (VRAM) (ram_a_vram)
+C 0x2324 BC = cuantos bytes (ram_a_vram)
+C 0x2405 BC = cuantos bytes (ram_a_vram)
+C 0x2415 BC = cuantos bytes (ram_a_vram)
+C 0x2420 HL = las 80 letras que van delante (fuente_a_ram)
+C 0x26A6 HL = las 80 letras que van delante (fuente_a_ram)
+C 0x28BC HL = las 80 letras que van delante (fuente_a_ram)
+C 0x28F9 HL = la lista de colores (copia_paleta_lista)
+C 0x2905 A = byte de color (rect_lleno)
+C 0x2906 D = pagina (rect_lleno)
+C 0x291F DE = donde (y, x) (letras)
+C 0x292B DE = donde (y, x) (letras)
+C 0x296D DE = a (x, y) (copia_hmmm)
+C 0x2BCC A = la entrada de la tabla (salta_tabla)
+C 0x2C01 A = el color del borde (color_borde)
+C 0x2C11 DE = a (x, y) (copia_hmmm)
+C 0x2C17 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x2C5C HL = la lista de colores (paleta_lista)
+C 0x2D83 A = la entrada (byte_de_tabla)
+C 0x2D85 HL = la tabla de bytes (byte_de_tabla)
+C 0x2DA6 HL = la lista de colores (copia_paleta_lista)
+C 0x2DAC A = cuadros por paso (fundido_salida)
+C 0x2DFE HL = desde (x, y) (copia_hmmm)
+C 0x2E01 DE = a (x, y) (copia_hmmm)
+C 0x2E04 BC = ancho x alto (copia_hmmm)
+C 0x2E07 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x2E13 A = byte de color (rect_lleno)
+C 0x2E14 D = pagina (rect_lleno)
+C 0x2E19 HL = desde (x, y) (copia_hmmm)
+C 0x2E1C DE = a (x, y) (copia_hmmm)
+C 0x2E1F BC = ancho x alto (copia_hmmm)
+C 0x2E22 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x2E2F A = lo que se suma a HL (suma_a_hl)
+C 0x2E9F A = el banco del cartucho (banco_8000)
+C 0x2EA4 A = el banco del cartucho (banco_a000)
+C 0x2EA9 HL = los graficos comprimidos (descomprime_vram)
+C 0x2F45 A = el color del borde (color_borde)
+C 0x2F8F DE = su valor final (fundido_color)
+C 0x2F92 A = cuadros por paso (fundido_color)
+C 0x2F97 HL = cuadros que se espera (espera_hl)
+C 0x2F9F DE = su valor final (fundido_color)
+C 0x2FA2 A = cuadros por paso (fundido_color)
+C 0x2FA7 HL = cuadros que se espera (espera_hl)
+C 0x3045 A = el color del borde (color_borde)
+C 0x3083 A = el sonido que se pide (pide_sonido)
+C 0x3093 A = el sonido que se pide (pide_sonido)
+C 0x3098 A = cuadros que se espera (espera_n)
+C 0x30EC A = byte de color (rect_lleno)
+C 0x30EE D = pagina (rect_lleno)
+C 0x30F9 C = color (marco)
+C 0x30FB A = la pagina (marco)
+C 0x3100 HL = la cadena (cadena)
+C 0x3109 HL = la cadena (cadena)
+C 0x3113 A = la entrada (palabra_de_tabla)
+C 0x3116 HL = la tabla de palabras (palabra_de_tabla)
+C 0x3122 A = la entrada (palabra_de_tabla)
+C 0x3125 HL = la tabla de palabras (palabra_de_tabla)
+C 0x3173 A = la entrada de la tabla (salta_tabla)
+C 0x3195 A = el color del borde (color_borde)
+C 0x31C8 A = el color del borde (color_borde)
+C 0x31FE A = la entrada de la tabla (salta_tabla)
+C 0x321F A = el color (paleta_color)
+C 0x3227 HL = los 11 bytes de la ventana y el texto (lee_ventana)
+C 0x3266 HL = los 11 bytes de la ventana y el texto (lee_ventana)
+C 0x32A4 A = la entrada de la tabla (salta_tabla)
+C 0x32B4 A = el sonido que se pide (pide_sonido)
+C 0x32C2 HL = los 11 bytes de la ventana y el texto (lee_ventana)
+C 0x32EE A = la entrada de la tabla (salta_tabla)
+C 0x3301 HL = los 11 bytes de la ventana y el texto (lee_ventana)
+C 0x33BE A = la entrada de la tabla (salta_tabla)
+C 0x3428 A = el sonido que se pide (pide_sonido)
+C 0x343A A = cuadros por paso (fundido_salida)
+C 0x3442 A = cuadros que se espera (espera_n)
+C 0x349C A = la entrada de la tabla (salta_tabla)
+C 0x34B3 HL = los 11 bytes de la ventana y el texto (lee_ventana)
+C 0x34E2 HL = los 11 bytes de la ventana y el texto (lee_ventana)
+C 0x3534 A = cuadros por paso (fundido_salida)
+C 0x365E BC = cuantos bytes (ram_a_vram)
+C 0x3685 A = lo que se suma a HL (suma_a_hl)
+C 0x36E9 BC = cuantos bytes (ram_a_vram)
+C 0x36F2 BC = cuantos (vram_relleno)
+C 0x36F5 A = el byte (vram_relleno)
+C 0x36FD BC = cuantos (vram_relleno)
+C 0x3700 A = el byte (vram_relleno)
+C 0x3705 HL = desde (vram_relleno)
+C 0x3708 BC = cuantos (vram_relleno)
+C 0x370B A = el byte (vram_relleno)
+C 0x3710 HL = desde (vram_relleno)
+C 0x3713 BC = cuantos (vram_relleno)
+C 0x3716 A = el byte (vram_relleno)
+C 0x3762 DE = a (x, y) (copia_lmmm)
+C 0x3764 HL = desde (x, y) (copia_lmmm)
+C 0x3767 BC = ancho x alto (copia_lmmm)
+C 0x376A A = paginas y operacion logica (copia_lmmm)
+C 0x376F HL = desde (x, y) (copia_hmmm)
+C 0x3772 DE = a (x, y) (copia_hmmm)
+C 0x3775 BC = ancho x alto (copia_hmmm)
+C 0x3778 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x37A0 HL = desde (x, y) (copia_hmmm)
+C 0x37A9 DE = a (x, y) (copia_hmmm)
+C 0x37AA BC = ancho x alto (copia_hmmm)
+C 0x37AD A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x37C4 BC = ancho x alto (copia_hmmm)
+C 0x37CB A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x37D4 HL = desde (x, y) (copia_hmmm)
+C 0x37DA DE = a (x, y) (copia_hmmm)
+C 0x37DE BC = ancho x alto (copia_hmmm)
+C 0x37DF A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x3828 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x3A44 HL = los graficos comprimidos (descomprime_vram)
+C 0x3A55 A = el banco del cartucho (banco_8000)
+C 0x3A5A A = el banco del cartucho (banco_a000)
+C 0x3A6A A = el banco del cartucho (banco_8000)
+C 0x3A6F A = el banco del cartucho (banco_a000)
+C 0x3A86 HL = los graficos comprimidos (descomprime_vram)
+C 0x3AB1 HL = desde (RAM) (ram_a_vram)
+C 0x3AB4 DE = a (VRAM) (ram_a_vram)
+C 0x3AB7 BC = cuantos bytes (ram_a_vram)
+C 0x3AE3 HL = la lista de colores (copia_paleta_lista)
+C 0x3AE9 A = cuadros por paso (fundido_entrada)
+C 0x3B04 HL = la paleta (fundido_desde_negro)
+C 0x3B13 HL = la paleta (fundido_a_negro)
+C 0x3B39 HL = la lista de colores (paleta_lista)
+C 0x3B44 A = el color (copia_paleta_color)
+C 0x3B4C A = cuadros por paso (fundido_salida)
+C 0x3B7E HL = desde (x, y) (copia_hmmm)
+C 0x3B81 DE = a (x, y) (copia_hmmm)
+C 0x3B84 BC = ancho x alto (copia_hmmm)
+C 0x3B87 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x3C29 HL = desde (x, y) (copia_hmmm)
+C 0x3C2C DE = a (x, y) (copia_hmmm)
+C 0x3C2F BC = ancho x alto (copia_hmmm)
+C 0x3C32 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x3C38 HL = desde (x, y) (copia_hmmm)
+C 0x3C3B DE = a (x, y) (copia_hmmm)
+C 0x3C3E BC = ancho x alto (copia_hmmm)
+C 0x3C41 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x3C47 HL = desde (x, y) (copia_lmmm)
+C 0x3C50 DE = a (x, y) (copia_lmmm)
+C 0x3C52 BC = ancho x alto (copia_lmmm)
+C 0x3C55 A = paginas y operacion logica (copia_lmmm)
+C 0x3C6E DE = a (x, y) (copia_lmmm)
+C 0x3C70 BC = ancho x alto (copia_lmmm)
+C 0x3C73 A = paginas y operacion logica (copia_lmmm)
+C 0x3C8C DE = a (x, y) (copia_lmmm)
+C 0x3C8E BC = ancho x alto (copia_lmmm)
+C 0x3C91 A = paginas y operacion logica (copia_lmmm)
+C 0x3CA4 DE = a (x, y) (copia_lmmm)
+C 0x3CA6 HL = desde (x, y) (copia_lmmm)
+C 0x3CA9 BC = ancho x alto (copia_lmmm)
+C 0x3CAC A = paginas y operacion logica (copia_lmmm)
+C 0x3CB8 DE = a (x, y) (copia_lmmm)
+C 0x3CBA HL = desde (x, y) (copia_lmmm)
+C 0x3CBD BC = ancho x alto (copia_lmmm)
+C 0x3CC0 A = paginas y operacion logica (copia_lmmm)
+C 0x3CC6 HL = desde (x, y) (copia_lmmm)
+C 0x3CCF DE = a (x, y) (copia_lmmm)
+C 0x3CD1 BC = ancho x alto (copia_lmmm)
+C 0x3CD4 A = paginas y operacion logica (copia_lmmm)
+C 0x3CE7 HL = la lista de colores (paleta_lista)
+C 0x3D18 HL = desde (x, y) (copia_hmmm)
+C 0x3D1B DE = a (x, y) (copia_hmmm)
+C 0x3D1E BC = ancho x alto (copia_hmmm)
+C 0x3D21 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x3D3C HL = desde (x, y) (copia_hmmm)
+C 0x3D3E DE = a (x, y) (copia_hmmm)
+C 0x3D41 BC = ancho x alto (copia_hmmm)
+C 0x3D44 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x3D4A HL = desde (vram_relleno)
+C 0x3D4D A = el byte (vram_relleno)
+C 0x3D4F BC = cuantos (vram_relleno)
+C 0x3D55 HL = desde (RAM) (ram_a_vram)
+C 0x3D58 DE = a (VRAM) (ram_a_vram)
+C 0x3D5B BC = cuantos bytes (ram_a_vram)
+C 0x3D61 HL = desde (vram_relleno)
+C 0x3D64 BC = cuantos (vram_relleno)
+C 0x3D67 A = el byte (vram_relleno)
+C 0x3D9D HL = desde (x, y) (copia_lmmm)
+C 0x3DA0 DE = a (x, y) (copia_lmmm)
+C 0x3DA4 BC = ancho x alto (copia_lmmm)
+C 0x3DA8 A = paginas y operacion logica (copia_lmmm)
+C 0x3DCD BC = ancho x alto (copia_lmmm)
+C 0x3DD1 DE = a (x, y) (copia_lmmm)
+C 0x3DD2 HL = desde (x, y) (copia_lmmm)
+C 0x3DD5 A = paginas y operacion logica (copia_lmmm)
+C 0x3DE8 BC = ancho x alto (copia_lmmm)
+C 0x3DEE DE = a (x, y) (copia_lmmm)
+C 0x3DF1 A = paginas y operacion logica (copia_lmmm)
+C 0x3E14 A = el color del borde (color_borde)
+C 0x3EED HL = desde (x, y) (copia_hmmm)
+C 0x3EF0 DE = a (x, y) (copia_hmmm)
+C 0x3EF3 BC = ancho x alto (copia_hmmm)
+C 0x3EF6 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x3EFB HL = la lista de colores (copia_paleta_lista)
+C 0x3F01 A = cuadros por paso (fundido_entrada)
+C 0x3F23 HL = desde (x, y) (copia_hmmm)
+C 0x3F25 DE = a (x, y) (copia_hmmm)
+C 0x3F28 BC = ancho x alto (copia_hmmm)
+C 0x3F2B A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x3F72 A = la entrada de la tabla (salta_tabla)
+C 0x3F9D HL = los 11 bytes de la ventana y el texto (lee_ventana)
+C 0x406D HL = desde (x, y) (copia_hmmm)
+C 0x4070 DE = a (x, y) (copia_hmmm)
+C 0x4073 BC = ancho x alto (copia_hmmm)
+C 0x4076 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x40C4 A = paginas y operacion logica (copia_lmmm)
+C 0x40C9 A = paginas y operacion logica (copia_lmmm)
+C 0x40CE A = paginas y operacion logica (copia_lmmm)
+C 0x40D3 HL = desde (x, y) (copia_hmmm)
+C 0x40D6 DE = a (x, y) (copia_hmmm)
+C 0x40D9 BC = ancho x alto (copia_hmmm)
+C 0x40DC A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x40E1 HL = desde (x, y) (copia_lmmm)
+C 0x40E4 DE = a (x, y) (copia_lmmm)
+C 0x40E7 BC = ancho x alto (copia_lmmm)
+C 0x40EA A = paginas y operacion logica (copia_lmmm)
+C 0x40F0 HL = desde (x, y) (copia_hmmm)
+C 0x40F3 DE = a (x, y) (copia_hmmm)
+C 0x40F6 BC = ancho x alto (copia_hmmm)
+C 0x40F9 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x40FE HL = desde (x, y) (copia_hmmm)
+C 0x4101 DE = a (x, y) (copia_hmmm)
+C 0x4104 BC = ancho x alto (copia_hmmm)
+C 0x4107 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x411C HL = la lista de colores (copia_paleta_lista)
+C 0x4122 A = cuadros por paso (fundido_entrada)
+C 0x4140 HL = la lista de colores (copia_paleta_lista)
+C 0x4146 A = cuadros por paso (fundido_entrada)
+C 0x414F A = el banco del cartucho (banco_8000)
+C 0x4154 A = el banco del cartucho (banco_a000)
+C 0x4159 HL = los graficos comprimidos (descomprime_vram)
+C 0x4162 HL = los graficos comprimidos (descomprime_vram)
+C 0x41C8 A = la entrada de la tabla (salta_tabla)
+C 0x42F1 A = la entrada de la tabla (salta_tabla)
+C 0x444F A = la entrada de la tabla (salta_tabla)
+C 0x4509 A = lo que se suma a HL (suma_a_hl)
+C 0x456D HL = la tabla de palabras (palabra_de_tabla)
+C 0x4570 A = la entrada (palabra_de_tabla)
+C 0x458B HL = la tabla de palabras (palabra_de_tabla)
+C 0x458E A = la entrada (palabra_de_tabla)
+C 0x4594 BC = ancho x alto (copia_lmmm)
+C 0x4596 DE = a (x, y) (copia_lmmm)
+C 0x4598 A = paginas y operacion logica (copia_lmmm)
+C 0x45D1 DE = a (x, y) (copia_lmmm)
+C 0x45D3 BC = ancho x alto (copia_lmmm)
+C 0x45D5 HL = desde (x, y) (copia_lmmm)
+C 0x45D8 A = paginas y operacion logica (copia_lmmm)
+C 0x460A A = el byte (vram_relleno)
+C 0x460B HL = desde (vram_relleno)
+C 0x460E BC = cuantos (vram_relleno)
+C 0x4614 HL = desde (x, y) (copia_hmmm)
+C 0x4617 DE = a (x, y) (copia_hmmm)
+C 0x461A BC = ancho x alto (copia_hmmm)
+C 0x461D A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x4622 HL = desde (x, y) (copia_hmmm)
+C 0x4625 DE = a (x, y) (copia_hmmm)
+C 0x4628 BC = ancho x alto (copia_hmmm)
+C 0x462B A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x4643 A = la entrada de la tabla (salta_tabla)
+C 0x46A9 HL = la tabla de palabras (palabra_de_tabla)
+C 0x46D4 HL = desde (x, y) (copia_hmmm)
+C 0x46D7 DE = a (x, y) (copia_hmmm)
+C 0x46DA BC = ancho x alto (copia_hmmm)
+C 0x46DD A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x472C HL = desde (x, y) (copia_lmmm)
+C 0x472E DE = a (x, y) (copia_lmmm)
+C 0x4731 BC = ancho x alto (copia_lmmm)
+C 0x4734 A = paginas y operacion logica (copia_lmmm)
+C 0x473E HL = desde (x, y) (copia_hmmm)
+C 0x4741 DE = a (x, y) (copia_hmmm)
+C 0x4744 BC = ancho x alto (copia_hmmm)
+C 0x4747 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x47EA A = la entrada (palabra_de_tabla)
+C 0x47ED HL = la tabla de palabras (palabra_de_tabla)
+C 0x47F3 A = la entrada (palabra_de_tabla)
+C 0x483D HL = desde (x, y) (copia_hmmm)
+C 0x4840 DE = a (x, y) (copia_hmmm)
+C 0x4843 BC = ancho x alto (copia_hmmm)
+C 0x4846 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x484F HL = desde (x, y) (copia_hmmm)
+C 0x4852 DE = a (x, y) (copia_hmmm)
+C 0x4855 BC = ancho x alto (copia_hmmm)
+C 0x4858 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x4863 D = pagina (rect_lleno)
+C 0x4865 A = byte de color (rect_lleno)
+C 0x4869 A = la entrada (byte_de_tabla)
+C 0x486C HL = la tabla de bytes (byte_de_tabla)
+C 0x4875 A = la entrada (palabra_de_tabla)
+C 0x4878 HL = la tabla de palabras (palabra_de_tabla)
+C 0x4886 HL = desde (x, y) (copia_lmmm)
+C 0x4889 DE = a (x, y) (copia_lmmm)
+C 0x488C BC = ancho x alto (copia_lmmm)
+C 0x488F A = paginas y operacion logica (copia_lmmm)
+C 0x4894 HL = desde (x, y) (copia_hmmm)
+C 0x4897 DE = a (x, y) (copia_hmmm)
+C 0x489A BC = ancho x alto (copia_hmmm)
+C 0x489D A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x4E15 A = la entrada de la tabla (salta_tabla)
+C 0x4E28 A = el color del borde (color_borde)
+C 0x4F1F HL = los 11 bytes de la ventana y el texto (lee_ventana)
+C 0x4F34 HL = los 11 bytes de la ventana y el texto (lee_ventana)
+C 0x4FC9 HL = desde (RAM) (ram_a_vram)
+C 0x4FCC DE = a (VRAM) (ram_a_vram)
+C 0x4FCF BC = cuantos bytes (ram_a_vram)
+C 0x5055 HL = desde (x, y) (copia_hmmm)
+C 0x5056 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x5058 BC = ancho x alto (copia_hmmm)
+C 0x5068 A = byte de color (rect_lleno)
+C 0x506A D = pagina (rect_lleno)
+C 0x5075 C = color (marco)
+C 0x5077 A = la pagina (marco)
+C 0x5082 A = byte de color (rect_lleno)
+C 0x5084 D = pagina (rect_lleno)
+C 0x508F C = color (marco)
+C 0x5091 A = la pagina (marco)
+C 0x509A HL = desde (RAM) (ram_a_vram)
+C 0x509D DE = a (VRAM) (ram_a_vram)
+C 0x50A0 BC = cuantos bytes (ram_a_vram)
+C 0x50A6 HL = desde (vram_relleno)
+C 0x50A9 A = el byte (vram_relleno)
+C 0x50AB BC = cuantos (vram_relleno)
+C 0x50B1 HL = desde (vram_relleno)
+C 0x50B4 A = el byte (vram_relleno)
+C 0x50B6 BC = cuantos (vram_relleno)
+C 0x51B3 A = lo que se suma a HL (suma_a_hl)
+C 0x51CA A = el sonido que se pide (pide_sonido)
+C 0x51EC A = lo que se suma a HL (suma_a_hl)
+C 0x520B A = cuadros que se espera (espera_n)
+C 0x52A4 A = lo que se suma a HL (suma_a_hl)
+C 0x52C0 A = lo que se suma a HL (suma_a_hl)
+C 0x5437 A = la entrada de la tabla (salta_tabla)
+C 0x5456 HL = la lista de colores (copia_paleta_lista)
+C 0x545C HL = desde (x, y) (copia_hmmm)
+C 0x545F DE = a (x, y) (copia_hmmm)
+C 0x5462 BC = ancho x alto (copia_hmmm)
+C 0x5465 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+C 0x546A A = cuadros por paso (fundido_entrada)
+C 0x546F A = el sonido que se pide (pide_sonido)
+C 0x54C4 HL = la tabla de palabras (palabra_de_tabla)
+C 0x54F5 A = cuadros por paso (fundido_salida)
+C 0x54FD A = el byte (vram_pon_byte)
+C 0x54FF HL = la direccion de la VRAM (vram_pon_byte)
+C 0x551F A = lo que se suma a HL (suma_a_hl)
+C 0x570E A = lo que se suma a HL (suma_a_hl)
+C 0x57A8 HL = desde (RAM) (ram_a_vram)
+C 0x57AB DE = a (VRAM) (ram_a_vram)
+C 0x57AE BC = cuantos bytes (ram_a_vram)
+C 0x57D8 HL = desde (RAM) (ram_a_vram)
+C 0x57DB DE = a (VRAM) (ram_a_vram)
+C 0x57DE BC = cuantos bytes (ram_a_vram)
+C 0x57E4 HL = desde (vram_relleno)
+C 0x57E7 A = el byte (vram_relleno)
+C 0x57E9 BC = cuantos (vram_relleno)
+# --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x2043 0xC93E escena = A (escena del titulo)
 C 0x2046 0xC90C c90c = A (a 0 al empezar)
@@ -350,7 +836,6 @@ C 0x2328 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutin
 C 0x2409 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x241A 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x290D 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x2BCC A = 0xC92E escena_estado (el estado de la escena animada)
 C 0x2C2D 0xC936 escena_paso = A (paso de la animacion)
 C 0x2C32 0xC935 escena_cuenta = A (cuadros que quedan de espera)
 C 0x2C35 HL apunta a 0xC92E escena_estado (el estado de la escena animada)
@@ -419,32 +904,24 @@ C 0x30CD 0xDD11 nombre_jugador = A (el nombre del jugador (orden de texto 0x04),
 C 0x30D6 0xC018 en_interrupcion = A (1 mientras la interrupcion hace sus cosas (no se reentra))
 C 0x30D9 0xC800 estado = A (estado del titulo)
 C 0x30DC 0xC801 subestado = A (subestado del titulo)
-C 0x3113 A = 0xC939 opcion_antes (la opcion de antes)
-C 0x3122 A = 0xC938 opcion (opcion del menu (0 empezar, 1 cargar))
 C 0x3166 0xC800 estado = A (estado del titulo)
 C 0x3169 0xC801 subestado = A (subestado del titulo)
 C 0x316C 0xC817 fin_presentacion = A (distinto de 0: acaba la presentacion)
-C 0x3173 A = 0xC800 estado (estado del titulo)
 C 0x31B4 A = 0xC801 subestado (subestado del titulo)
 C 0x31E8 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
-C 0x31FE A = 0xC801 subestado (subestado del titulo)
 C 0x3216 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 C 0x3236 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x323F 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 C 0x3248 HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 C 0x3255 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 C 0x325B HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-C 0x3272 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x327E 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
-C 0x3284 HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 C 0x3293 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 C 0x3299 HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-C 0x32A4 A = 0xC801 subestado (subestado del titulo)
 C 0x32D1 A = 0xC804 paso_estado (contador del estado)
 C 0x32D9 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x32E0 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 C 0x32E6 HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
-C 0x32EE A = 0xC801 subestado (subestado del titulo)
 C 0x3314 A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x331B 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 C 0x3324 HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
@@ -457,13 +934,10 @@ C 0x3366 A = 0xC804 paso_estado (contador del estado)
 C 0x336C 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 C 0x3375 A = 0xC804 paso_estado (contador del estado)
 C 0x337C 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
-C 0x3382 HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 C 0x338A A = 0xC801 subestado (subestado del titulo)
 C 0x3392 0xC92D escena_marcha = A (0: la escena acabo)
-C 0x3396 0xC92E escena_estado = A (el estado de la escena animada)
 C 0x339F A = 0xC92D escena_marcha (0: la escena acabo)
 C 0x33A7 A = 0xC801 subestado (subestado del titulo)
-C 0x33BE A = 0xC801 subestado (subestado del titulo)
 C 0x33F0 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 C 0x33F6 HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 C 0x3411 0xC801 subestado = A (subestado del titulo)
@@ -479,20 +953,13 @@ C 0x346F 0xC801 subestado = A (subestado del titulo)
 C 0x3472 0xC817 fin_presentacion = A (distinto de 0: acaba la presentacion)
 C 0x3475 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
 C 0x347B 0xC93E escena = A (escena del titulo)
-C 0x3486 0xC805 paso_cuadro = A (1: paso un cuadro (la interrupcion lo pone))
-C 0x348C A = 0xC805 paso_cuadro (1: paso un cuadro (la interrupcion lo pone))
-C 0x3492 A = 0xC817 fin_presentacion (distinto de 0: acaba la presentacion)
-C 0x349C A = 0xC800 estado (estado del titulo)
 C 0x34AA A = 0xC801 subestado (subestado del titulo)
 C 0x34CA A = 0xC801 subestado (subestado del titulo)
-C 0x34EE A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x34FB A = 0xC801 subestado (subestado del titulo)
-C 0x352F A = 0xCA10 texto_estado (0 sin texto, 1 escribiendo, 2 orden)
 C 0x3548 A = 0xC801 subestado (subestado del titulo)
 C 0x3550 0xC802 hoja_bloques = A (que hoja de bloques de 8 x 8 (tabla 0x0BB9))
 C 0x3574 0xC804 paso_estado = A (contador del estado)
 C 0x3581 0xC807 cuenta_c807 = HL (cuenta de 16 bits que baja (cuenta_c807))
-C 0x359C A = 0xC804 paso_estado (contador del estado)
 C 0x35AB 0xC817 fin_presentacion = A (distinto de 0: acaba la presentacion)
 C 0x35AF HL = 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 C 0x35B3 0xC807 cuenta_c807 = HL (cuenta de 16 bits que baja (cuenta_c807))
@@ -500,9 +967,6 @@ C 0x35E1 0xC804 paso_estado = A (contador del estado)
 C 0x36E0 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x372C 0xD700 bufer_sector = A (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 C 0x3749 0xD700 bufer_sector = A (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
-C 0x37AD A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
-C 0x37CB A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
-C 0x37DF A = 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 C 0x3AAE 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x3ABE A = 0xC93E escena (escena del titulo)
 C 0x3AD5 A = 0xC93E escena (escena del titulo)
@@ -521,15 +985,10 @@ C 0x40BB A = 0xD700 bufer_sector (el sector leido para comprobar el disco (secto
 C 0x41AD 0xC93D cuadros_c = A (contador de cuadros del titulo)
 C 0x41BC A = 0xC93D cuadros_c (contador de cuadros del titulo)
 C 0x4607 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
-C 0x461A BC apunta a 0xC016 cuenta_hl (cuenta de cuadros que baja (espera_hl))
-C 0x46DA BC apunta a 0xC016 cuenta_hl (cuenta de cuadros que baja (espera_hl))
-C 0x4731 BC apunta a 0xC016 cuenta_hl (cuenta de cuadros que baja (espera_hl))
-C 0x4744 BC apunta a 0xC016 cuenta_hl (cuenta de cuadros que baja (espera_hl))
 C 0x4DFC 0xC805 paso_cuadro = A (1: paso un cuadro (la interrupcion lo pone))
 C 0x4DFF 0xC817 fin_presentacion = A (distinto de 0: acaba la presentacion)
 C 0x4E08 A = 0xC805 paso_cuadro (1: paso un cuadro (la interrupcion lo pone))
 C 0x4E0E A = 0xC817 fin_presentacion (distinto de 0: acaba la presentacion)
-C 0x4E15 A = 0xC800 estado (estado del titulo)
 C 0x4E43 0xC802 hoja_bloques = A (que hoja de bloques de 8 x 8 (tabla 0x0BB9))
 C 0x4E5D 0xC802 hoja_bloques = A (que hoja de bloques de 8 x 8 (tabla 0x0BB9))
 C 0x4E6B 0xC802 hoja_bloques = A (que hoja de bloques de 8 x 8 (tabla 0x0BB9))

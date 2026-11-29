@@ -50,8 +50,10 @@ verify: listado
 	@echo "OK: los $(words $(MODULOS)) modulos reensamblan byte a byte"
 	@$(PY) tools/rehace.py
 
-# los accesos a variables con nombre (src/variables.txt) a las notas, y los listados otra vez
+# los argumentos de las llamadas a la biblioteca (src/argumentos.txt) y los accesos a variables con nombre
+# (src/variables.txt) a las notas, y los listados otra vez
 notas:
+	$(PY) tools/argumentos.py
 	$(PY) tools/variables.py
 	$(MAKE) listado
 

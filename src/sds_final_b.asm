@@ -20,7 +20,7 @@ L_2000:
 	ld (00038h),a		;2003
 	ld sp,0dd00h		;2006
 	ld a,003h		;2009
-	ld (0c93eh),a		;200b
+	ld (0c93eh),a		;200b   ; 0xC93E escena = A (escena del titulo)
 	call L_203C		;200e
 	call L_33CD		;2011
 	call 00a0dh		;2014   ; -> nucleo lee_130
@@ -45,9 +45,9 @@ L_203C:
 	ld hl,0204fh		;203e
 L_2041:
 	push bc			;2041
-	ld c,(hl)			;2042
+	ld c,(hl)			;2042   ; C = el registro del VDP (vdp_registro)
 	inc hl			;2043
-	ld b,(hl)			;2044
+	ld b,(hl)			;2044   ; B = el valor (vdp_registro)
 	inc hl			;2045
 	push hl			;2046
 	call 00429h		;2047   ; -> nucleo vdp_registro
@@ -79,7 +79,7 @@ L_2055:
 	ret			;206d
 L_206E:
 	call L_2078		;206e
-	ld hl,08000h		;2071
+	ld hl,08000h		;2071   ; HL = los graficos comprimidos (descomprime_vram)
 	call 00a30h		;2074   ; -> nucleo descomprime_vram
 	ret			;2077
 L_2078:
@@ -112,25 +112,25 @@ DATA_208C:
 
 L_20EB:
 	xor a			;20eb
-	ld (0c817h),a		;20ec
+	ld (0c817h),a		;20ec   ; 0xC817 fin_presentacion = A (distinto de 0: acaba la presentacion)
 	ld (0c800h),a		;20ef   ; 0xC800 estado = A (estado del titulo)
 	ld (0c801h),a		;20f2   ; 0xC801 subestado = A (subestado del titulo)
 	ld (0ca10h),a		;20f5   ; 0xCA10 texto_estado = A (0 sin texto, 1 escribiendo, 2 orden)
 L_20F8:
 	xor a			;20f8
-	ld (0c805h),a		;20f9
+	ld (0c805h),a		;20f9   ; 0xC805 paso_cuadro = A (1: paso un cuadro (la interrupcion lo pone))
 	call 00f51h		;20fc   ; -> nucleo texto_cuadro
 	call L_210F		;20ff
 L_2102:
-	ld a,(0c805h)		;2102
+	ld a,(0c805h)		;2102   ; A = 0xC805 paso_cuadro (1: paso un cuadro (la interrupcion lo pone))
 	and a			;2105
 	jr z,L_2102		;2106
-	ld a,(0c817h)		;2108
+	ld a,(0c817h)		;2108   ; A = 0xC817 fin_presentacion (distinto de 0: acaba la presentacion)
 	and a			;210b
 	jr z,L_20F8		;210c
 	ret			;210e
 L_210F:
-	ld a,(0c800h)		;210f   ; A = 0xC800 estado (estado del titulo)
+	ld a,(0c800h)		;210f   ; A = la entrada de la tabla (salta_tabla)
 	call 00333h		;2112   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -145,7 +145,7 @@ DATA_2115:
 
 
 L_2127:
-	ld a,(0c801h)		;2127   ; A = 0xC801 subestado (subestado del titulo)
+	ld a,(0c801h)		;2127   ; A = la entrada de la tabla (salta_tabla)
 	call 00333h		;212a   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -159,13 +159,13 @@ DATA_212D:
 
 
 L_2131:
-	ld a,02ch		;2131
+	ld a,02ch		;2131   ; A = el sonido que se pide (pide_sonido)
 	call 002f0h		;2133   ; -> nucleo pide_sonido
 	jp 00c66h		;2136   ; -> nucleo subestado_siguiente
 L_2139:
 	jp 00c5bh		;2139   ; -> nucleo estado_siguiente
 L_213C:
-	ld a,(0c801h)		;213c   ; A = 0xC801 subestado (subestado del titulo)
+	ld a,(0c801h)		;213c   ; A = la entrada de la tabla (salta_tabla)
 	call 00333h		;213f   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -188,7 +188,7 @@ L_2153:
 	ld hl,0c807h		;2156   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2159
 	ret nz			;215a
-	ld hl,02175h		;215b
+	ld hl,02175h		;215b   ; HL = los 11 bytes de la ventana y el texto (lee_ventana)
 	call 00edch		;215e   ; -> nucleo lee_ventana
 	call 00f04h		;2161   ; -> nucleo texto_empieza
 	jp 00c66h		;2164   ; -> nucleo subestado_siguiente
@@ -211,7 +211,7 @@ DATA_2175:
 
 
 L_217F:
-	ld a,(0c801h)		;217f   ; A = 0xC801 subestado (subestado del titulo)
+	ld a,(0c801h)		;217f   ; A = la entrada de la tabla (salta_tabla)
 	call 00333h		;2182   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -243,7 +243,7 @@ L_21A4:
 	call L_242E		;21a9
 	jp 00c5bh		;21ac   ; -> nucleo estado_siguiente
 L_21AF:
-	ld a,(0c801h)		;21af   ; A = 0xC801 subestado (subestado del titulo)
+	ld a,(0c801h)		;21af   ; A = la entrada de la tabla (salta_tabla)
 	call 00333h		;21b2   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -275,7 +275,7 @@ L_21D4:
 	call L_2469		;21d9
 	jp 00c5bh		;21dc   ; -> nucleo estado_siguiente
 L_21DF:
-	ld a,(0c801h)		;21df   ; A = 0xC801 subestado (subestado del titulo)
+	ld a,(0c801h)		;21df   ; A = la entrada de la tabla (salta_tabla)
 	call 00333h		;21e2   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -311,37 +311,37 @@ L_2207:
 L_2215:
 	call 0047fh		;2215   ; -> nucleo pantalla_off
 	call 00450h		;2218   ; -> nucleo limpia_pantalla
-	xor a			;221b
+	xor a			;221b   ; A = el color del borde (color_borde)
 	call 004a4h		;221c   ; -> nucleo color_borde
 	call 00c1ch		;221f   ; -> nucleo paleta_negra
 	call 00e57h		;2222   ; -> nucleo copia_paleta_negra
 	call 0059fh		;2225   ; -> nucleo espera_orden
-	ld hl,02278h		;2228
+	ld hl,02278h		;2228   ; HL = los 11 bytes de la ventana y el texto (lee_ventana)
 	call 00edch		;222b   ; -> nucleo lee_ventana
 	call 00f04h		;222e   ; -> nucleo texto_empieza
 	call 00f47h		;2231   ; -> nucleo texto_entero
 	call 00473h		;2234   ; -> nucleo pantalla_on
-	ld c,001h		;2237
-	ld de,07707h		;2239
-	ld a,006h		;223c
+	ld c,001h		;2237   ; C = el color (fundido_color)
+	ld de,07707h		;2239   ; DE = su valor final (fundido_color)
+	ld a,006h		;223c   ; A = cuadros por paso (fundido_color)
 	call 00dc3h		;223e   ; -> nucleo fundido_color
-	ld hl,000b4h		;2241
+	ld hl,000b4h		;2241   ; HL = cuadros que se espera (espera_hl)
 	call 0023dh		;2244   ; -> nucleo espera_hl
-	ld c,002h		;2247
-	ld de,07707h		;2249
-	ld a,006h		;224c
+	ld c,002h		;2247   ; C = el color (fundido_color)
+	ld de,07707h		;2249   ; DE = su valor final (fundido_color)
+	ld a,006h		;224c   ; A = cuadros por paso (fundido_color)
 	call 00dc3h		;224e   ; -> nucleo fundido_color
-	ld hl,000b4h		;2251
+	ld hl,000b4h		;2251   ; HL = cuadros que se espera (espera_hl)
 	call 0023dh		;2254   ; -> nucleo espera_hl
-	ld c,003h		;2257
-	ld de,07707h		;2259
-	ld a,006h		;225c
+	ld c,003h		;2257   ; C = el color (fundido_color)
+	ld de,07707h		;2259   ; DE = su valor final (fundido_color)
+	ld a,006h		;225c   ; A = cuadros por paso (fundido_color)
 	call 00dc3h		;225e   ; -> nucleo fundido_color
-	ld hl,000b4h		;2261
+	ld hl,000b4h		;2261   ; HL = cuadros que se espera (espera_hl)
 	call 0023dh		;2264   ; -> nucleo espera_hl
-	ld hl,02282h		;2267
+	ld hl,02282h		;2267   ; HL = la lista de colores (copia_paleta_lista)
 	call 00e88h		;226a   ; -> nucleo copia_paleta_lista
-	ld a,006h		;226d
+	ld a,006h		;226d   ; A = cuadros por paso (fundido_salida)
 	call 00d20h		;226f   ; -> nucleo fundido_salida
 	call 00450h		;2272   ; -> nucleo limpia_pantalla
 	jp 00c5bh		;2275   ; -> nucleo estado_siguiente
@@ -358,7 +358,7 @@ DATA_2278:
 
 
 L_228C:
-	ld a,(0c801h)		;228c   ; A = 0xC801 subestado (subestado del titulo)
+	ld a,(0c801h)		;228c   ; A = la entrada de la tabla (salta_tabla)
 	call 00333h		;228f   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -372,7 +372,7 @@ DATA_2292:
 
 
 L_2296:
-	ld a,02dh		;2296
+	ld a,02dh		;2296   ; A = el sonido que se pide (pide_sonido)
 	call 002f0h		;2298   ; -> nucleo pide_sonido
 	call L_247B		;229b
 	ld a,0b4h		;229e
@@ -384,7 +384,7 @@ L_22A6:
 	ret nz			;22aa
 	jp 00c5bh		;22ab   ; -> nucleo estado_siguiente
 L_22AE:
-	ld a,(0c801h)		;22ae   ; A = 0xC801 subestado (subestado del titulo)
+	ld a,(0c801h)		;22ae   ; A = la entrada de la tabla (salta_tabla)
 	call 00333h		;22b1   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -410,10 +410,10 @@ L_22C5:
 	call L_231E		;22c8
 	call L_232B		;22cb
 	call 00e57h		;22ce   ; -> nucleo copia_paleta_negra
-	ld hl,03327h		;22d1
+	ld hl,03327h		;22d1   ; HL = la lista de colores (copia_paleta_lista)
 	call 00e88h		;22d4   ; -> nucleo copia_paleta_lista
 	call 00473h		;22d7   ; -> nucleo pantalla_on
-	ld a,008h		;22da
+	ld a,008h		;22da   ; A = cuadros por paso (fundido_desde_blanco)
 	call 00d4bh		;22dc   ; -> nucleo fundido_desde_blanco
 	ret			;22df
 L_22E0:
@@ -422,17 +422,17 @@ L_22E0:
 	call 00450h		;22e6   ; -> nucleo limpia_pantalla
 	call L_232B		;22e9
 	call 00e57h		;22ec   ; -> nucleo copia_paleta_negra
-	ld hl,03327h		;22ef
+	ld hl,03327h		;22ef   ; HL = la lista de colores (copia_paleta_lista)
 	call 00e88h		;22f2   ; -> nucleo copia_paleta_lista
 	call 00473h		;22f5   ; -> nucleo pantalla_on
-	ld a,008h		;22f8
+	ld a,008h		;22f8   ; A = cuadros por paso (fundido_entrada)
 	call 00d4fh		;22fa   ; -> nucleo fundido_entrada
 	ret			;22fd
 L_22FE:
 	call 00e57h		;22fe   ; -> nucleo copia_paleta_negra
-	ld hl,03327h		;2301
+	ld hl,03327h		;2301   ; HL = la lista de colores (copia_paleta_lista)
 	call 00e88h		;2304   ; -> nucleo copia_paleta_lista
-	ld a,008h		;2307
+	ld a,008h		;2307   ; A = cuadros por paso (fundido_salida)
 	call 00d20h		;2309   ; -> nucleo fundido_salida
 	call 00450h		;230c   ; -> nucleo limpia_pantalla
 	ret			;230f
@@ -440,7 +440,7 @@ L_2310:
 	ld bc,00f01h		;2310
 	ld de,07707h		;2313
 L_2316:
-	ld a,c			;2316
+	ld a,c			;2316   ; A = el color (paleta_color)
 	call 004adh		;2317   ; -> nucleo paleta_color
 	inc c			;231a
 	djnz L_2316		;231b
@@ -448,30 +448,30 @@ L_2316:
 L_231E:
 	ld hl,00000h		;231e
 	ld bc,000d4h		;2321
-	xor a			;2324
-	ld d,000h		;2325
+	xor a			;2324   ; A = byte de color (rect_lleno)
+	ld d,000h		;2325   ; D = pagina (rect_lleno)
 	call 006c3h		;2327   ; -> nucleo rect_lleno
 	ret			;232a
 L_232B:
-	ld hl,00000h		;232b
-	ld de,02018h		;232e
-	ld bc,0c028h		;2331
-	ld a,002h		;2334
+	ld hl,00000h		;232b   ; HL = desde (x, y) (copia_hmmm)
+	ld de,02018h		;232e   ; DE = a (x, y) (copia_hmmm)
+	ld bc,0c028h		;2331   ; BC = ancho x alto (copia_hmmm)
+	ld a,002h		;2334   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 006ffh		;2336   ; -> nucleo copia_hmmm
-	ld hl,00028h		;2339
-	ld de,02030h		;233c
-	ld bc,0c038h		;233f
-	ld a,088h		;2342
+	ld hl,00028h		;2339   ; HL = desde (x, y) (copia_lmmm)
+	ld de,02030h		;233c   ; DE = a (x, y) (copia_lmmm)
+	ld bc,0c038h		;233f   ; BC = ancho x alto (copia_lmmm)
+	ld a,088h		;2342   ; A = paginas y operacion logica (copia_lmmm)
 	call 00743h		;2344   ; -> nucleo copia_lmmm
-	ld hl,00000h		;2347
-	ld de,00000h		;234a
-	ld bc,00028h		;234d
-	ld a,006h		;2350
+	ld hl,00000h		;2347   ; HL = desde (x, y) (copia_hmmm)
+	ld de,00000h		;234a   ; DE = a (x, y) (copia_hmmm)
+	ld bc,00028h		;234d   ; BC = ancho x alto (copia_hmmm)
+	ld a,006h		;2350   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 006ffh		;2352   ; -> nucleo copia_hmmm
-	ld hl,00028h		;2355
-	ld de,00028h		;2358
-	ld bc,00038h		;235b
-	ld a,006h		;235e
+	ld hl,00028h		;2355   ; HL = desde (x, y) (copia_hmmm)
+	ld de,00028h		;2358   ; DE = a (x, y) (copia_hmmm)
+	ld bc,00038h		;235b   ; BC = ancho x alto (copia_hmmm)
+	ld a,006h		;235e   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 006ffh		;2360   ; -> nucleo copia_hmmm
 	call 00473h		;2363   ; -> nucleo pantalla_on
 	ld hl,00000h		;2366
@@ -502,10 +502,10 @@ L_2373:
 	ld c,018h		;2399
 	ld a,002h		;239b
 	call L_23BB		;239d
-	ld hl,00080h		;23a0
-	ld de,02030h		;23a3
-	ld bc,0c010h		;23a6
-	ld a,001h		;23a9
+	ld hl,00080h		;23a0   ; HL = desde (x, y) (copia_hmmm)
+	ld de,02030h		;23a3   ; DE = a (x, y) (copia_hmmm)
+	ld bc,0c010h		;23a6   ; BC = ancho x alto (copia_hmmm)
+	ld a,001h		;23a9   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 006ffh		;23ab   ; -> nucleo copia_hmmm
 	ret			;23ae
 L_23AF:
@@ -553,37 +553,37 @@ L_23EB:
 	jr z,L_23F9		;23ef
 	dec a			;23f1
 	jr z,L_23FF		;23f2
-	ld a,050h		;23f4
+	ld a,050h		;23f4   ; A = paginas y operacion logica (copia_lmmm)
 	jp 00743h		;23f6   ; -> nucleo copia_lmmm
 L_23F9:
-	ld a,058h		;23f9
+	ld a,058h		;23f9   ; A = paginas y operacion logica (copia_lmmm)
 	call 00743h		;23fb   ; -> nucleo copia_lmmm
 	ret			;23fe
 L_23FF:
-	ld a,040h		;23ff
+	ld a,040h		;23ff   ; A = paginas y operacion logica (copia_lmmm)
 	call 00743h		;2401   ; -> nucleo copia_lmmm
 	ret			;2404
 L_2405:
 	call 0047fh		;2405   ; -> nucleo pantalla_off
 	call 00c1ch		;2408   ; -> nucleo paleta_negra
 	call 00450h		;240b   ; -> nucleo limpia_pantalla
-	ld hl,00060h		;240e
-	ld de,04020h		;2411
-	ld bc,08050h		;2414
-	ld a,002h		;2417
+	ld hl,00060h		;240e   ; HL = desde (x, y) (copia_hmmm)
+	ld de,04020h		;2411   ; DE = a (x, y) (copia_hmmm)
+	ld bc,08050h		;2414   ; BC = ancho x alto (copia_hmmm)
+	ld a,002h		;2417   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 006ffh		;2419   ; -> nucleo copia_hmmm
 	call 00e57h		;241c   ; -> nucleo copia_paleta_negra
-	ld hl,03355h		;241f
+	ld hl,03355h		;241f   ; HL = la lista de colores (copia_paleta_lista)
 	call 00e88h		;2422   ; -> nucleo copia_paleta_lista
 	call 00473h		;2425   ; -> nucleo pantalla_on
-	ld a,008h		;2428
+	ld a,008h		;2428   ; A = cuadros por paso (fundido_entrada)
 	call 00d4fh		;242a   ; -> nucleo fundido_entrada
 	ret			;242d
 L_242E:
 	call 00e57h		;242e   ; -> nucleo copia_paleta_negra
-	ld hl,03355h		;2431
+	ld hl,03355h		;2431   ; HL = la lista de colores (copia_paleta_lista)
 	call 00e88h		;2434   ; -> nucleo copia_paleta_lista
-	ld a,008h		;2437
+	ld a,008h		;2437   ; A = cuadros por paso (fundido_salida)
 	call 00d20h		;2439   ; -> nucleo fundido_salida
 	call 00450h		;243c   ; -> nucleo limpia_pantalla
 	ret			;243f
@@ -591,23 +591,23 @@ L_2440:
 	call 0047fh		;2440   ; -> nucleo pantalla_off
 	call 00c1ch		;2443   ; -> nucleo paleta_negra
 	call 00450h		;2446   ; -> nucleo limpia_pantalla
-	ld hl,08060h		;2449
-	ld de,04020h		;244c
-	ld bc,08050h		;244f
-	ld a,002h		;2452
+	ld hl,08060h		;2449   ; HL = desde (x, y) (copia_hmmm)
+	ld de,04020h		;244c   ; DE = a (x, y) (copia_hmmm)
+	ld bc,08050h		;244f   ; BC = ancho x alto (copia_hmmm)
+	ld a,002h		;2452   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 006ffh		;2454   ; -> nucleo copia_hmmm
 	call 00e57h		;2457   ; -> nucleo copia_paleta_negra
-	ld hl,03383h		;245a
+	ld hl,03383h		;245a   ; HL = la lista de colores (copia_paleta_lista)
 	call 00e88h		;245d   ; -> nucleo copia_paleta_lista
 	call 00473h		;2460   ; -> nucleo pantalla_on
-	ld a,008h		;2463
+	ld a,008h		;2463   ; A = cuadros por paso (fundido_entrada)
 	call 00d4fh		;2465   ; -> nucleo fundido_entrada
 	ret			;2468
 L_2469:
 	call 00e57h		;2469   ; -> nucleo copia_paleta_negra
-	ld hl,03383h		;246c
+	ld hl,03383h		;246c   ; HL = la lista de colores (copia_paleta_lista)
 	call 00e88h		;246f   ; -> nucleo copia_paleta_lista
-	ld a,008h		;2472
+	ld a,008h		;2472   ; A = cuadros por paso (fundido_salida)
 	call 00d20h		;2474   ; -> nucleo fundido_salida
 	call 00450h		;2477   ; -> nucleo limpia_pantalla
 	ret			;247a
@@ -615,16 +615,16 @@ L_247B:
 	call 0047fh		;247b   ; -> nucleo pantalla_off
 	call 00c1ch		;247e   ; -> nucleo paleta_negra
 	call 00450h		;2481   ; -> nucleo limpia_pantalla
-	ld hl,00000h		;2484
-	ld de,00028h		;2487
-	ld bc,00080h		;248a
-	ld a,003h		;248d
+	ld hl,00000h		;2484   ; HL = desde (x, y) (copia_hmmm)
+	ld de,00028h		;2487   ; DE = a (x, y) (copia_hmmm)
+	ld bc,00080h		;248a   ; BC = ancho x alto (copia_hmmm)
+	ld a,003h		;248d   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 006ffh		;248f   ; -> nucleo copia_hmmm
 	call 00e57h		;2492   ; -> nucleo copia_paleta_negra
-	ld hl,033a8h		;2495
+	ld hl,033a8h		;2495   ; HL = la lista de colores (copia_paleta_lista)
 	call 00e88h		;2498   ; -> nucleo copia_paleta_lista
 	call 00473h		;249b   ; -> nucleo pantalla_on
-	ld a,008h		;249e
+	ld a,008h		;249e   ; A = cuadros por paso (fundido_entrada)
 	call 00d4fh		;24a0   ; -> nucleo fundido_entrada
 	ret			;24a3
 
@@ -648,18 +648,18 @@ L_24B6:
 	ld hl,026c2h		;24c2
 	ld (0c97bh),hl		;24c5
 	call L_35BB		;24c8
-	ld a,001h		;24cb
+	ld a,001h		;24cb   ; A = el color (paleta_color)
 	ld de,07707h		;24cd
 	call 004adh		;24d0   ; -> nucleo paleta_color
 	ld hl,00000h		;24d3
 	ld bc,00000h		;24d6
-	xor a			;24d9
-	ld d,001h		;24da
+	xor a			;24d9   ; A = byte de color (rect_lleno)
+	ld d,001h		;24da   ; D = pagina (rect_lleno)
 	call 006c3h		;24dc   ; -> nucleo rect_lleno
 	ld hl,00000h		;24df
 	ld bc,00000h		;24e2
-	xor a			;24e5
-	ld d,002h		;24e6
+	xor a			;24e5   ; A = byte de color (rect_lleno)
+	ld d,002h		;24e6   ; D = pagina (rect_lleno)
 	call 006c3h		;24e8   ; -> nucleo rect_lleno
 	ret			;24eb
 L_24EC:
@@ -670,7 +670,7 @@ L_24EC:
 	ret			;24f5
 L_24F6:
 	ld a,(0c979h)		;24f6
-	dec a			;24f9
+	dec a			;24f9   ; A = la entrada de la tabla (salta_tabla)
 	call 00333h		;24fa   ; -> nucleo salta_tabla
 
 ; ----------------------------------------------------------------------
@@ -864,13 +864,13 @@ L_265E:
 	ld a,(0c982h)		;265e
 	or a			;2661
 	ret z			;2662
-	ld h,000h		;2663
+	ld h,000h		;2663   ; H = x (rect_lleno)
 	ld a,(0c989h)		;2665
 	add a,0d8h		;2668
-	ld l,a			;266a
+	ld l,a			;266a   ; L = y (rect_lleno)
 	ld bc,00008h		;266b
-	xor a			;266e
-	ld d,002h		;266f
+	xor a			;266e   ; A = byte de color (rect_lleno)
+	ld d,002h		;266f   ; D = pagina (rect_lleno)
 	call 006c3h		;2671   ; -> nucleo rect_lleno
 	xor a			;2674
 	ld (0c97dh),a		;2675
@@ -1135,7 +1135,7 @@ DATA_26C2:
 
 
 L_33CD:
-	ld hl,033d3h		;33cd
+	ld hl,033d3h		;33cd   ; HL = las 80 letras que van delante (fuente_a_ram)
 	jp 0161dh		;33d0   ; -> nucleo fuente_a_ram
 
 ; ----------------------------------------------------------------------

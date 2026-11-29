@@ -1,0 +1,56 @@
+# Argumentos de las rutinas de biblioteca: que es cada registro de entrada (leido en la rutina).
+# tools/argumentos.py los comenta en las cargas que hay antes de cada llamada.
+
+[titulo]
+0x0233 espera_n  A=cuadros que se espera
+0x023D espera_hl  HL=cuadros que se espera
+0x02F0 pide_sonido  A=el sonido que se pide
+0x0329 suma_a_hl  A=lo que se suma a HL
+0x0333 salta_tabla  A=la entrada de la tabla
+0x033D palabra_de_tabla  A=la entrada | HL=la tabla de palabras
+0x0348 byte_de_tabla  A=la entrada | HL=la tabla de bytes
+0x03AF psg_escribe  A=registro del PSG | E=valor
+0x03BD psg_lee  A=registro del PSG
+0x03C8 fila_teclado  A=la fila del teclado
+0x03E1 ram_a_vram  HL=desde (RAM) | DE=a (VRAM) | BC=cuantos bytes
+0x03F4 vram_pon_byte  HL=la direccion de la VRAM | A=el byte
+0x0429 vdp_registro  C=el registro del VDP | B=el valor
+0x04A4 color_borde  A=el color del borde
+0x04AD paleta_color  A=el color | D=rojo y azul | E=verde
+0x0520 paleta_lista  HL=la lista de colores
+0x052E letras  HL=las letras de 1 bit | DE=donde (y, x) | B=cuantas | C=colores
+0x05CC linea_h  H=x | L=y | B=largo | C=color
+0x0609 linea_v  H=x | L=y | B=largo | C=color
+0x0644 marco  A=la pagina | H=x | L=y | D=ancho | E=alto | C=color
+0x06C3 rect_lleno  H=x | L=y | D=pagina | B=ancho | C=alto | A=byte de color
+0x0672 hmmc  DE=a (x, y) | A=la pagina | BC=ancho x alto | HL=los bytes
+0x06FF copia_hmmm  HL=desde (x, y) | DE=a (x, y) | BC=ancho x alto | A=paginas (bits 0-1 fuente, 2-3 destino)
+0x0743 copia_lmmm  HL=desde (x, y) | DE=a (x, y) | BC=ancho x alto | A=paginas y operacion logica
+0x078F rect_logico  H=x | L=y | D=pagina | B=ancho | C=alto | A=operacion y color
+0x0878 banco_4000  A=el banco del cartucho
+0x0894 banco_8000  A=el banco del cartucho
+0x08A2 banco_a000  A=el banco del cartucho
+0x08CA lee_sectores  A=cuantos sectores | BC=el primero | DE=donde
+0x08DF lee_al_cartucho  A=cuantos sectores | BC=el primero | DE=direccion virtual en el cartucho
+0x0962 pide_disco  A=el disco que tiene que estar metido
+0x0A30 descomprime_vram  HL=los graficos comprimidos
+0x0BC3 fundido_empieza  HL=la paleta
+0x0BCA fundido_a_negro  HL=la paleta
+0x0BDE fundido_desde_negro  HL=la paleta
+0x0C33 vram_relleno  HL=desde | BC=cuantos | A=el byte
+0x0D20 fundido_salida  A=cuadros por paso
+0x0D4B fundido_desde_blanco  A=cuadros por paso
+0x0D4F fundido_entrada  A=cuadros por paso
+0x0DC3 fundido_color  A=cuadros por paso | C=el color | DE=su valor final
+0x0E65 copia_paleta_color  A=el color | D=rojo y azul | E=verde
+0x0E88 copia_paleta_lista  HL=la lista de colores
+0x0E96 paleta_gris  A=el valor de las tres componentes
+0x0EDC lee_ventana  HL=los 11 bytes de la ventana y el texto
+0x0F04 texto_empieza  HL=el texto | DE=la posicion
+0x142C ventana  HL=posicion | BC=tamano | E=color del fondo
+0x14AB cadena_1  HL=la cadena
+0x14B0 cadena_2  HL=la cadena
+0x14B5 cadena_3  HL=la cadena
+0x14B8 cadena  HL=la cadena | C=colores | B=fuente
+0x161D fuente_a_ram  HL=las 80 letras que van delante
+0x1BDB abre_ventana  A=modo
