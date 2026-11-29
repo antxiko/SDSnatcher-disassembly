@@ -1,22 +1,4 @@
 # notas de pagina1_d1
-# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
-D 0x42E3 0x42EF saltos_42E3  Tabla de saltos (6 destinos de codigo), tras el call de 0x42E0
-F 0x42E3 w6
-D 0x531F 0x5329 saltos_531F  Tabla de saltos (5 destinos de codigo), tras el call de 0x531C
-F 0x531F w5
-D 0x5D8A 0x5DB6 saltos_5D8A  Tabla de saltos (22 destinos de codigo), tras el call de 0x5D87
-F 0x5D8A w8
-D 0x6236 0x6250 saltos_6236  Tabla de saltos (13 destinos de codigo), tras el call de 0x6233
-F 0x6236 w8
-D 0x6274 0x6288 saltos_6274  Tabla de saltos (10 destinos de codigo), tras el call de 0x6271
-F 0x6274 w8
-D 0x6753 0x6757 saltos_6753  Tabla de saltos (2 destinos de codigo), tras el call de 0x6750
-F 0x6753 w2
-D 0x6902 0x6914 saltos_6902  Tabla de saltos (9 destinos de codigo), tras el call de 0x68FF
-F 0x6902 w8
-D 0x6C98 0x6C9E saltos_6C98  Tabla de saltos (3 destinos de codigo), tras el call de 0x6C95
-F 0x6C98 w3
-# --- fin de tablas_notas.py ---
 B 0x4000 =====  El combate (pagina 1, bancos 14-15 del cartucho): las entradas que llaman el motor (0x4000 cada cuadro, 0x4003 al empezar, 0x401E con la pausa) y el combate de 0x8000  =====
 L 0x4030 combate_empieza  0x4003 (estado 8): borra la memoria del combate (0x4241), 0x5D61, 0x4DA8, 0x107A, 0x4DA9, R#8 = 8, el fondo (0x40F9), 0x4FDB con 0x81, las banderas 0x111D/0x10AB/0x103C a 0 y 0x10BB a 1, la variable 0x20A9 = 0xFF, la ventana de texto, el azar (0xC2F7), los enemigos (0x4127), los especiales (0x8113), la musica (0x40B0), 0x4F98, las cualidades (0x8680), 0x4F91, 0x4FD6 y la paleta (0x429C)
 C 0x4030 borra
@@ -3448,6 +3430,346 @@ C 0x7B75 fuera
 C 0x7B78 fuera
 C 0x7B7B fuera
 C 0x7B7E un cuadro
+L 0x7B81 trozos_caen  La lista de trozos del enemigo (0x7BFA) y A = el menor de 2 y B - 1
+C 0x7B81 la lista
+C 0x7B84 2
+C 0x7B86 contra B
+C 0x7B87 menor
+C 0x7B89 B...
+C 0x7B8A ...- 1
+L 0x7B8E trozos_paso  Si quedan trozos (0x7C15; si no, 0x7C44): cada uno de los B (3 bytes: cuenta, x, y) avanza y se pinta mientras su cuenta sea menor de 4; 4 cuadros
+C 0x7B8E quedan?
+C 0x7B91 no: acaba
+C 0x7B94 se guardan
+C 0x7B97 0
+C 0x7B98 0xC2D4
+C 0x7B9B C = 0
+C 0x7B9D se guarda
+C 0x7B9E la cuenta
+C 0x7B9F se guardan
+C 0x7BA1 4 o mas?
+C 0x7BA3 si: se salta
+C 0x7BA5 0xC2D5
+C 0x7BA8 este?
+C 0x7BA9 1
+C 0x7BAB no
+C 0x7BAD 0x81
+C 0x7BAF 0xC2A8
+C 0x7BB2 el ultimo?
+C 0x7BB3 si: 0x7C30
+C 0x7BB6 la cuenta
+C 0x7BB7 siguiente
+C 0x7BB8 C = x
+C 0x7BB9 siguiente
+C 0x7BBA B = y
+C 0x7BBB se guarda
+C 0x7BBC D...
+C 0x7BBD ...+ y
+C 0x7BBE D
+C 0x7BBF E...
+C 0x7BC0 ...+ x
+C 0x7BC1 E
+C 0x7BC2 A
+C 0x7BC3 B
+C 0x7BC4 4...
+C 0x7BC6 ...- la cuenta
+C 0x7BDA se recuperan
+C 0x7BDC la cuenta + 1
+C 0x7BDD el siguiente...
+C 0x7BE0 BC
+C 0x7BE1 + 1
+C 0x7BE2 quedan
+C 0x7BE4 un cuadro
+C 0x7BE7 1
+C 0x7BE9 0x4FD6
+C 0x7BEC un cuadro
+C 0x7BEF un cuadro
+C 0x7BF2 un cuadro
+C 0x7BF5 se recuperan
+L 0x7BFA trozos_lista  B = cuantos trozos tiene el enemigo (0x4938, 0x7D03) y sus 3 x B bytes a 0xC2D6 (HL)
+C 0x7BFA se guarda
+C 0x7BFB 0x4938
+C 0x7BFE 0x7D03
+C 0x7C01 cuantos
+C 0x7C02 se guarda
+C 0x7C03 siguiente
+C 0x7C04 B...
+C 0x7C05 ...x 3
+C 0x7C07 C
+C 0x7C08 B = 0
+C 0x7C0A a 0xC2D6
+C 0x7C0D copia
+C 0x7C0F BC
+C 0x7C10 la lista
+C 0x7C13 DE
+C 0x7C14 vuelve
+L 0x7C18 trozos_quedan  Sin acarreo si alguno de los B trozos sigue (bit 7 o cuenta menor de 4); acarreo si ninguno
+C 0x7C18 la cuenta
+C 0x7C19 bit 7?
+C 0x7C1B si: sigue
+C 0x7C1D 4?
+C 0x7C1F menos: sigue
+C 0x7C21 el siguiente...
+C 0x7C24 quedan
+C 0x7C26 se recuperan
+C 0x7C29 acarreo
+C 0x7C2A vuelve
+L 0x7C30 trozo_primero  Si la cuenta es 0: 0xC2A8 = 0x81 y 0x5A72
+C 0x7C30 la cuenta
+C 0x7C31 0?
+C 0x7C32 no: vuelve
+C 0x7C33 0x81
+C 0x7C35 0xC2A8
+C 0x7C38 se guardan
+C 0x7C3C 0x5A72
+C 0x7C3F se recuperan
+C 0x7C43 vuelve
+L 0x7C44 trozos_acaba  Los sprites 0-7 y 18-25 fuera; con 0xC7FF, 0x6770, 0xC7FD = 16 y 0x67C2
+C 0x7C44 0xE0
+C 0x7C46 8
+C 0x7C48 desde el 0
+C 0x7C4B fuera
+C 0x7C4E 8
+C 0x7C50 desde el 18
+C 0x7C53 fuera
+C 0x7C56 0xC7FF
+C 0x7C59 0?
+C 0x7C5A si
+C 0x7C5C 0x6770
+C 0x7C5F 16
+C 0x7C61 0xC7FD
+C 0x7C64 0x67C2
+L 0x7C6C b_sprites_y  B sprites desde HL con la y = A
+C 0x7C6C la y
+C 0x7C6D el siguiente...
+C 0x7C71 quedan
+C 0x7C73 vuelve
+L 0x7C7A cuatro_pasos  B pasos: en el 3, el sonido 0x7F (los dos acabados) o 0x7B; el sprite 9 - B y 4 cuadros
+C 0x7C7A se guardan
+C 0x7C7C B
+C 0x7C7D 3?
+C 0x7C7F no
+C 0x7C81 acabados?
+C 0x7C84 0x7F
+C 0x7C86 si
+C 0x7C88 0x7B
+C 0x7C8D 9...
+C 0x7C8F ...- B
+C 0x7C90 el sprite
+C 0x7C93 un cuadro
+C 0x7C96 1
+C 0x7C98 0x4FD6
+C 0x7C9B un cuadro
+C 0x7C9E un cuadro
+C 0x7CA1 un cuadro
+C 0x7CA4 se recuperan
+C 0x7CA6 quedan
+C 0x7CA8 vuelve
+L 0x7CA9 un_paso  Un paso: en el 3 el sonido 0x7F o 0x7B; el sprite 9 - B
+C 0x7CA9 se guardan
+C 0x7CAB B
+C 0x7CAC 3?
+C 0x7CAE no
+C 0x7CB0 se guarda
+C 0x7CB2 acabados?
+C 0x7CB5 IX
+C 0x7CB7 0x7F
+C 0x7CB9 si
+C 0x7CBB 0x7B
+C 0x7CC0 9...
+C 0x7CC2 ...- B
+C 0x7CC3 el sprite
+C 0x7CC6 se recuperan
+C 0x7CC8 vuelve
+L 0x7CC9 caida_partes  Si el enemigo esta en la lista 0x7CFA (3), +0E/+0F con los bits que le tocan (0x7CEC)
+C 0x7CC9 se guardan
+C 0x7CCC el enemigo
+C 0x7CCF la lista
+C 0x7CD2 3
+C 0x7CD5 busca
+C 0x7CD7 sus bits
+C 0x7CDA +0E...
+C 0x7CDD ...con D
+C 0x7CDE guardado
+C 0x7CE1 +0F...
+C 0x7CE4 ...con E
+C 0x7CE5 guardado
+C 0x7CE8 se recuperan
+L 0x7CEC bits_de_lista  DE = 0xFFFF si no estaba; si estaba, D = el byte 3 mas alla y E el 7 mas alla
+C 0x7CEC todos
+C 0x7CEF no estaba: vuelve
+C 0x7CF0 atras
+C 0x7CF1 3...
+C 0x7CF4 ...mas alla
+C 0x7CF5 D
+C 0x7CF6 4...
+C 0x7CF7 ...mas alla
+C 0x7CF8 E
+C 0x7CF9 vuelve
+L 0x7D08 numero_2  Con 2: al azar 2 o 0x0E
+C 0x7D08 2?
+C 0x7D0A no
+C 0x7D0C el registro R
+C 0x7D0E un bit
+C 0x7D0F 2
+C 0x7D11 acarreo: 2
+C 0x7D13 0x0E
+L 0x7E35 desaparecen  0x7E45 con el primero y (si no son iguales) con el segundo
+C 0x7E35 el primero
+C 0x7E39 0x7E45
+C 0x7E3C dos iguales?
+C 0x7E3F 0?
+C 0x7E40 si: vuelve
+C 0x7E41 el segundo
+L 0x7EF4 enemigo_cambia  El primer enemigo se quita (+0, +1 a 0) y en su sitio sale el enemigo A (0xC21E = 0xFF y 0xC21F = A, 0x4127)
+C 0x7EF4 se guarda
+C 0x7EF5 el primero
+C 0x7EF9 su columna
+C 0x7EFC su fila
+C 0x7EFF +0 = 0
+C 0x7F03 +1 = 0
+C 0x7F07 se guardan
+C 0x7F0A 0xC21E
+C 0x7F0D 0xFF
+C 0x7F0F 0xC21F
+C 0x7F10 = A
+C 0x7F11 se pone
+C 0x7F14 se recuperan
+L 0x7F2F rejilla_recorre  BC veces: HL + 0x3BF (en 0x0000-0x3FFF) y 0x7F40
+C 0x7F2F 0x3BF
+C 0x7F32 sumado
+C 0x7F33 sin el bit 15
+C 0x7F35 sin el bit 14
+C 0x7F37 0x7F40
+C 0x7F3A una menos
+C 0x7F3B B...
+C 0x7F3C ...o C?
+C 0x7F3D quedan
+C 0x7F3F vuelve
+L 0x7F65 avisos_enemigos  Con C = 7, 0x7F83 sin mas; si no, 0x7F83 con el primero (si existe) y el segundo (si no son iguales y existe)
+C 0x7F65 C
+C 0x7F66 7?
+C 0x7F68 si
+C 0x7F6A el primero
+C 0x7F6D IX
+C 0x7F71 existe?
+C 0x7F72 si: 0x7F83
+C 0x7F75 dos iguales?
+C 0x7F78 0?
+C 0x7F79 si: vuelve
+C 0x7F7A el segundo
+C 0x7F7E existe?
+C 0x7F81 0?
+C 0x7F82 no: vuelve
+L 0x7F8F lista_c  En la lista de HL (byte y palabra, hasta 0xFF): para cada byte C, 0x7FA2 con su palabra
+C 0x7F8F el byte
+C 0x7F90 siguiente
+C 0x7F91 0xFF?
+C 0x7F93 el final
+C 0x7F94 C?
+C 0x7F95 la palabra...
+C 0x7F96 siguiente
+C 0x7F97 ...en DE
+C 0x7F98 siguiente
+C 0x7F99 se guardan
+C 0x7F9B si: 0x7FA2
+C 0x7F9E se recuperan
+C 0x7FA0 otra
+L 0x7FA4 ficha_5  La palabra 5 de la ficha del enemigo IX con IY = IX (0x7FBA)
+C 0x7FA4 se guarda
+C 0x7FA6 el enemigo
+C 0x7FA9 IX...
+C 0x7FAB ...a IY
+C 0x7FAD la palabra 5
+C 0x7FAF de la ficha
+C 0x7FB2 ld c,c
+C 0x7FB3 0x7FBA
+C 0x7FB6 ld c,c
+C 0x7FB7 IY
+C 0x7FB9 vuelve
+L 0x7FCA ficha_4  La palabra 4 de la ficha del enemigo IY: B = su nibble bajo y otros tantos punteros (0x7FDB)
+C 0x7FCA se guarda
+C 0x7FCB el enemigo
+C 0x7FCE la palabra 4
+C 0x7FD0 de la ficha
+C 0x7FD3 BC
+C 0x7FD4 no: vuelve
+C 0x7FD5 el byte
+C 0x7FD6 A
+C 0x7FD7 el nibble bajo
+C 0x7FD9 0: vuelve
+C 0x7FDA siguiente
+L 0x7FDB punteros_b  B veces: la palabra DE (0x7FEB) y 2 bytes mas
+C 0x7FDB E
+C 0x7FDC siguiente
+C 0x7FDD D
+C 0x7FDE siguiente
+C 0x7FDF se guardan
+C 0x7FE1 0x7FEB
+C 0x7FE4 se recuperan
+C 0x7FE6 +2
+C 0x7FE8 quedan
+C 0x7FEA vuelve
+L 0x7FEB parte_de_ix  La parte de IX respecto a IY: (IX - IY) / 4...
+C 0x7FEB HL = la palabra
+C 0x7FEC se guardan
+C 0x7FEE IX...
+C 0x7FF0 ...a HL
+C 0x7FF1 IY...
+C 0x7FF3 ...a DE
+C 0x7FF4 sin acarreo
+C 0x7FF5 la diferencia
+C 0x7FF7 / 2
+C 0x7FFB / 2
+C 0x7FFF L
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+D 0x42E3 0x42EF saltos_42E3  Tabla de saltos (6 destinos de codigo), tras el call de 0x42E0
+F 0x42E3 w6
+D 0x531F 0x5329 saltos_531F  Tabla de saltos (5 destinos de codigo), tras el call de 0x531C
+F 0x531F w5
+D 0x5D8A 0x5DB6 saltos_5D8A  Tabla de saltos (22 destinos de codigo), tras el call de 0x5D87
+F 0x5D8A w8
+D 0x6236 0x6250 saltos_6236  Tabla de saltos (13 destinos de codigo), tras el call de 0x6233
+F 0x6236 w8
+D 0x6274 0x6288 saltos_6274  Tabla de saltos (10 destinos de codigo), tras el call de 0x6271
+F 0x6274 w8
+D 0x6753 0x6757 saltos_6753  Tabla de saltos (2 destinos de codigo), tras el call de 0x6750
+F 0x6753 w2
+D 0x6902 0x6914 saltos_6902  Tabla de saltos (9 destinos de codigo), tras el call de 0x68FF
+F 0x6902 w8
+D 0x6C98 0x6C9E saltos_6C98  Tabla de saltos (3 destinos de codigo), tras el call de 0x6C95
+F 0x6C98 w3
+C 0x7E4E r3 = funcion 13 de r2
+D 0x7E51 0x7E53 arg_7E51  Orden del interprete (0x9475): r3 = funcion 13 de r2
+F 0x7E51 2
+C 0x7E5D r0 = A (entero)
+D 0x7E60 0x7E61 arg_7E60  Registro del interprete: r0 = A (entero)
+F 0x7E60 1
+C 0x7E61 r1 = funcion 0 de r1
+D 0x7E64 0x7E66 arg_7E64  Orden del interprete (0x9475): r1 = funcion 0 de r1
+F 0x7E64 2
+C 0x7E6E r4 = r2 + r8
+D 0x7E71 0x7E73 arg_7E71  Orden del interprete (0x9475): r4 = r2 + r8
+F 0x7E71 2
+C 0x7E73 A = r4 (entero, 255 como mucho)
+D 0x7E76 0x7E77 arg_7E76  Registro del interprete: A = r4 (entero, 255 como mucho)
+F 0x7E76 1
+C 0x7E89 r3 = funcion 12 de r2
+D 0x7E8C 0x7E8E arg_7E8C  Orden del interprete (0x9475): r3 = funcion 12 de r2
+F 0x7E8C 2
+C 0x7EA3 r3 = funcion 12 de r2
+D 0x7EA6 0x7EA8 arg_7EA6  Orden del interprete (0x9475): r3 = funcion 12 de r2
+F 0x7EA6 2
+C 0x7EB7 r3 = funcion 12 de r2
+D 0x7EBA 0x7EBC arg_7EBA  Orden del interprete (0x9475): r3 = funcion 12 de r2
+F 0x7EBA 2
+C 0x7ECE r0 = A (entero)
+D 0x7ED1 0x7ED2 arg_7ED1  Registro del interprete: r0 = A (entero)
+F 0x7ED1 1
+C 0x7ED5 r1 = A (entero)
+D 0x7ED8 0x7ED9 arg_7ED8  Registro del interprete: r1 = A (entero)
+F 0x7ED8 1
+# --- fin de tablas_notas.py ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x4051 A = el valor (pon_variable)
 C 0x4052 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)

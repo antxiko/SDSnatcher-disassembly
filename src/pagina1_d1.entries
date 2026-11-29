@@ -15,6 +15,12 @@
 0x4027
 0x402A
 0x402D
+# rutinas del combate (0x8000) con el argumento detras del call: el interprete de cuentas
+!skip 0x95A3 1
+!skip 0x95AF 1
+!skip 0x95BF 1
+!skip 0x95CA 1
+!skip 0x9475 2
 # --- tablas_call.py: tablas tras el call al despachador (no editar a mano) ---
 !tabla 0x09FF
 !tabla_n 0x42E0 6

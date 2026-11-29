@@ -1222,7 +1222,7 @@ opcion_usa:		; La opcion 0xC2A5: gasta una (0x873B) y si no quedan sale (0x874E,
 	jr z,L_87C4		;87c1   ; si
 	ret			;87c3   ; vuelve
 L_87C4:
-	call 07e35h		;87c4   ; -> pagina1_d1 L_7E35 | 0x7E35
+	call 07e35h		;87c4   ; -> pagina1_d1 desaparecen | 0x7E35
 	ret			;87c7   ; vuelve
 L_87C8:
 	ld a,001h		;87c8   ; 1
@@ -2012,7 +2012,7 @@ L_8ACE:
 	ret c			;8afa   ; menos: vuelve
 	push ix		;8afb   ; se guardan
 	push iy		;8afd
-	call 07fa4h		;8aff   ; -> pagina1_d1 L_7FA4 | 0x7FA4
+	call 07fa4h		;8aff   ; -> pagina1_d1 ficha_5 | 0x7FA4
 	pop iy		;8b02   ; se recuperan
 	pop ix		;8b04
 	bit 6,(ix+01ch)		;8b06   ; bit 6 de +1C?

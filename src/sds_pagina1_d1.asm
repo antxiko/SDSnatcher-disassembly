@@ -7588,7 +7588,7 @@ L_7B2B:
 	ld hl,(0ca42h)		;7b3f
 	ld de,(0ca48h)		;7b42
 efecto_7b46:		; 0x7CC9, 0x6E99 con 0x20 en (0, 0x6C) y el sprite en la esquina de abajo (HL + DE - 1) a 0x7B81
-	call L_7CC9		;7b46   ; 0x7CC9
+	call caida_partes		;7b46   ; 0x7CC9
 	push hl			;7b49   ; se guardan
 	push de			;7b4a
 	ld l,06ch		;7b4b   ; L = 0x6C
@@ -7607,7 +7607,7 @@ efecto_7b46:		; 0x7CC9, 0x6E99 con 0x20 en (0, 0x6C) y el sprite en la esquina d
 	dec h			;7b5d   ; - 1
 	call a_puntos		;7b5e   ; a puntos
 	ex de,hl			;7b61   ; DE
-	jr L_7B81		;7b62   ; 0x7B81
+	jr trozos_caen		;7b62   ; 0x7B81
 sprites_0_7_fuera:		; Los sprites 0-7 fuera y un cuadro
 	ld a,0e0h		;7b64   ; 0xE0
 	ld (0d600h),a		;7b66   ; fuera
@@ -7619,56 +7619,56 @@ sprites_0_7_fuera:		; Los sprites 0-7 fuera y un cuadro
 	ld (0d618h),a		;7b78   ; fuera
 	ld (0d61ch),a		;7b7b   ; fuera
 	jp L_4FE1		;7b7e   ; un cuadro
-L_7B81:
-	call L_7BFA		;7b81
-	ld a,002h		;7b84
-	cp b			;7b86
-	jr c,L_7B8B		;7b87
-	ld a,b			;7b89
-	dec a			;7b8a
+trozos_caen:		; La lista de trozos del enemigo (0x7BFA) y A = el menor de 2 y B - 1
+	call trozos_lista		;7b81   ; la lista
+	ld a,002h		;7b84   ; 2
+	cp b			;7b86   ; contra B
+	jr c,L_7B8B		;7b87   ; menor
+	ld a,b			;7b89   ; B...
+	dec a			;7b8a   ; ...- 1
 L_7B8B:
 	ld (0c2d5h),a		;7b8b
-L_7B8E:
-	call L_7C15		;7b8e
-	jp c,L_7C44		;7b91
-	push hl			;7b94
+trozos_paso:		; Si quedan trozos (0x7C15; si no, 0x7C44): cada uno de los B (3 bytes: cuenta, x, y) avanza y se pinta mientras su cuenta sea menor de 4; 4 cuadros
+	call L_7C15		;7b8e   ; quedan?
+	jp c,trozos_acaba		;7b91   ; no: acaba
+	push hl			;7b94   ; se guardan
 	push de			;7b95
 	push bc			;7b96
-	xor a			;7b97
-	ld (0c2d4h),a		;7b98
-	ld c,000h		;7b9b
+	xor a			;7b97   ; 0
+	ld (0c2d4h),a		;7b98   ; 0xC2D4
+	ld c,000h		;7b9b   ; C = 0
 L_7B9D:
-	push bc			;7b9d
-	ld a,(hl)			;7b9e
-	push de			;7b9f
+	push bc			;7b9d   ; se guarda
+	ld a,(hl)			;7b9e   ; la cuenta
+	push de			;7b9f   ; se guardan
 	push hl			;7ba0
-	cp 004h		;7ba1
-	jr nc,L_7BDA		;7ba3
-	ld a,(0c2d5h)		;7ba5
-	cp c			;7ba8
-	ld a,001h		;7ba9
-	jr nz,L_7BAF		;7bab
-	ld a,081h		;7bad
+	cp 004h		;7ba1   ; 4 o mas?
+	jr nc,L_7BDA		;7ba3   ; si: se salta
+	ld a,(0c2d5h)		;7ba5   ; 0xC2D5
+	cp c			;7ba8   ; este?
+	ld a,001h		;7ba9   ; 1
+	jr nz,L_7BAF		;7bab   ; no
+	ld a,081h		;7bad   ; 0x81
 L_7BAF:
-	ld (0c2a8h),a		;7baf
-	dec b			;7bb2
-	call z,L_7C30		;7bb3
-	ld a,(hl)			;7bb6
-	inc hl			;7bb7
-	ld c,(hl)			;7bb8
-	inc hl			;7bb9
-	ld b,(hl)			;7bba
-	push af			;7bbb
-	ld a,d			;7bbc
-	add a,b			;7bbd
-	ld d,a			;7bbe
-	ld a,e			;7bbf
-	add a,c			;7bc0
-	ld e,a			;7bc1
-	pop af			;7bc2
-	ld b,a			;7bc3
-	ld a,004h		;7bc4
-	sub b			;7bc6
+	ld (0c2a8h),a		;7baf   ; 0xC2A8
+	dec b			;7bb2   ; el ultimo?
+	call z,trozo_primero		;7bb3   ; si: 0x7C30
+	ld a,(hl)			;7bb6   ; la cuenta
+	inc hl			;7bb7   ; siguiente
+	ld c,(hl)			;7bb8   ; C = x
+	inc hl			;7bb9   ; siguiente
+	ld b,(hl)			;7bba   ; B = y
+	push af			;7bbb   ; se guarda
+	ld a,d			;7bbc   ; D...
+	add a,b			;7bbd   ; ...+ y
+	ld d,a			;7bbe   ; D
+	ld a,e			;7bbf   ; E...
+	add a,c			;7bc0   ; ...+ x
+	ld e,a			;7bc1   ; E
+	pop af			;7bc2   ; A
+	ld b,a			;7bc3   ; B
+	ld a,004h		;7bc4   ; 4...
+	sub b			;7bc6   ; ...- la cuenta
 	ld b,a			;7bc7
 	ld hl,0c2d4h		;7bc8
 	ld a,(hl)			;7bcb
@@ -7682,190 +7682,190 @@ L_7BAF:
 L_7BD7:
 	call L_7C74		;7bd7
 L_7BDA:
-	pop hl			;7bda
+	pop hl			;7bda   ; se recuperan
 	pop de			;7bdb
-	inc (hl)			;7bdc
-	inc hl			;7bdd
+	inc (hl)			;7bdc   ; la cuenta + 1
+	inc hl			;7bdd   ; el siguiente...
 	inc hl			;7bde
 	inc hl			;7bdf
-	pop bc			;7be0
-	inc c			;7be1
-	djnz L_7B9D		;7be2
-	call L_4FE1		;7be4
-	ld a,001h		;7be7
-	call L_4FD6		;7be9
-	call L_4FE1		;7bec
-	call L_4FE1		;7bef
-	call L_4FE1		;7bf2
-	pop bc			;7bf5
+	pop bc			;7be0   ; BC
+	inc c			;7be1   ; + 1
+	djnz L_7B9D		;7be2   ; quedan
+	call L_4FE1		;7be4   ; un cuadro
+	ld a,001h		;7be7   ; 1
+	call L_4FD6		;7be9   ; 0x4FD6
+	call L_4FE1		;7bec   ; un cuadro
+	call L_4FE1		;7bef   ; un cuadro
+	call L_4FE1		;7bf2   ; un cuadro
+	pop bc			;7bf5   ; se recuperan
 	pop de			;7bf6
 	pop hl			;7bf7
-	jr L_7B8E		;7bf8
-L_7BFA:
-	push de			;7bfa
-	call L_4938		;7bfb
-	call L_7D03		;7bfe
-	ld b,(hl)			;7c01
-	push bc			;7c02
-	inc hl			;7c03
-	ld a,b			;7c04
-	add a,a			;7c05
+	jr trozos_paso		;7bf8
+trozos_lista:		; B = cuantos trozos tiene el enemigo (0x4938, 0x7D03) y sus 3 x B bytes a 0xC2D6 (HL)
+	push de			;7bfa   ; se guarda
+	call L_4938		;7bfb   ; 0x4938
+	call L_7D03		;7bfe   ; 0x7D03
+	ld b,(hl)			;7c01   ; cuantos
+	push bc			;7c02   ; se guarda
+	inc hl			;7c03   ; siguiente
+	ld a,b			;7c04   ; B...
+	add a,a			;7c05   ; ...x 3
 	add a,b			;7c06
-	ld c,a			;7c07
-	ld b,000h		;7c08
-	ld de,0c2d6h		;7c0a
-	ldir		;7c0d
-	pop bc			;7c0f
-	ld hl,0c2d6h		;7c10
-	pop de			;7c13
-	ret			;7c14
+	ld c,a			;7c07   ; C
+	ld b,000h		;7c08   ; B = 0
+	ld de,0c2d6h		;7c0a   ; a 0xC2D6
+	ldir		;7c0d   ; copia
+	pop bc			;7c0f   ; BC
+	ld hl,0c2d6h		;7c10   ; la lista
+	pop de			;7c13   ; DE
+	ret			;7c14   ; vuelve
 L_7C15:
 	push hl			;7c15
 	push de			;7c16
 	push bc			;7c17
-L_7C18:
-	ld a,(hl)			;7c18
-	bit 7,a		;7c19
-	jr nz,L_7C2B		;7c1b
-	cp 004h		;7c1d
-	jr c,L_7C2B		;7c1f
-	inc hl			;7c21
+trozos_quedan:		; Sin acarreo si alguno de los B trozos sigue (bit 7 o cuenta menor de 4); acarreo si ninguno
+	ld a,(hl)			;7c18   ; la cuenta
+	bit 7,a		;7c19   ; bit 7?
+	jr nz,L_7C2B		;7c1b   ; si: sigue
+	cp 004h		;7c1d   ; 4?
+	jr c,L_7C2B		;7c1f   ; menos: sigue
+	inc hl			;7c21   ; el siguiente...
 	inc hl			;7c22
 	inc hl			;7c23
-	djnz L_7C18		;7c24
-	pop bc			;7c26
+	djnz trozos_quedan		;7c24   ; quedan
+	pop bc			;7c26   ; se recuperan
 	pop de			;7c27
 	pop hl			;7c28
-	scf			;7c29
-	ret			;7c2a
+	scf			;7c29   ; acarreo
+	ret			;7c2a   ; vuelve
 L_7C2B:
 	pop bc			;7c2b
 	pop de			;7c2c
 	pop hl			;7c2d
 	and a			;7c2e
 	ret			;7c2f
-L_7C30:
-	ld a,(hl)			;7c30
-	and a			;7c31
-	ret nz			;7c32
-	ld a,081h		;7c33
-	ld (0c2a8h),a		;7c35
-	push de			;7c38
+trozo_primero:		; Si la cuenta es 0: 0xC2A8 = 0x81 y 0x5A72
+	ld a,(hl)			;7c30   ; la cuenta
+	and a			;7c31   ; 0?
+	ret nz			;7c32   ; no: vuelve
+	ld a,081h		;7c33   ; 0x81
+	ld (0c2a8h),a		;7c35   ; 0xC2A8
+	push de			;7c38   ; se guardan
 	push hl			;7c39
 	push ix		;7c3a
-	call L_5A72		;7c3c
-	pop ix		;7c3f
+	call L_5A72		;7c3c   ; 0x5A72
+	pop ix		;7c3f   ; se recuperan
 	pop hl			;7c41
 	pop de			;7c42
-	ret			;7c43
-L_7C44:
-	ld a,0e0h		;7c44
-	ld b,008h		;7c46
-	ld hl,0d600h		;7c48
-	call L_7C6C		;7c4b
-	ld b,008h		;7c4e
-	ld hl,0d648h		;7c50
-	call L_7C6C		;7c53
-	ld a,(0c7ffh)		;7c56
-	or a			;7c59
-	jr z,L_7C67		;7c5a
-	call efecto_6770		;7c5c
-	ld a,010h		;7c5f
-	ld (0c7fdh),a		;7c61
-	call L_67C2		;7c64
+	ret			;7c43   ; vuelve
+trozos_acaba:		; Los sprites 0-7 y 18-25 fuera; con 0xC7FF, 0x6770, 0xC7FD = 16 y 0x67C2
+	ld a,0e0h		;7c44   ; 0xE0
+	ld b,008h		;7c46   ; 8
+	ld hl,0d600h		;7c48   ; desde el 0
+	call b_sprites_y		;7c4b   ; fuera
+	ld b,008h		;7c4e   ; 8
+	ld hl,0d648h		;7c50   ; desde el 18
+	call b_sprites_y		;7c53   ; fuera
+	ld a,(0c7ffh)		;7c56   ; 0xC7FF
+	or a			;7c59   ; 0?
+	jr z,L_7C67		;7c5a   ; si
+	call efecto_6770		;7c5c   ; 0x6770
+	ld a,010h		;7c5f   ; 16
+	ld (0c7fdh),a		;7c61   ; 0xC7FD
+	call L_67C2		;7c64   ; 0x67C2
 L_7C67:
 	ld a,001h		;7c67
 	jp L_4FD6		;7c69
-L_7C6C:
-	ld (hl),a			;7c6c
-	inc hl			;7c6d
+b_sprites_y:		; B sprites desde HL con la y = A
+	ld (hl),a			;7c6c   ; la y
+	inc hl			;7c6d   ; el siguiente...
 	inc hl			;7c6e
 	inc hl			;7c6f
 	inc hl			;7c70
-	djnz L_7C6C		;7c71
-	ret			;7c73
+	djnz b_sprites_y		;7c71   ; quedan
+	ret			;7c73   ; vuelve
 L_7C74:
-	jr L_7CA9		;7c74
+	jr un_paso		;7c74
 L_7C76:
 	ld b,004h		;7c76
 	ld c,000h		;7c78
-L_7C7A:
-	push bc			;7c7a
+cuatro_pasos:		; B pasos: en el 3, el sonido 0x7F (los dos acabados) o 0x7B; el sprite 9 - B y 4 cuadros
+	push bc			;7c7a   ; se guardan
 	push de			;7c7b
-	ld a,b			;7c7c
-	cp 003h		;7c7d
-	jr nz,L_7C8D		;7c7f
-	call enemigos_acabados		;7c81
-	ld a,07fh		;7c84
-	jr c,L_7C8A		;7c86
-	ld a,07bh		;7c88
+	ld a,b			;7c7c   ; B
+	cp 003h		;7c7d   ; 3?
+	jr nz,L_7C8D		;7c7f   ; no
+	call enemigos_acabados		;7c81   ; acabados?
+	ld a,07fh		;7c84   ; 0x7F
+	jr c,L_7C8A		;7c86   ; si
+	ld a,07bh		;7c88   ; 0x7B
 L_7C8A:
 	call 00257h		;7c8a   ; -> motor L_0257
 L_7C8D:
-	ld a,009h		;7c8d
-	sub b			;7c8f
-	call L_6EDA		;7c90
-	call L_4FE1		;7c93
-	ld a,001h		;7c96
-	call L_4FD6		;7c98
-	call L_4FE1		;7c9b
-	call L_4FE1		;7c9e
-	call L_4FE1		;7ca1
-	pop de			;7ca4
+	ld a,009h		;7c8d   ; 9...
+	sub b			;7c8f   ; ...- B
+	call L_6EDA		;7c90   ; el sprite
+	call L_4FE1		;7c93   ; un cuadro
+	ld a,001h		;7c96   ; 1
+	call L_4FD6		;7c98   ; 0x4FD6
+	call L_4FE1		;7c9b   ; un cuadro
+	call L_4FE1		;7c9e   ; un cuadro
+	call L_4FE1		;7ca1   ; un cuadro
+	pop de			;7ca4   ; se recuperan
 	pop bc			;7ca5
-	djnz L_7C7A		;7ca6
-	ret			;7ca8
-L_7CA9:
-	push bc			;7ca9
+	djnz cuatro_pasos		;7ca6   ; quedan
+	ret			;7ca8   ; vuelve
+un_paso:		; Un paso: en el 3 el sonido 0x7F o 0x7B; el sprite 9 - B
+	push bc			;7ca9   ; se guardan
 	push de			;7caa
-	ld a,b			;7cab
-	cp 003h		;7cac
-	jr nz,L_7CC0		;7cae
-	push ix		;7cb0
-	call enemigos_acabados		;7cb2
-	pop ix		;7cb5
-	ld a,07fh		;7cb7
-	jr c,L_7CBD		;7cb9
-	ld a,07bh		;7cbb
+	ld a,b			;7cab   ; B
+	cp 003h		;7cac   ; 3?
+	jr nz,L_7CC0		;7cae   ; no
+	push ix		;7cb0   ; se guarda
+	call enemigos_acabados		;7cb2   ; acabados?
+	pop ix		;7cb5   ; IX
+	ld a,07fh		;7cb7   ; 0x7F
+	jr c,L_7CBD		;7cb9   ; si
+	ld a,07bh		;7cbb   ; 0x7B
 L_7CBD:
 	call 00257h		;7cbd   ; -> motor L_0257
 L_7CC0:
-	ld a,009h		;7cc0
-	sub b			;7cc2
-	call L_6EDA		;7cc3
-	pop de			;7cc6
+	ld a,009h		;7cc0   ; 9...
+	sub b			;7cc2   ; ...- B
+	call L_6EDA		;7cc3   ; el sprite
+	pop de			;7cc6   ; se recuperan
 	pop bc			;7cc7
-	ret			;7cc8
-L_7CC9:
-	push hl			;7cc9
+	ret			;7cc8   ; vuelve
+caida_partes:		; Si el enemigo esta en la lista 0x7CFA (3), +0E/+0F con los bits que le tocan (0x7CEC)
+	push hl			;7cc9   ; se guardan
 	push de			;7cca
 	push bc			;7ccb
-	ld a,(ix+001h)		;7ccc
-	ld hl,07cfah		;7ccf
-	ld bc,00003h		;7cd2
-	cpir		;7cd5
-	call L_7CEC		;7cd7
-	ld a,(ix+00eh)		;7cda
-	or d			;7cdd
-	ld (ix+00eh),a		;7cde
-	ld a,(ix+00fh)		;7ce1
-	or e			;7ce4
-	ld (ix+00fh),a		;7ce5
-	pop bc			;7ce8
+	ld a,(ix+001h)		;7ccc   ; el enemigo
+	ld hl,07cfah		;7ccf   ; la lista
+	ld bc,00003h		;7cd2   ; 3
+	cpir		;7cd5   ; busca
+	call bits_de_lista		;7cd7   ; sus bits
+	ld a,(ix+00eh)		;7cda   ; +0E...
+	or d			;7cdd   ; ...con D
+	ld (ix+00eh),a		;7cde   ; guardado
+	ld a,(ix+00fh)		;7ce1   ; +0F...
+	or e			;7ce4   ; ...con E
+	ld (ix+00fh),a		;7ce5   ; guardado
+	pop bc			;7ce8   ; se recuperan
 	pop de			;7ce9
 	pop hl			;7cea
 	ret			;7ceb
-L_7CEC:
-	ld de,0ffffh		;7cec
-	ret nz			;7cef
-	dec hl			;7cf0
-	ld bc,00003h		;7cf1
-	add hl,bc			;7cf4
-	ld d,(hl)			;7cf5
-	inc bc			;7cf6
-	add hl,bc			;7cf7
-	ld e,(hl)			;7cf8
-	ret			;7cf9
+bits_de_lista:		; DE = 0xFFFF si no estaba; si estaba, D = el byte 3 mas alla y E el 7 mas alla
+	ld de,0ffffh		;7cec   ; todos
+	ret nz			;7cef   ; no estaba: vuelve
+	dec hl			;7cf0   ; atras
+	ld bc,00003h		;7cf1   ; 3...
+	add hl,bc			;7cf4   ; ...mas alla
+	ld d,(hl)			;7cf5   ; D
+	inc bc			;7cf6   ; 4...
+	add hl,bc			;7cf7   ; ...mas alla
+	ld e,(hl)			;7cf8   ; E
+	ret			;7cf9   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x7cfa..0x7d03  (9 bytes)
@@ -7879,22 +7879,22 @@ DATA_7CFA:
 
 L_7D03:
 	cp 011h		;7d03
-	jr c,L_7D08		;7d05
+	jr c,numero_2		;7d05
 	xor a			;7d07
-L_7D08:
-	cp 002h		;7d08
-	jr nz,L_7D15		;7d0a
-	ld a,r		;7d0c
-	rra			;7d0e
-	ld a,002h		;7d0f
-	jr c,L_7D15		;7d11
-	ld a,00eh		;7d13
+numero_2:		; Con 2: al azar 2 o 0x0E
+	cp 002h		;7d08   ; 2?
+	jr nz,L_7D15		;7d0a   ; no
+	ld a,r		;7d0c   ; el registro R
+	rra			;7d0e   ; un bit
+	ld a,002h		;7d0f   ; 2
+	jr c,L_7D15		;7d11   ; acarreo: 2
+	ld a,00eh		;7d13   ; 0x0E
 L_7D15:
 	ld hl,07d1bh		;7d15   ; HL = la tabla de palabras (palabra_de_tabla)
 	jp 00a10h		;7d18   ; -> motor palabra_de_tabla_m
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7d1b..0x7e02  (231 bytes)
+; DATOS sin identificar  0x7d1b..0x7e35  (282 bytes)
 DATA_7D1B:
 	defb 03dh,07dh,044h,07dh,04eh,07dh,05bh,07dh,068h,07dh,075h,07dh,088h,07dh,098h,07dh	; 7d1b  =}D}N}[}h}u}.}.}
 	defb 0a5h,07dh,0b2h,07dh,0c5h,07dh,0d8h,07dh,0ebh,07dh,0f8h,07dh,002h,07eh,00fh,07eh	; 7d2b  .}.}.}.}.}.}.~.~
@@ -7910,91 +7910,112 @@ DATA_7D1B:
 	defb 030h,0f8h,0f4h,034h,0f7h,00eh,03ch,0f4h,008h,028h,0f0h,0feh,03ch,006h,000h,0fdh	; 7dcb  0..4..<..(..<...
 	defb 0feh,0ffh,0f1h,0f2h,0fah,00ch,00dh,0f7h,00eh,0f4h,0f3h,0f0h,010h,0f2h,006h,002h	; 7ddb  ................
 	defb 004h,000h,0f4h,004h,0fch,000h,0f9h,0f8h,008h,006h,0f4h,010h,0fdh,003h,000h,000h	; 7deb  ................
-	defb 00ah,0fch,00eh,010h,0f8h,010h,004h	; 7dfb
+	defb 00ah,0fch,00eh,010h,0f8h,010h,004h,004h,000h,0feh,0feh,0fbh,003h,006h,0f7h,0f6h	; 7dfb  ................
+	defb 004h,0f5h,008h,0fbh,004h,000h,000h,002h,0fdh,0f4h,008h,0f8h,0f9h,0ffh,0f5h,0f0h	; 7e0b  ................
+	defb 0fch,008h,000h,008h,000h,0feh,018h,0e8h,0fbh,0fch,015h,0f7h,014h,0fch,0f3h,0e2h	; 7e1b  ................
+	defb 0fah,0f1h,0f4h,0ebh,0ech,0e8h,01ah,0e9h,010h,00ch	; 7e2b  ..........
 
 ; ======================================================================
-; CODIGO 0x7e02..0x7e33  (49 bytes)
-; ======================================================================
-
-
-L_7E02:
-	inc b			;7e02
-	nop			;7e03
-	cp 0feh		;7e04
-	ei			;7e06
-	inc bc			;7e07
-	ld b,0f7h		;7e08
-	or 004h		;7e0a
-	push af			;7e0c
-	ex af,af'			;7e0d
-	ei			;7e0e
-	inc b			;7e0f
-	nop			;7e10
-	nop			;7e11
-	ld (bc),a			;7e12
-	defb 0fdh,0f4h,008h	;illegal sequence		;7e13
-	ret m			;7e16
-	ld sp,hl			;7e17
-	rst 38h			;7e18
-	push af			;7e19
-	ret p			;7e1a
-	call m,00008h		;7e1b   ; BIOS SYNCHR - tests whether the character of [HL] is the specified character
-	ex af,af'			;7e1e
-	nop			;7e1f
-	cp 018h		;7e20
-	ret pe			;7e22
-	ei			;7e23
-	call m,0f715h		;7e24
-	inc d			;7e27
-	call m,0e2f3h		;7e28
-	jp m,0f4f1h		;7e2b
-	ex de,hl			;7e2e
-	call pe,01ae8h		;7e2f   ; -> motor L_1AE8
-	jp (hl)			;7e32
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7e33..0x7e35  (2 bytes)
-DATA_7E33:
-	defb 010h,00ch	; 7e33
-
-; ======================================================================
-; CODIGO 0x7e35..0x7e8f  (90 bytes)
+; CODIGO 0x7e35..0x7e51  (28 bytes)
 ; ======================================================================
 
 
-L_7E35:
-	ld ix,0c800h		;7e35
-	call L_7E45		;7e39
-	ld a,(0c766h)		;7e3c
-	or a			;7e3f
-	ret nz			;7e40
-	ld ix,0ca40h		;7e41
+desaparecen:		; 0x7E45 con el primero y (si no son iguales) con el segundo
+	ld ix,0c800h		;7e35   ; el primero
+	call L_7E45		;7e39   ; 0x7E45
+	ld a,(0c766h)		;7e3c   ; dos iguales?
+	or a			;7e3f   ; 0?
+	ret nz			;7e40   ; si: vuelve
+	ld ix,0ca40h		;7e41   ; el segundo
 L_7E45:
 	ld a,(ix+001h)		;7e45
 	or a			;7e48
 	ret z			;7e49
 	call L_7EC4		;7e4a
 	ret c			;7e4d
-	call 09475h		;7e4e   ; -> combate cuenta
-	out (052h),a		;7e51
+	call 09475h		;7e4e   ; -> combate cuenta | r3 = funcion 13 de r2
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E51: Orden del interprete (0x9475): r3 = funcion 13 de r2
+;   0x7e51..0x7e53  (2 bytes)
+DATA_arg_7E51:
+	defb 0d3h,052h	; 7e51
+
+; ======================================================================
+; CODIGO 0x7e53..0x7e60  (13 bytes)
+; ======================================================================
+
+
 	ld a,(ix+001h)		;7e53
 	ld c,002h		;7e56
 	call 08320h		;7e58   ; -> combate ficha_palabra
 	ret c			;7e5b
 	ld a,(hl)			;7e5c
-	call 095a3h		;7e5d   ; -> combate byte_a_registro
-	nop			;7e60
-	call 09475h		;7e61   ; -> combate cuenta
-	ld bc,0cd51h		;7e64
-	ld (hl),l			;7e67
-	sub h			;7e68
-	ld (0cd01h),a		;7e69
-	jr c,$-106		;7e6c
-	call 09475h		;7e6e   ; -> combate cuenta
-	add a,h			;7e71
-	ld (bc),a			;7e72
-	call 095afh		;7e73   ; -> combate registro_a_byte
-	inc b			;7e76
+	call 095a3h		;7e5d   ; -> combate byte_a_registro | r0 = A (entero)
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E60: Registro del interprete: r0 = A (entero)
+;   0x7e60..0x7e61  (1 bytes)
+DATA_arg_7E60:
+	defb 000h	; 7e60
+
+; ======================================================================
+; CODIGO 0x7e61..0x7e64  (3 bytes)
+; ======================================================================
+
+
+	call 09475h		;7e61   ; -> combate cuenta | r1 = funcion 0 de r1
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E64: Orden del interprete (0x9475): r1 = funcion 0 de r1
+;   0x7e64..0x7e66  (2 bytes)
+DATA_arg_7E64:
+	defb 001h,051h	; 7e64
+
+; ======================================================================
+; CODIGO 0x7e66..0x7e69  (3 bytes)
+; ======================================================================
+
+
+	call 09475h		;7e66   ; -> combate cuenta
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x7e69..0x7e6b  (2 bytes)
+DATA_7E69:
+	defb 032h,001h	; 7e69
+
+; ======================================================================
+; CODIGO 0x7e6b..0x7e71  (6 bytes)
+; ======================================================================
+
+
+	call 09438h		;7e6b   ; -> combate L_9438
+	call 09475h		;7e6e   ; -> combate cuenta | r4 = r2 + r8
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E71: Orden del interprete (0x9475): r4 = r2 + r8
+;   0x7e71..0x7e73  (2 bytes)
+DATA_arg_7E71:
+	defb 084h,002h	; 7e71
+
+; ======================================================================
+; CODIGO 0x7e73..0x7e76  (3 bytes)
+; ======================================================================
+
+
+	call 095afh		;7e73   ; -> combate registro_a_byte | A = r4 (entero, 255 como mucho)
+
+; ----------------------------------------------------------------------
+; DATOS arg_7E76: Registro del interprete: A = r4 (entero, 255 como mucho)
+;   0x7e76..0x7e77  (1 bytes)
+DATA_arg_7E76:
+	defb 004h	; 7e76
+
+; ======================================================================
+; CODIGO 0x7e77..0x7e8c  (21 bytes)
+; ======================================================================
+
+
 	cp 007h		;7e77
 	call nc,L_7E80		;7e79
 	ld (ix+017h),a		;7e7c
@@ -8006,19 +8027,33 @@ L_7E82:
 	call 09245h		;7e82   ; -> combate enemigo_ataca
 	call L_7EC4		;7e85
 	ret c			;7e88
-	call 09475h		;7e89   ; -> combate cuenta
-	jp 0cd52h		;7e8c
+	call 09475h		;7e89   ; -> combate cuenta | r3 = funcion 12 de r2
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7e8f..0x7e96  (7 bytes)
-DATA_7E8F:
-	defb 0afh,095h,003h,032h,067h,0c7h,0c9h	; 7e8f
+; DATOS arg_7E8C: Orden del interprete (0x9475): r3 = funcion 12 de r2
+;   0x7e8c..0x7e8e  (2 bytes)
+DATA_arg_7E8C:
+	defb 0c3h,052h	; 7e8c
 
 ; ======================================================================
-; CODIGO 0x7e96..0x7ea9  (19 bytes)
+; CODIGO 0x7e8e..0x7e91  (3 bytes)
 ; ======================================================================
 
 
+	call 095afh		;7e8e   ; -> combate registro_a_byte
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x7e91..0x7e92  (1 bytes)
+DATA_7E91:
+	defb 003h	; 7e91
+
+; ======================================================================
+; CODIGO 0x7e92..0x7ea6  (20 bytes)
+; ======================================================================
+
+
+	ld (0c767h),a		;7e92
+	ret			;7e95
 L_7E96:
 	ld a,001h		;7e96
 	ld (0c218h),a		;7e98
@@ -8027,73 +8062,134 @@ L_7E9C:
 	call 09245h		;7e9c   ; -> combate enemigo_ataca
 	call L_7EC4		;7e9f
 	ret c			;7ea2
-	call 09475h		;7ea3   ; -> combate cuenta
-	jp 0cd52h		;7ea6
+	call 09475h		;7ea3   ; -> combate cuenta | r3 = funcion 12 de r2
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7ea9..0x7eb0  (7 bytes)
-DATA_7EA9:
-	defb 0afh,095h,003h,032h,065h,0c7h,0c9h	; 7ea9
+; DATOS arg_7EA6: Orden del interprete (0x9475): r3 = funcion 12 de r2
+;   0x7ea6..0x7ea8  (2 bytes)
+DATA_arg_7EA6:
+	defb 0c3h,052h	; 7ea6
 
 ; ======================================================================
-; CODIGO 0x7eb0..0x7ebd  (13 bytes)
+; CODIGO 0x7ea8..0x7eab  (3 bytes)
 ; ======================================================================
 
 
+	call 095afh		;7ea8   ; -> combate registro_a_byte
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x7eab..0x7eac  (1 bytes)
+DATA_7EAB:
+	defb 003h	; 7eab
+
+; ======================================================================
+; CODIGO 0x7eac..0x7eba  (14 bytes)
+; ======================================================================
+
+
+	ld (0c765h),a		;7eac
+	ret			;7eaf
 L_7EB0:
 	call 09245h		;7eb0   ; -> combate enemigo_ataca
 	call L_7EC4		;7eb3
 	ret c			;7eb6
-	call 09475h		;7eb7   ; -> combate cuenta
-	jp 0cd52h		;7eba
+	call 09475h		;7eb7   ; -> combate cuenta | r3 = funcion 12 de r2
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7ebd..0x7ec4  (7 bytes)
-DATA_7EBD:
-	defb 0afh,095h,003h,032h,066h,0c7h,0c9h	; 7ebd
+; DATOS arg_7EBA: Orden del interprete (0x9475): r3 = funcion 12 de r2
+;   0x7eba..0x7ebc  (2 bytes)
+DATA_arg_7EBA:
+	defb 0c3h,052h	; 7eba
 
 ; ======================================================================
-; CODIGO 0x7ec4..0x8000  (316 bytes)
+; CODIGO 0x7ebc..0x7ebf  (3 bytes)
 ; ======================================================================
 
 
+	call 095afh		;7ebc   ; -> combate registro_a_byte
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x7ebf..0x7ec0  (1 bytes)
+DATA_7EBF:
+	defb 003h	; 7ebf
+
+; ======================================================================
+; CODIGO 0x7ec0..0x7ed1  (17 bytes)
+; ======================================================================
+
+
+	ld (0c766h),a		;7ec0
+	ret			;7ec3
 L_7EC4:
 	ld a,(ix+001h)		;7ec4
 	ld c,002h		;7ec7
 	call 08320h		;7ec9   ; -> combate ficha_palabra
 	ret c			;7ecc
 	ld a,(hl)			;7ecd
-	call 095a3h		;7ece   ; -> combate byte_a_registro
-	nop			;7ed1
+	call 095a3h		;7ece   ; -> combate byte_a_registro | r0 = A (entero)
+
+; ----------------------------------------------------------------------
+; DATOS arg_7ED1: Registro del interprete: r0 = A (entero)
+;   0x7ed1..0x7ed2  (1 bytes)
+DATA_arg_7ED1:
+	defb 000h	; 7ed1
+
+; ======================================================================
+; CODIGO 0x7ed2..0x7ed8  (6 bytes)
+; ======================================================================
+
+
 	ld a,(0ce80h)		;7ed2   ; A = 0xCE80 rango (el RANK: el nivel de la vida (LIFE))
-	call 095a3h		;7ed5   ; -> combate byte_a_registro
-	ld bc,075cdh		;7ed8
-	sub h			;7edb
-	ld (bc),a			;7edc
-	ld de,0c9b7h		;7edd
+	call 095a3h		;7ed5   ; -> combate byte_a_registro | r1 = A (entero)
+
+; ----------------------------------------------------------------------
+; DATOS arg_7ED8: Registro del interprete: r1 = A (entero)
+;   0x7ed8..0x7ed9  (1 bytes)
+DATA_arg_7ED8:
+	defb 001h	; 7ed8
+
+; ======================================================================
+; CODIGO 0x7ed9..0x7edc  (3 bytes)
+; ======================================================================
+
+
+	call 09475h		;7ed9   ; -> combate cuenta
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x7edc..0x7ede  (2 bytes)
+DATA_7EDC:
+	defb 002h,011h	; 7edc
+
+; ======================================================================
+; CODIGO 0x7ede..0x8000  (290 bytes)
+; ======================================================================
+
+
+	or a			;7ede
+	ret			;7edf
 L_7EE0:
-	call L_7EF4		;7ee0
+	call enemigo_cambia		;7ee0
 	call L_504F		;7ee3
 	call L_7F29		;7ee6
 	ld a,080h		;7ee9
 	ld (0c2cbh),a		;7eeb
 	ld (0c2bch),a		;7eee
 	jp 09c8dh		;7ef1   ; -> combate apunta_elige
-L_7EF4:
-	push de			;7ef4
-	ld ix,0c800h		;7ef5
-	ld b,(ix+003h)		;7ef9
-	ld c,(ix+002h)		;7efc
-	ld (ix+000h),000h		;7eff
-	ld (ix+001h),000h		;7f03
-	push bc			;7f07
+enemigo_cambia:		; El primer enemigo se quita (+0, +1 a 0) y en su sitio sale el enemigo A (0xC21E = 0xFF y 0xC21F = A, 0x4127)
+	push de			;7ef4   ; se guarda
+	ld ix,0c800h		;7ef5   ; el primero
+	ld b,(ix+003h)		;7ef9   ; su columna
+	ld c,(ix+002h)		;7efc   ; su fila
+	ld (ix+000h),000h		;7eff   ; +0 = 0
+	ld (ix+001h),000h		;7f03   ; +1 = 0
+	push bc			;7f07   ; se guardan
 	push ix		;7f08
-	ld hl,0c21eh		;7f0a
-	ld (hl),0ffh		;7f0d
-	inc hl			;7f0f
-	ld (hl),a			;7f10
-	call enemigos_pon		;7f11
-	pop ix		;7f14
+	ld hl,0c21eh		;7f0a   ; 0xC21E
+	ld (hl),0ffh		;7f0d   ; 0xFF
+	inc hl			;7f0f   ; 0xC21F
+	ld (hl),a			;7f10   ; = A
+	call enemigos_pon		;7f11   ; se pone
+	pop ix		;7f14   ; se recuperan
 	pop bc			;7f16
 	pop de			;7f17
 	ld a,b			;7f18
@@ -8108,17 +8204,17 @@ L_7EF4:
 L_7F29:
 	ld hl,00000h		;7f29
 	ld bc,04000h		;7f2c
-L_7F2F:
-	ld de,003bfh		;7f2f
-	add hl,de			;7f32
-	res 7,h		;7f33
-	res 6,h		;7f35
-	call L_7F40		;7f37
-	dec bc			;7f3a
-	ld a,b			;7f3b
-	or c			;7f3c
-	jr nz,L_7F2F		;7f3d
-	ret			;7f3f
+rejilla_recorre:		; BC veces: HL + 0x3BF (en 0x0000-0x3FFF) y 0x7F40
+	ld de,003bfh		;7f2f   ; 0x3BF
+	add hl,de			;7f32   ; sumado
+	res 7,h		;7f33   ; sin el bit 15
+	res 6,h		;7f35   ; sin el bit 14
+	call L_7F40		;7f37   ; 0x7F40
+	dec bc			;7f3a   ; una menos
+	ld a,b			;7f3b   ; B...
+	or c			;7f3c   ; ...o C?
+	jr nz,rejilla_recorre		;7f3d   ; quedan
+	ret			;7f3f   ; vuelve
 L_7F40:
 	push hl			;7f40
 	push bc			;7f41
@@ -8143,24 +8239,24 @@ L_7F40:
 	ret			;7f5c
 L_7F5D:
 	push ix		;7f5d
-	call L_7F65		;7f5f
+	call avisos_enemigos		;7f5f
 	pop ix		;7f62
 	ret			;7f64
-L_7F65:
-	ld a,c			;7f65
-	cp 007h		;7f66
-	jr z,L_7F83		;7f68
-	ld a,(0c801h)		;7f6a
-	ld ix,0c800h		;7f6d
-	or a			;7f71
-	call nz,L_7F83		;7f72
-	ld a,(0c766h)		;7f75
-	or a			;7f78
-	ret nz			;7f79
-	ld ix,0ca40h		;7f7a
-	ld a,(0ca41h)		;7f7e
-	or a			;7f81
-	ret z			;7f82
+avisos_enemigos:		; Con C = 7, 0x7F83 sin mas; si no, 0x7F83 con el primero (si existe) y el segundo (si no son iguales y existe)
+	ld a,c			;7f65   ; C
+	cp 007h		;7f66   ; 7?
+	jr z,L_7F83		;7f68   ; si
+	ld a,(0c801h)		;7f6a   ; el primero
+	ld ix,0c800h		;7f6d   ; IX
+	or a			;7f71   ; existe?
+	call nz,L_7F83		;7f72   ; si: 0x7F83
+	ld a,(0c766h)		;7f75   ; dos iguales?
+	or a			;7f78   ; 0?
+	ret nz			;7f79   ; si: vuelve
+	ld ix,0ca40h		;7f7a   ; el segundo
+	ld a,(0ca41h)		;7f7e   ; existe?
+	or a			;7f81   ; 0?
+	ret z			;7f82   ; no: vuelve
 L_7F83:
 	push bc			;7f83
 	call 08333h		;7f84   ; -> combate ficha_enemigo
@@ -8172,37 +8268,37 @@ L_7F83:
 	or l			;7f8c
 	scf			;7f8d
 	ret z			;7f8e
-L_7F8F:
-	ld a,(hl)			;7f8f
-	inc hl			;7f90
-	cp 0ffh		;7f91
-	ret z			;7f93
-	cp c			;7f94
-	ld e,(hl)			;7f95
-	inc hl			;7f96
-	ld d,(hl)			;7f97
-	inc hl			;7f98
-	push hl			;7f99
+lista_c:		; En la lista de HL (byte y palabra, hasta 0xFF): para cada byte C, 0x7FA2 con su palabra
+	ld a,(hl)			;7f8f   ; el byte
+	inc hl			;7f90   ; siguiente
+	cp 0ffh		;7f91   ; 0xFF?
+	ret z			;7f93   ; el final
+	cp c			;7f94   ; C?
+	ld e,(hl)			;7f95   ; la palabra...
+	inc hl			;7f96   ; siguiente
+	ld d,(hl)			;7f97   ; ...en DE
+	inc hl			;7f98   ; siguiente
+	push hl			;7f99   ; se guardan
 	push bc			;7f9a
-	call z,L_7FA2		;7f9b
-	pop bc			;7f9e
+	call z,L_7FA2		;7f9b   ; si: 0x7FA2
+	pop bc			;7f9e   ; se recuperan
 	pop hl			;7f9f
-	jr L_7F8F		;7fa0
+	jr lista_c		;7fa0   ; otra
 L_7FA2:
 	ex de,hl			;7fa2
 	jp (hl)			;7fa3
-L_7FA4:
-	push iy		;7fa4
-	ld a,(ix+001h)		;7fa6
-	push ix		;7fa9
-	pop iy		;7fab
-	ld c,005h		;7fad
-	call 08320h		;7faf   ; -> combate ficha_palabra
-	ld c,c			;7fb2
-	call L_7FBA		;7fb3
-	ld c,c			;7fb6
-	pop iy		;7fb7
-	ret			;7fb9
+ficha_5:		; La palabra 5 de la ficha del enemigo IX con IY = IX (0x7FBA)
+	push iy		;7fa4   ; se guarda
+	ld a,(ix+001h)		;7fa6   ; el enemigo
+	push ix		;7fa9   ; IX...
+	pop iy		;7fab   ; ...a IY
+	ld c,005h		;7fad   ; la palabra 5
+	call 08320h		;7faf   ; -> combate ficha_palabra | de la ficha
+	ld c,c			;7fb2   ; ld c,c
+	call L_7FBA		;7fb3   ; 0x7FBA
+	ld c,c			;7fb6   ; ld c,c
+	pop iy		;7fb7   ; IY
+	ret			;7fb9   ; vuelve
 L_7FBA:
 	jp (hl)			;7fba
 L_7FBB:
@@ -8214,46 +8310,46 @@ L_7FC1:
 	ld a,(0d6e4h)		;7fc1
 	or a			;7fc4
 	ret z			;7fc5
-	call L_7FCA		;7fc6
+	call ficha_4		;7fc6
 	ret			;7fc9
-L_7FCA:
-	push bc			;7fca
-	ld a,(iy+001h)		;7fcb
-	ld c,004h		;7fce
-	call 08320h		;7fd0   ; -> combate ficha_palabra
-	pop bc			;7fd3
-	ret c			;7fd4
-	ld b,(hl)			;7fd5
-	ld a,b			;7fd6
-	and 00fh		;7fd7
-	ret z			;7fd9
-	inc hl			;7fda
-L_7FDB:
-	ld e,(hl)			;7fdb
-	inc hl			;7fdc
-	ld d,(hl)			;7fdd
-	inc hl			;7fde
-	push bc			;7fdf
+ficha_4:		; La palabra 4 de la ficha del enemigo IY: B = su nibble bajo y otros tantos punteros (0x7FDB)
+	push bc			;7fca   ; se guarda
+	ld a,(iy+001h)		;7fcb   ; el enemigo
+	ld c,004h		;7fce   ; la palabra 4
+	call 08320h		;7fd0   ; -> combate ficha_palabra | de la ficha
+	pop bc			;7fd3   ; BC
+	ret c			;7fd4   ; no: vuelve
+	ld b,(hl)			;7fd5   ; el byte
+	ld a,b			;7fd6   ; A
+	and 00fh		;7fd7   ; el nibble bajo
+	ret z			;7fd9   ; 0: vuelve
+	inc hl			;7fda   ; siguiente
+punteros_b:		; B veces: la palabra DE (0x7FEB) y 2 bytes mas
+	ld e,(hl)			;7fdb   ; E
+	inc hl			;7fdc   ; siguiente
+	ld d,(hl)			;7fdd   ; D
+	inc hl			;7fde   ; siguiente
+	push bc			;7fdf   ; se guardan
 	push hl			;7fe0
-	call L_7FEB		;7fe1
-	pop hl			;7fe4
+	call parte_de_ix		;7fe1   ; 0x7FEB
+	pop hl			;7fe4   ; se recuperan
 	pop bc			;7fe5
-	inc hl			;7fe6
+	inc hl			;7fe6   ; +2
 	inc hl			;7fe7
-	djnz L_7FDB		;7fe8
-	ret			;7fea
-L_7FEB:
-	ex de,hl			;7feb
-	push hl			;7fec
+	djnz punteros_b		;7fe8   ; quedan
+	ret			;7fea   ; vuelve
+parte_de_ix:		; La parte de IX respecto a IY: (IX - IY) / 4...
+	ex de,hl			;7feb   ; HL = la palabra
+	push hl			;7fec   ; se guardan
 	push de			;7fed
-	push ix		;7fee
-	pop hl			;7ff0
-	push iy		;7ff1
-	pop de			;7ff3
-	or a			;7ff4
-	sbc hl,de		;7ff5
-	srl h		;7ff7
+	push ix		;7fee   ; IX...
+	pop hl			;7ff0   ; ...a HL
+	push iy		;7ff1   ; IY...
+	pop de			;7ff3   ; ...a DE
+	or a			;7ff4   ; sin acarreo
+	sbc hl,de		;7ff5   ; la diferencia
+	srl h		;7ff7   ; / 2
 	rr l		;7ff9
-	srl h		;7ffb
+	srl h		;7ffb   ; / 2
 	rr l		;7ffd
-	ld a,l			;7fff
+	ld a,l			;7fff   ; L

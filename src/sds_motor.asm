@@ -3561,7 +3561,6 @@ texto_orden_m:		; Si no hay texto en pausa (0xC0B6): 0xC0C0 = 0; las ordenes 0xF
 	jr nz,L_1AEF		;1ae4
 	inc hl			;1ae6
 	ld a,(hl)			;1ae7   ; cual
-L_1AE8:
 	dec hl			;1ae8
 	cp 008h		;1ae9   ; 0x08
 	ret z			;1aeb
