@@ -70,6 +70,8 @@
 0x377E pon_piezas  HL=la lista de piezas | BC=tamano
 
 [juego]
+0x18C4 lee_variable  DE=la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00)
+0x18E1 pon_variable  DE=la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) | A=el valor
 # rutinas de biblioteca del motor: las mismas que las del nucleo (tools/copia_notas.py las empareja)
 0x05A6 espera_n  A=cuadros que se espera
 0x0639 pide_disco  A=el disco que tiene que estar metido

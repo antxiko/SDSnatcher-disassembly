@@ -47,7 +47,7 @@ l8b14h:	equ 0x08b14
 l9502h:	equ 0x09502
 
 ; ======================================================================
-; CODIGO 0x8000..0x800f  (15 bytes)
+; CODIGO 0x8000..0x802a  (42 bytes)
 ; ======================================================================
 
 
@@ -61,38 +61,23 @@ L_8009:
 	jp L_81CA		;8009
 L_800C:
 	jp L_9D47		;800c
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x800f..0x8012  (3 bytes)
-DATA_800F:
-	defb 0c3h,000h,000h	; 800f
-
-; ======================================================================
-; CODIGO 0x8012..0x8018  (6 bytes)
-; ======================================================================
-
-
+L_800F:
+	jp 00000h		;800f   ; BIOS CHKRAM - Tests RAM and sets RAM slot for the system  [alias: STARTUP, RESET, BOOT]
 L_8012:
 	jp L_81F9		;8012
 L_8015:
 	jp L_811A		;8015
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8018..0x801e  (6 bytes)
-DATA_8018:
-	defb 0c3h,01bh,029h,0c3h,066h,029h	; 8018
-
-; ======================================================================
-; CODIGO 0x801e..0x802a  (12 bytes)
-; ======================================================================
-
-
+L_8018:
+	jp 0291bh		;8018   ; -> motor L_291B
+L_801B:
+	jp 02966h		;801b   ; -> motor L_2966
 L_801E:
 	jp L_9AC6		;801e
 L_8021:
 	jp L_9C2A		;8021
 L_8024:
 	jp L_9CA2		;8024
+L_8027:
 	jp L_9429		;8027
 
 ; ----------------------------------------------------------------------
@@ -188,7 +173,7 @@ L_8069:
 	ld a,002h		;808d
 	ld (0c1bbh),a		;808f
 	ld a,001h		;8092
-	ld (0c1b8h),a		;8094
+	ld (0c1b8h),a		;8094   ; 0xC1B8 c1b8 = A (2: al estado 1)
 	ld hl,00805h		;8097
 	ld (0c1d2h),hl		;809a
 	xor a			;809d
@@ -216,7 +201,7 @@ L_80C2:
 L_80D0:
 	call L_96AC		;80d0
 	call L_9778		;80d3
-	ld a,(0c1b8h)		;80d6
+	ld a,(0c1b8h)		;80d6   ; A = 0xC1B8 c1b8 (2: al estado 1)
 	cp 002h		;80d9
 	jr z,L_80F7		;80db
 	call L_A46E		;80dd
@@ -224,7 +209,7 @@ L_80D0:
 	and a			;80e3
 	jr nz,L_8104		;80e4
 	ld a,(0c1c5h)		;80e6
-	ld hl,0c030h		;80e9
+	ld hl,0c030h		;80e9   ; HL apunta a 0xC030 cuadro_pintado (cuadros pintados)
 	and (hl)			;80ec
 	and 001h		;80ed
 	jr nz,L_80F7		;80ef
@@ -237,7 +222,7 @@ L_80F7:
 	call L_94EE		;8100
 	ret			;8103
 L_8104:
-	ld a,(0c030h)		;8104
+	ld a,(0c030h)		;8104   ; A = 0xC030 cuadro_pintado (cuadros pintados)
 	rra			;8107
 	call c,L_87B3		;8108
 	call L_8B9D		;810b
@@ -269,35 +254,35 @@ L_811E:
 	pop hl			;8139
 	call L_8145		;813a
 	ld (0c21dh),a		;813d
-	ld hl,0c1a1h		;8140
+	ld hl,0c1a1h		;8140   ; HL apunta a 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 	inc (hl)			;8143
 	ret			;8144
 L_8145:
 	ld a,01fh		;8145   ; A = lo que se suma a HL (suma_a_hl)
 	call 009f5h		;8147   ; -> motor suma_a_hl_m
-	ld a,(hl)			;814a
+	ld a,(hl)			;814a   ; A = el valor (pon_variable)
 	push af			;814b
-	ld de,02035h		;814c
-	call 018e1h		;814f   ; -> motor L_18E1
+	ld de,02035h		;814c   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;814f   ; -> motor pon_variable
 	ld a,050h		;8152
 	ld c,002h		;8154
 	call 011bdh		;8156   ; -> motor L_11BD
 	pop af			;8159
 	ret			;815a
 L_815B:
-	ld de,02056h		;815b
-	call 018c4h		;815e   ; -> motor L_18C4
+	ld de,02056h		;815b   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;815e   ; -> motor lee_variable
 	or a			;8161
 	ret z			;8162
 	push af			;8163
-	xor a			;8164
-	ld de,02056h		;8165
-	call 018e1h		;8168   ; -> motor L_18E1
+	xor a			;8164   ; A = el valor (pon_variable)
+	ld de,02056h		;8165   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;8168   ; -> motor pon_variable
 	ld a,0ffh		;816b
 	ld (0c21ch),a		;816d
 	pop af			;8170
 	ld (0c21dh),a		;8171
-	ld hl,0c1a1h		;8174
+	ld hl,0c1a1h		;8174   ; HL apunta a 0xC1A1 pausa (distinto de 0: pausa (estado 8))
 	inc (hl)			;8177
 	ret			;8178
 L_8179:
@@ -322,7 +307,7 @@ L_8191:
 	call L_A3CF		;8191
 	call L_8335		;8194
 	call 00ce6h		;8197   ; -> motor pantalla_off_m
-	ld hl,0c1b5h		;819a
+	ld hl,0c1b5h		;819a   ; HL apunta a 0xC1B5 enciende (2: encender la pantalla)
 	ld (hl),001h		;819d
 	call 02c29h		;819f   ; -> motor L_2C29
 	ret			;81a2
@@ -331,7 +316,7 @@ L_81A3:
 	ld (0dd1dh),a		;81a5
 	call L_A3D6		;81a8
 	call L_8069		;81ab
-	call 01974h		;81ae   ; -> motor L_1974
+	call 01974h		;81ae   ; -> motor carga_sala_actual
 	ld a,001h		;81b1
 	ld (0c267h),a		;81b3
 	xor a			;81b6
@@ -340,9 +325,9 @@ L_81A3:
 L_81BB:
 	call L_A3D6		;81bb
 	call L_A418		;81be
-	call 01974h		;81c1   ; -> motor L_1974
+	call 01974h		;81c1   ; -> motor carga_sala_actual
 	ld a,001h		;81c4
-	ld (0c036h),a		;81c6
+	ld (0c036h),a		;81c6   ; 0xC036 paleta_pide = A (1: poner la copia de la paleta en el VDP)
 	ret			;81c9
 L_81CA:
 	call 02c29h		;81ca   ; -> motor L_2C29
@@ -547,7 +532,7 @@ L_82F5:
 	call L_831E		;8301
 	pop hl			;8304
 	ld bc,00808h		;8305   ; BC = ancho x alto (copia_hmmm)
-	ld a,(0d681h)		;8308   ; A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld a,(0d681h)		;8308   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 00f0ch		;830b   ; -> motor copia_hmmm_nucleo
 	pop bc			;830e
 	pop de			;830f
@@ -572,7 +557,7 @@ L_831E:
 	ret			;8329
 L_832A:
 	call L_871A		;832a
-	ld (0d680h),de		;832d   ; 0xD680 tmp_d680 = DE (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d680h),de		;832d   ; 0xD680 disco_pedido_m = DE (el disco que se pide)
 	ld (0d682h),hl		;8331   ; 0xD682 sectores_trozo = HL (sectores del trozo que se lee (lee_al_cartucho))
 	ret			;8334
 L_8335:
@@ -598,7 +583,7 @@ L_8335:
 	ld (0c1c6h),a		;8363
 	ld (0c1c7h),a		;8366
 	ld a,002h		;8369
-	ld (0c1b8h),a		;836b
+	ld (0c1b8h),a		;836b   ; 0xC1B8 c1b8 = A (2: al estado 1)
 	xor a			;836e
 	ld (0c21ch),a		;836f
 	ld (0c21eh),a		;8372
@@ -643,8 +628,8 @@ L_839F:
 L_83B1:
 	call L_83D8		;83b1
 	call L_840C		;83b4
-	ld de,01104h		;83b7
-	call 018c4h		;83ba   ; -> motor L_18C4
+	ld de,01104h		;83b7   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;83ba   ; -> motor lee_variable
 	and a			;83bd
 	jr z,L_83C5		;83be
 L_83C0:
@@ -654,9 +639,9 @@ L_83C4:
 	ret			;83c4
 L_83C5:
 	call 03b98h		;83c5   ; -> motor L_3B98
-	ld a,(0c2a7h)		;83c8
-	ld de,02035h		;83cb
-	call 018e1h		;83ce   ; -> motor L_18E1
+	ld a,(0c2a7h)		;83c8   ; A = el valor (pon_variable)
+	ld de,02035h		;83cb   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;83ce   ; -> motor pon_variable
 	ld a,050h		;83d1
 	ld c,000h		;83d3
 	jp 011bdh		;83d5   ; -> motor L_11BD
@@ -687,9 +672,9 @@ L_83FC:
 	ld a,(0c801h)		;83ff
 	cp 03ch		;8402
 	ret z			;8404
-	xor a			;8405
-	ld de,0103ch		;8406
-	jp 018e1h		;8409   ; -> motor L_18E1
+	xor a			;8405   ; A = el valor (pon_variable)
+	ld de,0103ch		;8406   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	jp 018e1h		;8409   ; -> motor pon_variable
 L_840C:
 	ld a,(0c800h)		;840c
 	ld hl,0ca40h		;840f
@@ -1186,7 +1171,7 @@ L_871A:
 	jr z,L_8724		;8721
 	xor a			;8723
 L_8724:
-	ld hl,0c028h		;8724
+	ld hl,0c028h		;8724   ; HL apunta a 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,(hl)			;8727   ; A = la entrada (palabra_de_tabla)
 	ld hl,0873eh		;8728   ; HL = la tabla de palabras (palabra_de_tabla)
 	call 00a10h		;872b   ; -> motor palabra_de_tabla_m
@@ -1273,7 +1258,7 @@ L_8776:
 	ld bc,00808h		;878d
 	add hl,bc			;8790
 	ex de,hl			;8791
-	ld a,(0c028h)		;8792
+	ld a,(0c028h)		;8792   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	xor 001h		;8795
 	ld b,a			;8797
 	ld a,05ch		;8798
@@ -1308,7 +1293,7 @@ L_87BB:
 	call L_91D5		;87d4
 	call L_87F9		;87d7
 	jr nc,L_87E5		;87da
-	ld hl,(0d680h)		;87dc   ; HL = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,(0d680h)		;87dc   ; HL = 0xD680 disco_pedido_m (el disco que se pide)
 	ld (ix+008h),l		;87df
 	ld (ix+009h),h		;87e2
 L_87E5:
@@ -1326,7 +1311,7 @@ L_87F9:
 	ld hl,(0d684h)		;87f9
 	call L_8804		;87fc
 	ret nc			;87ff
-	ld (0d680h),hl		;8800   ; 0xD680 tmp_d680 = HL (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d680h),hl		;8800   ; 0xD680 disco_pedido_m = HL (el disco que se pide)
 	ret			;8803
 L_8804:
 	ld a,(ix+002h)		;8804
@@ -1373,11 +1358,11 @@ L_883D:
 	ld a,(0c1d4h)		;8846
 	and a			;8849
 	jr nz,L_88AB		;884a
-	ld de,02008h		;884c
-	call 018c4h		;884f   ; -> motor L_18C4
+	ld de,02008h		;884c   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;884f   ; -> motor lee_variable
 	and a			;8852
 	jr nz,L_88C4		;8853
-	ld a,(0c1b8h)		;8855
+	ld a,(0c1b8h)		;8855   ; A = 0xC1B8 c1b8 (2: al estado 1)
 	and a			;8858
 	ret nz			;8859
 	ld de,(0c329h)		;885a
@@ -1385,9 +1370,9 @@ L_883D:
 	or e			;885f
 	ret nz			;8860
 	ld de,0c03eh		;8861
-	ld a,(0c01bh)		;8864
+	ld a,(0c01bh)		;8864   ; A = 0xC01B pulsado_m (lo pulsado en este cuadro)
 	ld b,a			;8867
-	ld a,(0c01ah)		;8868
+	ld a,(0c01ah)		;8868   ; A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 	and a			;886b
 	jr z,L_8873		;886c
 	ld a,001h		;886e
@@ -1438,7 +1423,7 @@ L_88A0:
 L_88AB:
 	ld b,a			;88ab
 	ld hl,00000h		;88ac
-	ld a,(0c030h)		;88af
+	ld a,(0c030h)		;88af   ; A = 0xC030 cuadro_pintado (cuadros pintados)
 	and 003h		;88b2
 	ret nz			;88b4
 	ld a,b			;88b5
@@ -1453,9 +1438,9 @@ L_88C2:
 L_88C4:
 	ld (0c1d4h),a		;88c4
 	call L_88D1		;88c7
-	xor a			;88ca
-	ld de,02008h		;88cb
-	jp 018e1h		;88ce   ; -> motor L_18E1
+	xor a			;88ca   ; A = el valor (pon_variable)
+	ld de,02008h		;88cb   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	jp 018e1h		;88ce   ; -> motor pon_variable
 L_88D1:
 	and 07fh		;88d1
 	push af			;88d3
@@ -1528,11 +1513,11 @@ L_8943:
 	ret			;8947
 L_8948:
 	ld a,001h		;8948
-	ld (0d680h),a		;894a   ; 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d680h),a		;894a   ; 0xD680 disco_pedido_m = A (el disco que se pide)
 	jr L_8953		;894d
 L_894F:
 	xor a			;894f
-	ld (0d680h),a		;8950   ; 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d680h),a		;8950   ; 0xD680 disco_pedido_m = A (el disco que se pide)
 L_8953:
 	pop hl			;8953
 	pop bc			;8954
@@ -1542,7 +1527,7 @@ L_8953:
 	jr c,L_8962		;895d
 	ld de,01103h		;895f
 L_8962:
-	call 018c4h		;8962   ; -> motor L_18C4
+	call 018c4h		;8962   ; -> motor lee_variable
 	and a			;8965
 	jr nz,L_8943		;8966
 	push bc			;8968
@@ -1657,12 +1642,12 @@ L_8A17:
 	ld a,(iy+006h)		;8a21
 	or (iy+007h)		;8a24
 	jr z,L_8A47		;8a27
-	ld a,(0d680h)		;8a29   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld a,(0d680h)		;8a29   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	and a			;8a2c
 	jr nz,L_8A47		;8a2d
 	ret			;8a2f
 L_8A30:
-	ld a,(0d680h)		;8a30   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld a,(0d680h)		;8a30   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	and a			;8a33
 	jr nz,L_8A47		;8a34
 L_8A36:
@@ -1690,8 +1675,8 @@ L_8A54:
 	pop hl			;8a61
 	ret			;8a62
 L_8A63:
-	ld de,01102h		;8a63
-	call 018c4h		;8a66   ; -> motor L_18C4
+	ld de,01102h		;8a63   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;8a66   ; -> motor lee_variable
 	and a			;8a69
 	ret nz			;8a6a
 	ld iy,(0ae0ah)		;8a6b
@@ -1727,9 +1712,9 @@ L_8A9A:
 	ld (0c1aah),a		;8a9f
 	ld hl,08aafh		;8aa2
 	call 009f5h		;8aa5   ; -> motor suma_a_hl_m
-	ld a,(hl)			;8aa8
-	ld de,02034h		;8aa9
-	jp 018e1h		;8aac   ; -> motor L_18E1
+	ld a,(hl)			;8aa8   ; A = el valor (pon_variable)
+	ld de,02034h		;8aa9   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	jp 018e1h		;8aac   ; -> motor pon_variable
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x8aaf..0x8ab3  (4 bytes)
@@ -2278,7 +2263,7 @@ L_8E25:
 	ret z			;8e2d
 	cp 001h		;8e2e
 	jr z,L_8E3A		;8e30
-	ld a,(0c1b8h)		;8e32
+	ld a,(0c1b8h)		;8e32   ; A = 0xC1B8 c1b8 (2: al estado 1)
 	and a			;8e35
 	jr z,L_8E3A		;8e36
 	ld a,001h		;8e38
@@ -2288,7 +2273,7 @@ L_8E3A:
 	call L_9474		;8e40
 	push hl			;8e43
 	pop iy		;8e44
-	ld hl,0d680h		;8e46   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,0d680h		;8e46   ; HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
 	ld (hl),c			;8e49
 L_8E4A:
 	ld a,(iy+000h)		;8e4a
@@ -2305,7 +2290,7 @@ L_8E4A:
 	jr z,L_8E67		;8e62
 	call L_8ED9		;8e64
 L_8E67:
-	ld hl,0d680h		;8e67   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,0d680h		;8e67   ; HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
 	inc (hl)			;8e6a
 	ld bc,0000ch		;8e6b
 	add iy,bc		;8e6e
@@ -2370,7 +2355,7 @@ L_8ECB:
 	ret			;8ed1
 L_8ED2:
 	ld a,0ffh		;8ed2
-	ld (0d680h),a		;8ed4   ; 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d680h),a		;8ed4   ; 0xD680 disco_pedido_m = A (el disco que se pide)
 	jr L_8EDC		;8ed7
 L_8ED9:
 	inc (iy+000h)		;8ed9
@@ -2398,7 +2383,7 @@ L_8EDC:
 	ld (ix+01ah),a		;8f18
 	call L_8F48		;8f1b
 	call L_920C		;8f1e
-	ld a,(0d680h)		;8f21   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld a,(0d680h)		;8f21   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	ld (ix+012h),a		;8f24
 	call L_8FE1		;8f27
 	ld (ix+015h),c		;8f2a
@@ -3854,7 +3839,7 @@ L_976D:
 	ex de,hl			;9776
 	ret			;9777
 L_9778:
-	ld hl,0c1b8h		;9778
+	ld hl,0c1b8h		;9778   ; HL apunta a 0xC1B8 c1b8 (2: al estado 1)
 	ld b,(hl)			;977b
 	ld (hl),000h		;977c
 	ld hl,0c1bbh		;977e
@@ -3871,7 +3856,7 @@ L_9778:
 	ld a,(hl)			;978c
 	inc a			;978d
 	jr nz,L_97A2		;978e
-	ld hl,0c1b8h		;9790
+	ld hl,0c1b8h		;9790   ; HL apunta a 0xC1B8 c1b8 (2: al estado 1)
 	ld (hl),001h		;9793
 	ld hl,(0c1c3h)		;9795
 	inc b			;9798
@@ -3886,13 +3871,13 @@ L_97A2:
 	ld a,c			;97a6
 	ld (0c1bah),a		;97a7
 	ld (0c310h),a		;97aa
-	ld hl,0c1b8h		;97ad
+	ld hl,0c1b8h		;97ad   ; HL apunta a 0xC1B8 c1b8 (2: al estado 1)
 	ld (hl),002h		;97b0
 	xor a			;97b2
 	ld (0c207h),a		;97b3
 	ret			;97b6
 L_97B7:
-	ld hl,0c1b8h		;97b7
+	ld hl,0c1b8h		;97b7   ; HL apunta a 0xC1B8 c1b8 (2: al estado 1)
 	ld (hl),b			;97ba
 	ret			;97bb
 L_97BC:
@@ -4104,8 +4089,8 @@ L_98E4:
 	pop af			;9906
 	ret			;9907
 L_9908:
-	ld de,(0c090h)		;9908
-	call 018c4h		;990c   ; -> motor L_18C4
+	ld de,(0c090h)		;9908   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;990c   ; -> motor lee_variable
 	and a			;990f
 	jr z,L_991E		;9910
 	ld a,(0c098h)		;9912
@@ -4114,8 +4099,8 @@ L_9908:
 	call L_995B		;9919
 	jr L_9953		;991c
 L_991E:
-	ld de,02034h		;991e
-	call 018c4h		;9921   ; -> motor L_18C4
+	ld de,02034h		;991e   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;9921   ; -> motor lee_variable
 	ld b,a			;9924
 	ld a,(0c092h)		;9925
 	and 07fh		;9928
@@ -4131,17 +4116,17 @@ L_991E:
 	call 0311ah		;9941   ; -> motor L_311A
 	ld a,001h		;9944
 	call L_995B		;9946
-	ld de,02008h		;9949
-	ld a,(0c092h)		;994c
-	call 018e1h		;994f   ; -> motor L_18E1
+	ld de,02008h		;9949   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,(0c092h)		;994c   ; A = el valor (pon_variable)
+	call 018e1h		;994f   ; -> motor pon_variable
 	ret			;9952
 L_9953:
-	ld a,001h		;9953
-	ld de,0177dh		;9955
-	jp 018e1h		;9958   ; -> motor L_18E1
+	ld a,001h		;9953   ; A = el valor (pon_variable)
+	ld de,0177dh		;9955   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	jp 018e1h		;9958   ; -> motor pon_variable
 L_995B:
-	ld de,(0c090h)		;995b
-	jp 018e1h		;995f   ; -> motor L_18E1
+	ld de,(0c090h)		;995b   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	jp 018e1h		;995f   ; -> motor pon_variable
 L_9962:
 	ld hl,09979h		;9962
 	call 009f5h		;9965   ; -> motor suma_a_hl_m
@@ -4151,7 +4136,7 @@ L_9969:
 	call 005bdh		;996a   ; -> motor espera_cuadro_m
 	call 00b81h		;996d   ; -> motor lee_mandos_m
 	pop bc			;9970
-	ld a,(0c01bh)		;9971
+	ld a,(0c01bh)		;9971   ; A = 0xC01B pulsado_m (lo pulsado en este cuadro)
 	and a			;9974
 	jr z,L_9969		;9975
 	and b			;9977
@@ -4262,7 +4247,7 @@ L_9A55:
 	add hl,de			;9a5d
 	push hl			;9a5e
 	ld hl,09a85h		;9a5f
-	ld de,0c343h		;9a62
+	ld de,0c343h		;9a62   ; DE apunta a 0xC343 copia_paleta_m (copia de la paleta (16 colores x 2 bytes))
 	ld bc,00016h		;9a65
 	ldir		;9a68
 	pop hl			;9a6a
@@ -4619,7 +4604,7 @@ L_9CA2:
 	ret z			;9ca8
 	call L_9CEA		;9ca9
 	ld b,a			;9cac
-	ld a,(0c028h)		;9cad
+	ld a,(0c028h)		;9cad   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld c,a			;9cb0
 	ex de,hl			;9cb1
 L_9CB2:
@@ -4689,14 +4674,14 @@ L_9D0E:
 	ex de,hl			;9d0e
 	push hl			;9d0f
 	ld l,a			;9d10   ; HL = desde (x, y) (copia_hmmm)
-	ld a,(0c028h)		;9d11
+	ld a,(0c028h)		;9d11   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;9d14
 	add a,a			;9d15
 	or l			;9d16   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	pop hl			;9d17
 	jp 00f0ch		;9d18   ; -> motor copia_hmmm_nucleo
 L_9D1B:
-	ld a,(0c028h)		;9d1b
+	ld a,(0c028h)		;9d1b   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	xor 001h		;9d1e
 	push hl			;9d20
 	pop de			;9d21
@@ -4704,7 +4689,7 @@ L_9D1B:
 L_9D24:
 	push hl			;9d24
 	pop de			;9d25
-	ld a,(0c028h)		;9d26
+	ld a,(0c028h)		;9d26   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	xor 001h		;9d29
 	jp L_9D34		;9d2b
 L_9D2E:
@@ -4717,7 +4702,7 @@ L_9D3A:
 	ex de,hl			;9d3a
 	exx			;9d3b
 	ld h,a			;9d3c
-	ld a,(0c028h)		;9d3d
+	ld a,(0c028h)		;9d3d   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld l,a			;9d40
 	ld c,003h		;9d41
 	exx			;9d43
@@ -4729,14 +4714,14 @@ L_9D47:
 	call L_9DB1		;9d4d
 L_9D50:
 	call 00b81h		;9d50   ; -> motor lee_mandos_m
-	ld a,(0c01ah)		;9d53
+	ld a,(0c01ah)		;9d53   ; A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 	bit 5,a		;9d56
 	jr nz,L_9D93		;9d58
 	bit 4,a		;9d5a
 	jr nz,L_9D7E		;9d5c
 	and 003h		;9d5e
 	jr z,L_9D79		;9d60
-	ld a,(0c028h)		;9d62
+	ld a,(0c028h)		;9d62   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld b,a			;9d65
 	ld hl,0c1b7h		;9d66
 	ld a,(hl)			;9d69
@@ -4766,7 +4751,7 @@ L_9D93:
 	ld de,05040h		;9d96
 	ld bc,06020h		;9d99
 	exx			;9d9c
-	ld a,(0c028h)		;9d9d
+	ld a,(0c028h)		;9d9d   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld l,a			;9da0
 	xor 001h		;9da1
 	ld h,a			;9da3
@@ -4784,7 +4769,7 @@ L_9DB1:
 	ld bc,06020h		;9db7
 	exx			;9dba
 	ld h,003h		;9dbb
-	ld a,(0c028h)		;9dbd
+	ld a,(0c028h)		;9dbd   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld l,a			;9dc0
 	ld c,003h		;9dc1
 	exx			;9dc3
@@ -4820,10 +4805,10 @@ DATA_9DEB:
 L_9E08:
 	ld hl,09e20h		;9e08
 	call L_9E9D		;9e0b
-	call 02d1eh		;9e0e   ; -> motor L_2D1E
+	call 02d1eh		;9e0e   ; -> motor pinta_estado
 L_9E11:
 	call 00b81h		;9e11   ; -> motor lee_mandos_m
-	ld a,(0c01ah)		;9e14
+	ld a,(0c01ah)		;9e14   ; A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 	and a			;9e17
 	jr z,L_9E11		;9e18
 	ld a,065h		;9e1a
@@ -4875,7 +4860,7 @@ L_9E9D:
 	ld b,(hl)			;9ea5   ; BC = ancho x alto (hmmc)
 	ex de,hl			;9ea6
 	pop de			;9ea7
-	ld a,(0c028h)		;9ea8
+	ld a,(0c028h)		;9ea8   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld d,a			;9eab   ; DE = a (x, y) (hmmc)
 	ld a,022h		;9eac   ; A = la pagina (hmmc)
 	push hl			;9eae
@@ -4895,9 +4880,9 @@ L_9EC9:
 	call 00907h		;9ec9   ; -> motor cartucho_12_13_p1_nucleo
 	ei			;9ecc
 	call 020d7h		;9ecd   ; -> motor L_20D7
-	ld a,(0c028h)		;9ed0
+	ld a,(0c028h)		;9ed0   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	and 001h		;9ed3
-	ld (0c160h),a		;9ed5
+	ld (0c160h),a		;9ed5   ; 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 	xor a			;9ed8
 	ld (0c170h),a		;9ed9
 	ld (0c171h),a		;9edc
@@ -5021,7 +5006,7 @@ L_9FC4:
 	jr c,L_9FD9		;9fd4
 	ld bc,01010h		;9fd6
 L_9FD9:
-	ld a,(0c028h)		;9fd9
+	ld a,(0c028h)		;9fd9   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;9fdc
 	add a,a			;9fdd
 	add a,a			;9fde
@@ -5062,7 +5047,7 @@ L_A007:
 	ld de,00000h		;a015
 	jr L_A024		;a018
 L_A01A:
-	call 03531h		;a01a   ; -> motor L_3531
+	call 03531h		;a01a   ; -> motor entrada_c3a0
 	inc hl			;a01d
 	ld e,(hl)			;a01e
 	inc hl			;a01f
@@ -5070,7 +5055,7 @@ L_A01A:
 	call 00b68h		;a021   ; -> motor hl_a_bcd
 L_A024:
 	ld a,e			;a024
-	ld (0d680h),a		;a025   ; 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d680h),a		;a025   ; 0xD680 disco_pedido_m = A (el disco que se pide)
 	ld a,d			;a028   ; A = la entrada (palabra_de_tabla)
 	ld (0d681h),a		;a029   ; 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	pop af			;a02c
@@ -5089,7 +5074,7 @@ L_A040:
 	pop af			;a042
 	cp 003h		;a043
 	jr c,L_A04D		;a045
-	ld hl,0d680h		;a047   ; HL apunta a 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld hl,0d680h		;a047   ; HL apunta a 0xD680 disco_pedido_m (el disco que se pide)
 	jp 02fcfh		;a04a   ; -> motor L_2FCF
 L_A04D:
 	ld hl,0d681h		;a04d
@@ -5114,7 +5099,7 @@ L_A06F:
 	dec l			;a079
 	ld de,0e660h		;a07a   ; DE = a (x, y) (copia_lmmm)
 	ld bc,01a12h		;a07d   ; BC = ancho x alto (copia_lmmm)
-	ld a,(0c028h)		;a080
+	ld a,(0c028h)		;a080   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	rrca			;a083
 	rrca			;a084
 	and 0c0h		;a085
@@ -5148,7 +5133,7 @@ L_A0AA:
 	jr c,L_A0C5		;a0c0
 	ld bc,01212h		;a0c2
 L_A0C5:
-	ld a,(0c028h)		;a0c5
+	ld a,(0c028h)		;a0c5   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;a0c8
 	add a,a			;a0c9
 	add a,a			;a0ca
@@ -5231,8 +5216,8 @@ L_A17C:
 	jr L_A1C2		;a180
 L_A182:
 	push de			;a182
-	ld de,0106fh		;a183
-	call 018c4h		;a186   ; -> motor L_18C4
+	ld de,0106fh		;a183   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;a186   ; -> motor lee_variable
 	pop de			;a189
 	or a			;a18a
 	ret			;a18b
@@ -5242,9 +5227,9 @@ L_A18C:
 	ld a,(0c218h)		;a192
 	or a			;a195
 	jr nz,L_A1EF		;a196
-	call 034c4h		;a198   ; -> motor L_34C4
+	call 034c4h		;a198   ; -> motor valor_nivel_1
 	ld b,a			;a19b
-	ld a,(0ce81h)		;a19c
+	ld a,(0ce81h)		;a19c   ; A = 0xCE81 nivel_antes (el nivel de antes)
 	cp b			;a19f
 	ret z			;a1a0
 	call L_A1CB		;a1a1
@@ -5261,13 +5246,13 @@ L_A1AF:
 	call 020d7h		;a1bc   ; -> motor L_20D7
 	call L_A1FC		;a1bf
 L_A1C2:
-	ld a,(0c028h)		;a1c2
+	ld a,(0c028h)		;a1c2   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	and 001h		;a1c5
-	ld (0c160h),a		;a1c7
+	ld (0c160h),a		;a1c7   ; 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 	ret			;a1ca
 L_A1CB:
 	ld a,(0c173h)		;a1cb
-	call 03531h		;a1ce   ; -> motor L_3531
+	call 03531h		;a1ce   ; -> motor entrada_c3a0
 	inc hl			;a1d1
 	ld c,(hl)			;a1d2
 	inc hl			;a1d3
@@ -5327,7 +5312,7 @@ DATA_A227:
 
 L_A248:
 	call 00b81h		;a248   ; -> motor lee_mandos_m
-	ld a,(0c01ah)		;a24b
+	ld a,(0c01ah)		;a24b   ; A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 	bit 4,a		;a24e
 	jr z,L_A256		;a250
 	scf			;a252
@@ -5600,9 +5585,9 @@ DATA_A4DB:
 
 L_A4E9:
 	ld a,(0c092h)		;a4e9
-	ld (0d680h),a		;a4ec
+	ld (0d680h),a		;a4ec   ; 0xD680 disco_pedido_m = A (el disco que se pide)
 	push af			;a4ef
-	call 03531h		;a4f0   ; -> motor L_3531
+	call 03531h		;a4f0   ; -> motor entrada_c3a0
 	pop af			;a4f3
 	cp 00ch		;a4f4
 	jr c,L_A506		;a4f6
@@ -5614,22 +5599,22 @@ L_A4E9:
 	jp c,L_A5A6		;a502
 	ret			;a505
 L_A506:
-	ld de,020aah		;a506
-	call 018c4h		;a509   ; -> motor L_18C4
+	ld de,020aah		;a506   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;a509   ; -> motor lee_variable
 	cp 0ffh		;a50c
 	jr z,L_A51B		;a50e
-	ld (0d680h),a		;a510
-	call 03531h		;a513   ; -> motor L_3531
+	ld (0d680h),a		;a510   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	call 03531h		;a513   ; -> motor entrada_c3a0
 	ld a,(hl)			;a516
 	cp 001h		;a517
 	jr z,L_A521		;a519
 L_A51B:
 	call L_A5C2		;a51b
-	ld (0d680h),a		;a51e
+	ld (0d680h),a		;a51e   ; 0xD680 disco_pedido_m = A (el disco que se pide)
 L_A521:
-	ld a,(0d680h)		;a521
+	ld a,(0d680h)		;a521   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	push af			;a524
-	call 03531h		;a525   ; -> motor L_3531
+	call 03531h		;a525   ; -> motor entrada_c3a0
 	inc hl			;a528
 	ld e,(hl)			;a529
 	inc hl			;a52a
@@ -5638,23 +5623,23 @@ L_A521:
 	push hl			;a52d
 	ld hl,0a5afh		;a52e   ; HL = la tabla de bytes (byte_de_tabla)
 	call 00a09h		;a531   ; -> motor byte_de_tabla_m
-	ld (0d681h),a		;a534
+	ld (0d681h),a		;a534   ; 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	call 009fah		;a537   ; -> motor suma_a_de_m
 	pop hl			;a53a
 	ld a,001h		;a53b
 	jr L_A570		;a53d
 L_A53F:
-	ld a,(0d680h)		;a53f
+	ld a,(0d680h)		;a53f   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	call L_A5F9		;a542
 	call c,L_A5BB		;a545
-	ld a,(0d680h)		;a548
-	call 03531h		;a54b   ; -> motor L_3531
+	ld a,(0d680h)		;a548   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	call 03531h		;a54b   ; -> motor entrada_c3a0
 	inc hl			;a54e
 	ld e,(hl)			;a54f
 	inc hl			;a550
 	ld d,(hl)			;a551
 	ld a,(0c094h)		;a552
-	ld (0d681h),a		;a555
+	ld (0d681h),a		;a555   ; 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	call 009fah		;a558   ; -> motor suma_a_de_m
 	ld a,001h		;a55b
 	jr L_A570		;a55d
@@ -5665,17 +5650,17 @@ L_A55F:
 	inc hl			;a563
 	ld d,(hl)			;a564
 	ld a,(0c094h)		;a565
-	ld (0d681h),a		;a568
+	ld (0d681h),a		;a568   ; 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	call 009fah		;a56b   ; -> motor suma_a_de_m
 	ld a,002h		;a56e
 L_A570:
 	push de			;a570
 	push hl			;a571
-	ld de,020a5h		;a572
-	call 018e1h		;a575   ; -> motor L_18E1
+	ld de,020a5h		;a572   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;a575   ; -> motor pon_variable
 	pop hl			;a578
 	pop de			;a579
-	ld a,(0d680h)		;a57a
+	ld a,(0d680h)		;a57a   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	call 03549h		;a57d   ; -> motor L_3549
 	call L_A605		;a580
 	jr nc,L_A590		;a583
@@ -5683,20 +5668,20 @@ L_A570:
 	ld d,h			;a586
 L_A587:
 	push de			;a587
-	xor a			;a588
-	ld de,020a5h		;a589
-	call 018e1h		;a58c   ; -> motor L_18E1
+	xor a			;a588   ; A = el valor (pon_variable)
+	ld de,020a5h		;a589   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;a58c   ; -> motor pon_variable
 	pop de			;a58f
 L_A590:
-	ld a,(0d680h)		;a590   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	call 03531h		;a593   ; -> motor L_3531
+	ld a,(0d680h)		;a590   ; A = 0xD680 disco_pedido_m (el disco que se pide)
+	call 03531h		;a593   ; -> motor entrada_c3a0
 	inc hl			;a596
 	ld (hl),e			;a597
 	inc hl			;a598
 	ld (hl),d			;a599
 	ld a,(0d681h)		;a59a   ; A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	ld de,020a6h		;a59d
-	call 018e1h		;a5a0   ; -> motor L_18E1
+	ld de,020a6h		;a59d   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;a5a0   ; -> motor pon_variable
 	jp L_A6F9		;a5a3
 L_A5A6:
 	ld (hl),001h		;a5a6
@@ -5729,16 +5714,16 @@ L_A5C7:
 	inc hl			;a5c7
 	ld a,(hl)			;a5c8
 L_A5C9:
-	ld (0d680h),a		;a5c9   ; 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld (0d680h),a		;a5c9   ; 0xD680 disco_pedido_m = A (el disco que se pide)
 	cp 0ffh		;a5cc
 	ret nz			;a5ce
 	djnz L_A5C7		;a5cf
 	pop hl			;a5d1
 	ld a,0ffh		;a5d2
-	ld (0d680h),a		;a5d4   ; 0xD680 tmp_d680 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	xor a			;a5d7
-	ld de,020a5h		;a5d8
-	call 018e1h		;a5db   ; -> motor L_18E1
+	ld (0d680h),a		;a5d4   ; 0xD680 disco_pedido_m = A (el disco que se pide)
+	xor a			;a5d7   ; A = el valor (pon_variable)
+	ld de,020a5h		;a5d8   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;a5db   ; -> motor pon_variable
 	ret			;a5de
 
 ; ----------------------------------------------------------------------
@@ -5778,11 +5763,11 @@ L_A605:
 	cp e			;a609
 	ret			;a60a
 L_A60B:
-	ld a,004h		;a60b
-	ld de,020a5h		;a60d
-	call 018e1h		;a610   ; -> motor L_18E1
+	ld a,004h		;a60b   ; A = el valor (pon_variable)
+	ld de,020a5h		;a60d   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;a610   ; -> motor pon_variable
 	ld a,(0c092h)		;a613
-	ld (0d680h),a		;a616
+	ld (0d680h),a		;a616   ; 0xD680 disco_pedido_m = A (el disco que se pide)
 	or a			;a619
 	jr z,L_A621		;a61a
 	cp 016h		;a61c
@@ -5808,44 +5793,44 @@ L_A633:
 	jp L_A6F9		;a63d
 L_A640:
 	call L_A661		;a640
-	ld de,020a7h		;a643
-	ld a,(0c092h)		;a646
-	call 018e1h		;a649   ; -> motor L_18E1
-	ld de,020a8h		;a64c
-	ld a,(0c094h)		;a64f
-	call 018e1h		;a652   ; -> motor L_18E1
+	ld de,020a7h		;a643   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,(0c092h)		;a646   ; A = el valor (pon_variable)
+	call 018e1h		;a649   ; -> motor pon_variable
+	ld de,020a8h		;a64c   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,(0c094h)		;a64f   ; A = el valor (pon_variable)
+	call 018e1h		;a652   ; -> motor pon_variable
 	ret			;a655
 L_A656:
-	ld a,(bc)			;a656
-	call 018e1h		;a657   ; -> motor L_18E1
+	ld a,(bc)			;a656   ; A = el valor (pon_variable)
+	call 018e1h		;a657   ; -> motor pon_variable
 	inc de			;a65a
 	inc bc			;a65b
-	ld a,(bc)			;a65c
-	call 018e1h		;a65d   ; -> motor L_18E1
+	ld a,(bc)			;a65c   ; A = el valor (pon_variable)
+	call 018e1h		;a65d   ; -> motor pon_variable
 	ret			;a660
 L_A661:
-	ld a,003h		;a661
-	ld de,020a5h		;a663
-	call 018e1h		;a666   ; -> motor L_18E1
+	ld a,003h		;a661   ; A = el valor (pon_variable)
+	ld de,020a5h		;a663   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;a666   ; -> motor pon_variable
 	ld de,0a746h		;a669
 	call 01ab4h		;a66c   ; -> motor L_1AB4
 	ld a,(0c092h)		;a66f
 	ld e,a			;a672
 	ld a,(0c094h)		;a673
 	ld d,a			;a676
-	ld hl,(0ce8dh)		;a677
+	ld hl,(0ce8dh)		;a677   ; HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
 	ld a,087h		;a67a
 	add hl,de			;a67c
 	jr nc,L_A68B		;a67d
 	ld hl,0ffffh		;a67f
-	xor a			;a682
-	ld de,020a5h		;a683
-	call 018e1h		;a686   ; -> motor L_18E1
+	xor a			;a682   ; A = el valor (pon_variable)
+	ld de,020a5h		;a683   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;a686   ; -> motor pon_variable
 	ld a,092h		;a689
 L_A68B:
 	call 00257h		;a68b   ; -> motor L_0257
-	ld (0ce8dh),hl		;a68e
-	ld bc,0ce8dh		;a691
+	ld (0ce8dh),hl		;a68e   ; 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
+	ld bc,0ce8dh		;a691   ; BC apunta a 0xCE8D dinero (el dinero (16 bits y uno mas))
 	ld de,0208dh		;a694
 	call L_A656		;a697
 	ret			;a69a
@@ -5869,7 +5854,7 @@ L_A6AF:
 	cp 00ch		;a6b3
 	ret nc			;a6b5
 	push af			;a6b6
-	call 03531h		;a6b7   ; -> motor L_3531
+	call 03531h		;a6b7   ; -> motor entrada_c3a0
 	inc hl			;a6ba
 	pop af			;a6bb
 	push hl			;a6bc
@@ -5893,8 +5878,8 @@ L_A6CC:
 	jr nc,L_A6D6		;a6d3
 	xor a			;a6d5
 L_A6D6:
-	ld de,01323h		;a6d6
-	jp 018e1h		;a6d9   ; -> motor L_18E1
+	ld de,01323h		;a6d6   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	jp 018e1h		;a6d9   ; -> motor pon_variable
 L_A6DC:
 	ei			;a6dc
 	ld a,(0c090h)		;a6dd
@@ -5902,7 +5887,7 @@ L_A6DC:
 	ret c			;a6e2
 	cp 023h		;a6e3
 	ret nc			;a6e5
-	call 03531h		;a6e6   ; -> motor L_3531
+	call 03531h		;a6e6   ; -> motor entrada_c3a0
 	ld (hl),000h		;a6e9
 	inc hl			;a6eb
 	ld (hl),000h		;a6ec
@@ -5912,19 +5897,19 @@ L_A6EF:
 	ld a,(0c090h)		;a6f0
 	cp 023h		;a6f3
 	ret nc			;a6f5
-	ld (0d680h),a		;a6f6
+	ld (0d680h),a		;a6f6   ; 0xD680 disco_pedido_m = A (el disco que se pide)
 L_A6F9:
 	ld de,0a74eh		;a6f9
 	call 01ab4h		;a6fc   ; -> motor L_1AB4
-	ld de,020a5h		;a6ff
-	call 018c4h		;a702   ; -> motor L_18C4
+	ld de,020a5h		;a6ff   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;a702   ; -> motor lee_variable
 	or a			;a705
 	ld a,087h		;a706
 	jr nz,L_A70C		;a708
 	ld a,092h		;a70a
 L_A70C:
 	call 00257h		;a70c   ; -> motor L_0257
-	ld a,(0d680h)		;a70f   ; A = 0xD680 tmp_d680 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
+	ld a,(0d680h)		;a70f   ; A = 0xD680 disco_pedido_m (el disco que se pide)
 	ld bc,01810h		;a712
 	cp 00ch		;a715
 	jr c,L_A71B		;a717
@@ -5932,7 +5917,7 @@ L_A70C:
 L_A71B:
 	call 0353bh		;a71b   ; -> motor L_353B
 	ld de,011a9h		;a71e
-	ld a,(0c028h)		;a721
+	ld a,(0c028h)		;a721   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;a724
 	add a,a			;a725
 	add a,a			;a726
@@ -5999,11 +5984,11 @@ L_A787:
 	ld a,(0c094h)		;a787
 	ld de,01200h		;a78a
 	call 009fah		;a78d   ; -> motor suma_a_de_m
-	call 018c4h		;a790   ; -> motor L_18C4
+	call 018c4h		;a790   ; -> motor lee_variable
 	or a			;a793
 	jr nz,L_A7ED		;a794
-	ld a,001h		;a796
-	call 018e1h		;a798   ; -> motor L_18E1
+	ld a,001h		;a796   ; A = el valor (pon_variable)
+	call 018e1h		;a798   ; -> motor pon_variable
 	ld ix,0c090h		;a79b
 	ld a,(ix+002h)		;a79f
 	ld b,(ix+004h)		;a7a2
@@ -6016,8 +6001,8 @@ L_A787:
 	ld (ix+008h),a		;a7b7
 	ld (ix+00ah),b		;a7ba
 	call L_A4D1		;a7bd
-	ld de,020a5h		;a7c0
-	call 018c4h		;a7c3   ; -> motor L_18C4
+	ld de,020a5h		;a7c0   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;a7c3   ; -> motor lee_variable
 	and 003h		;a7c6
 	call z,L_A7F2		;a7c8
 	ld hl,0a802h		;a7cb
@@ -6043,8 +6028,8 @@ L_A7F2:
 	ld a,(0c09ah)		;a7f3
 	ld de,01200h		;a7f6
 	call 009fah		;a7f9   ; -> motor suma_a_de_m
-	xor a			;a7fc
-	call 018e1h		;a7fd   ; -> motor L_18E1
+	xor a			;a7fc   ; A = el valor (pon_variable)
+	call 018e1h		;a7fd   ; -> motor pon_variable
 	pop af			;a800
 	ret			;a801
 
@@ -6070,8 +6055,8 @@ DATA_A802:
 
 L_A8B1:
 	call 0328dh		;a8b1   ; -> motor L_328D
-	ld a,(0c028h)		;a8b4
-	ld (0c160h),a		;a8b7
+	ld a,(0c028h)		;a8b4   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
+	ld (0c160h),a		;a8b7   ; 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 	ld (0c0b7h),a		;a8ba
 	call 03034h		;a8bd   ; -> motor L_3034
 	call 00ce6h		;a8c0   ; -> motor pantalla_off_m
@@ -6112,13 +6097,13 @@ DATA_A8F3:
 
 
 L_A928:
-	ld de,0111eh		;a928
-	call 018c4h		;a92b   ; -> motor L_18C4
+	ld de,0111eh		;a928   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;a92b   ; -> motor lee_variable
 	or a			;a92e
 	ret nz			;a92f
-	ld de,010b9h		;a930
-	ld a,001h		;a933
-	call 018e1h		;a935   ; -> motor L_18E1
+	ld de,010b9h		;a930   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,001h		;a933   ; A = el valor (pon_variable)
+	call 018e1h		;a935   ; -> motor pon_variable
 	call L_A964		;a938
 	ld d,a			;a93b
 	ld e,058h		;a93c
@@ -6135,9 +6120,9 @@ L_A928:
 	ld hl,0f001h		;a956
 	exx			;a959
 	call 01a6eh		;a95a   ; -> motor L_1A6E
-	ld de,010b9h		;a95d
-	xor a			;a960
-	jp 018e1h		;a961   ; -> motor L_18E1
+	ld de,010b9h		;a95d   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	xor a			;a960   ; A = el valor (pon_variable)
+	jp 018e1h		;a961   ; -> motor pon_variable
 L_A964:
 	ld hl,0dd11h		;a964   ; HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 	ld b,000h		;a967

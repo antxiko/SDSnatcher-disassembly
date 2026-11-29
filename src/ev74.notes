@@ -1,10 +1,18 @@
 # notas de ev74
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+C 0x6038 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x6041 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x6044 A = el valor (pon_variable)
 C 0x604E A = cuadros que se espera (espera_n)
+C 0x605E DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x6061 A = el valor (pon_variable)
+C 0x6067 A = el valor (pon_variable)
 C 0x607B A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 C 0x607C HL = desde (x, y) (copia_hmmm)
 C 0x607F DE = a (x, y) (copia_hmmm)
 C 0x6082 BC = ancho x alto (copia_hmmm)
+C 0x6099 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x60A2 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 C 0x60B1 HL = desde (x, y) (copia_hmmm)
 C 0x60B4 DE = a (x, y) (copia_hmmm)
 C 0x60B7 BC = ancho x alto (copia_hmmm)

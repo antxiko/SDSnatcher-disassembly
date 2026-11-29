@@ -206,6 +206,33 @@
 0xDD22 1 musica_guardada_f  bit 0: hay musica guardada
 
 [juego]
+0xC0C2 1 sala_carga  la sala que se carga
+0xC100 8 sala_entrada  la entrada de la sala (sector 6): disco, parte A (sector, cuantos), parte B
+0xC110 16 lectura  la lectura en marcha
+0xC037 1 pidiendo_sonido_m  1 mientras se habla con el controlador de sonido
+0xC054 2 rutina_lejos  la rutina que se llama con llama_lejos
+0xDD09 1 modo_guardado  el modo del cartucho guardado
+0xDD0A 2 slots_guardados  los slots guardados
+0xDD0C 4 bancos_guardados  los bancos guardados
+0xCE80 1 nivel_1  el nivel del primero (el jugador)
+0xCE82 2 exp_1  la experiencia del primero
+0xCE84 1 nivel_2  el nivel del segundo
+0xCE85 2 exp_2  la experiencia del segundo
+0xCE87 1 nivel_3  el nivel del tercero
+0xCE88 2 exp_3  la experiencia del tercero
+0xCE8A 1 nivel_4  el nivel del cuarto
+0xCE8B 2 exp_4  la experiencia del cuarto
+0xCE8D 3 dinero  el dinero (16 bits y uno mas)
+0xC0B9 4 cifras  el numero en decimal que se escribe
+0xC160 1 pagina_cifras  la pagina donde se escriben las cifras
+0xC1A0 1 estado_juego  el estado del bucle del juego (0-11)
+0xC1A1 1 pausa  distinto de 0: pausa (estado 8)
+0xC014 1 cuadros_m  cuadros desde la vuelta anterior
+0xC043 1 redibuja  1: pintar este cuadro
+0xDD19 1 viene_de_cargar  1: la partida viene de cargarse
+0xC1B5 1 enciende  2: encender la pantalla
+0xC1B8 1 c1b8  2: al estado 1
+0xC030 1 cuadro_pintado  cuadros pintados
 0xC01A 1 recien_pulsado_m  lo que se acaba de pulsar
 0xC01B 1 pulsado_m  lo pulsado en este cuadro
 0xC118 8 division  dividendo, divisor y resto de divide_32
@@ -226,7 +253,6 @@
 0xC053 1 cuenta_c053  cuenta de cuadros que baja
 0xC028 1 pagina  la pagina que se ve (0 o 1)
 0xC343 32 copia_paleta_m  copia de la paleta (16 colores x 2 bytes)
-0xCE80 1 nivel  el nivel del jugador (LV)
 0xCE81 1 nivel_antes  el nivel de antes
 0xDD08 1 cargando_partida  1 mientras se carga una partida
 0xDD23 1 sprites_cambia  1: cambiar de tablas de sprites

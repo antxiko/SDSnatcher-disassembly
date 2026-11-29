@@ -178,7 +178,7 @@ L_61EB:
 	djnz L_61EB		;61f8
 	ret			;61fa
 L_61FB:
-	call 03531h		;61fb   ; -> motor L_3531
+	call 03531h		;61fb   ; -> motor entrada_c3a0
 	ld a,(hl)			;61fe
 	cp 002h		;61ff
 	jr z,L_6206		;6201
@@ -192,7 +192,7 @@ L_6206:
 	push bc			;6212
 	push de			;6213
 	ld a,(0c0c9h)		;6214
-	call 03531h		;6217   ; -> motor L_3531
+	call 03531h		;6217   ; -> motor entrada_c3a0
 	inc hl			;621a
 	ld e,(hl)			;621b
 	inc hl			;621c
@@ -462,7 +462,7 @@ L_63CF:
 	ret			;63d4
 L_63D5:
 	call L_6263		;63d5
-	call 03531h		;63d8   ; -> motor L_3531
+	call 03531h		;63d8   ; -> motor entrada_c3a0
 	ld a,(hl)			;63db
 	or a			;63dc
 	ret z			;63dd
@@ -572,7 +572,7 @@ L_646B:
 	call 00257h		;6474   ; -> motor L_0257
 	ld a,(0c0c9h)		;6477
 	ld (hl),a			;647a
-	call 03531h		;647b   ; -> motor L_3531
+	call 03531h		;647b   ; -> motor entrada_c3a0
 	ld (hl),001h		;647e
 	call L_638C		;6480
 	call L_6431		;6483
@@ -732,7 +732,7 @@ L_65B8:
 	call 01d17h		;65b8   ; -> motor L_1D17
 	ld a,(0c0c9h)		;65bb
 	ld b,a			;65be
-	call 03531h		;65bf   ; -> motor L_3531
+	call 03531h		;65bf   ; -> motor entrada_c3a0
 	ld a,(hl)			;65c2
 	or a			;65c3
 	ret z			;65c4

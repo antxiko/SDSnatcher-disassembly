@@ -223,7 +223,7 @@ L_6169:
 	call 03549h		;617f   ; -> motor L_3549
 	ex de,hl			;6182
 	ld a,(0c0c9h)		;6183
-	call 03531h		;6186   ; -> motor L_3531
+	call 03531h		;6186   ; -> motor entrada_c3a0
 	inc hl			;6189
 	ld a,(hl)			;618a
 	inc hl			;618b
@@ -238,7 +238,7 @@ L_6169:
 	ret			;619b
 L_619C:
 	ld (0c0c9h),a		;619c
-	call 03531h		;619f   ; -> motor L_3531
+	call 03531h		;619f   ; -> motor entrada_c3a0
 	ld a,(hl)			;61a2
 	or a			;61a3
 	ld a,001h		;61a4
@@ -269,13 +269,13 @@ L_61D1:
 	ld de,07070h		;61d4
 	call L_61EF		;61d7
 	ld bc,0ce8dh		;61da
-	ld de,0208dh		;61dd
-	ld a,(bc)			;61e0
-	call 018e1h		;61e1   ; -> motor L_18E1
+	ld de,0208dh		;61dd   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,(bc)			;61e0   ; A = el valor (pon_variable)
+	call 018e1h		;61e1   ; -> motor pon_variable
 	inc bc			;61e4
 	inc de			;61e5
-	ld a,(bc)			;61e6
-	call 018e1h		;61e7   ; -> motor L_18E1
+	ld a,(bc)			;61e6   ; A = el valor (pon_variable)
+	call 018e1h		;61e7   ; -> motor pon_variable
 	ret			;61ea
 
 ; ----------------------------------------------------------------------
@@ -301,8 +301,8 @@ L_61EF:
 	and 001h		;6201
 	ld (0c160h),a		;6203
 	call 01d17h		;6206   ; -> motor L_1D17
-	ld de,011a0h		;6209
-	call 018c4h		;620c   ; -> motor L_18C4
+	ld de,011a0h		;6209   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;620c   ; -> motor lee_variable
 	ld (0c893h),a		;620f
 	ld hl,00050h		;6212   ; HL = los bytes (hmmc)
 	ld bc,07020h		;6215   ; BC = ancho x alto (hmmc)
@@ -544,8 +544,8 @@ L_63CA:
 	or a			;63cd
 	ret z			;63ce
 	push de			;63cf
-	ld de,01125h		;63d0
-	call 018c4h		;63d3   ; -> motor L_18C4
+	ld de,01125h		;63d0   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;63d3   ; -> motor lee_variable
 	pop de			;63d6
 	or a			;63d7
 	jr nz,L_63E0		;63d8
@@ -561,8 +561,8 @@ L_63E4:
 	jr L_63FE		;63ea
 L_63EC:
 	call 01d17h		;63ec   ; -> motor L_1D17
-	ld de,01043h		;63ef
-	call 018c4h		;63f2   ; -> motor L_18C4
+	ld de,01043h		;63ef   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;63f2   ; -> motor lee_variable
 	or a			;63f5
 	ld de,06fc2h		;63f6
 	jr z,L_63FE		;63f9
@@ -580,7 +580,7 @@ L_63FE:
 L_6413:
 	call L_63BD		;6413
 	push af			;6416
-	call 03531h		;6417   ; -> motor L_3531
+	call 03531h		;6417   ; -> motor entrada_c3a0
 	inc hl			;641a
 	ld c,l			;641b
 	ld b,h			;641c
@@ -604,7 +604,7 @@ L_6436:
 	ld hl,(0c884h)		;6439   ; HL = la tabla de bytes (byte_de_tabla)
 	call 00a09h		;643c   ; -> motor byte_de_tabla_m
 	ld (0c0c9h),a		;643f
-	call 03531h		;6442   ; -> motor L_3531
+	call 03531h		;6442   ; -> motor entrada_c3a0
 	ld a,(hl)			;6445
 	and 003h		;6446   ; A = la entrada de la tabla (salta_tabla)
 	call 009ffh		;6448   ; -> motor salta_tabla_m
@@ -621,7 +621,7 @@ DATA_644B:
 
 L_6453:
 	ld a,(0c0c9h)		;6453
-	call 03531h		;6456   ; -> motor L_3531
+	call 03531h		;6456   ; -> motor entrada_c3a0
 	ld (hl),001h		;6459
 L_645B:
 	inc hl			;645b
@@ -635,12 +635,12 @@ L_645B:
 	ld de,01400h		;6463
 	ld a,(0c0c9h)		;6466
 	call 009fah		;6469   ; -> motor suma_a_de_m
-	ld a,001h		;646c
-	call 018e1h		;646e   ; -> motor L_18E1
+	ld a,001h		;646c   ; A = el valor (pon_variable)
+	call 018e1h		;646e   ; -> motor pon_variable
 	ret			;6471
 L_6472:
 	ld a,(0c0c9h)		;6472
-	call 03531h		;6475   ; -> motor L_3531
+	call 03531h		;6475   ; -> motor entrada_c3a0
 	ld (hl),002h		;6478
 	jr L_645B		;647a
 L_647C:
@@ -726,7 +726,7 @@ L_650D:
 	ld de,010b4h		;650d
 	ld a,001h		;6510
 L_6512:
-	call 018e1h		;6512   ; -> motor L_18E1
+	call 018e1h		;6512   ; -> motor pon_variable
 	ret			;6515
 
 ; ----------------------------------------------------------------------
@@ -769,7 +769,7 @@ L_6569:
 	ld hl,06655h		;656d   ; HL = la tabla de bytes (byte_de_tabla)
 	call 00a09h		;6570   ; -> motor byte_de_tabla_m
 	ld (0c808h),a		;6573
-	call 03531h		;6576   ; -> motor L_3531
+	call 03531h		;6576   ; -> motor entrada_c3a0
 	ld a,(hl)			;6579
 	or a			;657a
 	ld a,(0c808h)		;657b
@@ -790,8 +790,8 @@ L_6582:
 	ld (hl),0ffh		;6596
 	inc hl			;6598
 	ld (hl),0ffh		;6599
-	ld de,010dah		;659b
-	call 018c4h		;659e   ; -> motor L_18C4
+	ld de,010dah		;659b   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;659e   ; -> motor lee_variable
 	ld (0c816h),a		;65a1
 	ret			;65a4
 L_65A5:
@@ -859,13 +859,13 @@ L_6631:
 	call L_6507		;6637
 	call 01d17h		;663a   ; -> motor L_1D17
 	ld bc,0ce8dh		;663d
-	ld de,0208dh		;6640
-	ld a,(bc)			;6643
-	call 018e1h		;6644   ; -> motor L_18E1
+	ld de,0208dh		;6640   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,(bc)			;6643   ; A = el valor (pon_variable)
+	call 018e1h		;6644   ; -> motor pon_variable
 	inc bc			;6647
 	inc de			;6648
-	ld a,(bc)			;6649
-	call 018e1h		;664a   ; -> motor L_18E1
+	ld a,(bc)			;6649   ; A = el valor (pon_variable)
+	call 018e1h		;664a   ; -> motor pon_variable
 	xor a			;664d
 	ld (0c0d2h),a		;664e
 	ld (0c0cdh),a		;6651
@@ -1244,14 +1244,14 @@ L_68B2:
 	jp c,L_6A06		;693a
 	ld a,(0c0c9h)		;693d
 	ld (hl),a			;6940
-	call 03531h		;6941   ; -> motor L_3531
+	call 03531h		;6941   ; -> motor entrada_c3a0
 	ld (hl),001h		;6944
 	call L_695A		;6946
 	ld a,(0c0c9h)		;6949
 	ld de,01400h		;694c
 	call 009fah		;694f   ; -> motor suma_a_de_m
-	ld a,001h		;6952
-	call 018e1h		;6954   ; -> motor L_18E1
+	ld a,001h		;6952   ; A = el valor (pon_variable)
+	call 018e1h		;6954   ; -> motor pon_variable
 	jp L_6815		;6957
 L_695A:
 	ld a,(0c0c9h)		;695a
@@ -1289,7 +1289,7 @@ L_6977:
 	call 03544h		;6991   ; -> motor L_3544
 	call L_61C0		;6994
 	ld a,(0c0c9h)		;6997
-	call 03531h		;699a   ; -> motor L_3531
+	call 03531h		;699a   ; -> motor entrada_c3a0
 	inc hl			;699d
 	ld e,(hl)			;699e
 	inc hl			;699f
@@ -1299,7 +1299,7 @@ L_6977:
 	dec hl			;69a3
 	ld (hl),e			;69a4
 	ld a,(0c0c9h)		;69a5
-	call 03531h		;69a8   ; -> motor L_3531
+	call 03531h		;69a8   ; -> motor entrada_c3a0
 	ld a,(hl)			;69ab
 	cp 002h		;69ac
 	jr z,L_69E2		;69ae
@@ -1310,14 +1310,14 @@ L_6977:
 	jr c,L_6A06		;69b9
 	ld a,(0c0c9h)		;69bb
 	ld (hl),a			;69be
-	call 03531h		;69bf   ; -> motor L_3531
+	call 03531h		;69bf   ; -> motor entrada_c3a0
 	ld (hl),001h		;69c2
 L_69C4:
 	ld a,(0c0c9h)		;69c4
 	ld de,01400h		;69c7
 	call 009fah		;69ca   ; -> motor suma_a_de_m
-	ld a,001h		;69cd
-	call 018e1h		;69cf   ; -> motor L_18E1
+	ld a,001h		;69cd   ; A = el valor (pon_variable)
+	call 018e1h		;69cf   ; -> motor pon_variable
 	call L_6142		;69d2
 	jp L_6815		;69d5
 L_69D8:
@@ -1329,7 +1329,7 @@ L_69DC:
 	ret			;69e1
 L_69E2:
 	ld a,(0c0c9h)		;69e2
-	call 03531h		;69e5   ; -> motor L_3531
+	call 03531h		;69e5   ; -> motor entrada_c3a0
 	ld (hl),002h		;69e8
 	call L_695A		;69ea
 	ld a,(0c800h)		;69ed
@@ -1346,7 +1346,7 @@ L_69F8:
 	jr L_6A54		;6a04
 L_6A06:
 	ld a,(0c0c9h)		;6a06
-	call 03531h		;6a09   ; -> motor L_3531
+	call 03531h		;6a09   ; -> motor entrada_c3a0
 	ld (hl),002h		;6a0c
 	call L_695A		;6a0e
 	ld a,(0c800h)		;6a11
@@ -1477,8 +1477,8 @@ L_6AFB:
 	ld (0c0c9h),a		;6b01
 	ret			;6b04
 L_6B05:
-	ld de,011a0h		;6b05
-	call 018c4h		;6b08   ; -> motor L_18C4
+	ld de,011a0h		;6b05   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;6b08   ; -> motor lee_variable
 	ld (0c8c3h),a		;6b0b
 	ld a,(0c028h)		;6b0e
 	ld (0c160h),a		;6b11
@@ -1555,7 +1555,7 @@ L_6BA4:
 	cp 0ffh		;6ba7
 	ld de,00000h		;6ba9
 	jr z,L_6BB5		;6bac
-	call 03531h		;6bae   ; -> motor L_3531
+	call 03531h		;6bae   ; -> motor entrada_c3a0
 	inc hl			;6bb1
 	ld e,(hl)			;6bb2
 	inc hl			;6bb3
@@ -1581,8 +1581,8 @@ L_6BCF:
 	ld a,(0c8c3h)		;6bd8
 	or a			;6bdb
 	jr z,L_6BE8		;6bdc
-	ld de,01125h		;6bde
-	call 018c4h		;6be1   ; -> motor L_18C4
+	ld de,01125h		;6bde   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;6be1   ; -> motor lee_variable
 	or a			;6be4
 	jr nz,L_6BE8		;6be5
 	add hl,hl			;6be7
@@ -1743,8 +1743,8 @@ L_6CF2:
 	ld a,(0c8c3h)		;6d05
 	or a			;6d08
 	jr z,L_6D15		;6d09
-	ld de,01125h		;6d0b
-	call 018c4h		;6d0e   ; -> motor L_18C4
+	ld de,01125h		;6d0b   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;6d0e   ; -> motor lee_variable
 	or a			;6d11
 	jr nz,L_6D15		;6d12
 	add hl,hl			;6d14
@@ -1754,7 +1754,7 @@ L_6D15:
 	call L_637D		;6d19
 	jr c,L_6D84		;6d1c
 	ld a,(0c0c9h)		;6d1e
-	call 03531h		;6d21   ; -> motor L_3531
+	call 03531h		;6d21   ; -> motor entrada_c3a0
 	inc hl			;6d24
 	ld e,(hl)			;6d25
 	inc hl			;6d26
@@ -1769,15 +1769,15 @@ L_6D15:
 	ld a,(0c8c3h)		;6d3a
 	or a			;6d3d
 	jr z,L_6D4A		;6d3e
-	ld de,01125h		;6d40
-	call 018c4h		;6d43   ; -> motor L_18C4
+	ld de,01125h		;6d40   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;6d43   ; -> motor lee_variable
 	or a			;6d46
 	jr nz,L_6D4A		;6d47
 	add hl,hl			;6d49
 L_6D4A:
 	call L_61C0		;6d4a
 	ld a,(0c0c9h)		;6d4d
-	call 03531h		;6d50   ; -> motor L_3531
+	call 03531h		;6d50   ; -> motor entrada_c3a0
 	inc hl			;6d53
 	ld e,(hl)			;6d54
 	inc hl			;6d55
@@ -1816,8 +1816,8 @@ L_6D93:
 	ld a,(0c8c3h)		;6d93
 	or a			;6d96
 	jr z,L_6DC2		;6d97
-	ld de,01043h		;6d99
-	call 018c4h		;6d9c   ; -> motor L_18C4
+	ld de,01043h		;6d99   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;6d9c   ; -> motor lee_variable
 	or a			;6d9f
 	ld de,06fc2h		;6da0
 	jr z,L_6DC2		;6da3

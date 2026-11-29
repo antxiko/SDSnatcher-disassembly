@@ -98,7 +98,7 @@ confirma_guardar:		; "Seguro?" (si/no con 0x18C4); si, guarda y escribe "guardad
 	call mensaje		;d0a0
 	call 0020ch		;d0a3   ; -> motor L_020C | ventana de si/no
 	ld de,0177eh		;d0a6   ; las dos opciones
-	call 018c4h		;d0a9   ; -> motor L_18C4
+	call 018c4h		;d0a9   ; -> motor lee_variable
 	or a			;d0ac   ; no: otra vez a elegir
 	jr z,L_D079		;d0ad
 	ld a,03ch		;d0af   ; 60 cuadros
@@ -317,7 +317,7 @@ confirma_cargar:		; "Seguro?"; si el hueco esta vacio, aviso; si no, carga
 	call mensaje		;d257
 	call 0020ch		;d25a   ; -> motor L_020C
 	ld de,0177eh		;d25d   ; si/no
-	call 018c4h		;d260   ; -> motor L_18C4
+	call 018c4h		;d260   ; -> motor lee_variable
 	or a			;d263
 	jr z,L_D226		;d264
 	ld a,(0dd1ah)		;d266   ; el hueco
@@ -346,11 +346,11 @@ L_D284:
 	call 0803fh		;d29e   ; -> partida L_803F | la partida se pone en marcha (fichero 0, 0x803F)
 	xor a			;d2a1   ; 0xDD08 = 0
 	ld (0dd08h),a		;d2a2
-	xor a			;d2a5
+	xor a			;d2a5   ; A = el valor (pon_variable)
 	ld de,011c8h		;d2a6   ; un texto del motor
-	call 018e1h		;d2a9   ; -> motor L_18E1
+	call 018e1h		;d2a9   ; -> motor pon_variable
 	ld de,0112eh		;d2ac   ; la pregunta de si/no
-	call 018c4h		;d2af   ; -> motor L_18C4
+	call 018c4h		;d2af   ; -> motor lee_variable
 	or a			;d2b2
 	push af			;d2b3
 	call nz,sonido_no		;d2b4   ; si
@@ -359,9 +359,9 @@ L_D284:
 	call 02c29h		;d2bb   ; -> motor L_2C29
 	call 032d2h		;d2be   ; -> motor L_32D2
 	call 010e2h		;d2c1   ; -> motor L_10E2
-	xor a			;d2c4
-	ld de,010a7h		;d2c5
-	call 018e1h		;d2c8   ; -> motor L_18E1
+	xor a			;d2c4   ; A = el valor (pon_variable)
+	ld de,010a7h		;d2c5   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	call 018e1h		;d2c8   ; -> motor pon_variable
 	call 00679h		;d2cb   ; -> motor espera_256
 	scf			;d2ce   ; acarreo: cargada
 	ret			;d2cf

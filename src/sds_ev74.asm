@@ -40,14 +40,14 @@ L_6018:
 	inc (hl)			;6035
 	jr L_6018		;6036
 L_6038:
-	ld de,011ach		;6038
-	call 018c4h		;603b   ; -> motor L_18C4
+	ld de,011ach		;6038   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;603b   ; -> motor lee_variable
 	or a			;603e
 	ret nz			;603f
 	pop hl			;6040
-	ld de,011ach		;6041
-	ld a,001h		;6044
-	call 018e1h		;6046   ; -> motor L_18E1
+	ld de,011ach		;6041   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,001h		;6044   ; A = el valor (pon_variable)
+	call 018e1h		;6046   ; -> motor pon_variable
 	ld a,080h		;6049
 	call 00257h		;604b   ; -> motor L_0257
 	ld a,090h		;604e   ; A = cuadros que se espera (espera_n)
@@ -57,13 +57,13 @@ L_6038:
 L_6058:
 	call 020ddh		;6058   ; -> motor L_20DD
 	ld bc,0ce8dh		;605b
-	ld de,0208dh		;605e
-	ld a,(bc)			;6061
-	call 018e1h		;6062   ; -> motor L_18E1
+	ld de,0208dh		;605e   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,(bc)			;6061   ; A = el valor (pon_variable)
+	call 018e1h		;6062   ; -> motor pon_variable
 	inc bc			;6065
 	inc de			;6066
-	ld a,(bc)			;6067
-	call 018e1h		;6068   ; -> motor L_18E1
+	ld a,(bc)			;6067   ; A = el valor (pon_variable)
+	call 018e1h		;6068   ; -> motor pon_variable
 	call L_606F		;606b
 	ret			;606e
 L_606F:
@@ -89,11 +89,11 @@ L_6089:
 	ld (hl),a			;6093
 	ldir		;6094
 	ld (0c800h),a		;6096
-	ld de,011aah		;6099
-	call 018c4h		;609c   ; -> motor L_18C4
+	ld de,011aah		;6099   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;609c   ; -> motor lee_variable
 	ld (0c94ah),a		;609f
-	ld de,011abh		;60a2
-	call 018c4h		;60a5   ; -> motor L_18C4
+	ld de,011abh		;60a2   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	call 018c4h		;60a5   ; -> motor lee_variable
 	ld (0c94bh),a		;60a8
 	call L_60E8		;60ab
 	call L_635C		;60ae
