@@ -720,7 +720,7 @@ turno_jugador:		; El turno del jugador: a quien apunta, 0xC2CF = 0, 0x7F5D con 1
 	call sin_armas		;4487   ; 0x466A
 	jp c,L_465F		;448a   ; acarreo
 	ld c,c			;448d   ; ld c,c
-	call L_530C		;448e   ; 0x530C
+	call menu_jugador_c		;448e   ; 0x530C
 	call 0869ch		;4491   ; -> combate niveles_pedidos | los niveles pedidos
 	ld a,(0c2aah)		;4494   ; lo elegido
 	cp 005h		;4497   ; 5 o mas?
@@ -1655,17 +1655,17 @@ L_4AF9:
 	ld a,(0d685h)		;4af9   ; A = 0xD685 tc_d685 (trabajo del combate)
 	ld (0d6b4h),a		;4afc   ; 0xD6B4 tc_d6b0+4 = A (trabajo del combate (la paleta del combate o un byte de lista))
 L_4AFF:
-	call L_4B12		;4aff
-	inc de			;4b02
-	inc de			;4b03
-	call L_4B12		;4b04
-	ex de,hl			;4b07
-	ld bc,0003eh		;4b08
-	add hl,bc			;4b0b
-	ex de,hl			;4b0c
-	call L_4B12		;4b0d
-	inc de			;4b10
-	inc de			;4b11
+	call L_4B12		;4aff   ; uno
+	inc de			;4b02   ; +2...
+	inc de			;4b03   ; ...en DE
+	call L_4B12		;4b04   ; otro
+	ex de,hl			;4b07   ; HL = DE
+	ld bc,0003eh		;4b08   ; +62: la fila siguiente
+	add hl,bc			;4b0b   ; sumado
+	ex de,hl			;4b0c   ; DE
+	call L_4B12		;4b0d   ; otro
+	inc de			;4b10   ; +2...
+	inc de			;4b11   ; ...en DE
 L_4B12:
 	call L_4B32		;4b12
 	jr c,L_4B22		;4b15
@@ -1711,13 +1711,13 @@ L_4B46:
 	add hl,de			;4b53
 	ld (0d68ch),hl		;4b54
 	ret			;4b57
-L_4B58:
-	call L_4B63		;4b58
-	add hl,hl			;4b5b
-	ld de,(0d68ch)		;4b5c
-	add hl,de			;4b60
-	ex de,hl			;4b61
-	ret			;4b62
+sitio_d68c:		; DE = 0xD68C + 2 x lo que da 0x4B63
+	call L_4B63		;4b58   ; 0x4B63
+	add hl,hl			;4b5b   ; x 2
+	ld de,(0d68ch)		;4b5c   ; 0xD68C
+	add hl,de			;4b60   ; sumado
+	ex de,hl			;4b61   ; DE
+	ret			;4b62   ; vuelve
 L_4B63:
 	ld a,d			;4b63   ; A = lo que se suma a HL (suma_a_hl)
 	ld l,e			;4b64
@@ -1746,15 +1746,15 @@ L_4B7F:
 	ld d,(ix+00fh)		;4b82
 	ld hl,0d690h		;4b85
 	ld b,010h		;4b88
-L_4B8A:
-	ld a,e			;4b8a
-	and 001h		;4b8b
-	ld (hl),a			;4b8d
-	inc hl			;4b8e
-	rr d		;4b8f
-	rr e		;4b91
-	djnz L_4B8A		;4b93
-	ret			;4b95
+bits_a_bytes:		; Los B bits de DE (del 0 en adelante) a B bytes de HL (0 o 1)
+	ld a,e			;4b8a   ; E
+	and 001h		;4b8b   ; el bit 0
+	ld (hl),a			;4b8d   ; a HL
+	inc hl			;4b8e   ; siguiente
+	rr d		;4b8f   ; DE...
+	rr e		;4b91   ; ...a la derecha
+	djnz bits_a_bytes		;4b93   ; quedan
+	ret			;4b95   ; vuelve
 L_4B96:
 	ld a,0ffh		;4b96
 L_4B98:
@@ -1766,38 +1766,38 @@ L_4B9D:
 	push af			;4b9d
 	call L_4BD4		;4b9e
 	pop af			;4ba1
-L_4BA2:
-	push af			;4ba2
-	call L_4909		;4ba3
-	push hl			;4ba6
-	call L_4916		;4ba7
-	pop bc			;4baa
-	pop af			;4bab
-	ld d,000h		;4bac
-	exx			;4bae
-	ld bc,02020h		;4baf
-	exx			;4bb2
-	push af			;4bb3
+parte_dibujo:		; Dibuja la parte A (0x4909, 0x4916): con 0x2020 en BC alterno, 0x4BEB; si 0x492D lo pide, tambien la otra mitad (0x491B)
+	push af			;4ba2   ; se guarda
+	call L_4909		;4ba3   ; 0x4909
+	push hl			;4ba6   ; se guarda
+	call L_4916		;4ba7   ; 0x4916
+	pop bc			;4baa   ; BC
+	pop af			;4bab   ; A
+	ld d,000h		;4bac   ; D = 0
+	exx			;4bae   ; los alternos
+	ld bc,02020h		;4baf   ; 0x2020
+	exx			;4bb2   ; los normales
+	push af			;4bb3   ; se guardan
 	push bc			;4bb4
-	call L_4BEB		;4bb5
-	pop bc			;4bb8
+	call dibuja_trozos		;4bb5   ; dibuja
+	pop bc			;4bb8   ; se recuperan
 	pop af			;4bb9
-	push af			;4bba
+	push af			;4bba   ; se guardan
 	push bc			;4bbb
-	call L_492D		;4bbc
-	pop bc			;4bbf
+	call L_492D		;4bbc   ; 0x492D
+	pop bc			;4bbf   ; se recuperan
 	pop hl			;4bc0
-	ld a,h			;4bc1
-	jr z,L_4BD0		;4bc2
-	push af			;4bc4
+	ld a,h			;4bc1   ; A
+	jr z,L_4BD0		;4bc2   ; no: ya esta
+	push af			;4bc4   ; se guardan
 	push bc			;4bc5
-	call L_491B		;4bc6
-	pop bc			;4bc9
+	call L_491B		;4bc6   ; 0x491B
+	pop bc			;4bc9   ; se recuperan
 	pop af			;4bca
-	ld d,000h		;4bcb
-	call L_4BEB		;4bcd
+	ld d,000h		;4bcb   ; D = 0
+	call dibuja_trozos		;4bcd   ; dibuja
 L_4BD0:
-	call L_4C02		;4bd0
+	call sitio_trozo		;4bd0
 	ret			;4bd3
 L_4BD4:
 	ld a,(ix+008h)		;4bd4
@@ -1814,92 +1814,92 @@ L_4BE5:
 	ld d,a			;4be5
 	ld (0c2fch),de		;4be6
 	ret			;4bea
-L_4BEB:
-	push af			;4beb
+dibuja_trozos:		; Busca los trozos (0x4CB7) y dibuja cada uno (0x4C29) hasta que no quedan
+	push af			;4beb   ; se guardan
 	push bc			;4bec
-	exx			;4bed
-	push bc			;4bee
-	exx			;4bef
-	call L_4CB7		;4bf0
-	exx			;4bf3
-	pop bc			;4bf4
-	exx			;4bf5
-	jr c,L_4BFF		;4bf6
-	call L_4C29		;4bf8
-	pop bc			;4bfb
+	exx			;4bed   ; los alternos
+	push bc			;4bee   ; se guarda
+	exx			;4bef   ; los normales
+	call trozo_busca		;4bf0   ; el siguiente
+	exx			;4bf3   ; los alternos
+	pop bc			;4bf4   ; se recupera
+	exx			;4bf5   ; los normales
+	jr c,L_4BFF		;4bf6   ; no hay: acaba
+	call trozo_dibuja		;4bf8   ; se dibuja
+	pop bc			;4bfb   ; se recuperan
 	pop af			;4bfc
-	jr L_4BEB		;4bfd
+	jr dibuja_trozos		;4bfd   ; otro
 L_4BFF:
 	pop af			;4bff
 	pop af			;4c00
 	ret			;4c01
-L_4C02:
-	exx			;4c02
-	and a			;4c03
-	ld hl,02020h		;4c04
-	sbc hl,bc		;4c07
-	jr nz,L_4C18		;4c09
-	ld bc,(0c2fch)		;4c0b
-	srl c		;4c0f
-	srl b		;4c11
-	call L_4C18		;4c13
-	scf			;4c16
-	ret			;4c17
-L_4C18:
-	and a			;4c18
-	rl b		;4c19
-	rl c		;4c1b
-	ld a,(ix+006h)		;4c1d
-	add a,c			;4c20
-	ld l,a			;4c21
-	ld a,(ix+007h)		;4c22
-	add a,b			;4c25
-	ld h,a			;4c26
-	and a			;4c27
-	ret			;4c28
-L_4C29:
-	push hl			;4c29
+sitio_trozo:		; HL = el sitio del trozo: si BC' es 0x2020, la mitad de 0xC2FC (0x4C18) y acarreo
+	exx			;4c02   ; los alternos
+	and a			;4c03   ; sin acarreo
+	ld hl,02020h		;4c04   ; 0x2020
+	sbc hl,bc		;4c07   ; igual?
+	jr nz,sitio_de		;4c09   ; no
+	ld bc,(0c2fch)		;4c0b   ; 0xC2FC
+	srl c		;4c0f   ; la mitad
+	srl b		;4c11   ; la mitad
+	call sitio_de		;4c13   ; el sitio
+	scf			;4c16   ; acarreo
+	ret			;4c17   ; vuelve
+sitio_de:		; HL = el sitio del enemigo (+6/+7) + 2 x (C, B)
+	and a			;4c18   ; sin acarreo
+	rl b		;4c19   ; x 2
+	rl c		;4c1b   ; x 2
+	ld a,(ix+006h)		;4c1d   ; +6...
+	add a,c			;4c20   ; ...+ C
+	ld l,a			;4c21   ; L
+	ld a,(ix+007h)		;4c22   ; +7...
+	add a,b			;4c25   ; ...+ B
+	ld h,a			;4c26   ; H
+	and a			;4c27   ; sin acarreo
+	ret			;4c28   ; vuelve
+trozo_dibuja:		; Dibuja un trozo: con 0xC2FC, x 2, las dos mitades (0x4C67) comparadas y 0x4C50
+	push hl			;4c29   ; se guardan
 	push de			;4c2a
 	push bc			;4c2b
-	exx			;4c2c
-	pop hl			;4c2d
-	ld de,(0c2fch)		;4c2e
-	push hl			;4c32
+	exx			;4c2c   ; los alternos
+	pop hl			;4c2d   ; HL = BC
+	ld de,(0c2fch)		;4c2e   ; 0xC2FC
+	push hl			;4c32   ; se guardan
 	push bc			;4c33
-	add hl,hl			;4c34
-	and a			;4c35
-	rl b		;4c36
-	and a			;4c38
-	rl c		;4c39
-	push bc			;4c3b
-	call L_4C67		;4c3c
-	pop hl			;4c3f
-	ld b,a			;4c40
-	push bc			;4c41
-	call L_4C67		;4c42
-	pop bc			;4c45
-	cp b			;4c46
-	pop bc			;4c47
-	pop hl			;4c48
-	call L_4C50		;4c49
-	exx			;4c4c
-	pop de			;4c4d
+	add hl,hl			;4c34   ; x 2
+	and a			;4c35   ; sin acarreo
+	rl b		;4c36   ; B x 2
+	and a			;4c38   ; sin acarreo
+	rl c		;4c39   ; C x 2
+	push bc			;4c3b   ; se guarda
+	call L_4C67		;4c3c   ; una
+	pop hl			;4c3f   ; HL
+	ld b,a			;4c40   ; B
+	push bc			;4c41   ; se guarda
+	call L_4C67		;4c42   ; otra
+	pop bc			;4c45   ; BC
+	cp b			;4c46   ; compara
+	pop bc			;4c47   ; BC
+	pop hl			;4c48   ; HL
+	call L_4C50		;4c49   ; 0x4C50
+	exx			;4c4c   ; los normales
+	pop de			;4c4d   ; se recuperan
 	pop hl			;4c4e
-	ret			;4c4f
+	ret			;4c4f   ; vuelve
 L_4C50:
-	call z,L_4C57		;4c50
+	call z,azar_r		;4c50
 	ret c			;4c53
 	ld c,l			;4c54
 	ld b,h			;4c55
 	ret			;4c56
-L_4C57:
-	ld a,r		;4c57
-	add a,b			;4c59
-	add a,h			;4c5a
-	add a,l			;4c5b
-	bit 0,a		;4c5c
-	jr z,L_4C62		;4c5e
-	neg		;4c60
+azar_r:		; A = R + B + H + L (al reves si es impar)
+	ld a,r		;4c57   ; el registro R
+	add a,b			;4c59   ; + B
+	add a,h			;4c5a   ; + H
+	add a,l			;4c5b   ; + L
+	bit 0,a		;4c5c   ; impar?
+	jr z,L_4C62		;4c5e   ; no
+	neg		;4c60   ; al reves
 L_4C62:
 	and 007h		;4c62
 	cp 005h		;4c64
@@ -1922,22 +1922,22 @@ L_4C75:
 	ret			;4c77
 L_4C78:
 	ld (0c2fch),de		;4c78
-	jp L_4BA2		;4c7c
+	jp parte_dibujo		;4c7c
 L_4C7F:
 	push hl			;4c7f
 	call L_4916		;4c80
 	ex de,hl			;4c83
 	pop hl			;4c84
 	jr L_4C94		;4c85
-L_4C87:
-	push hl			;4c87
-	call L_492D		;4c88
-	pop hl			;4c8b
-	jr z,L_4CB5		;4c8c
-	push hl			;4c8e
-	call L_491B		;4c8f
-	ex de,hl			;4c92
-	pop hl			;4c93
+parte_en:		; La parte que hay en el punto HL del enemigo (0x492D, 0x491B)
+	push hl			;4c87   ; se guarda
+	call L_492D		;4c88   ; 0x492D
+	pop hl			;4c8b   ; HL
+	jr z,L_4CB5		;4c8c   ; no
+	push hl			;4c8e   ; se guarda
+	call L_491B		;4c8f   ; 0x491B
+	ex de,hl			;4c92   ; DE
+	pop hl			;4c93   ; HL
 L_4C94:
 	srl h		;4c94
 	srl l		;4c96
@@ -1961,60 +1961,60 @@ L_4C94:
 L_4CB5:
 	xor a			;4cb5
 	ret			;4cb6
-L_4CB7:
-	push de			;4cb7
+trozo_busca:		; Busca en la rejilla HL (B x C) la casilla con el numero E (bits 0-4) por D-esima vez: BC = su columna y fila, D + 1 y sin acarreo; acarreo si no
+	push de			;4cb7   ; se guardan
 	push hl			;4cb8
 	push bc			;4cb9
-	exx			;4cba
-	pop bc			;4cbb
-	exx			;4cbc
-	ld e,a			;4cbd
-	inc d			;4cbe
+	exx			;4cba   ; los alternos
+	pop bc			;4cbb   ; BC'
+	exx			;4cbc   ; los normales
+	ld e,a			;4cbd   ; E = el numero
+	inc d			;4cbe   ; D + 1
 L_4CBF:
 	push bc			;4cbf
 L_4CC0:
-	ld a,(hl)			;4cc0
-	and 01fh		;4cc1
-	cp e			;4cc3
-	jr nz,L_4CC9		;4cc4
-	dec d			;4cc6
-	jr z,L_4CD4		;4cc7
+	ld a,(hl)			;4cc0   ; la casilla
+	and 01fh		;4cc1   ; el numero
+	cp e			;4cc3   ; E?
+	jr nz,L_4CC9		;4cc4   ; no
+	dec d			;4cc6   ; una menos
+	jr z,L_4CD4		;4cc7   ; esta
 L_4CC9:
-	inc hl			;4cc9
-	djnz L_4CC0		;4cca
-	pop bc			;4ccc
-	dec c			;4ccd
-	jr nz,L_4CBF		;4cce
-	pop hl			;4cd0
+	inc hl			;4cc9   ; siguiente
+	djnz L_4CC0		;4cca   ; quedan
+	pop bc			;4ccc   ; BC
+	dec c			;4ccd   ; una fila menos
+	jr nz,L_4CBF		;4cce   ; quedan
+	pop hl			;4cd0   ; se recuperan
 	pop de			;4cd1
-	scf			;4cd2
-	ret			;4cd3
+	scf			;4cd2   ; acarreo
+	ret			;4cd3   ; vuelve
 L_4CD4:
-	ld a,(hl)			;4cd4
-	pop de			;4cd5
-	pop de			;4cd6
-	and a			;4cd7
-	sbc hl,de		;4cd8
-	ex de,hl			;4cda
-	push af			;4cdb
-	exx			;4cdc
-	ld a,c			;4cdd
-	exx			;4cde
-	sub c			;4cdf
-	ld c,a			;4ce0
-	exx			;4ce1
-	ld a,b			;4ce2
-	exx			;4ce3
-	sub b			;4ce4
-	ld b,a			;4ce5
-	pop af			;4ce6
-	ex af,af'			;4ce7
-	pop af			;4ce8
-	ld d,a			;4ce9
-	ex af,af'			;4cea
-	inc d			;4ceb
-	and a			;4cec
-	ret			;4ced
+	ld a,(hl)			;4cd4   ; la casilla
+	pop de			;4cd5   ; se quita
+	pop de			;4cd6   ; DE = el principio
+	and a			;4cd7   ; sin acarreo
+	sbc hl,de		;4cd8   ; el sitio
+	ex de,hl			;4cda   ; DE
+	push af			;4cdb   ; se guarda
+	exx			;4cdc   ; los alternos
+	ld a,c			;4cdd   ; C'
+	exx			;4cde   ; los normales
+	sub c			;4cdf   ; - C
+	ld c,a			;4ce0   ; C = la columna
+	exx			;4ce1   ; los alternos
+	ld a,b			;4ce2   ; B'
+	exx			;4ce3   ; los normales
+	sub b			;4ce4   ; - B
+	ld b,a			;4ce5   ; B = la fila
+	pop af			;4ce6   ; A
+	ex af,af'			;4ce7   ; A'
+	pop af			;4ce8   ; D
+	ld d,a			;4ce9   ; D
+	ex af,af'			;4cea   ; A
+	inc d			;4ceb   ; + 1
+	and a			;4cec   ; sin acarreo
+	ret			;4ced   ; vuelve
 L_4CEE:
 	ld hl,(0d680h)		;4cee   ; HL = 0xD680 tc_d680 (trabajo del combate (un sitio o un puntero))
 	ld a,(0d6b0h)		;4cf1   ; A = 0xD6B0 tc_d6b0 (trabajo del combate (la paleta del combate o un byte de lista))
@@ -2040,7 +2040,7 @@ L_4D0F:
 	push af			;4d1d
 	ld d,b			;4d1e
 	ld e,c			;4d1f
-	call L_4B58		;4d20
+	call sitio_d68c		;4d20
 	ld hl,(0d6b2h)		;4d23   ; HL = 0xD6B2 tc_d6b0+2 (trabajo del combate (la paleta del combate o un byte de lista))
 	pop af			;4d26
 	call L_4AD4		;4d27
@@ -2091,15 +2091,15 @@ L_4D5E:
 L_4D75:
 	push bc			;4d75
 L_4D76:
-	ld a,(hl)			;4d76
-	and 01fh		;4d77
-	cp e			;4d79
-	jr z,L_4D86		;4d7a
-	inc hl			;4d7c
-	djnz L_4D76		;4d7d
-	pop bc			;4d7f
-	dec c			;4d80
-	jr nz,L_4D75		;4d81
+	ld a,(hl)			;4d76   ; la casilla
+	and 01fh		;4d77   ; el numero
+	cp e			;4d79   ; E?
+	jr z,L_4D86		;4d7a   ; si
+	inc hl			;4d7c   ; siguiente
+	djnz L_4D76		;4d7d   ; quedan
+	pop bc			;4d7f   ; BC
+	dec c			;4d80   ; una fila menos
+	jr nz,L_4D75		;4d81   ; quedan
 L_4D83:
 	pop hl			;4d83
 	scf			;4d84
@@ -2113,24 +2113,24 @@ L_4D86:
 	dec e			;4d8f
 	ld (0d6bch),de		;4d90   ; 0xD6BC tc_d6b0+12 = DE (trabajo del combate (la paleta del combate o un byte de lista))
 L_4D94:
-	inc b			;4d94
-	inc hl			;4d95
-	ld (0d6bah),hl		;4d96   ; 0xD6BA tc_d6b0+10 = HL (trabajo del combate (la paleta del combate o un byte de lista))
-	push af			;4d99
-	exx			;4d9a
-	ld a,c			;4d9b
-	exx			;4d9c
-	sub c			;4d9d
-	ld c,a			;4d9e
-	exx			;4d9f
-	ld a,b			;4da0
-	exx			;4da1
-	sub b			;4da2
-	ld b,a			;4da3
-	pop af			;4da4
-	pop hl			;4da5
-	and a			;4da6
-	ret			;4da7
+	inc b			;4d94   ; B + 1
+	inc hl			;4d95   ; siguiente
+	ld (0d6bah),hl		;4d96   ; 0xD6BA = HL
+	push af			;4d99   ; se guarda
+	exx			;4d9a   ; los alternos
+	ld a,c			;4d9b   ; C'
+	exx			;4d9c   ; los normales
+	sub c			;4d9d   ; - C
+	ld c,a			;4d9e   ; C
+	exx			;4d9f   ; los alternos
+	ld a,b			;4da0   ; B'
+	exx			;4da1   ; los normales
+	sub b			;4da2   ; - B
+	ld b,a			;4da3   ; B
+	pop af			;4da4   ; A
+	pop hl			;4da5   ; HL
+	and a			;4da6   ; sin acarreo
+	ret			;4da7   ; vuelve
 L_4DA8:
 	ret			;4da8
 L_4DA9:
@@ -2154,7 +2154,7 @@ L_4DCC:
 	ld hl,00000h		;4dcc
 	ld bc,00080h		;4dcf
 	ld a,0ffh		;4dd2
-	jp L_4FAD		;4dd4
+	jp fb6_y_fc9		;4dd4
 L_4DD7:
 	ld a,(0c028h)		;4dd7   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	xor 001h		;4dda
@@ -2356,13 +2356,13 @@ L_4FA6:
 	call L_4F12		;4fa6
 	call 02830h		;4fa9   ; -> motor L_2830
 	ret			;4fac
-L_4FAD:
-	push hl			;4fad
+fb6_y_fc9:		; 0x4FB6 y 0x4FC9 (DE y HL guardados)
+	push hl			;4fad   ; se guardan
 	push bc			;4fae
-	call L_4FB6		;4faf
-	pop de			;4fb2
-	pop hl			;4fb3
-	jr L_4FC9		;4fb4
+	call L_4FB6		;4faf   ; 0x4FB6
+	pop de			;4fb2   ; DE
+	pop hl			;4fb3   ; HL
+	jr L_4FC9		;4fb4   ; 0x4FC9
 L_4FB6:
 	jp 00dfbh		;4fb6   ; -> motor hmmc_dos
 L_4FB9:
@@ -2393,7 +2393,7 @@ L_4FE1:
 	push de			;4fe2
 	push bc			;4fe3
 	push ix		;4fe4
-	call L_5042		;4fe6
+	call c2f9_baja		;4fe6
 	ld a,(0c2a8h)		;4fe9
 	rla			;4fec
 	call c,L_5019		;4fed
@@ -2419,7 +2419,7 @@ L_4FE1:
 	ret			;5018
 L_5019:
 	call L_5035		;5019
-	call L_5149		;501c
+	call fondo_bloques		;501c
 	call enemigos_dibujan		;501f
 	call L_505B		;5022
 	call 00dc2h		;5025   ; -> motor L_0DC2
@@ -2437,16 +2437,16 @@ L_5035:
 	ld a,(0c028h)		;503a   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	xor 001h		;503d
 	jp L_4E21		;503f
-L_5042:
-	ld hl,0c2f9h		;5042
-	ld a,(hl)			;5045
-	or a			;5046
-	ret z			;5047
-	ld a,(0c767h)		;5048
-	or a			;504b
-	ret nz			;504c
-	ld (hl),a			;504d
-	ret			;504e
+c2f9_baja:		; Si 0xC2F9 esta puesto y 0xC767 es 0, 0xC2F9 = 0
+	ld hl,0c2f9h		;5042   ; 0xC2F9
+	ld a,(hl)			;5045   ; A
+	or a			;5046   ; 0?
+	ret z			;5047   ; si: vuelve
+	ld a,(0c767h)		;5048   ; 0xC767
+	or a			;504b   ; 0?
+	ret nz			;504c   ; no: vuelve
+	ld (hl),a			;504d   ; 0xC2F9 = 0
+	ret			;504e   ; vuelve
 L_504F:
 	ld a,080h		;504f
 	ld (0c2a8h),a		;5051
@@ -2460,49 +2460,49 @@ L_505B:
 	ld bc,0200fh		;5065
 L_5068:
 	push bc			;5068
-L_5069:
-	push hl			;5069
+rejilla_cambia:		; Por cada casilla de las dos rejillas (B x C palabras): 0x5080; al acabar 0x4DD7
+	push hl			;5069   ; se guardan
 	push de			;506a
 	push bc			;506b
-	call L_5080		;506c
-	pop bc			;506f
+	call casilla_cambia		;506c   ; la casilla
+	pop bc			;506f   ; se recuperan
 	pop de			;5070
 	pop hl			;5071
-	inc de			;5072
-	inc de			;5073
-	inc hl			;5074
-	inc hl			;5075
-	djnz L_5069		;5076
-	pop bc			;5078
-	dec c			;5079
-	jr nz,L_5068		;507a
-	call L_4DD7		;507c
-	ret			;507f
-L_5080:
-	ex de,hl			;5080
-	ld c,(hl)			;5081
-	inc hl			;5082
-	ld b,(hl)			;5083
-	ex de,hl			;5084
-	ld e,(hl)			;5085
-	inc hl			;5086
-	ld d,(hl)			;5087
-	dec hl			;5088
-	ex de,hl			;5089
-	and a			;508a
-	sbc hl,bc		;508b
-	ret z			;508d
-	add hl,bc			;508e
-	call L_5136		;508f
-	ld a,h			;5092
-	bit 5,a		;5093
-	jr z,L_5099		;5095
-	res 6,a		;5097
+	inc de			;5072   ; siguiente...
+	inc de			;5073   ; ...palabra
+	inc hl			;5074   ; siguiente...
+	inc hl			;5075   ; ...palabra
+	djnz rejilla_cambia		;5076   ; quedan
+	pop bc			;5078   ; BC
+	dec c			;5079   ; una fila menos
+	jr nz,L_5068		;507a   ; quedan
+	call L_4DD7		;507c   ; 0x4DD7
+	ret			;507f   ; vuelve
+casilla_cambia:		; Si la palabra de HL no es la de DE: 0x5136 y la copia segun sus bits 5-6...
+	ex de,hl			;5080   ; DE
+	ld c,(hl)			;5081   ; C
+	inc hl			;5082   ; siguiente
+	ld b,(hl)			;5083   ; B
+	ex de,hl			;5084   ; HL
+	ld e,(hl)			;5085   ; E
+	inc hl			;5086   ; siguiente
+	ld d,(hl)			;5087   ; D
+	dec hl			;5088   ; HL
+	ex de,hl			;5089   ; HL = la palabra
+	and a			;508a   ; sin acarreo
+	sbc hl,bc		;508b   ; igual?
+	ret z			;508d   ; si: vuelve
+	add hl,bc			;508e   ; HL otra vez
+	call L_5136		;508f   ; 0x5136
+	ld a,h			;5092   ; H
+	bit 5,a		;5093   ; bit 5?
+	jr z,L_5099		;5095   ; no
+	res 6,a		;5097   ; sin el bit 6
 L_5099:
 	and 0deh		;5099
 	jr z,L_50C3		;509b
 	and 0c0h		;509d
-	jr z,L_50BA		;509f
+	jr z,50c3_y_50dd		;509f
 	rlca			;50a1
 	rlca			;50a2
 	and 003h		;50a3
@@ -2514,13 +2514,13 @@ L_5099:
 	ld a,(0d681h)		;50b2   ; A = 0xD681 tc_d680+1 (trabajo del combate (un sitio o un puntero))
 	and 0fch		;50b5   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	jp 00f0ch		;50b7   ; -> motor copia_hmmm_nucleo
-L_50BA:
-	push de			;50ba
+50c3_y_50dd:		; 0x50C3 y 0x50DD (DE y HL guardados)
+	push de			;50ba   ; se guardan
 	push hl			;50bb
-	call L_50C3		;50bc
-	pop hl			;50bf
-	pop de			;50c0
-	jr L_50DD		;50c1
+	call L_50C3		;50bc   ; 0x50C3
+	pop hl			;50bf   ; HL
+	pop de			;50c0   ; DE
+	jr L_50DD		;50c1   ; 0x50DD
 L_50C3:
 	ld a,h			;50c3
 	bit 5,a		;50c4
@@ -2529,7 +2529,7 @@ L_50C3:
 L_50CA:
 	and 061h		;50ca
 	ld h,a			;50cc
-	call L_5106		;50cd
+	call bloque_pagina		;50cd
 	ld b,a			;50d0
 	ld a,(0d681h)		;50d1   ; A = 0xD681 tc_d680+1 (trabajo del combate (un sitio o un puntero))
 	and 0fch		;50d4
@@ -2557,24 +2557,24 @@ L_50F6:
 L_5102:
 	ld (0d680h),hl		;5102   ; 0xD680 tc_d680 = HL (trabajo del combate (un sitio o un puntero))
 	ret			;5105
-L_5106:
-	push de			;5106
-	ld d,h			;5107
-	ld a,h			;5108
-	and 001h		;5109
-	ld h,a			;510b
-	ld a,d			;510c
-	rlca			;510d
+bloque_pagina:		; DE = el origen del bloque HL por los bits 6-7 de H (0: 0x8002, 1: 0x0002, otros: 0x0003); H = su bit 0
+	push de			;5106   ; se guarda
+	ld d,h			;5107   ; D = H
+	ld a,h			;5108   ; H
+	and 001h		;5109   ; bit 0
+	ld h,a			;510b   ; H
+	ld a,d			;510c   ; D
+	rlca			;510d   ; los bits 5-7...
 	rlca			;510e
 	rlca			;510f
-	and 003h		;5110
-	and a			;5112
-	ld de,08002h		;5113
-	jr z,L_5121		;5116
-	dec a			;5118
-	ld de,00002h		;5119
-	jr z,L_5121		;511c
-	ld de,00003h		;511e
+	and 003h		;5110   ; ...los 6-7
+	and a			;5112   ; 0?
+	ld de,08002h		;5113   ; 0x8002
+	jr z,L_5121		;5116   ; si
+	dec a			;5118   ; 1?
+	ld de,00002h		;5119   ; 0x0002
+	jr z,L_5121		;511c   ; si
+	ld de,00003h		;511e   ; 0x0003
 L_5121:
 	push de			;5121
 	call 03320h		;5122   ; -> motor punto_a_bloque
@@ -2605,53 +2605,53 @@ L_5136:
 	ex de,hl			;5146
 	pop hl			;5147
 	ret			;5148
-L_5149:
-	ld a,(0c2a9h)		;5149
-	and 07fh		;514c
-	ld bc,04000h		;514e
-	cp 001h		;5151
-	jr z,L_515F		;5153
-	ld bc,020ffh		;5155
-	cp 002h		;5158
-	jr z,L_516F		;515a
-	ld bc,08000h		;515c
-L_515F:
-	ld hl,(0c318h)		;515f   ; HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
-	push hl			;5162
-	ld (hl),c			;5163
-	inc hl			;5164
-	ld (hl),b			;5165
-	inc hl			;5166
-	ex de,hl			;5167
-	pop hl			;5168
-	ld bc,003beh		;5169
-	ldir		;516c
-	ret			;516e
-L_516F:
-	ld hl,(0c318h)		;516f   ; HL = 0xC318 bloques_ahora (la tabla de bloques de la pantalla que se esta haciendo (32 x 18))
-	ld de,00340h		;5172
-	add hl,de			;5175
-	push hl			;5176
-	ld (hl),c			;5177
-	inc hl			;5178
-	ld (hl),b			;5179
-	inc hl			;517a
-	ex de,hl			;517b
-	pop hl			;517c
-	ld bc,0007eh		;517d
-	ldir		;5180
-	ret			;5182
+fondo_bloques:		; La tabla de bloques del combate segun el fondo (0xC2A9): 1 con 0x4000 entera, 2 con 0x20FF solo abajo (0x516F), los demas con 0x8000
+	ld a,(0c2a9h)		;5149   ; el fondo
+	and 07fh		;514c   ; sin el bit 7
+	ld bc,04000h		;514e   ; 0x4000
+	cp 001h		;5151   ; 1?
+	jr z,bloques_relleno		;5153   ; si
+	ld bc,020ffh		;5155   ; 0x20FF
+	cp 002h		;5158   ; 2?
+	jr z,bloques_abajo		;515a   ; si
+	ld bc,08000h		;515c   ; 0x8000
+bloques_relleno:		; La tabla de bloques (0xC318) entera con la palabra BC
+	ld hl,(0c318h)		;515f   ; la tabla
+	push hl			;5162   ; se guarda
+	ld (hl),c			;5163   ; C
+	inc hl			;5164   ; siguiente
+	ld (hl),b			;5165   ; B
+	inc hl			;5166   ; siguiente
+	ex de,hl			;5167   ; DE
+	pop hl			;5168   ; HL
+	ld bc,003beh		;5169   ; 0x3BE mas
+	ldir		;516c   ; repetida
+	ret			;516e   ; vuelve
+bloques_abajo:		; Las filas de abajo de la tabla de bloques (desde +0x340) con la palabra BC
+	ld hl,(0c318h)		;516f   ; la tabla
+	ld de,00340h		;5172   ; +0x340
+	add hl,de			;5175   ; sumado
+	push hl			;5176   ; se guarda
+	ld (hl),c			;5177   ; C
+	inc hl			;5178   ; siguiente
+	ld (hl),b			;5179   ; B
+	inc hl			;517a   ; siguiente
+	ex de,hl			;517b   ; DE
+	pop hl			;517c   ; HL
+	ld bc,0007eh		;517d   ; 0x7E mas
+	ldir		;5180   ; repetida
+	ret			;5182   ; vuelve
 L_5183:
 	ld hl,0d600h		;5183
 	ld b,020h		;5186
-L_5188:
-	ld (hl),0d4h		;5188
-	inc hl			;518a
+sprites_fuera:		; B sprites (4 bytes) con la y 0xD4: fuera de la pantalla
+	ld (hl),0d4h		;5188   ; 0xD4
+	inc hl			;518a   ; siguiente
 	inc hl			;518b
 	inc hl			;518c
 	inc hl			;518d
-	djnz L_5188		;518e
-	ret			;5190
+	djnz sprites_fuera		;518e   ; quedan
+	ret			;5190   ; vuelve
 L_5191:
 	push hl			;5191
 	push de			;5192
@@ -2665,24 +2665,24 @@ L_5191:
 	ld (0c31ah),hl		;51a2   ; 0xC31A bloques_antes = HL (la tabla de bloques del cuadro anterior)
 	ld hl,0bbc0h		;51a5
 	ld (0c31ch),hl		;51a8   ; 0xC31C bloques_pagina = HL (la tabla de bloques que hay pintada en la pagina que se pinta ahora (la de hace dos cuadros))
-	call L_51B3		;51ab
+	call tablas_a_ff		;51ab
 	pop af			;51ae
 	pop bc			;51af
 	pop de			;51b0
 	pop hl			;51b1
 	ret			;51b2
-L_51B3:
-	ld hl,0b800h		;51b3
-	ld de,0b801h		;51b6
-	ld bc,0077fh		;51b9
-	ld (hl),0ffh		;51bc
-	ldir		;51be
-	ld hl,0d000h		;51c0
-	ld de,0d001h		;51c3
-	ld bc,003bfh		;51c6
-	ld (hl),0ffh		;51c9
-	ldir		;51cb
-	ret			;51cd
+tablas_a_ff:		; 0xB800-0xBF7F y 0xD000-0xD3BF a 0xFF
+	ld hl,0b800h		;51b3   ; 0xB800...
+	ld de,0b801h		;51b6   ; DE = HL + 1
+	ld bc,0077fh		;51b9   ; ...0x780
+	ld (hl),0ffh		;51bc   ; 0xFF
+	ldir		;51be   ; relleno
+	ld hl,0d000h		;51c0   ; 0xD000...
+	ld de,0d001h		;51c3   ; DE = HL + 1
+	ld bc,003bfh		;51c6   ; ...0x3C0
+	ld (hl),0ffh		;51c9   ; 0xFF
+	ldir		;51cb   ; relleno
+	ret			;51cd   ; vuelve
 L_51CE:
 	ld hl,0c31eh		;51ce   ; HL apunta a 0xC31E bloques_turno (cual de las tres tablas toca (0-2))
 	ld a,(hl)			;51d1
@@ -2714,35 +2714,35 @@ DATA_51F2:
 
 L_51F8:
 	call L_5222		;51f8
-	jr L_520A		;51fb
-L_51FD:
-	call L_5222		;51fd
-	push hl			;5200
-	call L_520A		;5201
-	pop hl			;5204
-	ret nc			;5205
-	ld de,00040h		;5206
-	add hl,de			;5209
-L_520A:
-	inc hl			;520a
-	ld a,(hl)			;520b
-	inc hl			;520c
-	call L_5214		;520d
-	ret nc			;5210
-	inc hl			;5211
-	ld a,(hl)			;5212
-	inc hl			;5213
+	jr casilla_mira		;51fb
+casilla_libre:		; 0x5222; acarreo si la casilla (0x520A) o la de 64 mas alla lo permiten (0x5214)
+	call L_5222		;51fd   ; 0x5222
+	push hl			;5200   ; se guarda
+	call casilla_mira		;5201   ; esta
+	pop hl			;5204   ; HL
+	ret nc			;5205   ; no: vuelve
+	ld de,00040h		;5206   ; 64 mas...
+	add hl,de			;5209   ; ...alla
+casilla_mira:		; Las dos palabras de la casilla HL + 1 por 0x5214
+	inc hl			;520a   ; siguiente
+	ld a,(hl)			;520b   ; el byte
+	inc hl			;520c   ; siguiente
+	call L_5214		;520d   ; 0x5214
+	ret nc			;5210   ; no: vuelve
+	inc hl			;5211   ; siguiente
+	ld a,(hl)			;5212   ; el byte
+	inc hl			;5213   ; siguiente
 L_5214:
 	bit 5,a		;5214
-	jr z,L_521A		;5216
+	jr z,casilla_bits		;5216
 	res 6,a		;5218
-L_521A:
-	and 0deh		;521a
-	ret z			;521c
-	and 0c0h		;521d
-	ret z			;521f
-	scf			;5220
-	ret			;5221
+casilla_bits:		; Acarreo si A tiene alguno de los bits 6-7 (y alguno de 0xDE)
+	and 0deh		;521a   ; los bits 0xDE
+	ret z			;521c   ; ninguno: vuelve
+	and 0c0h		;521d   ; los bits 6-7
+	ret z			;521f   ; ninguno: vuelve
+	scf			;5220   ; acarreo
+	ret			;5221   ; vuelve
 L_5222:
 	ld a,h			;5222   ; A = lo que se suma a HL (suma_a_hl)
 	ld h,000h		;5223
@@ -2780,13 +2780,13 @@ DATA_5234:
 ; ======================================================================
 
 
-L_530C:
-	call L_53E4		;530c
-	ret c			;530f
-	call L_541E		;5310
-	call L_5319		;5313
-	jr c,L_530C		;5316
-	ret			;5318
+menu_jugador_c:		; El menu del jugador: si 0x53E4 decide solo, vuelve; si no, 0x541E y otra vez mientras 0x5319 lo pida
+	call decide_solo		;530c   ; solo?
+	ret c			;530f   ; si: vuelve
+	call menu_elige		;5310   ; el menu
+	call L_5319		;5313   ; otra vez?
+	jr c,menu_jugador_c		;5316   ; si
+	ret			;5318   ; vuelve
 L_5319:
 	ld a,(0c2aah)		;5319   ; A = la entrada de la tabla (salta_tabla)
 	call 009ffh		;531c   ; -> motor salta_tabla_m
@@ -2809,14 +2809,14 @@ L_5329:
 	call L_57F2		;532d
 	call L_5514		;5330
 	ret			;5333
-L_5334:
-	ld a,(0c2c8h)		;5334
-	and a			;5337
-	jr nz,L_5343		;5338
-	call L_559C		;533a
-	ret c			;533d
-	call L_57F2		;533e
-	jr L_5354		;5341
+menu_c2c8:		; Sin 0xC2C8: si 0x559C da acarreo vuelve; si no, 0x57F2 y 0x5354
+	ld a,(0c2c8h)		;5334   ; 0xC2C8
+	and a			;5337   ; 0?
+	jr nz,L_5343		;5338   ; no
+	call L_559C		;533a   ; 0x559C
+	ret c			;533d   ; acarreo: vuelve
+	call L_57F2		;533e   ; 0x57F2
+	jr L_5354		;5341   ; 0x5354
 L_5343:
 	call L_57F2		;5343
 	call L_5502		;5346
@@ -2854,7 +2854,7 @@ L_5370:
 	jr z,L_53AE		;5387
 	cp 0feh		;5389
 	jr z,L_53A7		;538b
-	call L_53D0		;538d
+	call arma_casilla		;538d
 	ld a,b			;5390
 	cp 004h		;5391
 	jr z,L_53AE		;5393
@@ -2893,82 +2893,82 @@ L_53C8:
 	call L_53E1		;53ca
 	scf			;53cd
 	jr L_536A		;53ce
-L_53D0:
-	ld b,000h		;53d0
-	ld hl,0c150h		;53d2
-	cp (hl)			;53d5
-	ret z			;53d6
-	inc hl			;53d7
-	inc b			;53d8
-	cp (hl)			;53d9
-	ret z			;53da
-	inc hl			;53db
-	inc b			;53dc
-	cp (hl)			;53dd
-	ret z			;53de
-	inc b			;53df
-	ret			;53e0
+arma_casilla:		; B = la casilla de arma (0-2) que tiene el arma A (3 si ninguna)
+	ld b,000h		;53d0   ; B = 0
+	ld hl,0c150h		;53d2   ; las armas
+	cp (hl)			;53d5   ; esta?
+	ret z			;53d6   ; si
+	inc hl			;53d7   ; siguiente
+	inc b			;53d8   ; B = 1
+	cp (hl)			;53d9   ; esta?
+	ret z			;53da   ; si
+	inc hl			;53db   ; siguiente
+	inc b			;53dc   ; B = 2
+	cp (hl)			;53dd   ; esta?
+	ret z			;53de   ; si
+	inc b			;53df   ; B = 3
+	ret			;53e0   ; vuelve
 L_53E1:
 	jp L_59C3		;53e1
-L_53E4:
-	ld a,(0c765h)		;53e4
-	and a			;53e7
-	ret z			;53e8
-	call L_549D		;53e9
-	call L_53F1		;53ec
-	scf			;53ef
-	ret			;53f0
+decide_solo:		; Con 0xC765 el jugador no elige: 0x549D, 0x53F1 y acarreo
+	ld a,(0c765h)		;53e4   ; 0xC765
+	and a			;53e7   ; 0?
+	ret z			;53e8   ; si: vuelve
+	call L_549D		;53e9   ; 0x549D
+	call L_53F1		;53ec   ; 0x53F1
+	scf			;53ef   ; acarreo
+	ret			;53f0   ; vuelve
 L_53F1:
 	ld de,0106fh		;53f1   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 	call 018c4h		;53f4   ; -> motor lee_variable
 	or a			;53f7
-	jr nz,L_5404		;53f8
+	jr nz,huir_pon		;53f8
 	ld a,018h		;53fa
 	call 03531h		;53fc   ; -> motor entrada_c3a0
 	inc hl			;53ff
 	ld a,(hl)			;5400
 	and a			;5401
 	jr nz,L_5413		;5402
-L_5404:
-	ld a,005h		;5404
-	ld (0c2aah),a		;5406
-	ld a,0ffh		;5409
-	ld (0c2a5h),a		;540b
-	ld a,029h		;540e
-	jp L_53E1		;5410
+huir_pon:		; La accion 5 con 0xFF y el aviso 0x29 (0x53E1)
+	ld a,005h		;5404   ; 5
+	ld (0c2aah),a		;5406   ; 0xC2AA
+	ld a,0ffh		;5409   ; 0xFF
+	ld (0c2a5h),a		;540b   ; 0xC2A5
+	ld a,029h		;540e   ; el aviso 0x29
+	jp L_53E1		;5410   ; a 0x53E1
 L_5413:
 	ld a,002h		;5413
 	ld (0c2aah),a		;5415
 	ld a,018h		;5418
 	ld (0c2a5h),a		;541a
 	ret			;541d
-L_541E:
-	call L_57C4		;541e
-	ld hl,0c2aah		;5421
-	ld a,(hl)			;5424
-	cp 005h		;5425
-	jr c,L_542B		;5427
-	ld (hl),000h		;5429
+menu_elige:		; El menu de acciones: 0x57C4; la accion (0xC2AA) de 5 en adelante a 0; 0x546F; sin 0xC2C8: 0xC2AB = 0, 0x4E07, 0x54BF, 0x54A2 y el bucle (0x5502, 0x576F, 0x57C4)
+	call L_57C4		;541e   ; 0x57C4
+	ld hl,0c2aah		;5421   ; la accion
+	ld a,(hl)			;5424   ; A
+	cp 005h		;5425   ; 5 o mas?
+	jr c,L_542B		;5427   ; no
+	ld (hl),000h		;5429   ; a 0
 L_542B:
-	call L_546F		;542b
-	ld a,(0c2c8h)		;542e
-	and a			;5431
-	ret nz			;5432
-	xor a			;5433
-	ld (0c2abh),a		;5434
-	call L_4E07		;5437
-	call L_54BF		;543a
-	call L_54A2		;543d
+	call accion_repite		;542b   ; 0x546F
+	ld a,(0c2c8h)		;542e   ; 0xC2C8
+	and a			;5431   ; 0?
+	ret nz			;5432   ; no: vuelve
+	xor a			;5433   ; 0
+	ld (0c2abh),a		;5434   ; 0xC2AB
+	call L_4E07		;5437   ; 0x4E07
+	call L_54BF		;543a   ; 0x54BF
+	call L_54A2		;543d   ; 0x54A2
 L_5440:
-	call L_5502		;5440
-	jr nz,L_545E		;5443
-	ld hl,0c2aah		;5445
-	ld a,(hl)			;5448
-	ld (0c2abh),a		;5449
-	call L_576F		;544c
-	jr c,L_5456		;544f
-	call L_57C4		;5451
-	jr L_5440		;5454
+	call L_5502		;5440   ; 0x5502
+	jr nz,L_545E		;5443   ; NZ
+	ld hl,0c2aah		;5445   ; la accion
+	ld a,(hl)			;5448   ; A
+	ld (0c2abh),a		;5449   ; 0xC2AB
+	call L_576F		;544c   ; 0x576F
+	jr c,L_5456		;544f   ; acarreo
+	call L_57C4		;5451   ; 0x57C4
+	jr L_5440		;5454   ; otra
 L_5456:
 	call L_546A		;5456
 	call L_54A2		;5459
@@ -2983,16 +2983,16 @@ L_545E:
 L_546A:
 	ld a,064h		;546a
 	jp 00257h		;546c   ; -> motor L_0257
-L_546F:
-	ld a,(0c2c8h)		;546f
-	and a			;5472
-	ret z			;5473
-	ld a,(0c2aah)		;5474
-	and a			;5477
-	jr z,L_548A		;5478
-	cp 001h		;547a
-	jr z,L_547F		;547c
-	ret			;547e
+accion_repite:		; Con 0xC2C8 y la accion 0 o 1, lo suyo
+	ld a,(0c2c8h)		;546f   ; 0xC2C8
+	and a			;5472   ; 0?
+	ret z			;5473   ; si: vuelve
+	ld a,(0c2aah)		;5474   ; la accion
+	and a			;5477   ; 0?
+	jr z,L_548A		;5478   ; si
+	cp 001h		;547a   ; 1?
+	jr z,L_547F		;547c   ; si
+	ret			;547e   ; vuelve
 L_547F:
 	call L_5502		;547f
 	ld a,(0c01bh)		;5482   ; A = 0xC01B pulsado_m (lo pulsado en este cuadro)
@@ -3030,15 +3030,15 @@ L_54B4:
 	jp 037e3h		;54bc   ; -> motor L_37E3
 L_54BF:
 	ld bc,00500h		;54bf
-L_54C2:
-	push bc			;54c2
-	ld a,c			;54c3
-	ld b,00fh		;54c4
-	call L_54AF		;54c6
-	pop bc			;54c9
-	inc c			;54ca
-	djnz L_54C2		;54cb
-	ret			;54cd
+colores_b:		; B veces 0x54AF con C y 15 (C + 1 cada vez)
+	push bc			;54c2   ; se guarda
+	ld a,c			;54c3   ; A = C
+	ld b,00fh		;54c4   ; 15
+	call L_54AF		;54c6   ; 0x54AF
+	pop bc			;54c9   ; BC
+	inc c			;54ca   ; + 1
+	djnz colores_b		;54cb   ; quedan
+	ret			;54cd   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x54ce..0x5502  (52 bytes)

@@ -2261,7 +2261,7 @@ parte_en_enemigo:		; Si el enemigo IX existe y HL cae en el: la parte alli (0x8C
 	ret			;8c40   ; vuelve
 parte_alli:		; A = la parte del enemigo en el punto HL (0x4C87); 0 si ninguna
 	push hl			;8c41   ; se guarda
-	call 04c87h		;8c42   ; -> pagina1_d1 L_4C87 | 0x4C87
+	call 04c87h		;8c42   ; -> pagina1_d1 parte_en | 0x4C87
 	pop hl			;8c45   ; HL
 	or a			;8c46   ; 0?
 	jr z,L_8C60		;8c47   ; ninguna
@@ -3097,7 +3097,7 @@ disparo_especial:		; Con el disparo 0xD6E5 (+1E/+1F, el arma +10): las armas 0x0
 	jp z,051f8h		;9003   ; -> pagina1_d1 L_51F8 | si
 	dec l			;9006   ; - 1
 	cp 011h		;9007   ; 0x11?
-	jp z,051fdh		;9009   ; -> pagina1_d1 L_51FD | si
+	jp z,051fdh		;9009   ; -> pagina1_d1 casilla_libre | si
 	scf			;900c   ; acarreo
 	ret			;900d   ; vuelve
 
