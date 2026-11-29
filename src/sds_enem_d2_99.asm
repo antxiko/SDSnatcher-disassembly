@@ -30,15 +30,15 @@ DATA_e28_sucesos:
 ; ======================================================================
 
 
-L_AE1A:
-	ld a,(ix+018h)		;ae1a
-	inc a			;ae1d
-	ld (ix+018h),a		;ae1e
-	cp 003h		;ae21
-	ret c			;ae23
-	ld (ix+001h),000h		;ae24
-	ld (ix+000h),000h		;ae28
-	ret			;ae2c
+e28_suceso_4:		; El suceso 4 del enemigo 0x28 (pagina1_d1 0x7F83 ficha_bc, lista 0xAE16)
+	ld a,(ix+018h)		;ae1a   ; +18 del enemigo...
+	inc a			;ae1d   ; ...+ 1...
+	ld (ix+018h),a		;ae1e   ; ...guardado
+	cp 003h		;ae21   ; menos de 3 veces?
+	ret c			;ae23   ; si: nada mas
+	ld (ix+001h),000h		;ae24   ; a la tercera, el enemigo se va: +1 = 0...
+	ld (ix+000h),000h		;ae28   ; ...y +0 = 0
+	ret			;ae2c   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS e13_lista: la lista del enemigo 0x13: 6 palabras (combate 0x8320
@@ -92,10 +92,10 @@ DATA_e13_lista4:
 ; ======================================================================
 
 
-L_AEB0:
-	ret			;aeb0
-L_AEB1:
-	ret			;aeb1
+e13_herido:		; La palabra 5 del enemigo 0x13: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;aeb0   ; nada: la rutina esta vacia
+e13_parte_0:		; Al enemigo 0x13 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;aeb1   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e28_lista: la lista del enemigo 0x28: 6 palabras (combate 0x8320
@@ -147,13 +147,13 @@ DATA_e28_lista4:
 ; ======================================================================
 
 
-L_AF15:
-	ld a,001h		;af15
+e28_parte_0:		; Al enemigo 0x28 le dan en una parte de la mascara 0xFFFF (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ld a,001h		;af15   ; 0xC2BB = 1: se acaba el combate (pagina1_d1 0x4379)
 	ld (0c2bbh),a		;af17
-	set 6,(iy+01ch)		;af1a
-	ld a,028h		;af1e
+	set 6,(iy+01ch)		;af1a   ; el bit 6 de +1C del enemigo
+	ld a,028h		;af1e   ; 0xC2A7 = 0x28 (lo que pasa al acabar)
 	ld (0c2a7h),a		;af20
-	ret			;af23
+	ret			;af23   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS e13_dibujo: el dibujo del enemigo 0x13: 5 palabras (a 0xD6A0), +0E y

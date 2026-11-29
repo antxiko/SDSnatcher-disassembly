@@ -425,11 +425,11 @@ L_B3AB:
 	ld (ix+005h),a		;b3b5
 	ret			;b3b8
 L_B3B9:
-	ld (0c21dh),a		;b3b9
+	ld (0c21dh),a		;b3b9   ; 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
 	ld a,0ffh		;b3bc
-	ld (0c21ch),a		;b3be
+	ld (0c21ch),a		;b3be   ; 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
 	ld a,001h		;b3c1
-	ld (0c1a1h),a		;b3c3
+	ld (0c1a1h),a		;b3c3   ; 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
 	ret			;b3c6
 
 ; ----------------------------------------------------------------------

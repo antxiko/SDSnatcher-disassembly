@@ -34,7 +34,58 @@ D 0xB363 0xB3BF e12_dib0  la lista 0 del dibujo, hasta 0xFF (pagina1_d1 0x49AE)
 D 0xB3BF 0xB41B e12_dib1  la lista 1 del dibujo, hasta 0xFF (pagina1_d1 0x499F)
 D 0xB41B 0xB42B e12_dib2  la tabla 2 del dibujo: una lista por +0B del enemigo (pagina1_d1 0x49D0)
 D 0xB42B 0xB600 e12_dib3  la tabla 3 del dibujo: una lista por +0C del enemigo - 1 (pagina1_d1 0x48FB, 0x49E5)
+L 0xAEC4 e10_parte_0  Al enemigo 0x10 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+C 0xAEC4 nada: la rutina esta vacia
+L 0xAEC3 e10_herido  La palabra 5 del enemigo 0x10: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+C 0xAEC3 nada: la rutina esta vacia
+L 0xAF29 e11_parte_0  Al enemigo 0x11 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+C 0xAF29 nada: la rutina esta vacia
+L 0xAF28 e11_herido  La palabra 5 del enemigo 0x11: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+C 0xAF28 nada: la rutina esta vacia
+L 0xAE21 e12_suceso_11  El suceso 11 del enemigo 0x12 (pagina1_d1 0x7F83 ficha_bc, lista 0xAE1D)
+L 0xAFBA e12_parte_0  Al enemigo 0x12 le dan en una parte de la mascara 0x0008 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+L 0xAFD3 e12_parte_1  Al enemigo 0x12 le dan en una parte de la mascara 0x0004 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+L 0xAFB9 e12_herido  La palabra 5 del enemigo 0x12: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+C 0xAFB9 nada: la rutina esta vacia
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
+C 0xAE21 +19 del enemigo...
+C 0xAE24 ...es 2? (lo pone 0xAFE0)
+C 0xAE26 no: nada
+C 0xAE27 el aviso 0x2E...
+C 0xAE29 ...(pagina1_d1 0x59C3)
+C 0xAE2C el primer enemigo:
+C 0xAE30 el bit 4 de su +0F
+C 0xAE34 los enemigos a su sitio (pagina1_d1 0x57DD)
+C 0xAE37 el primero otra vez:
+C 0xAE3B +19 = 0xFF (ya paso)
+C 0xAE3F vuelve
+C 0xAFBA la bandera 0x111D...
+C 0xAFBF ...puesta (pagina1_d1 0x400F: motor pon_variable)
+C 0xAFC2 1...
+C 0xAFC4 ...a +19 del enemigo...
+C 0xAFC7 ...y a 0xC2BB: se acaba el combate
+C 0xAFCA bits 0 y 3 de +1C de la parte
+C 0xAFD2 vuelve
+C 0xAFD3 C - 1: solo despues del dano (C = 1)
+C 0xAFD4 antes: nada
+C 0xAFD5 +19 del enemigo:
+C 0xAFD8 1 (lo de 0xAFBA)?
+C 0xAFDA si: nada
+C 0xAFDB 0xFF (el suceso ya paso)?
+C 0xAFDD si: nada
+C 0xAFDE si no, +19 = 2 (el suceso 11 lo espera)
+C 0xAFE3 la parte...
+C 0xAFE5 ...de antes (32 bytes atras)...
+C 0xAFEA ...+16 = 0...
+C 0xAFEE ...y +6 = 0
+C 0xAFF4 vuelve
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+
+# --- fin de variables.py ---

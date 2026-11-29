@@ -216,11 +216,11 @@ L_B067:
 L_B06B:
 	ld a,030h		;b06b
 L_B06D:
-	ld (0c21dh),a		;b06d
+	ld (0c21dh),a		;b06d   ; 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
 	ld a,0ffh		;b070
-	ld (0c21ch),a		;b072
+	ld (0c21ch),a		;b072   ; 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
 	ld a,001h		;b075
-	ld (0c1a1h),a		;b077
+	ld (0c1a1h),a		;b077   ; 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
 	ret			;b07a
 L_B07B:
 	ld a,005h		;b07b
@@ -373,7 +373,7 @@ L_B169:
 	ld (0c090h),a		;b16b
 	call 00275h		;b16e   ; -> motor L_0275
 	call 0028dh		;b171   ; -> motor L_028D
-	ld a,(0ce81h)		;b174
+	ld a,(0ce81h)		;b174   ; A = 0xCE81 vida (la vida que le queda (LIFE))
 	or a			;b177
 	ret nz			;b178
 	inc a			;b179

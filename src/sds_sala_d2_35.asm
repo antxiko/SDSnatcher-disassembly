@@ -216,7 +216,7 @@ DATA_rutinas:
 
 
 L_B279:
-	ld a,(0c320h)		;b279
+	ld a,(0c320h)		;b279   ; A = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	cp 004h		;b27c
 	ret c			;b27e
 	ld a,001h		;b27f
@@ -224,7 +224,7 @@ L_B279:
 	ld hl,0b29bh		;b284
 	jp 08057h		;b287   ; -> partida entrada_8057
 L_B28A:
-	ld a,(0c320h)		;b28a
+	ld a,(0c320h)		;b28a   ; A = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	cp 001h		;b28d
 	ret c			;b28f
 	ld a,002h		;b290

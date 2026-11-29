@@ -568,11 +568,11 @@ L_B34D:
 	ld (ix+005h),a		;b357
 	ret			;b35a
 L_B35B:
-	ld (0c21dh),a		;b35b
+	ld (0c21dh),a		;b35b   ; 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
 	ld a,0ffh		;b35e
-	ld (0c21ch),a		;b360
+	ld (0c21ch),a		;b360   ; 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
 	ld a,001h		;b363
-	ld (0c1a1h),a		;b365
+	ld (0c1a1h),a		;b365   ; 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
 	ret			;b368
 
 ; ----------------------------------------------------------------------

@@ -40,3 +40,12 @@ D 0xB400 0xB800 actores  la lista de actores (partida 0x9460 entrada_n): 12 byte
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+C 0xB1D9 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
+C 0xB1DE 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
+C 0xB1E3 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
+# --- fin de variables.py ---

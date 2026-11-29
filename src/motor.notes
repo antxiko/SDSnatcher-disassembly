@@ -3716,6 +3716,13 @@ D 0x38BA 0x38CF sin_trazar_38BA  21 bytes de codigo que el trazado no alcanza: l
 D 0x3974 0x397C texto_3974  Un texto en la letra del juego (0x3943)
 D 0x3ADA 0x3B4F tabla_3ada  La lista de 0x39C4/0x39E3: 117 bytes de entradas de 4 bytes
 D 0x3BA1 0x4000 ceros_3BA1  1119 bytes a cero hasta 0x4000
+L 0x1024 cambia_combate  Intercambia la RAM HL (0x8000) con la VRAM: 0x1000 bytes con 0xF000 (pagina 0) y 0x2800 con 0x18000-0x1A7FF (pagina 3); asi el combate (0x8000-0xB7FF) entra y sale; la RAM 0xAE00 es la VRAM 0x19E00
+C 0x1028 0xF000: 32 franjas de 128 bytes
+C 0x1030 la pagina 3...
+C 0x1035 ...0x8000 con ella: R#14 = 6, 0x18000
+C 0x1038 80 franjas de 128 bytes
+L 0x08C5 descomp_6  Descompresor 6: 0xA00 bytes de 0x8000 tal cual a la VRAM 0x19E00: la tabla de enemigos de la zona (0xAE00-0xB7FF del combate aparcado, ver 0x1024)
+L 0x08B3 descomp_1  Descompresor 1: RLE de 0x8000 a la RAM 0x4000 (pagina 1 en RAM): el mapa de la zona, 128 x 128 bloques
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x02BC DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x0305 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -3821,13 +3828,6 @@ C 0x0F60 al registro R#17 puntero indirecto
 C 0x0FEF al registro R#17 puntero indirecto
 C 0x0FF6 R#37 DX alto = A
 # --- fin de vdp_notas.py ---
-L 0x1024 cambia_combate  Intercambia la RAM HL (0x8000) con la VRAM: 0x1000 bytes con 0xF000 (pagina 0) y 0x2800 con 0x18000-0x1A7FF (pagina 3); asi el combate (0x8000-0xB7FF) entra y sale; la RAM 0xAE00 es la VRAM 0x19E00
-C 0x1028 0xF000: 32 franjas de 128 bytes
-C 0x1030 la pagina 3...
-C 0x1035 ...0x8000 con ella: R#14 = 6, 0x18000
-C 0x1038 80 franjas de 128 bytes
-L 0x08C5 descomp_6  Descompresor 6: 0xA00 bytes de 0x8000 tal cual a la VRAM 0x19E00: la tabla de enemigos de la zona (0xAE00-0xB7FF del combate aparcado, ver 0x1024)
-L 0x08B3 descomp_1  Descompresor 1: RLE de 0x8000 a la RAM 0x4000 (pagina 1 en RAM): el mapa de la zona, 128 x 128 bloques
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0315 0xC010 con_sprites = A (distinto de 0: se ven los sprites)
 C 0x0454 HL apunta a 0xC053 cuenta_c053 (cuenta de cuadros que baja)

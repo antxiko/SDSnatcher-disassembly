@@ -92,11 +92,11 @@ DATA_rutinas:
 
 
 L_AEC3:
-	ld (0c21dh),a		;aec3
+	ld (0c21dh),a		;aec3   ; 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
 	ld a,0ffh		;aec6
-	ld (0c21ch),a		;aec8
+	ld (0c21ch),a		;aec8   ; 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
 	ld a,001h		;aecb
-	ld (0c1a1h),a		;aecd
+	ld (0c1a1h),a		;aecd   ; 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
 	ret			;aed0
 L_AED1:
 	ret			;aed1

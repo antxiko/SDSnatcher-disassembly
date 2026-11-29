@@ -29,10 +29,10 @@ DATA_e3F_sucesos:
 ; ======================================================================
 
 
-L_AE13:
-	ld a,024h		;ae13
-	call 04006h		;ae15   ; -> pagina1_d1 L_4006
-	ret			;ae18
+e3F_suceso_0:		; El suceso 0 del enemigo 0x3F (pagina1_d1 0x7F83 ficha_bc, lista 0xAE0F)
+	ld a,024h		;ae13   ; el aviso 0x24...
+	call 04006h		;ae15   ; -> pagina1_d1 L_4006 | ...(pagina1_d1 0x59C3)
+	ret			;ae18   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS e3F_lista: la lista del enemigo 0x3F: 6 palabras (combate 0x8320
@@ -84,10 +84,10 @@ DATA_e3F_lista4:
 ; ======================================================================
 
 
-L_AE74:
-	ret			;ae74
-L_AE75:
-	ret			;ae75
+e3F_herido:		; La palabra 5 del enemigo 0x3F: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;ae74   ; nada: la rutina esta vacia
+e3F_parte_0:		; Al enemigo 0x3F le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;ae75   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e41_lista: la lista del enemigo 0x41: 6 palabras (combate 0x8320
@@ -138,10 +138,10 @@ DATA_e41_lista4:
 ; ======================================================================
 
 
-L_AEC9:
-	ret			;aec9
-L_AECA:
-	ret			;aeca
+e41_herido:		; La palabra 5 del enemigo 0x41: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;aec9   ; nada: la rutina esta vacia
+e41_parte_0:		; Al enemigo 0x41 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;aeca   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e3F_dibujo: el dibujo del enemigo 0x3F: 5 palabras (a 0xD6A0), +0E y

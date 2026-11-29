@@ -66,10 +66,10 @@ DATA_e35_lista4:
 ; ======================================================================
 
 
-L_AE60:
-	ret			;ae60
-L_AE61:
-	ret			;ae61
+e35_herido:		; La palabra 5 del enemigo 0x35: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;ae60   ; nada: la rutina esta vacia
+e35_parte_0:		; Al enemigo 0x35 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;ae61   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS sucesos_sin_ficha_AE62: una lista de sucesos (3 -> 0xAE66, hasta 0xFF)
@@ -83,16 +83,16 @@ DATA_sucesos_sin_ficha_AE62:
 ; ======================================================================
 
 
-L_AE66:
-	bit 0,(ix+00eh)		;ae66
-	ret z			;ae6a
-	ld de,001ffh		;ae6b
-	ld a,003h		;ae6e
-	call 0400ch		;ae70   ; -> pagina1_d1 L_400C
-	ld de,001ffh		;ae73
-	ld a,005h		;ae76
-	call 0400ch		;ae78   ; -> pagina1_d1 L_400C
-	ret			;ae7b
+e35_suceso_sin_ficha:		; Lo que haria el suceso 3 de la lista 0xAE62, que ninguna ficha apunta: con el bit 0 de +0E, el enemigo cambia por el 3 y luego por el 5 (0x400C, DE = 0x01FF)
+	bit 0,(ix+00eh)		;ae66   ; el bit 0 de +0E?
+	ret z			;ae6a   ; no: nada
+	ld de,001ffh		;ae6b   ; DE = 0x01FF (donde sale, 0x400C)
+	ld a,003h		;ae6e   ; el enemigo 3...
+	call 0400ch		;ae70   ; -> pagina1_d1 L_400C | ...cambia por el primero (pagina1_d1 0x7EE0 enemigo_cambia_p)
+	ld de,001ffh		;ae73   ; DE = 0x01FF
+	ld a,005h		;ae76   ; el enemigo 5...
+	call 0400ch		;ae78   ; -> pagina1_d1 L_400C | ...cambia otra vez
+	ret			;ae7b   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS e01_lista: la lista del enemigo 0x01: 6 palabras (combate 0x8320
@@ -140,10 +140,10 @@ DATA_e01_lista4:
 ; ======================================================================
 
 
-L_AE9F:
-	ret			;ae9f
-L_AEA0:
-	ret			;aea0
+e01_herido:		; La palabra 5 del enemigo 0x01: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;ae9f   ; nada: la rutina esta vacia
+e01_parte_0:		; Al enemigo 0x01 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;aea0   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e02_lista: la lista del enemigo 0x02: 6 palabras (combate 0x8320
@@ -193,10 +193,10 @@ DATA_e02_lista4:
 ; ======================================================================
 
 
-L_AEE4:
-	ret			;aee4
-L_AEE5:
-	ret			;aee5
+e02_herido:		; La palabra 5 del enemigo 0x02: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;aee4   ; nada: la rutina esta vacia
+e02_parte_0:		; Al enemigo 0x02 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;aee5   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e03_lista: la lista del enemigo 0x03: 6 palabras (combate 0x8320
@@ -247,10 +247,10 @@ DATA_e03_lista4:
 ; ======================================================================
 
 
-L_AF39:
-	ret			;af39
-L_AF3A:
-	ret			;af3a
+e03_herido:		; La palabra 5 del enemigo 0x03: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;af39   ; nada: la rutina esta vacia
+e03_parte_0:		; Al enemigo 0x03 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;af3a   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e01_dibujo: el dibujo del enemigo 0x01: 5 palabras (a 0xD6A0), +0E y

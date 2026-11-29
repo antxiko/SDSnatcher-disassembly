@@ -277,11 +277,11 @@ DATA_guion_4:
 
 L_B1D7:
 	ld a,033h		;b1d7
-	ld (0c21dh),a		;b1d9
+	ld (0c21dh),a		;b1d9   ; 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
 	ld a,0ffh		;b1dc
-	ld (0c21ch),a		;b1de
+	ld (0c21ch),a		;b1de   ; 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
 	ld a,001h		;b1e1
-	ld (0c1a1h),a		;b1e3
+	ld (0c1a1h),a		;b1e3   ; 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
 	ret			;b1e6
 L_B1E7:
 	ld hl,0b1edh		;b1e7

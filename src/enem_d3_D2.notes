@@ -31,7 +31,93 @@ D 0xB46B 0xB567 e46_dibujo  el dibujo del enemigo 0x46: 5 palabras (a 0xD6A0), +
 D 0xB567 0xB6CB e46_dib0  la lista 0 del dibujo, hasta 0xFF (pagina1_d1 0x49AE)
 D 0xB6CB 0xB6CE e46_dib2  la tabla 2 del dibujo: una lista por +0B del enemigo (pagina1_d1 0x49D0)
 D 0xB6CE 0xB800 e46_dib3  la tabla 3 del dibujo: una lista por +0C del enemigo - 1 (pagina1_d1 0x48FB, 0x49E5)
+L 0xAF4F e45_suceso_3  El suceso 3 del enemigo 0x45 (pagina1_d1 0x7F83 ficha_bc, lista 0xAF48)
+L 0xAF7B e45_suceso_8  El suceso 8 del enemigo 0x45 (pagina1_d1 0x7F83 ficha_bc, lista 0xAF48)
+L 0xAEAA e45_parte_0  Al enemigo 0x45 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+C 0xAEAA nada: la rutina esta vacia
+L 0xAEA1 e45_herido  La palabra 5 del enemigo 0x45: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+L 0xAFD4 e47_suceso_8  El suceso 8 del enemigo 0x47 (pagina1_d1 0x7F83 ficha_bc, lista 0xAFD0)
+L 0xAF47 e47_parte_0  Al enemigo 0x47 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+C 0xAF47 nada: la rutina esta vacia
+L 0xAF46 e47_herido  La palabra 5 del enemigo 0x47: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+C 0xAF46 nada: la rutina esta vacia
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
+C 0xAEA1 el bit 6 de +1C del enemigo (combate 0x8B06 lo mira al volver)
+C 0xAEA5 +19 = 1 (el suceso 3 lo espera)
+C 0xAEA9 vuelve
+C 0xAF4F el bit 0 de +19 (lo pone 0xAEA5)?
+C 0xAF53 no: nada
+C 0xAF54 0xC2CF = 0
+C 0xAF58 el sonido 0x4A...
+C 0xAF5A ...(motor 0x0257)
+C 0xAF5D y el 0xAB
+C 0xAF62 DE = 0 (donde sale, 0x400C)
+C 0xAF65 el enemigo 0x46...
+C 0xAF67 ...en lugar del primero (pagina1_d1 0x7EE0 enemigo_cambia_p)
+C 0xAF6A el aviso 0x30...
+C 0xAF6C ...(pagina1_d1 0x59C3)
+C 0xAF6F DE = 0x0400
+C 0xAF72 y despues el 0x47
+C 0xAF77 pagina1_d1 0x4E07
+C 0xAF7A vuelve
+C 0xAF7B el ataque del enemigo (0xC760)...
+C 0xAF7E ...es el 4?
+C 0xAF80 no: nada
+C 0xAF81 la bandera 0x1422...
+C 0xAF84 ...(pagina1_d1 0x4012: motor lee_variable)
+C 0xAF87 puesta?
+C 0xAF88 si: 0xAFB4, se salva
+C 0xAF8A sin ella: el ataque 4 (0xC760 y 0xC761)...
+C 0xAF92 ...y la vida del jugador a 0
+C 0xAF96 0xC762 = 0
+C 0xAF99 pagina1_d1 0x5907
+C 0xAF9C combate 0x93F5
+C 0xAF9F el aviso 0x27...
+C 0xAFA1 ...(pagina1_d1 0x59C3)
+C 0xAFA4 combate 0x9361 con A = 0xFF
+C 0xAFA9 pagina1_d1 0x4F91
+C 0xAFAC 0xC760 y 0xC761 a 0
+C 0xAFB3 vuelve
+C 0xAFB4 con la bandera: el ataque 4...
+C 0xAFBC 0xC762 = 0
+C 0xAFC0 pagina1_d1 0x5907
+C 0xAFC3 el aviso 0x28...
+C 0xAFC5 ...(pagina1_d1 0x59C3)
+C 0xAFC8 0xC760 y 0xC761 a 0
+C 0xAFCF vuelve
+C 0xAFD4 el ataque del enemigo (0xC760)...
+C 0xAFD7 ...es el 4?
+C 0xAFD9 no: nada
+C 0xAFDA la bandera 0x1422...
+C 0xAFDD ...(pagina1_d1 0x4012: motor lee_variable)
+C 0xAFE0 puesta?
+C 0xAFE1 si: 0xB00D, se salva
+C 0xAFE3 sin ella: el ataque 4 (0xC760 y 0xC761)...
+C 0xAFEB ...y la vida del jugador a 0
+C 0xAFEF 0xC762 = 0
+C 0xAFF2 pagina1_d1 0x5907
+C 0xAFF5 combate 0x93F5
+C 0xAFF8 el aviso 0x27...
+C 0xAFFA ...(pagina1_d1 0x59C3)
+C 0xAFFD combate 0x9361 con A = 0xFF
+C 0xB002 pagina1_d1 0x4F91
+C 0xB005 0xC760 y 0xC761 a 0
+C 0xB00C vuelve
+C 0xB00D con la bandera: el ataque 4...
+C 0xB015 0xC762 = 0
+C 0xB019 pagina1_d1 0x5907
+C 0xB01C el aviso 0x28...
+C 0xB01E ...(pagina1_d1 0x59C3)
+C 0xB021 0xC760 y 0xC761 a 0
+C 0xB028 vuelve
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+C 0xAF93 0xCE81 vida = A (la vida que le queda (LIFE))
+C 0xAFEC 0xCE81 vida = A (la vida que le queda (LIFE))
+# --- fin de variables.py ---

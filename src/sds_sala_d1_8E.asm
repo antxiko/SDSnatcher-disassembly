@@ -335,7 +335,7 @@ L_B182:
 	ld (0c090h),a		;b184
 	call 00275h		;b187   ; -> motor L_0275
 	call 0028dh		;b18a   ; -> motor L_028D
-	ld a,(0ce81h)		;b18d
+	ld a,(0ce81h)		;b18d   ; A = 0xCE81 vida (la vida que le queda (LIFE))
 	or a			;b190
 	ret nz			;b191
 	inc a			;b192
@@ -410,11 +410,11 @@ DATA_guion_3:
 
 L_B201:
 	ld a,0ffh		;b201
-	ld (0c21ch),a		;b203
+	ld (0c21ch),a		;b203   ; 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
 	ld a,035h		;b206
-	ld (0c21dh),a		;b208
+	ld (0c21dh),a		;b208   ; 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
 	ld a,001h		;b20b
-	ld (0c1a1h),a		;b20d
+	ld (0c1a1h),a		;b20d   ; 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
 	ret			;b210
 L_B211:
 	ld hl,0b25fh		;b211

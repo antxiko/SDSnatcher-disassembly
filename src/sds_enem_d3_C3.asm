@@ -70,10 +70,10 @@ DATA_e24_lista4:
 ; ======================================================================
 
 
-L_AE91:
-	ret			;ae91
-L_AE92:
-	ret			;ae92
+e24_herido:		; La palabra 5 del enemigo 0x24: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;ae91   ; nada: la rutina esta vacia
+e24_parte_0:		; Al enemigo 0x24 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;ae92   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e25_lista: la lista del enemigo 0x25: 6 palabras (combate 0x8320
@@ -129,10 +129,10 @@ DATA_e25_lista4:
 ; ======================================================================
 
 
-L_AF2E:
-	ret			;af2e
-L_AF2F:
-	ret			;af2f
+e25_herido:		; La palabra 5 del enemigo 0x25: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;af2e   ; nada: la rutina esta vacia
+e25_parte_0:		; Al enemigo 0x25 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;af2f   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e3C_lista: la lista del enemigo 0x3C: 6 palabras (combate 0x8320
@@ -182,10 +182,10 @@ DATA_e3C_lista4:
 ; ======================================================================
 
 
-L_AF73:
-	ret			;af73
-L_AF74:
-	ret			;af74
+e3C_herido:		; La palabra 5 del enemigo 0x3C: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;af73   ; nada: la rutina esta vacia
+e3C_parte_0:		; Al enemigo 0x3C le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;af74   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e24_dibujo: el dibujo del enemigo 0x24: 5 palabras (a 0xD6A0), +0E y

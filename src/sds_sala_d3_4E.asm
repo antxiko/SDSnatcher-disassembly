@@ -271,7 +271,7 @@ DATA_guion_1:
 
 
 L_B0FE:
-	ld a,(0c320h)		;b0fe
+	ld a,(0c320h)		;b0fe   ; A = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	cp 061h		;b101
 	jr c,L_B10A		;b103
 	ld a,061h		;b105
@@ -325,7 +325,7 @@ L_B14A:
 	ret c			;b14f
 	ld a,004h		;b150
 	call L_B282		;b152
-	ld a,(0c320h)		;b155
+	ld a,(0c320h)		;b155   ; A = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	cp 052h		;b158
 	jr c,L_B161		;b15a
 	ld hl,0c329h		;b15c

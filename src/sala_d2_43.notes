@@ -35,3 +35,10 @@ D 0xB400 0xB800 actores  la lista de actores (partida 0x9460 entrada_n): 12 byte
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+
+# --- fin de variables.py ---

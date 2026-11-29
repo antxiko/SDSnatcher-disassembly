@@ -492,6 +492,36 @@ def notas_enemigos(m, b, fichas):
                 continue
             nombre, que = "suelto_%04X" % a, "detras de una lista de sucesos y sin puntero que lo nombre"
         out.append("D 0x%04X 0x%04X %s  %s" % (a, e, nombre, que))
+    return out + rutinas_enemigos(m, b, fichas)
+
+
+def rutinas_enemigos(m, b, fichas):
+    """Las notas L de las rutinas de una tabla de enemigos (nombre por quien la llama) y "nada" en las que son un ret."""
+    org, out, hechas = 0xAE00, [], set()
+
+    def pon(a, nombre, que):
+        if org <= a < org + len(b) and a not in hechas:
+            hechas.add(a)
+            out.append("L 0x%04X %s  %s" % (a, nombre, que))
+            if b[a - org] == 0xC9:
+                out.append("C 0x%04X nada: la rutina esta vacia" % a)
+
+    for num, de, bc, hl in fichas:
+        if bc:
+            for ev, a in sucesos(b, bc):
+                pon(a, "e%02X_suceso_%d" % (num, ev), "El suceso %d del enemigo 0x%02X (pagina1_d1 0x7F83 ficha_bc, "
+                    "lista 0x%04X)" % (ev, num, bc))
+        if not org <= de < org + len(b) - 12:
+            continue
+        w4 = w16(b, de - org + 8)
+        if org <= w4 < org + len(b):
+            for i in range(b[w4 - org] & 15):
+                mask, r = w16(b, w4 - org + 1 + 4 * i), w16(b, w4 - org + 3 + 4 * i)
+                pon(r, "e%02X_parte_%d" % (num, i), "Al enemigo 0x%02X le dan en una parte de la mascara 0x%04X (bit 15 la "
+                    "parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el "
+                    "enemigo (pagina1_d1 0x7FCA, combate 0x8000)" % (num, mask))
+        pon(w16(b, de - org + 10), "e%02X_herido" % num, "La palabra 5 del enemigo 0x%02X: corre cuando su suma +20 baja "
+            "de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo" % num)
     return out
 
 

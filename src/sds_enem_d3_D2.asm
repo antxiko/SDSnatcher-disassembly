@@ -71,12 +71,12 @@ DATA_e45_lista4:
 ; ======================================================================
 
 
-L_AEA1:
-	set 6,(ix+01ch)		;aea1
-	ld (ix+019h),001h		;aea5
-	ret			;aea9
-L_AEAA:
-	ret			;aeaa
+e45_herido:		; La palabra 5 del enemigo 0x45: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	set 6,(ix+01ch)		;aea1   ; el bit 6 de +1C del enemigo (combate 0x8B06 lo mira al volver)
+	ld (ix+019h),001h		;aea5   ; +19 = 1 (el suceso 3 lo espera)
+	ret			;aea9   ; vuelve
+e45_parte_0:		; Al enemigo 0x45 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;aeaa   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e47_lista: la lista del enemigo 0x47: 6 palabras (combate 0x8320
@@ -132,10 +132,10 @@ DATA_e47_lista4:
 ; ======================================================================
 
 
-L_AF46:
-	ret			;af46
-L_AF47:
-	ret			;af47
+e47_herido:		; La palabra 5 del enemigo 0x47: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;af46   ; nada: la rutina esta vacia
+e47_parte_0:		; Al enemigo 0x47 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;af47   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e45_sucesos: los sucesos del enemigo 0x45: byte y rutina, 3 bytes cada
@@ -149,63 +149,63 @@ DATA_e45_sucesos:
 ; ======================================================================
 
 
-L_AF4F:
-	bit 0,(ix+019h)		;af4f
-	ret z			;af53
-	xor a			;af54
+e45_suceso_3:		; El suceso 3 del enemigo 0x45 (pagina1_d1 0x7F83 ficha_bc, lista 0xAF48)
+	bit 0,(ix+019h)		;af4f   ; el bit 0 de +19 (lo pone 0xAEA5)?
+	ret z			;af53   ; no: nada
+	xor a			;af54   ; 0xC2CF = 0
 	ld (0c2cfh),a		;af55
-	ld a,04ah		;af58
-	call 00257h		;af5a   ; -> motor L_0257
-	ld a,0abh		;af5d
+	ld a,04ah		;af58   ; el sonido 0x4A...
+	call 00257h		;af5a   ; -> motor L_0257 | ...(motor 0x0257)
+	ld a,0abh		;af5d   ; y el 0xAB
 	call 00257h		;af5f   ; -> motor L_0257
-	ld de,00000h		;af62
-	ld a,046h		;af65
-	call 0400ch		;af67   ; -> pagina1_d1 L_400C
-	ld a,030h		;af6a
-	call 04006h		;af6c   ; -> pagina1_d1 L_4006
-	ld de,00400h		;af6f
-	ld a,047h		;af72
+	ld de,00000h		;af62   ; DE = 0 (donde sale, 0x400C)
+	ld a,046h		;af65   ; el enemigo 0x46...
+	call 0400ch		;af67   ; -> pagina1_d1 L_400C | ...en lugar del primero (pagina1_d1 0x7EE0 enemigo_cambia_p)
+	ld a,030h		;af6a   ; el aviso 0x30...
+	call 04006h		;af6c   ; -> pagina1_d1 L_4006 | ...(pagina1_d1 0x59C3)
+	ld de,00400h		;af6f   ; DE = 0x0400
+	ld a,047h		;af72   ; y despues el 0x47
 	call 0400ch		;af74   ; -> pagina1_d1 L_400C
-	call 04021h		;af77   ; -> pagina1_d1 L_4021
-	ret			;af7a
-L_AF7B:
-	ld a,(0c760h)		;af7b
-	cp 004h		;af7e
-	ret nz			;af80
-	ld de,01422h		;af81
-	call 04012h		;af84   ; -> pagina1_d1 L_4012
-	or a			;af87
-	jr nz,L_AFB4		;af88
-	ld a,004h		;af8a
+	call 04021h		;af77   ; -> pagina1_d1 L_4021 | pagina1_d1 0x4E07
+	ret			;af7a   ; vuelve
+e45_suceso_8:		; El suceso 8 del enemigo 0x45 (pagina1_d1 0x7F83 ficha_bc, lista 0xAF48)
+	ld a,(0c760h)		;af7b   ; el ataque del enemigo (0xC760)...
+	cp 004h		;af7e   ; ...es el 4?
+	ret nz			;af80   ; no: nada
+	ld de,01422h		;af81   ; la bandera 0x1422...
+	call 04012h		;af84   ; -> pagina1_d1 L_4012 | ...(pagina1_d1 0x4012: motor lee_variable)
+	or a			;af87   ; puesta?
+	jr nz,L_AFB4		;af88   ; si: 0xAFB4, se salva
+	ld a,004h		;af8a   ; sin ella: el ataque 4 (0xC760 y 0xC761)...
 	ld (0c760h),a		;af8c
 	ld (0c761h),a		;af8f
-	xor a			;af92
-	ld (0ce81h),a		;af93
-	ld (0c762h),a		;af96
-	call 04015h		;af99   ; -> pagina1_d1 L_4015
-	call 0401bh		;af9c   ; -> pagina1_d1 L_401B
-	ld a,027h		;af9f
-	call 04006h		;afa1   ; -> pagina1_d1 L_4006
-	ld a,0ffh		;afa4
+	xor a			;af92   ; ...y la vida del jugador a 0
+	ld (0ce81h),a		;af93   ; 0xCE81 vida = A (la vida que le queda (LIFE))
+	ld (0c762h),a		;af96   ; 0xC762 = 0
+	call 04015h		;af99   ; -> pagina1_d1 L_4015 | pagina1_d1 0x5907
+	call 0401bh		;af9c   ; -> pagina1_d1 L_401B | combate 0x93F5
+	ld a,027h		;af9f   ; el aviso 0x27...
+	call 04006h		;afa1   ; -> pagina1_d1 L_4006 | ...(pagina1_d1 0x59C3)
+	ld a,0ffh		;afa4   ; combate 0x9361 con A = 0xFF
 	call 04018h		;afa6   ; -> pagina1_d1 L_4018
-	call 04027h		;afa9   ; -> pagina1_d1 L_4027
-	xor a			;afac
+	call 04027h		;afa9   ; -> pagina1_d1 L_4027 | pagina1_d1 0x4F91
+	xor a			;afac   ; 0xC760 y 0xC761 a 0
 	ld (0c760h),a		;afad
 	ld (0c761h),a		;afb0
-	ret			;afb3
+	ret			;afb3   ; vuelve
 L_AFB4:
-	ld a,004h		;afb4
+	ld a,004h		;afb4   ; con la bandera: el ataque 4...
 	ld (0c760h),a		;afb6
 	ld (0c761h),a		;afb9
-	xor a			;afbc
+	xor a			;afbc   ; 0xC762 = 0
 	ld (0c762h),a		;afbd
-	call 04015h		;afc0   ; -> pagina1_d1 L_4015
-	ld a,028h		;afc3
-	call 04006h		;afc5   ; -> pagina1_d1 L_4006
-	xor a			;afc8
+	call 04015h		;afc0   ; -> pagina1_d1 L_4015 | pagina1_d1 0x5907
+	ld a,028h		;afc3   ; el aviso 0x28...
+	call 04006h		;afc5   ; -> pagina1_d1 L_4006 | ...(pagina1_d1 0x59C3)
+	xor a			;afc8   ; 0xC760 y 0xC761 a 0
 	ld (0c760h),a		;afc9
 	ld (0c761h),a		;afcc
-	ret			;afcf
+	ret			;afcf   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS e47_sucesos: los sucesos del enemigo 0x47: byte y rutina, 3 bytes cada
@@ -219,44 +219,44 @@ DATA_e47_sucesos:
 ; ======================================================================
 
 
-L_AFD4:
-	ld a,(0c760h)		;afd4
-	cp 004h		;afd7
-	ret nz			;afd9
-	ld de,01422h		;afda
-	call 04012h		;afdd   ; -> pagina1_d1 L_4012
-	or a			;afe0
-	jr nz,L_B00D		;afe1
-	ld a,004h		;afe3
+e47_suceso_8:		; El suceso 8 del enemigo 0x47 (pagina1_d1 0x7F83 ficha_bc, lista 0xAFD0)
+	ld a,(0c760h)		;afd4   ; el ataque del enemigo (0xC760)...
+	cp 004h		;afd7   ; ...es el 4?
+	ret nz			;afd9   ; no: nada
+	ld de,01422h		;afda   ; la bandera 0x1422...
+	call 04012h		;afdd   ; -> pagina1_d1 L_4012 | ...(pagina1_d1 0x4012: motor lee_variable)
+	or a			;afe0   ; puesta?
+	jr nz,L_B00D		;afe1   ; si: 0xB00D, se salva
+	ld a,004h		;afe3   ; sin ella: el ataque 4 (0xC760 y 0xC761)...
 	ld (0c760h),a		;afe5
 	ld (0c761h),a		;afe8
-	xor a			;afeb
-	ld (0ce81h),a		;afec
-	ld (0c762h),a		;afef
-	call 04015h		;aff2   ; -> pagina1_d1 L_4015
-	call 0401bh		;aff5   ; -> pagina1_d1 L_401B
-	ld a,027h		;aff8
-	call 04006h		;affa   ; -> pagina1_d1 L_4006
-	ld a,0ffh		;affd
+	xor a			;afeb   ; ...y la vida del jugador a 0
+	ld (0ce81h),a		;afec   ; 0xCE81 vida = A (la vida que le queda (LIFE))
+	ld (0c762h),a		;afef   ; 0xC762 = 0
+	call 04015h		;aff2   ; -> pagina1_d1 L_4015 | pagina1_d1 0x5907
+	call 0401bh		;aff5   ; -> pagina1_d1 L_401B | combate 0x93F5
+	ld a,027h		;aff8   ; el aviso 0x27...
+	call 04006h		;affa   ; -> pagina1_d1 L_4006 | ...(pagina1_d1 0x59C3)
+	ld a,0ffh		;affd   ; combate 0x9361 con A = 0xFF
 	call 04018h		;afff   ; -> pagina1_d1 L_4018
-	call 04027h		;b002   ; -> pagina1_d1 L_4027
-	xor a			;b005
+	call 04027h		;b002   ; -> pagina1_d1 L_4027 | pagina1_d1 0x4F91
+	xor a			;b005   ; 0xC760 y 0xC761 a 0
 	ld (0c760h),a		;b006
 	ld (0c761h),a		;b009
-	ret			;b00c
+	ret			;b00c   ; vuelve
 L_B00D:
-	ld a,004h		;b00d
+	ld a,004h		;b00d   ; con la bandera: el ataque 4...
 	ld (0c760h),a		;b00f
 	ld (0c761h),a		;b012
-	xor a			;b015
+	xor a			;b015   ; 0xC762 = 0
 	ld (0c762h),a		;b016
-	call 04015h		;b019   ; -> pagina1_d1 L_4015
-	ld a,028h		;b01c
-	call 04006h		;b01e   ; -> pagina1_d1 L_4006
-	xor a			;b021
+	call 04015h		;b019   ; -> pagina1_d1 L_4015 | pagina1_d1 0x5907
+	ld a,028h		;b01c   ; el aviso 0x28...
+	call 04006h		;b01e   ; -> pagina1_d1 L_4006 | ...(pagina1_d1 0x59C3)
+	xor a			;b021   ; 0xC760 y 0xC761 a 0
 	ld (0c760h),a		;b022
 	ld (0c761h),a		;b025
-	ret			;b028
+	ret			;b028   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS e45_dibujo: el dibujo del enemigo 0x45: 5 palabras (a 0xD6A0), +0E y

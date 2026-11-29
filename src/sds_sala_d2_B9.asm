@@ -381,11 +381,11 @@ L_B1D9:
 	call L_B1DF		;b1db
 	ret			;b1de
 L_B1DF:
-	ld (0c21dh),a		;b1df
+	ld (0c21dh),a		;b1df   ; 0xC21D combate_enemigo = A (el enemigo del combate (el byte +1F del actor, o la variable 0x2056))
 	ld a,0ffh		;b1e2
-	ld (0c21ch),a		;b1e4
+	ld (0c21ch),a		;b1e4   ; 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
 	ld a,001h		;b1e7
-	ld (0c1a1h),a		;b1e9
+	ld (0c1a1h),a		;b1e9   ; 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
 	ret			;b1ec
 L_B1ED:
 	call L_B205		;b1ed

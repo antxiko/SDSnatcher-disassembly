@@ -32,7 +32,22 @@ D 0xB070 0xB0B0 e37_dib0  la lista 0 del dibujo, hasta 0xFF (pagina1_d1 0x49AE)
 D 0xB0B0 0xB0F0 e37_dib1  la lista 1 del dibujo, hasta 0xFF (pagina1_d1 0x499F)
 D 0xB0F0 0xB100 e37_dib2  la tabla 2 del dibujo: una lista por +0B del enemigo (pagina1_d1 0x49D0)
 D 0xB100 0xB600 e37_dib3  la tabla 3 del dibujo: una lista por +0C del enemigo - 1 (pagina1_d1 0x48FB, 0x49E5)
+L 0xAE6B e0F_parte_0  Al enemigo 0x0F le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+C 0xAE6B nada: la rutina esta vacia
+L 0xAE6A e0F_herido  La palabra 5 del enemigo 0x0F: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+C 0xAE6A nada: la rutina esta vacia
+L 0xAEE0 e37_parte_0  Al enemigo 0x37 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+C 0xAEE0 nada: la rutina esta vacia
+L 0xAEDF e37_herido  La palabra 5 del enemigo 0x37: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+C 0xAEDF nada: la rutina esta vacia
 # --- fin de formatos.py notas ---
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+
+# --- fin de variables.py ---

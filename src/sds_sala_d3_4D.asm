@@ -138,7 +138,7 @@ L_AFCA:
 	call L_B25B		;afca
 	ld a,001h		;afcd
 	ld (0c26ch),a		;afcf
-	ld a,(0c320h)		;afd2
+	ld a,(0c320h)		;afd2   ; A = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	cp 034h		;afd5
 	ret c			;afd7
 	ld a,034h		;afd8
@@ -173,7 +173,7 @@ L_AFF6:
 	call L_B261		;affe
 L_B001:
 	call L_B25B		;b001
-	ld a,(0c321h)		;b004
+	ld a,(0c321h)		;b004   ; A = 0xC321 vista_x (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
 	cp 026h		;b007
 	ret nc			;b009
 	ld a,026h		;b00a
@@ -258,7 +258,7 @@ L_B071:
 	ld hl,0b090h		;b071
 	call L_B247		;b074
 	call L_B25B		;b077
-	ld a,(0c321h)		;b07a
+	ld a,(0c321h)		;b07a   ; A = 0xC321 vista_x (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
 	cp 041h		;b07d
 	jr nc,L_B087		;b07f
 	ld a,041h		;b081
@@ -341,7 +341,7 @@ L_B0BE:
 	call L_B261		;b0d1
 	ld a,008h		;b0d4
 	call L_B25D		;b0d6
-	ld a,(0c320h)		;b0d9
+	ld a,(0c320h)		;b0d9   ; A = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	cp 033h		;b0dc
 	ret c			;b0de
 	ld a,033h		;b0df
@@ -815,7 +815,7 @@ L_B37F:
 	add hl,de			;b38a
 	ret			;b38b
 L_B38C:
-	ld de,(0c320h)		;b38c
+	ld de,(0c320h)		;b38c   ; DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 	ld b,005h		;b390
 	call L_B3A6		;b392
 	ld bc,0281ch		;b395

@@ -88,7 +88,9 @@ def comenta_ix(instr, tabla, con_iy=False):
 
 def grupo(m):
     # el combate (pagina1_d1 y combate) corre con el motor: sus variables y rutinas son las del juego
-    return GRUPO_DE.get(m, "juego" if MODULOS[m][4] in ("juego", "combate", None) else MODULOS[m][4])
+    # las salas y las tablas de enemigos tambien (cada una es su grupo, pero corren con la partida o el combate)
+    g = MODULOS[m][4]
+    return GRUPO_DE.get(m, "juego" if g in ("juego", "combate", None) or g.startswith(("sala_", "enem_")) else g)
 
 
 REG = r"(a|b|c|d|e|h|l|hl|de|bc|ix|iy|sp)"

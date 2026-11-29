@@ -68,10 +68,10 @@ DATA_e29_lista4:
 ; ======================================================================
 
 
-L_AE82:
-	ret			;ae82
-L_AE83:
-	ret			;ae83
+e29_herido:		; La palabra 5 del enemigo 0x29: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;ae82   ; nada: la rutina esta vacia
+e29_parte_0:		; Al enemigo 0x29 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;ae83   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e33_lista: la lista del enemigo 0x33: 6 palabras (combate 0x8320
@@ -123,10 +123,10 @@ DATA_e33_lista4:
 ; ======================================================================
 
 
-L_AEE7:
-	ret			;aee7
-L_AEE8:
-	ret			;aee8
+e33_herido:		; La palabra 5 del enemigo 0x33: corre cuando su suma +20 baja de +28 x 0x4C / 256 (combate 0x8AED, pagina1_d1 0x7FA4 ficha_5); IX = IY = el enemigo
+	ret			;aee7   ; nada: la rutina esta vacia
+e33_parte_0:		; Al enemigo 0x33 le dan en una parte de la mascara 0x0000 (bit 15 la parte 0): C = 0 antes del dano (combate 0x8C89), 1 despues (0x8C9D); IX = la parte, IY = el enemigo (pagina1_d1 0x7FCA, combate 0x8000)
+	ret			;aee8   ; nada: la rutina esta vacia
 
 ; ----------------------------------------------------------------------
 ; DATOS e29_dibujo: el dibujo del enemigo 0x29: 5 palabras (a 0xD6A0), +0E y
@@ -261,20 +261,20 @@ DATA_e29_sucesos:
 ; ======================================================================
 
 
-L_B10B:
-	ld a,(ix+018h)		;b10b
-	inc a			;b10e
-	ld (ix+018h),a		;b10f
-	cp 003h		;b112
-	ret c			;b114
-	ld (ix+001h),000h		;b115
-	ld (ix+000h),000h		;b119
-	call 04009h		;b11d   ; -> pagina1_d1 L_4009
-	ld a,015h		;b120
-	call 04006h		;b122   ; -> pagina1_d1 L_4006
-	xor a			;b125
+e29_suceso_4:		; El suceso 4 del enemigo 0x29 (pagina1_d1 0x7F83 ficha_bc, lista 0xB107)
+	ld a,(ix+018h)		;b10b   ; +18 del enemigo...
+	inc a			;b10e   ; ...+ 1...
+	ld (ix+018h),a		;b10f   ; ...guardado
+	cp 003h		;b112   ; menos de 3 veces?
+	ret c			;b114   ; si: nada mas
+	ld (ix+001h),000h		;b115   ; a la tercera, el enemigo se va: +1 = 0...
+	ld (ix+000h),000h		;b119   ; ...y +0 = 0
+	call 04009h		;b11d   ; -> pagina1_d1 L_4009 | los enemigos a su sitio (pagina1_d1 0x57DD)
+	ld a,015h		;b120   ; el aviso 0x15...
+	call 04006h		;b122   ; -> pagina1_d1 L_4006 | ...(pagina1_d1 0x59C3)
+	xor a			;b125   ; +17 (la espera) = 0
 	ld (ix+017h),a		;b126
-	ret			;b129
+	ret			;b129   ; vuelve
 
 ; ----------------------------------------------------------------------
 ; DATOS relleno_B12A: ceros hasta 0xB600
