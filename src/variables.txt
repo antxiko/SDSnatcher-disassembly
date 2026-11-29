@@ -303,13 +303,16 @@
 0x0B 1 columna_vista  la columna en la pantalla, en bloques
 0x0C 1 mueve_y  hacia donde va en y (-1, 0, 1)
 0x0D 1 mueve_x  hacia donde va en x (-1, 0, 1)
-0x0E 1 cuenta  cuenta (16 al volver del combate)
-0x0F 1 dibujos  cuantos dibujos por postura
+0x0E 1 cuenta  lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar)
+0x06 1 movido_y  lo que se movio en y en el ultimo paso
+0x07 1 movido_x  lo que se movio en x en el ultimo paso
+0x0F 1 mira  bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca
 0x10 1 fila_antes  la fila de antes
 0x11 1 columna_antes  la columna de antes
 0x13 1 dibujos_lo  la lista de sus dibujos (byte bajo)
 0x14 1 dibujos_hi  la lista de sus dibujos (byte alto)
-0x15 1 postura  la entrada de la postura en la lista de dibujos
+0x12 1 en_lista  su entrada en la lista de actores de la sala (0xFF: suelto)
+0x15 1 bloques_dibujo  cuantos bloques tiene un dibujo (ancho x alto)
 0x16 1 tamano  nibble bajo: el alto en bloques; alto: el ancho
 0x17 1 terreno_arriba  su terreno: la fila de arriba
 0x18 1 terreno_abajo  su terreno: la fila de abajo
@@ -318,3 +321,7 @@
 0x1D 1 banderas  bits 0-1: 0 anda a los cuatro lados, 1 arriba y abajo, 2 a los lados, 3 quieto; bit 4: no se empuja; bit 5: postura fija; bit 6: no se ve; bit 7: la mitad de los dibujos
 0x1F 1 enemigo  el enemigo del combate que da al chocar
 
+[iy:partida]
+# tramos donde IY es un actor (0x843B: el del mapa de un enemigo del combate; 0x890E: los choques)
+0x843B 0x8450
+0x890E 0x8A54

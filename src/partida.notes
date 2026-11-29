@@ -1706,6 +1706,545 @@ C 0x8E21 + la semilla
 C 0x8E22 la nueva semilla
 C 0x8E23 HL
 C 0x8E24 vuelve
+L 0x8E25 aparecen  Saca a los actores de la sala (lista 0x9474 de 0xC207, 12 bytes por actor) que tocan: los que aun no salieron (+0 = 0) y estan cerca de la pantalla pero fuera de ella (0x8E83), y los forzados (+0 = 0x80); a cada uno, un hueco (0x8F88) y sus datos (0x8ED9). 0xC267: 2 nada, 1 todos de golpe
+C 0x8E25 0xC267
+C 0x8E28 A
+C 0x8E29 a 0
+C 0x8E2B 2?
+C 0x8E2D si: nada
+C 0x8E2E 1?
+C 0x8E30 si
+C 0x8E35 0?
+C 0x8E36 si
+C 0x8E38 1
+C 0x8E3A 0xD688 = 0, 1: tambien en la pantalla
+C 0x8E3D la sala
+C 0x8E40 HL = su lista de actores, C = el primero
+C 0x8E43 la lista...
+C 0x8E44 ...a IY
+C 0x8E46 0xD680...
+C 0x8E49 ...= el numero del primero
+C 0x8E4A +0 de la entrada: si ya salio
+C 0x8E4D 0xFF: el final
+C 0x8E4F vuelve
+C 0x8E50 0x80?
+C 0x8E52 forzado
+C 0x8E54 0?
+C 0x8E55 ya salio
+C 0x8E57 cerca?
+C 0x8E5A no
+C 0x8E5C su clase
+C 0x8E5F un hueco
+C 0x8E62 ninguno
+C 0x8E64 sale
+C 0x8E67 el numero...
+C 0x8E6A ...+1
+C 0x8E6B la siguiente...
+C 0x8E6E ...+12
+C 0x8E70 otra
+C 0x8E72 +0 de la entrada = 0
+C 0x8E76 su clase
+C 0x8E79 un hueco
+C 0x8E7C ninguno
+C 0x8E7E sale
+C 0x8E81 la siguiente
+L 0x8E83 cerca_de_la_vista  Acarreo si la entrada IY (+1 fila, +2 columna) no esta dentro de la sala (0xC332-0xC335) o esta a menos de 5 bloques de la pantalla (y con 0xD688 = 0, si esta en la pantalla): no sale
+C 0x8E83 la fila
+C 0x8E86 la columna
+C 0x8E89 la sala: desde
+C 0x8E8D hasta
+C 0x8E91 +1
+C 0x8E92 +1
+C 0x8E93 el rectangulo...
+C 0x8E97 ...ancho...
+C 0x8E9B ...y alto
+C 0x8E9C dentro?
+C 0x8E9F al reves
+C 0x8EA0 fuera de la sala: no
+C 0x8EA1 la vista
+C 0x8EA5 5 bloques de margen
+C 0x8EA7 restados
+C 0x8EAA 40 x 28
+C 0x8EAD dentro?
+C 0x8EB0 al reves
+C 0x8EB1 lejos: no
+C 0x8EB2 0xD688
+C 0x8EB5 0?
+C 0x8EB6 no: sale
+C 0x8EB7 la vista
+C 0x8EBB 1 bloque de margen
+C 0x8EBD restados
+C 0x8EC0 32 x 20
+L 0x8EC3 en_rectangulo  Acarreo si HL (H columna, L fila) esta en el rectangulo que empieza en DE con B columnas y C filas
+C 0x8EC3 la columna...
+C 0x8EC4 ...menos la del rectangulo
+C 0x8EC5 contra el ancho
+C 0x8EC6 fuera
+C 0x8EC7 la fila...
+C 0x8EC8 ...menos la del rectangulo
+C 0x8EC9 contra el alto
+C 0x8ECA vuelve
+L 0x8ECB rectangulo_margen  DE - B en las dos partes (un margen de B bloques)
+C 0x8ECB E...
+C 0x8ECC ...- B
+C 0x8ECD E
+C 0x8ECE D...
+C 0x8ECF ...- B
+C 0x8ED0 D
+C 0x8ED1 vuelve
+L 0x8ED2 sale_sin_numero  Sale el actor de la entrada IY con 0xD680 = 0xFF (no es de la lista de la sala)
+C 0x8ED2 0xFF
+C 0x8ED4 0xD680 = 0xFF
+C 0x8ED7 y sale
+L 0x8ED9 sale  El actor de la entrada IY sale en el hueco IX: +0 de la entrada + 1; su sitio (+1, +2), +1, tipo, +2 y +1D (de su clase, 0x8FFA), su terreno (+4-+7), lo de su tipo (0x8F48), su numero en la lista (+12), sus dibujos y tamano (0x8FE1) y la espera (0x8F3A)
+C 0x8ED9 +0 de la entrada: ya salio
+C 0x8EDC el hueco a cero
+C 0x8EDF +1 de la entrada: la fila
+C 0x8EE8 +2: la columna
+C 0x8EF1 +3
+C 0x8EF4 a +1
+C 0x8EF7 de su clase
+C 0x8EFA el tipo
+C 0x8EFD +2
+C 0x8F00 +1D
+C 0x8F03 +4 de la entrada
+C 0x8F09 +5
+C 0x8F0F +6
+C 0x8F15 +7
+C 0x8F1B lo de su tipo
+C 0x8F1E en la pantalla
+C 0x8F21 su numero en la lista
+C 0x8F24 a +12
+C 0x8F27 dibujos y tamano
+C 0x8F2A +15 = los bloques de un dibujo
+C 0x8F36 la espera
+C 0x8F39 vuelve
+L 0x8F3A espera_inicial  Los de tipo 4 y 6 o mas empiezan con +0E = 0xFF (una espera al azar)
+C 0x8F3D menos de 4?
+C 0x8F3F nada
+C 0x8F40 5?
+C 0x8F42 nada
+C 0x8F43 0xFF
+C 0x8F47 vuelve
+L 0x8F48 sale_tipo  Lo de la entrada IY por el tipo: menos de 5, +8 (si no es 0) a +2 y +9 (si no es 0) a +0, y +0A/+0B a +1B/+1C; de 5 en adelante, +0B (si no es 0) a +2 con tipo 5, +1B = 0xFF y +0A a +1F (el enemigo)
+C 0x8F4B 5 o mas?
+C 0x8F4D si
+C 0x8F4F +8 de la entrada
+C 0x8F52 0?
+C 0x8F53 si: se queda
+C 0x8F55 a +2
+C 0x8F58 +9 de la entrada
+C 0x8F5B 0?
+C 0x8F5C si: se queda
+C 0x8F5E el tipo
+C 0x8F61 +0A de la entrada
+C 0x8F64 +0B de la entrada
+C 0x8F67 enemigo 0
+C 0x8F69 y sigue
+C 0x8F6B +0B de la entrada
+C 0x8F6E 0?
+C 0x8F6F si
+C 0x8F71 a +2
+C 0x8F74 tipo 5
+C 0x8F78 B = 0xFF, C = 0
+C 0x8F7B +0A de la entrada: el enemigo
+C 0x8F7E +1B
+C 0x8F81 +1C
+C 0x8F84 el enemigo
+C 0x8F87 vuelve
+L 0x8F88 hueco  Si quedan huecos (0xC337, uno menos): IX = el primer actor libre (0x8F9B; 0xC6E0 si no hay) y NZ; si no, Z
+C 0x8F88 el ultimo
+C 0x8F8C los huecos
+C 0x8F8F 0?
+C 0x8F90 ninguno: Z
+C 0x8F91 los huecos...
+C 0x8F94 ...uno menos
+C 0x8F95 el primero libre
+C 0x8F98 0...
+C 0x8F99 ...+1: NZ
+C 0x8F9A vuelve
+L 0x8F9B primer_libre  IX = el primer actor 1-15 sin tipo (o se queda en el ultimo mirado)
+C 0x8F9B el actor 1
+C 0x8F9F 15
+C 0x8FA4 0?
+C 0x8FA5 libre: vuelve
+C 0x8FA6 el siguiente...
+C 0x8FA9 ...+32
+C 0x8FAB quedan
+C 0x8FAD vuelve
+L 0x8FAE clase  0xD681 = la clase del actor de la entrada IY: la entrada +3 (sin el bit 7) de la tabla de la sala (0xAE12) o, con el bit 7, de la del juego (0xA2B4); 6 bytes por clase
+C 0x8FAE el bit 7 de +3 de la entrada?
+C 0x8FB2 la del juego
+C 0x8FB5 si
+C 0x8FB7 la de la sala
+C 0x8FBA DE = la tabla
+C 0x8FBB +3 de la entrada
+C 0x8FC0 L
+C 0x8FC1 H = 0
+C 0x8FC3 x 2
+C 0x8FC4 + la clase: x 3
+C 0x8FC7 x 6
+C 0x8FC8 + la tabla
+C 0x8FC9 0xD681 = la clase
+C 0x8FCC vuelve
+D 0x8FCD 0x8FE1 sin_trazar_8FCD  20 bytes de codigo que el trazado no alcanza: call 0x8FE1, ld a,c, ret; ld hl,(0xC508), ex de,hl, ld e,(ix+..)...
+L 0x8FE1 clase_dibujos  De la clase (0xD681): B = su tamano (+0), HL = su lista de dibujos (+1/+2) y C = los bloques de un dibujo (ancho x alto, 0x8FF2)
+C 0x8FE1 la clase
+C 0x8FE4 se guarda
+C 0x8FE5 el tamano
+C 0x8FE6 ancho x alto
+C 0x8FE9 C = los bloques
+C 0x8FEA la clase
+C 0x8FEB B = el tamano
+C 0x8FEC +1
+C 0x8FED la lista...
+C 0x8FEF ...de dibujos
+C 0x8FF0 HL = la lista
+C 0x8FF1 vuelve
+L 0x8FF2 bloques_de_tamano  HL = ancho x alto del tamano A (0x944C)
+C 0x8FF2 B y C
+C 0x8FF5 BC...
+C 0x8FF6 ...a HL
+C 0x8FF7 H x L
+L 0x8FFA clase_tipo  De la clase (0xD681): A = el tipo (+3), B = +2 del actor (+4) y C = +1D (+5)
+C 0x8FFA la clase
+C 0x8FFD +3
+C 0x8FFF A = el tipo
+C 0x9000 +4
+C 0x9002 B
+C 0x9003 +5
+C 0x9004 C
+C 0x9005 vuelve
+L 0x9006 cerca_8  Acarreo si HL esta en la pantalla con 8 bloques de margen (46 x 34)
+C 0x9006 la vista
+C 0x900A 8 de margen
+C 0x900C restados
+C 0x900F 46 x 34
+C 0x9012 dentro?
+C 0x9015 vuelve
+L 0x9016 actor_suelto  0x8036: saca un actor fuera de la lista de la sala con los 7 bytes de HL (0x902A, entrada en 0xD689): clase, un hueco y sale (0x8ED2); NZ si salio
+C 0x9016 la entrada
+C 0x9019 IY = la entrada
+C 0x901D su clase
+C 0x9020 un hueco
+C 0x9023 ninguno
+C 0x9024 sale
+C 0x9027 0...
+C 0x9028 ...+1: NZ
+C 0x9029 vuelve
+L 0x902A entrada_suelta  Hace una entrada de 12 bytes en 0xD689: a cero, 3 bytes de HL, el terreno 0xFF 0x80 0xFF 0x80 (todo) y 4 bytes mas de HL
+C 0x902A se guarda
+C 0x902B la entrada...
+C 0x902E DE = HL + 1
+C 0x9031 ...12 bytes...
+C 0x9034 ...a 0
+C 0x9036 borrada
+C 0x9038 lo que se pasa
+C 0x9039 +1
+C 0x903C 3 bytes
+C 0x903F copiados
+C 0x9041 se guarda
+C 0x9042 el terreno...
+C 0x9045 ...4 bytes
+C 0x9048 copiado
+C 0x904A lo que se pasa
+C 0x904B 4 bytes
+C 0x904E copiados
+C 0x9050 vuelve
+D 0x9051 0x9055 terreno_todo  El terreno de un actor suelto: filas 0xFF-0x80, columnas 0xFF-0x80 (sin limites)
+L 0x9055 lista_vuelve  0x8033: la entrada A de la lista de la sala vuelve a poder salir (+0 = 0)
+C 0x9055 la entrada
+C 0x9058 0
+C 0x905A vuelve
+L 0x905B lista_salio  0x8030: la entrada A de la lista de la sala, +0 = 2
+C 0x905B la entrada
+C 0x905E 2
+C 0x9060 vuelve
+L 0x9061 lista_fuerza  0x805D: la entrada A de la lista de la sala sale en cuanto pueda (+0 = 0x80)
+C 0x9061 la entrada
+C 0x9064 0x80
+C 0x9066 vuelve
+L 0x9067 actores_despues  Los actores 1-15: lo de despues de moverse segun su tipo (0x907A)
+C 0x9067 el actor 1
+C 0x906B 15
+C 0x906D se guarda
+C 0x906E segun su tipo
+C 0x9071 el siguiente...
+C 0x9074 ...+32
+C 0x9076 la cuenta
+C 0x9077 quedan
+C 0x9079 vuelve
+L 0x907A actor_despues  Segun el tipo (tabla 0x9084; 8 o mas, 0x9094)
+C 0x907D 8 o mas?
+C 0x907F si
+L 0x9094 tipo_despues_nada  Tipos 0 y 1: nada
+L 0x9095 lejos_se_va  Tipos 4 y 6 (y los de +2 = 0xFF): si el actor esta a mas de 8 bloques de la pantalla, se va (0x90B0)
+C 0x909B cerca?
+C 0x909E no: se va
+C 0x90A1 vuelve
+L 0x90A2 tipo_despues  Tipos 2, 3 y 5: con +2 = 0xFF como 0x9095; con +2 = 0xFE nada; con +2 = 0 se va (0x90B0)
+C 0x90A5 0xFF?
+C 0x90A6 si: lejos se va
+C 0x90A8 0xFE?
+C 0x90A9 si: nada
+C 0x90AA otra vez +2...
+C 0x90AB ...0?
+C 0x90AC si: se va
+C 0x90AF vuelve
+L 0x90B0 se_va  El actor IX deja su hueco (tipo 0, 0xC337 + 1) y su entrada de la lista se entera (0x90BF)
+C 0x90B0 B = el tipo
+C 0x90B3 tipo 0: libre
+C 0x90B7 su entrada
+C 0x90BA los huecos...
+C 0x90BD ...+1
+C 0x90BE vuelve
+L 0x90BF entrada_se_va  La entrada de la lista del actor (0x9459): vuelve a poder salir (+0 = 0) salvo si era 2; los de tipo 4 y 6 dejan alli su sitio (+1/+2) para salir donde se quedaron
+C 0x90BF se guarda
+C 0x90C0 HL = su entrada
+C 0x90C3 el tipo
+C 0x90C4 no tiene: vuelve
+C 0x90C5 +0 de la entrada
+C 0x90C6 2?
+C 0x90C8 si: se queda
+C 0x90CA 0: puede volver a salir
+C 0x90CC +1
+C 0x90CD el tipo
+C 0x90CE 7?
+C 0x90D0 nada
+C 0x90D1 4?
+C 0x90D3 si: su sitio
+C 0x90D5 6?
+C 0x90D7 si: su sitio
+C 0x90D9 vuelve
+C 0x90DD a +1 de la entrada
+C 0x90DE +2
+C 0x90E2 a +2 de la entrada
+C 0x90E3 vuelve
+L 0x90E4 quita_enemigos  0xC1A3 = A mientras se quitan los actores de tipo 4 y 6 o mas (0x90F2); luego vuelve lo que habia
+C 0x90E4 0xC1A3
+C 0x90E7 B = lo de antes
+C 0x90E8 = A
+C 0x90E9 se guardan
+C 0x90EB los quita
+C 0x90EE 0xC1A3
+C 0x90EF lo de antes
+C 0x90F0 otra vez
+C 0x90F1 vuelve
+L 0x90F2 quita_actores  Los actores 1-15 (0x9105)
+C 0x90F2 el actor 1
+C 0x90F6 15
+C 0x90F8 se guarda
+C 0x90F9 este
+C 0x90FC el siguiente...
+C 0x90FF ...+32
+C 0x9101 la cuenta
+C 0x9102 quedan
+C 0x9104 vuelve
+L 0x9105 quita_actor  Si el actor es de tipo 4 o 6 en adelante se va (0x90B0); los vacios y los que se van quedan a cero (0x941B)
+C 0x9108 0?
+C 0x9109 vacio: a cero
+C 0x910B menos de 4?
+C 0x910D se queda
+C 0x910E 5?
+C 0x9110 se queda
+C 0x9111 se va
+C 0x9114 a cero
+C 0x9117 vuelve
+L 0x9118 actores_borra  Los actores 1-15 a cero (0xC520-0xC6FF) y 15 huecos (0xC337)
+C 0x9118 el actor 1...
+C 0x911B DE = HL + 1
+C 0x911E ...480 bytes...
+C 0x9121 ...a 0
+C 0x9123 borrados
+C 0x9125 15
+C 0x9127 0xC337 = 15 huecos
+C 0x912A vuelve
+D 0x912B 0x9135 sin_trazar_912B  10 bytes de codigo que el trazado no alcanza: ld a,h; or l; ret z; ld a,(ix+0F); and 0xFE; jr...
+L 0x9135 postura  Hacia donde mira el actor segun su paso (L en y, H en x): +0F bits 1-2 = 0 abajo, 2 izquierda, 4 derecha, 6 arriba (en diagonal, tabla 0x9191). Si cambia de lado, se gira sin andar (HL = 0); si sigue, el bit 0 de +0F alterna (el paso)
+C 0x9135 en y
+C 0x9136 0?
+C 0x9137 solo en x
+C 0x9139 en x
+C 0x913A 0?
+C 0x913B solo en y
+C 0x913D en diagonal
+C 0x913F en y
+C 0x9140 hacia arriba?
+C 0x9141 6: arriba
+C 0x9143 si
+C 0x9146 0: abajo
+C 0x9147 y sigue
+C 0x9149 en x
+C 0x914A 0?
+C 0x914B quieto: vuelve
+C 0x914C 2: izquierda
+C 0x914E si
+C 0x9151 4: derecha
+C 0x9153 C = hacia donde
+C 0x9157 D = +0F
+C 0x9158 el bit 0...
+C 0x915A ...B = el paso
+C 0x915B +0F
+C 0x915C hacia donde mira
+C 0x915E el mismo?
+C 0x915F si: el paso
+C 0x9161 el nuevo...
+C 0x9162 ...con el paso
+C 0x9163 a +0F
+C 0x9166 se gira sin andar
+C 0x9169 vuelve
+C 0x916A C = hacia donde
+C 0x916B el paso...
+C 0x916C ...siguiente
+C 0x916D 0 o 1
+C 0x916F con la direccion
+C 0x9170 a +0F
+C 0x9173 vuelve
+C 0x9174 el signo de x...
+C 0x9175 ...al bit 0
+C 0x9177 B
+C 0x9178 el signo de y...
+C 0x917A ...al bit 0
+C 0x917C x 2
+C 0x917D + el de x
+C 0x917E B = los dos signos
+C 0x917F hacia donde miraba...
+C 0x9182 ...bits 1-2...
+C 0x9184 ...x 2
+C 0x9186 se guarda
+C 0x9187 la tabla
+C 0x918A la entrada
+C 0x918D hacia donde
+C 0x918E el paso
+C 0x918F y sigue
+D 0x9191 0x91A1 postura_diagonal  En diagonal, hacia donde mira por lo que miraba (4 entradas de 4: abajo, izquierda, derecha, arriba) y los signos de y y x
+F 0x9191 4
+L 0x91A1 postura_quieto  Los de tipo 4-6 con el bit 5 de +2 que no se han movido (+6 y +7 a 0): el bit 0 de +0F = el bit 0 de B (0xD6A4)
+C 0x91A1 B
+C 0x91A5 menos de 4?
+C 0x91A7 nada
+C 0x91A8 7?
+C 0x91AA nada
+C 0x91AB bit 5 de +2?
+C 0x91AF sin el: nada
+C 0x91B0 lo que se movio...
+C 0x91B3 ...en y o en x
+C 0x91B6 se movio: nada
+C 0x91BA sin el bit 0...
+C 0x91BC ...el bit 0 de B...
+C 0x91BE ...en su sitio
+C 0x91C2 vuelve
+L 0x91C3 paso_recto  En diagonal (L y H no 0) el paso va en y o en x segun el bit 0 de +4 (los pasos): uno en cada eje
+C 0x91C3 en y
+C 0x91C4 0?
+C 0x91C5 recto: vuelve
+C 0x91C6 en x
+C 0x91C7 0?
+C 0x91C8 recto: vuelve
+C 0x91C9 los pasos
+C 0x91CC impar?
+C 0x91CD si: en x
+C 0x91CF en y
+C 0x91D1 vuelve
+C 0x91D2 en x
+C 0x91D4 vuelve
+L 0x91D5 sitio_guarda  +10/+11 = el sitio de ahora (+8/+9)
+C 0x91E1 vuelve
+L 0x91E2 lo_movido  +6/+7 = lo que se ha movido (el sitio menos el de antes)
+C 0x91E5 menos la de antes
+C 0x91E8 +6 = en y
+C 0x91EE menos la de antes
+C 0x91F1 +7 = en x
+C 0x91F4 vuelve
+L 0x91F5 actores_en_pantalla  Los 16 actores con tipo: su sitio en la pantalla (0x920C)
+C 0x91F5 el jugador
+C 0x91F9 16
+C 0x91FB se guarda
+C 0x91FF 0?
+C 0x9200 si no: en la pantalla
+C 0x9203 el siguiente...
+C 0x9206 ...+32
+C 0x9208 la cuenta
+C 0x9209 quedan
+C 0x920B vuelve
+L 0x920C en_pantalla  +0A/+0B del actor = su sitio menos la vista
+C 0x920C se guardan
+C 0x920E la vista
+C 0x9217 menos la vista
+C 0x921A +0A
+C 0x921D +0B
+C 0x9220 se recuperan
+C 0x9222 vuelve
+L 0x9223 menos_hl  HL = DE - HL (en cada byte)
+C 0x9223 E...
+C 0x9224 ...- L
+C 0x9225 L
+C 0x9226 D...
+C 0x9227 ...- H
+C 0x9228 H
+C 0x9229 vuelve
+L 0x922A menos_de  DE = DE - HL (en cada byte)
+C 0x922A E...
+C 0x922B ...- L
+C 0x922C E
+C 0x922D D...
+C 0x922E ...- H
+C 0x922F D
+C 0x9230 vuelve
+L 0x9231 vista_sigue_actor  La vista se mueve una fila (0x923F) y una columna (0x9272) si el sitio HL del actor pasa de los margenes de 0xC1D2 (filas) y 0xC1D3 (columnas), sin salir de la sala
+C 0x9231 la columna
+C 0x9232 se guarda
+C 0x9233 A = la fila
+C 0x9234 la vista
+C 0x9237 las filas
+C 0x923A la columna
+C 0x923B las columnas
+C 0x923E vuelve
+L 0x923F vista_filas  Si la fila del actor en la pantalla (+0A + A) llega a 18 - margen (0xC1D2), la vista baja una fila (sin pasar de 0xC333 - 17); si queda por encima del margen, sube (sin pasar de 0xC332)
+C 0x923F se guarda
+C 0x9240 el margen de filas
+C 0x9243 B
+C 0x9244 0x52...
+C 0x9246 ...- el margen: D
+C 0x9249 el margen...
+C 0x924A ...+ 0x40: E
+C 0x924D lo que se mueve
+C 0x924E + la fila en la pantalla
+C 0x9251 + 0x40 (para comparar sin signo)
+C 0x9253 abajo del margen?
+C 0x9254 si: baja
+C 0x9256 arriba del margen?
+C 0x9257 si: sube
+C 0x9259 vuelve
+C 0x925A una fila mas
+C 0x925B la ultima de la sala...
+C 0x925E ...- 17
+C 0x9260 llego?
+C 0x9261 si: no baja
+C 0x9262 la nueva
+C 0x9266 vuelve
+C 0x9267 una fila menos
+C 0x9268 la primera de la sala
+C 0x926B llego?
+C 0x926C si: no sube
+C 0x926D la nueva
+C 0x9271 vuelve
+L 0x9272 vista_columnas  Lo mismo con las columnas: si la columna en la pantalla llega a 30 - margen (0xC1D3) o queda por debajo del margen, la vista se mueve una columna
+C 0x9272 se guarda
+C 0x9273 el margen de columnas
+C 0x9276 B
+C 0x9277 0x5E...
+C 0x9279 ...- el margen: D
+C 0x927C el margen...
+C 0x927D ...+ 0x40: E
+C 0x9280 lo que se mueve
+C 0x9281 + la columna en la pantalla
+C 0x9284 + 0x40
+C 0x9286 a la derecha del margen?
+C 0x9287 si
+C 0x9289 a la izquierda?
+C 0x928A si
+C 0x928C vuelve
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x8145 A = lo que se suma a HL (suma_a_hl)
 C 0x814A A = el valor (pon_variable)
@@ -1879,7 +2418,7 @@ C 0x89B5 +16 tamano (nibble bajo: el alto en bloques; alto: el ancho)
 C 0x89C3 +16 tamano (nibble bajo: el alto en bloques; alto: el ancho)
 C 0x89F8 +08 fila (la fila (y) en el mapa, en bloques)
 C 0x89FB +09 columna (la columna (x) en el mapa, en bloques)
-C 0x8A38 +0E cuenta (cuenta (16 al volver del combate))
+C 0x8A38 +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
 C 0x8A3B +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
 C 0x8A47 +10 fila_antes (la fila de antes)
 C 0x8A4A +08 fila (la fila (y) en el mapa, en bloques)
@@ -1888,96 +2427,45 @@ C 0x8A50 +09 columna (la columna (x) en el mapa, en bloques)
 C 0x8A5E 0xC320 vista_y = HL (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 C 0x8C03 +0C mueve_y (hacia donde va en y (-1, 0, 1))
 C 0x8C06 +0D mueve_x (hacia donde va en x (-1, 0, 1))
-C 0x8D99 +0F dibujos (cuantos dibujos por postura)
+C 0x8D99 +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
 C 0x8D9C 0xD6A4 tr_dibujos = A (trabajo: +0F del actor)
 C 0x8E32 A = 0xC1B8 c1b8 (2: al estado 1)
-C 0x8E3A 0xD688 tr_en_tabla = A (trabajo: el sitio del bloque en la tabla de bloques)
-C 0x8E46 HL apunta a 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0x8E4A +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x8E67 HL apunta a 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0x8E72 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x8E86 +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-C 0x8EA1 DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-C 0x8EB2 A = 0xD688 tr_en_tabla (trabajo: el sitio del bloque en la tabla de bloques)
-C 0x8EB7 DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-C 0x8ED4 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0x8ED9 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
 C 0x8EE2 +08 fila (la fila (y) en el mapa, en bloques)
 C 0x8EE5 +10 fila_antes (la fila de antes)
-C 0x8EE8 +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
 C 0x8EEB +09 columna (la columna (x) en el mapa, en bloques)
 C 0x8EEE +11 columna_antes (la columna de antes)
-C 0x8EFA +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x8EFD +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-C 0x8F00 +1D banderas (bits 0-1: 0 anda a los cuatro lados, 1 arriba y abajo, 2 a los lados, 3 quieto; bit 4: no se empuja; bit 5: postura fija; bit 6: no se ve; bit 7: la mitad de los dibujos)
-C 0x8F03 +04 pasos (cuenta de pasos)
 C 0x8F06 +17 terreno_arriba (su terreno: la fila de arriba)
 C 0x8F0C +18 terreno_abajo (su terreno: la fila de abajo)
 C 0x8F12 +19 terreno_izq (su terreno: la columna izquierda)
 C 0x8F18 +1A terreno_der (su terreno: la columna derecha)
-C 0x8F21 A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-C 0x8F2A +15 postura (la entrada de la postura en la lista de dibujos)
 C 0x8F2D +13 dibujos_lo (la lista de sus dibujos (byte bajo))
 C 0x8F30 +14 dibujos_hi (la lista de sus dibujos (byte alto))
 C 0x8F33 +16 tamano (nibble bajo: el alto en bloques; alto: el ancho)
 C 0x8F3A +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x8F43 +0E cuenta (cuenta (16 al volver del combate))
 C 0x8F48 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x8F4F +08 fila (la fila (y) en el mapa, en bloques)
-C 0x8F55 +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-C 0x8F58 +09 columna (la columna (x) en el mapa, en bloques)
-C 0x8F5E +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x8F61 +0A fila_vista (la fila en la pantalla, en bloques)
-C 0x8F64 +0B columna_vista (la columna en la pantalla, en bloques)
-C 0x8F6B +0B columna_vista (la columna en la pantalla, en bloques)
-C 0x8F71 +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-C 0x8F74 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x8F7B +0A fila_vista (la fila en la pantalla, en bloques)
-C 0x8F84 +1F enemigo (el enemigo del combate que da al chocar)
 C 0x8FA1 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x8FC9 0xD681 tr_fila = HL (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-C 0x8FE1 HL = 0xD681 tr_fila (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-C 0x8FFA HL = 0xD681 tr_fila (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-C 0x9006 DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-C 0x902E DE apunta a 0xD68A tr_paginas_act (trabajo: las paginas para pintar los actores)
-C 0x9039 DE apunta a 0xD68A tr_paginas_act (trabajo: las paginas para pintar los actores)
 C 0x907A +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
 C 0x9095 +08 fila (la fila (y) en el mapa, en bloques)
 C 0x9098 +09 columna (la columna (x) en el mapa, en bloques)
 C 0x90A2 +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-C 0x90B0 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x90B3 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
 C 0x90DA +08 fila (la fila (y) en el mapa, en bloques)
 C 0x90DF +09 columna (la columna (x) en el mapa, en bloques)
 C 0x9105 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x9154 +0F dibujos (cuantos dibujos por postura)
-C 0x9163 +0F dibujos (cuantos dibujos por postura)
-C 0x9170 +0F dibujos (cuantos dibujos por postura)
-C 0x917F +0F dibujos (cuantos dibujos por postura)
+C 0x9154 +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
 C 0x91A2 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x91AB +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-C 0x91B7 +0F dibujos (cuantos dibujos por postura)
-C 0x91BF +0F dibujos (cuantos dibujos por postura)
-C 0x91C9 +04 pasos (cuenta de pasos)
+C 0x91B7 +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
+C 0x91BF +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
 C 0x91D5 +08 fila (la fila (y) en el mapa, en bloques)
 C 0x91D8 +10 fila_antes (la fila de antes)
 C 0x91DB +09 columna (la columna (x) en el mapa, en bloques)
 C 0x91DE +11 columna_antes (la columna de antes)
 C 0x91E2 +08 fila (la fila (y) en el mapa, en bloques)
-C 0x91E5 +10 fila_antes (la fila de antes)
 C 0x91EB +09 columna (la columna (x) en el mapa, en bloques)
-C 0x91EE +11 columna_antes (la columna de antes)
 C 0x91FC +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-C 0x920E HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 C 0x9211 +08 fila (la fila (y) en el mapa, en bloques)
 C 0x9214 +09 columna (la columna (x) en el mapa, en bloques)
-C 0x921A +0A fila_vista (la fila en la pantalla, en bloques)
-C 0x921D +0B columna_vista (la columna en la pantalla, en bloques)
-C 0x9234 HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-C 0x924E +0A fila_vista (la fila en la pantalla, en bloques)
 C 0x9263 0xC320 vista_y = A (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
 C 0x926E 0xC320 vista_y = A (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-C 0x9281 +0B columna_vista (la columna en la pantalla, en bloques)
 C 0x9296 0xC321 vista_x = A (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
 C 0x92A1 0xC321 vista_x = A (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
 C 0x930F +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
@@ -1987,6 +2475,7 @@ C 0x9341 +09 columna (la columna (x) en el mapa, en bloques)
 C 0x9433 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
 C 0x9444 +16 tamano (nibble bajo: el alto en bloques; alto: el ancho)
 C 0x9449 +16 tamano (nibble bajo: el alto en bloques; alto: el ancho)
+C 0x9459 +12 en_lista (su entrada en la lista de actores de la sala (0xFF: suelto))
 C 0x9496 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
 C 0x94A0 +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
 C 0x94A3 +1D banderas (bits 0-1: 0 anda a los cuatro lados, 1 arriba y abajo, 2 a los lados, 3 quieto; bit 4: no se empuja; bit 5: postura fija; bit 6: no se ve; bit 7: la mitad de los dibujos)
@@ -1996,11 +2485,11 @@ C 0x94AC +16 tamano (nibble bajo: el alto en bloques; alto: el ancho)
 C 0x94B9 +08 fila (la fila (y) en el mapa, en bloques)
 C 0x94BC +0A fila_vista (la fila en la pantalla, en bloques)
 C 0x94BF +10 fila_antes (la fila de antes)
-C 0x94C3 +0E cuenta (cuenta (16 al volver del combate))
-C 0x94C6 +0F dibujos (cuantos dibujos por postura)
+C 0x94C3 +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
+C 0x94C6 +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
 C 0x94CC +13 dibujos_lo (la lista de sus dibujos (byte bajo))
 C 0x94CF +14 dibujos_hi (la lista de sus dibujos (byte alto))
-C 0x94D5 +15 postura (la entrada de la postura en la lista de dibujos)
+C 0x94D5 +15 bloques_dibujo (cuantos bloques tiene un dibujo (ancho x alto))
 C 0x94D8 +16 tamano (nibble bajo: el alto en bloques; alto: el ancho)
 C 0x950A DE apunta a 0xC322 sala_filas (la primera y la ultima fila de la sala en el mapa (bloques))
 C 0x9595 DE apunta a 0xC322 sala_filas (la primera y la ultima fila de la sala en el mapa (bloques))
@@ -2019,12 +2508,12 @@ C 0x9805 0xC321 vista_x = A (la columna del mapa a la izquierda de la pantalla (
 C 0x9971 A = 0xC01B pulsado_m (lo pulsado en este cuadro)
 C 0x9A62 DE apunta a 0xC343 copia_paleta_m (copia de la paleta (16 colores x 2 bytes))
 C 0x9ADA +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-C 0x9AE7 +0E cuenta (cuenta (16 al volver del combate))
-C 0x9AF0 +0E cuenta (cuenta (16 al volver del combate))
-C 0x9B03 +0E cuenta (cuenta (16 al volver del combate))
-C 0x9B19 +0E cuenta (cuenta (16 al volver del combate))
+C 0x9AE7 +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
+C 0x9AF0 +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
+C 0x9B03 +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
+C 0x9B19 +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
 C 0x9B30 +1D banderas (bits 0-1: 0 anda a los cuatro lados, 1 arriba y abajo, 2 a los lados, 3 quieto; bit 4: no se empuja; bit 5: postura fija; bit 6: no se ve; bit 7: la mitad de los dibujos)
-C 0x9B35 +0F dibujos (cuantos dibujos por postura)
+C 0x9B35 +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
 C 0x9B3B +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
 C 0x9B5B +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
 C 0x9BC4 +1D banderas (bits 0-1: 0 anda a los cuatro lados, 1 arriba y abajo, 2 a los lados, 3 quieto; bit 4: no se empuja; bit 5: postura fija; bit 6: no se ve; bit 7: la mitad de los dibujos)
@@ -2037,11 +2526,12 @@ C 0x9C07 +13 dibujos_lo (la lista de sus dibujos (byte bajo))
 C 0x9C0A +14 dibujos_hi (la lista de sus dibujos (byte alto))
 C 0x9C14 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
 C 0x9C1A +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-C 0x9C23 +0E cuenta (cuenta (16 al volver del combate))
+C 0x9C23 +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
 C 0x9CAD A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x9CD0 +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
 C 0x9CD8 +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
 C 0x9CDE +04 pasos (cuenta de pasos)
+C 0x9CE4 +06 movido_y (lo que se movio en y en el ultimo paso)
 C 0x9D11 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x9D1B A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0x9D26 A = 0xC028 pagina (la pagina que se ve (0 o 1))
@@ -2087,6 +2577,7 @@ C 0xA70F A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una
 C 0xA721 A = 0xC028 pagina (la pagina que se ve (0 o 1))
 C 0xA79F +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
 C 0xA7A2 +04 pasos (cuenta de pasos)
+C 0xA7A5 +06 movido_y (lo que se movio en y en el ultimo paso)
 C 0xA7A8 +08 fila (la fila (y) en el mapa, en bloques)
 C 0xA7AB +0A fila_vista (la fila en la pantalla, en bloques)
 C 0xA7AE +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)

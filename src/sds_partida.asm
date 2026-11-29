@@ -68,11 +68,11 @@ DATA_802A:
 L_802D:
 	jp L_98B6		;802d
 L_8030:
-	jp L_905B		;8030
+	jp lista_salio		;8030
 L_8033:
-	jp L_9055		;8033
+	jp lista_vuelve		;8033
 L_8036:
-	jp L_9016		;8036
+	jp actor_suelto		;8036
 L_8039:
 	jp L_9908		;8039
 L_803C:
@@ -116,7 +116,7 @@ DATA_8057:
 L_805A:
 	jp L_A77C		;805a
 L_805D:
-	jp L_9061		;805d
+	jp lista_fuerza		;805d
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x8060..0x8066  (6 bytes)
@@ -143,7 +143,7 @@ sala_prepara:		; Empieza una sala: borra el estado de la sala (0xC237-0xC266), l
 	ld bc,0002fh		;8080   ; ...48 bytes...
 	ld (hl),000h		;8083   ; ...a cero
 	ldir		;8085   ; copia
-	call L_9118		;8087   ; los actores de la sala
+	call actores_borra		;8087   ; los actores de la sala
 	call musica_sala_pide		;808a   ; la musica
 	ld a,002h		;808d   ; 2
 	ld (0c1bbh),a		;808f   ; 0xC1BB = 2
@@ -192,7 +192,7 @@ partida_cuadro:		; Un cuadro de la partida: 0x96AC, 0x9778; si no se esta empeza
 	call actores_mueve		;80f4
 L_80F7:
 	call jugador_choques		;80f7   ; los choques del jugador con los actores
-	call L_91F5		;80fa
+	call actores_en_pantalla		;80fa
 	call combate_empieza		;80fd   ; el combate, si toca
 	call L_94EE		;8100
 	ret			;8103   ; vuelve
@@ -1248,11 +1248,11 @@ actor_paso:		; Un paso del actor IX: hacia donde va (0x883D a +0C/+0D), su postu
 	ld (ix+00ch),l		;87be   ; +0C mueve_y (hacia donde va en y (-1, 0, 1))
 	ld (ix+00dh),h		;87c1   ; +0D mueve_x (hacia donde va en x (-1, 0, 1))
 	bit 5,(ix+01dh)		;87c4   ; bit 5 de +1D?
-	call z,L_9135		;87c8   ; sin el: la postura
+	call z,postura		;87c8   ; sin el: la postura
 	inc (ix+004h)		;87cb   ; un paso mas
-	call L_91C3		;87ce   ; HL = a donde iria
+	call paso_recto		;87ce   ; HL = a donde iria
 	ld (0d684h),hl		;87d1   ; se guarda
-	call L_91D5		;87d4   ; y 0x91D5
+	call sitio_guarda		;87d4   ; y 0x91D5
 	call mapa_deja		;87d7   ; le deja el mapa?
 	jr nc,L_87E5		;87da   ; no
 	ld hl,(0d680h)		;87dc   ; el sitio que vale
@@ -1261,8 +1261,8 @@ actor_paso:		; Un paso del actor IX: hacia donde va (0x883D a +0C/+0D), su postu
 L_87E5:
 	call vista_guarda		;87e5   ; la vista de antes
 	call vista_sigue		;87e8   ; la vista sigue
-	call L_920C		;87eb
-	call L_91E2		;87ee
+	call en_pantalla		;87eb
+	call lo_movido		;87ee
 	ret			;87f1   ; vuelve
 vista_guarda:		; 0xC1D0 = la vista (0xC320/0xC321)
 	ld hl,(0c320h)		;87f2   ; la vista
@@ -1288,7 +1288,7 @@ vista_sigue:		; Si no hay una vista pedida (0xC329) la vista sigue al sitio 0xD6
 	or l			;881a   ; ...o L?
 	jr nz,L_8824		;881b   ; si: hacia ella
 	ld hl,(0d684h)		;881d   ; el sitio del actor
-	call L_9231		;8820   ; la vista lo sigue
+	call vista_sigue_actor		;8820   ; la vista lo sigue
 	ret			;8823   ; vuelve
 L_8824:
 	ld de,0c329h		;8824   ; la pedida
@@ -1565,11 +1565,11 @@ choque_columna:		; Acarreo si la columna H cae en el ancho del actor IY (nibble 
 	cp c			;89d7   ; menor que ancho + 1: acarreo
 	ret			;89d8   ; vuelve
 dos_en_pantalla:		; 0x920C con el jugador (IX) y con el actor IY
-	call L_920C		;89d9   ; el jugador
+	call en_pantalla		;89d9   ; el jugador
 	push ix		;89dc   ; se guarda
 	push iy		;89de   ; IX = el actor...
 	pop ix		;89e0   ; ...de IY
-	call L_920C		;89e2   ; el actor
+	call en_pantalla		;89e2   ; el actor
 	pop ix		;89e5   ; IX otra vez
 	ret			;89e7   ; vuelve
 empuja:		; Sin el bit 4 de +1D del actor IY: su tamano (0x9449), la fila de su pie y el sitio del jugador (0xC508 + 1) por 0x93C2, y su postura (0x9135)
@@ -1593,7 +1593,7 @@ empuja:		; Sin el bit 4 de +1D del actor IY: su tamano (0x9449), la fila de su p
 	push ix		;8a0b   ; se guarda
 	push iy		;8a0d   ; IX = el actor...
 	pop ix		;8a0f   ; ...de IY
-	call L_9135		;8a11   ; su postura
+	call postura		;8a11   ; su postura
 	pop ix		;8a14   ; IX otra vez
 	ret			;8a16   ; vuelve
 choque_quieto:		; El jugador vuelve atras (0x8A54); si el jugador o el actor estan quietos, o con 0xD680, el actor tambien (0x8A47)
@@ -1615,7 +1615,7 @@ choque_enemigo:		; Con 0xD680 el actor vuelve atras (0x8A47); si no, cuenta 16 y
 	jr nz,actor_atras		;8a34   ; no: atras
 ya_no_choca:		; +0E del actor IY = 16 y, salvo los de tipo 3, el bit 3 de +2
 	ld a,010h		;8a36   ; 16
-	ld (iy+00eh),a		;8a38   ; +0E cuenta (cuenta (16 al volver del combate))
+	ld (iy+00eh),a		;8a38   ; +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
 	ld a,(iy+000h)		;8a3b   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
 	cp 003h		;8a3e   ; 3?
 	jr z,L_8A46		;8a40   ; si: sin el bit
@@ -1845,9 +1845,9 @@ pon_de:		; (HL) = DE y HL + 2
 	ret			;8b9c   ; vuelve
 actores_mueve:		; Cada dos cuadros: 0xA4C7, 0x8E25, los actores 1-15 segun su tipo (0x8BAA) y 0x9067
 	call L_A4C7		;8b9d
-	call L_8E25		;8ba0
+	call aparecen		;8ba0
 	call actores_tipo		;8ba3   ; los actores
-	call L_9067		;8ba6
+	call actores_despues		;8ba6
 	ret			;8ba9   ; vuelve
 actores_tipo:		; Los actores 1-15: cada uno hace lo de su tipo (0x8BBD)
 	ld ix,0c520h		;8baa   ; IX = el actor 1
@@ -1882,7 +1882,7 @@ tipo_persigue:		; Tipos 4 y 6: 0x8C1A, 0x8D99, 0x8DA7, 0x91D5; si 0x8DAE o 0x8DC
 	call persigue_cuenta		;8bd4
 	call actor_postura		;8bd7
 	call actor_destino		;8bda
-	call L_91D5		;8bdd
+	call sitio_guarda		;8bdd
 	call destino_mapa		;8be0   ; le deja?
 	jp nc,no_puede		;8be3   ; no
 	call destino_terreno		;8be6   ; le deja?
@@ -1890,10 +1890,10 @@ tipo_persigue:		; Tipos 4 y 6: 0x8C1A, 0x8D99, 0x8DA7, 0x91D5; si 0x8DAE o 0x8DC
 	bit 4,(ix+002h)		;8bec   ; bit 4 de +2?
 	call z,destino_pon		;8bf0   ; sin el
 tipo_pinta:		; En la pantalla (0x920C), 0x91E2 y 0x91A1 con 0xD6A4
-	call L_920C		;8bf3   ; en la pantalla
-	call L_91E2		;8bf6
+	call en_pantalla		;8bf3   ; en la pantalla
+	call lo_movido		;8bf6
 	ld a,(0d6a4h)		;8bf9   ; 0xD6A4
-	call L_91A1		;8bfc
+	call postura_quieto		;8bfc
 	ret			;8bff   ; vuelve
 tipo_anda:		; Tipos 2, 3 y 5: hacia donde (0x8C71) a +0C/+0D, 0x8D99, 0x8DA7, 0x91D5, 0x8DBB, 0x8DCF y se pinta (0x8BF3)
 	call anda_hacia		;8c00   ; hacia donde
@@ -1901,7 +1901,7 @@ tipo_anda:		; Tipos 2, 3 y 5: hacia donde (0x8C71) a +0C/+0D, 0x8D99, 0x8DA7, 0x
 	ld (ix+00dh),h		;8c06   ; +0D mueve_x (hacia donde va en x (-1, 0, 1))
 	call actor_postura		;8c09
 	call actor_destino		;8c0c
-	call L_91D5		;8c0f
+	call sitio_guarda		;8c0f
 	call destino_mapa_2		;8c12
 	call destino_pon		;8c15
 	jr tipo_pinta		;8c18   ; se pinta
@@ -2066,7 +2066,7 @@ en_terreno:		; Acarreo si el jugador esta dentro del terreno del actor (filas +1
 	ld h,(ix+019h)		;8d25   ; la primera columna
 	ld e,(ix+018h)		;8d28   ; la ultima fila
 	ld d,(ix+01ah)		;8d2b   ; la ultima columna
-	call L_922A		;8d2e   ; el terreno recortado
+	call menos_de		;8d2e   ; el terreno recortado
 	push de			;8d31   ; BC = DE
 	pop bc			;8d32
 	ex de,hl			;8d33   ; intercambia
@@ -2079,7 +2079,7 @@ en_terreno:		; Acarreo si el jugador esta dentro del terreno del actor (filas +1
 	ld c,a			;8d3a   ; C
 	ld hl,(0c508h)		;8d3b   ; el jugador
 	inc l			;8d3e   ; su pie
-	call L_8EC3		;8d3f   ; dentro?
+	call en_rectangulo		;8d3f   ; dentro?
 	ret			;8d42   ; vuelve
 no_puede:		; El actor no puede seguir: se da la vuelta (0x8D4C), otra espera al azar (0x8C57) y se pinta
 	call da_la_vuelta		;8d43   ; se da la vuelta
@@ -2137,13 +2137,13 @@ L_8D97:
 	dec (hl)			;8d97   ; -1
 	ret			;8d98   ; vuelve
 actor_postura:		; 0xD6A4 = +0F; sin el bit 5 de +1D, su postura (0x9135)
-	ld a,(ix+00fh)		;8d99   ; +0F dibujos (cuantos dibujos por postura)
+	ld a,(ix+00fh)		;8d99   ; +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
 	ld (0d6a4h),a		;8d9c   ; 0xD6A4 tr_dibujos = A (trabajo: +0F del actor)
 	bit 5,(ix+01dh)		;8d9f   ; bit 5 de +1D?
-	call z,L_9135		;8da3   ; sin el: la postura
+	call z,postura		;8da3   ; sin el: la postura
 	ret			;8da6   ; vuelve
 actor_destino:		; 0xD6A0 = a donde iria (0x91C3)
-	call L_91C3		;8da7   ; a donde iria
+	call paso_recto		;8da7   ; a donde iria
 	ld (0d6a0h),hl		;8daa   ; 0xD6A0 = el destino
 	ret			;8dad   ; vuelve
 destino_mapa:		; 0xD6A2 = el destino que deja el mapa (0x92AA); HL = 0xD6A0
@@ -2223,224 +2223,226 @@ L_8E21:
 	ld (hl),a			;8e22   ; la nueva semilla
 	pop hl			;8e23   ; HL
 	ret			;8e24   ; vuelve
-L_8E25:
-	ld hl,0c267h		;8e25
-	ld a,(hl)			;8e28
-	ld (hl),000h		;8e29
-	cp 002h		;8e2b
-	ret z			;8e2d
-	cp 001h		;8e2e
-	jr z,L_8E3A		;8e30
+aparecen:		; Saca a los actores de la sala (lista 0x9474 de 0xC207, 12 bytes por actor) que tocan: los que aun no salieron (+0 = 0) y estan cerca de la pantalla pero fuera de ella (0x8E83), y los forzados (+0 = 0x80); a cada uno, un hueco (0x8F88) y sus datos (0x8ED9). 0xC267: 2 nada, 1 todos de golpe
+	ld hl,0c267h		;8e25   ; 0xC267
+	ld a,(hl)			;8e28   ; A
+	ld (hl),000h		;8e29   ; a 0
+	cp 002h		;8e2b   ; 2?
+	ret z			;8e2d   ; si: nada
+	cp 001h		;8e2e   ; 1?
+	jr z,L_8E3A		;8e30   ; si
 	ld a,(0c1b8h)		;8e32   ; A = 0xC1B8 c1b8 (2: al estado 1)
-	and a			;8e35
-	jr z,L_8E3A		;8e36
-	ld a,001h		;8e38
+	and a			;8e35   ; 0?
+	jr z,L_8E3A		;8e36   ; si
+	ld a,001h		;8e38   ; 1
 L_8E3A:
-	ld (0d688h),a		;8e3a   ; 0xD688 tr_en_tabla = A (trabajo: el sitio del bloque en la tabla de bloques)
-	ld a,(0c207h)		;8e3d
-	call L_9474		;8e40
-	push hl			;8e43
-	pop iy		;8e44
-	ld hl,0d680h		;8e46   ; HL apunta a 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	ld (hl),c			;8e49
+	ld (0d688h),a		;8e3a   ; 0xD688 = 0, 1: tambien en la pantalla
+	ld a,(0c207h)		;8e3d   ; la sala
+	call L_9474		;8e40   ; HL = su lista de actores, C = el primero
+	push hl			;8e43   ; la lista...
+	pop iy		;8e44   ; ...a IY
+	ld hl,0d680h		;8e46   ; 0xD680...
+	ld (hl),c			;8e49   ; ...= el numero del primero
 L_8E4A:
-	ld a,(iy+000h)		;8e4a   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	cp 0ffh		;8e4d
-	ret z			;8e4f
-	cp 080h		;8e50
-	jr z,L_8E72		;8e52
-	and a			;8e54
-	jr nz,L_8E67		;8e55
-	call L_8E83		;8e57
-	jr c,L_8E67		;8e5a
-	call L_8FAE		;8e5c
-	call L_8F88		;8e5f
-	jr z,L_8E67		;8e62
-	call L_8ED9		;8e64
+	ld a,(iy+000h)		;8e4a   ; +0 de la entrada: si ya salio
+	cp 0ffh		;8e4d   ; 0xFF: el final
+	ret z			;8e4f   ; vuelve
+	cp 080h		;8e50   ; 0x80?
+	jr z,L_8E72		;8e52   ; forzado
+	and a			;8e54   ; 0?
+	jr nz,L_8E67		;8e55   ; ya salio
+	call cerca_de_la_vista		;8e57   ; cerca?
+	jr c,L_8E67		;8e5a   ; no
+	call clase		;8e5c   ; su clase
+	call hueco		;8e5f   ; un hueco
+	jr z,L_8E67		;8e62   ; ninguno
+	call sale		;8e64   ; sale
 L_8E67:
-	ld hl,0d680h		;8e67   ; HL apunta a 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	inc (hl)			;8e6a
-	ld bc,0000ch		;8e6b
-	add iy,bc		;8e6e
-	jr L_8E4A		;8e70
+	ld hl,0d680h		;8e67   ; el numero...
+	inc (hl)			;8e6a   ; ...+1
+	ld bc,0000ch		;8e6b   ; la siguiente...
+	add iy,bc		;8e6e   ; ...+12
+	jr L_8E4A		;8e70   ; otra
 L_8E72:
-	ld (iy+000h),000h		;8e72   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	call L_8FAE		;8e76
-	call L_8F88		;8e79
-	jr z,L_8E67		;8e7c
-	call L_8ED9		;8e7e
-	jr L_8E67		;8e81
-L_8E83:
-	ld l,(iy+001h)		;8e83
-	ld h,(iy+002h)		;8e86   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-	ld de,(0c332h)		;8e89
-	ld bc,(0c334h)		;8e8d
-	inc e			;8e91
-	inc c			;8e92
-	ld a,d			;8e93
+	ld (iy+000h),000h		;8e72   ; +0 de la entrada = 0
+	call clase		;8e76   ; su clase
+	call hueco		;8e79   ; un hueco
+	jr z,L_8E67		;8e7c   ; ninguno
+	call sale		;8e7e   ; sale
+	jr L_8E67		;8e81   ; la siguiente
+cerca_de_la_vista:		; Acarreo si la entrada IY (+1 fila, +2 columna) no esta dentro de la sala (0xC332-0xC335) o esta a menos de 5 bloques de la pantalla (y con 0xD688 = 0, si esta en la pantalla): no sale
+	ld l,(iy+001h)		;8e83   ; la fila
+	ld h,(iy+002h)		;8e86   ; la columna
+	ld de,(0c332h)		;8e89   ; la sala: desde
+	ld bc,(0c334h)		;8e8d   ; hasta
+	inc e			;8e91   ; +1
+	inc c			;8e92   ; +1
+	ld a,d			;8e93   ; el rectangulo...
 	ld d,c			;8e94
 	ld c,a			;8e95
 	ld a,b			;8e96
-	sub d			;8e97
+	sub d			;8e97   ; ...ancho...
 	ld b,a			;8e98
 	ld a,c			;8e99
 	sub e			;8e9a
-	ld c,a			;8e9b
-	call L_8EC3		;8e9c
-	ccf			;8e9f
-	ret c			;8ea0
-	ld de,(0c320h)		;8ea1   ; DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-	ld b,005h		;8ea5
-	call L_8ECB		;8ea7
-	ld bc,0281ch		;8eaa
-	call L_8EC3		;8ead
-	ccf			;8eb0
-	ret c			;8eb1
-	ld a,(0d688h)		;8eb2   ; A = 0xD688 tr_en_tabla (trabajo: el sitio del bloque en la tabla de bloques)
-	and a			;8eb5
-	ret nz			;8eb6
-	ld de,(0c320h)		;8eb7   ; DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-	ld b,001h		;8ebb
-	call L_8ECB		;8ebd
-	ld bc,02014h		;8ec0
-L_8EC3:
-	ld a,h			;8ec3
-	sub d			;8ec4
-	cp b			;8ec5
-	ret nc			;8ec6
-	ld a,l			;8ec7
-	sub e			;8ec8
-	cp c			;8ec9
-	ret			;8eca
-L_8ECB:
-	ld a,e			;8ecb
-	sub b			;8ecc
-	ld e,a			;8ecd
-	ld a,d			;8ece
-	sub b			;8ecf
-	ld d,a			;8ed0
-	ret			;8ed1
-L_8ED2:
-	ld a,0ffh		;8ed2
-	ld (0d680h),a		;8ed4   ; 0xD680 tr_d680 = A (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	jr L_8EDC		;8ed7
-L_8ED9:
-	inc (iy+000h)		;8ed9   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
+	ld c,a			;8e9b   ; ...y alto
+	call en_rectangulo		;8e9c   ; dentro?
+	ccf			;8e9f   ; al reves
+	ret c			;8ea0   ; fuera de la sala: no
+	ld de,(0c320h)		;8ea1   ; la vista
+	ld b,005h		;8ea5   ; 5 bloques de margen
+	call rectangulo_margen		;8ea7   ; restados
+	ld bc,0281ch		;8eaa   ; 40 x 28
+	call en_rectangulo		;8ead   ; dentro?
+	ccf			;8eb0   ; al reves
+	ret c			;8eb1   ; lejos: no
+	ld a,(0d688h)		;8eb2   ; 0xD688
+	and a			;8eb5   ; 0?
+	ret nz			;8eb6   ; no: sale
+	ld de,(0c320h)		;8eb7   ; la vista
+	ld b,001h		;8ebb   ; 1 bloque de margen
+	call rectangulo_margen		;8ebd   ; restados
+	ld bc,02014h		;8ec0   ; 32 x 20
+en_rectangulo:		; Acarreo si HL (H columna, L fila) esta en el rectangulo que empieza en DE con B columnas y C filas
+	ld a,h			;8ec3   ; la columna...
+	sub d			;8ec4   ; ...menos la del rectangulo
+	cp b			;8ec5   ; contra el ancho
+	ret nc			;8ec6   ; fuera
+	ld a,l			;8ec7   ; la fila...
+	sub e			;8ec8   ; ...menos la del rectangulo
+	cp c			;8ec9   ; contra el alto
+	ret			;8eca   ; vuelve
+rectangulo_margen:		; DE - B en las dos partes (un margen de B bloques)
+	ld a,e			;8ecb   ; E...
+	sub b			;8ecc   ; ...- B
+	ld e,a			;8ecd   ; E
+	ld a,d			;8ece   ; D...
+	sub b			;8ecf   ; ...- B
+	ld d,a			;8ed0   ; D
+	ret			;8ed1   ; vuelve
+sale_sin_numero:		; Sale el actor de la entrada IY con 0xD680 = 0xFF (no es de la lista de la sala)
+	ld a,0ffh		;8ed2   ; 0xFF
+	ld (0d680h),a		;8ed4   ; 0xD680 = 0xFF
+	jr L_8EDC		;8ed7   ; y sale
+sale:		; El actor de la entrada IY sale en el hueco IX: +0 de la entrada + 1; su sitio (+1, +2), +1, tipo, +2 y +1D (de su clase, 0x8FFA), su terreno (+4-+7), lo de su tipo (0x8F48), su numero en la lista (+12), sus dibujos y tamano (0x8FE1) y la espera (0x8F3A)
+	inc (iy+000h)		;8ed9   ; +0 de la entrada: ya salio
 L_8EDC:
-	call L_941B		;8edc
-	ld a,(iy+001h)		;8edf
+	call L_941B		;8edc   ; el hueco a cero
+	ld a,(iy+001h)		;8edf   ; +1 de la entrada: la fila
 	ld (ix+008h),a		;8ee2   ; +08 fila (la fila (y) en el mapa, en bloques)
 	ld (ix+010h),a		;8ee5   ; +10 fila_antes (la fila de antes)
-	ld a,(iy+002h)		;8ee8   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
+	ld a,(iy+002h)		;8ee8   ; +2: la columna
 	ld (ix+009h),a		;8eeb   ; +09 columna (la columna (x) en el mapa, en bloques)
 	ld (ix+011h),a		;8eee   ; +11 columna_antes (la columna de antes)
-	ld a,(iy+003h)		;8ef1
-	ld (ix+001h),a		;8ef4
-	call L_8FFA		;8ef7
-	ld (ix+000h),a		;8efa   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	ld (ix+002h),b		;8efd   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-	ld (ix+01dh),c		;8f00   ; +1D banderas (bits 0-1: 0 anda a los cuatro lados, 1 arriba y abajo, 2 a los lados, 3 quieto; bit 4: no se empuja; bit 5: postura fija; bit 6: no se ve; bit 7: la mitad de los dibujos)
-	ld a,(iy+004h)		;8f03   ; +04 pasos (cuenta de pasos)
+	ld a,(iy+003h)		;8ef1   ; +3
+	ld (ix+001h),a		;8ef4   ; a +1
+	call clase_tipo		;8ef7   ; de su clase
+	ld (ix+000h),a		;8efa   ; el tipo
+	ld (ix+002h),b		;8efd   ; +2
+	ld (ix+01dh),c		;8f00   ; +1D
+	ld a,(iy+004h)		;8f03   ; +4 de la entrada
 	ld (ix+017h),a		;8f06   ; +17 terreno_arriba (su terreno: la fila de arriba)
-	ld a,(iy+005h)		;8f09
+	ld a,(iy+005h)		;8f09   ; +5
 	ld (ix+018h),a		;8f0c   ; +18 terreno_abajo (su terreno: la fila de abajo)
-	ld a,(iy+006h)		;8f0f
+	ld a,(iy+006h)		;8f0f   ; +6
 	ld (ix+019h),a		;8f12   ; +19 terreno_izq (su terreno: la columna izquierda)
-	ld a,(iy+007h)		;8f15
+	ld a,(iy+007h)		;8f15   ; +7
 	ld (ix+01ah),a		;8f18   ; +1A terreno_der (su terreno: la columna derecha)
-	call L_8F48		;8f1b
-	call L_920C		;8f1e
-	ld a,(0d680h)		;8f21   ; A = 0xD680 tr_d680 (trabajo de la partida (las paginas de la copia, una marca, un sitio...))
-	ld (ix+012h),a		;8f24
-	call L_8FE1		;8f27
-	ld (ix+015h),c		;8f2a   ; +15 postura (la entrada de la postura en la lista de dibujos)
+	call sale_tipo		;8f1b   ; lo de su tipo
+	call en_pantalla		;8f1e   ; en la pantalla
+	ld a,(0d680h)		;8f21   ; su numero en la lista
+	ld (ix+012h),a		;8f24   ; a +12
+	call clase_dibujos		;8f27   ; dibujos y tamano
+	ld (ix+015h),c		;8f2a   ; +15 = los bloques de un dibujo
 	ld (ix+013h),l		;8f2d   ; +13 dibujos_lo (la lista de sus dibujos (byte bajo))
 	ld (ix+014h),h		;8f30   ; +14 dibujos_hi (la lista de sus dibujos (byte alto))
 	ld (ix+016h),b		;8f33   ; +16 tamano (nibble bajo: el alto en bloques; alto: el ancho)
-	call L_8F3A		;8f36
-	ret			;8f39
-L_8F3A:
+	call espera_inicial		;8f36   ; la espera
+	ret			;8f39   ; vuelve
+espera_inicial:		; Los de tipo 4 y 6 o mas empiezan con +0E = 0xFF (una espera al azar)
 	ld a,(ix+000h)		;8f3a   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	cp 004h		;8f3d
-	ret c			;8f3f
-	cp 005h		;8f40
-	ret z			;8f42
-	ld (ix+00eh),0ffh		;8f43   ; +0E cuenta (cuenta (16 al volver del combate))
-	ret			;8f47
-L_8F48:
+	cp 004h		;8f3d   ; menos de 4?
+	ret c			;8f3f   ; nada
+	cp 005h		;8f40   ; 5?
+	ret z			;8f42   ; nada
+	ld (ix+00eh),0ffh		;8f43   ; 0xFF
+	ret			;8f47   ; vuelve
+sale_tipo:		; Lo de la entrada IY por el tipo: menos de 5, +8 (si no es 0) a +2 y +9 (si no es 0) a +0, y +0A/+0B a +1B/+1C; de 5 en adelante, +0B (si no es 0) a +2 con tipo 5, +1B = 0xFF y +0A a +1F (el enemigo)
 	ld a,(ix+000h)		;8f48   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	cp 005h		;8f4b
-	jr nc,L_8F6B		;8f4d
-	ld a,(iy+008h)		;8f4f   ; +08 fila (la fila (y) en el mapa, en bloques)
-	and a			;8f52
-	jr z,L_8F61		;8f53
-	ld (ix+002h),a		;8f55   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-	ld a,(iy+009h)		;8f58   ; +09 columna (la columna (x) en el mapa, en bloques)
-	and a			;8f5b
-	jr z,L_8F61		;8f5c
-	ld (ix+000h),a		;8f5e   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
+	cp 005h		;8f4b   ; 5 o mas?
+	jr nc,L_8F6B		;8f4d   ; si
+	ld a,(iy+008h)		;8f4f   ; +8 de la entrada
+	and a			;8f52   ; 0?
+	jr z,L_8F61		;8f53   ; si: se queda
+	ld (ix+002h),a		;8f55   ; a +2
+	ld a,(iy+009h)		;8f58   ; +9 de la entrada
+	and a			;8f5b   ; 0?
+	jr z,L_8F61		;8f5c   ; si: se queda
+	ld (ix+000h),a		;8f5e   ; el tipo
 L_8F61:
-	ld b,(iy+00ah)		;8f61   ; +0A fila_vista (la fila en la pantalla, en bloques)
-	ld c,(iy+00bh)		;8f64   ; +0B columna_vista (la columna en la pantalla, en bloques)
-	ld a,000h		;8f67
-	jr L_8F7E		;8f69
+	ld b,(iy+00ah)		;8f61   ; +0A de la entrada
+	ld c,(iy+00bh)		;8f64   ; +0B de la entrada
+	ld a,000h		;8f67   ; enemigo 0
+	jr L_8F7E		;8f69   ; y sigue
 L_8F6B:
-	ld a,(iy+00bh)		;8f6b   ; +0B columna_vista (la columna en la pantalla, en bloques)
-	and a			;8f6e
-	jr z,L_8F78		;8f6f
-	ld (ix+002h),a		;8f71   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-	ld (ix+000h),005h		;8f74   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
+	ld a,(iy+00bh)		;8f6b   ; +0B de la entrada
+	and a			;8f6e   ; 0?
+	jr z,L_8F78		;8f6f   ; si
+	ld (ix+002h),a		;8f71   ; a +2
+	ld (ix+000h),005h		;8f74   ; tipo 5
 L_8F78:
-	ld bc,0ff00h		;8f78
-	ld a,(iy+00ah)		;8f7b   ; +0A fila_vista (la fila en la pantalla, en bloques)
+	ld bc,0ff00h		;8f78   ; B = 0xFF, C = 0
+	ld a,(iy+00ah)		;8f7b   ; +0A de la entrada: el enemigo
 L_8F7E:
-	ld (ix+01bh),b		;8f7e
-	ld (ix+01ch),c		;8f81
-	ld (ix+01fh),a		;8f84   ; +1F enemigo (el enemigo del combate que da al chocar)
-	ret			;8f87
-L_8F88:
-	ld ix,0c6e0h		;8f88
-	ld a,(0c337h)		;8f8c
-	and a			;8f8f
-	ret z			;8f90
-	ld hl,0c337h		;8f91
-	dec (hl)			;8f94
-	call L_8F9B		;8f95
-	xor a			;8f98
-	inc a			;8f99
-	ret			;8f9a
-L_8F9B:
-	ld ix,0c520h		;8f9b
-	ld b,00fh		;8f9f
+	ld (ix+01bh),b		;8f7e   ; +1B
+	ld (ix+01ch),c		;8f81   ; +1C
+	ld (ix+01fh),a		;8f84   ; el enemigo
+	ret			;8f87   ; vuelve
+hueco:		; Si quedan huecos (0xC337, uno menos): IX = el primer actor libre (0x8F9B; 0xC6E0 si no hay) y NZ; si no, Z
+	ld ix,0c6e0h		;8f88   ; el ultimo
+	ld a,(0c337h)		;8f8c   ; los huecos
+	and a			;8f8f   ; 0?
+	ret z			;8f90   ; ninguno: Z
+	ld hl,0c337h		;8f91   ; los huecos...
+	dec (hl)			;8f94   ; ...uno menos
+	call primer_libre		;8f95   ; el primero libre
+	xor a			;8f98   ; 0...
+	inc a			;8f99   ; ...+1: NZ
+	ret			;8f9a   ; vuelve
+primer_libre:		; IX = el primer actor 1-15 sin tipo (o se queda en el ultimo mirado)
+	ld ix,0c520h		;8f9b   ; el actor 1
+	ld b,00fh		;8f9f   ; 15
 L_8FA1:
 	ld a,(ix+000h)		;8fa1   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	and a			;8fa4
-	ret z			;8fa5
-	ld de,00020h		;8fa6
-	add ix,de		;8fa9
-	djnz L_8FA1		;8fab
-	ret			;8fad
-L_8FAE:
-	bit 7,(iy+003h)		;8fae
-	ld hl,0a2b4h		;8fb2
-	jr nz,L_8FBA		;8fb5
-	ld hl,(0ae12h)		;8fb7
+	and a			;8fa4   ; 0?
+	ret z			;8fa5   ; libre: vuelve
+	ld de,00020h		;8fa6   ; el siguiente...
+	add ix,de		;8fa9   ; ...+32
+	djnz L_8FA1		;8fab   ; quedan
+	ret			;8fad   ; vuelve
+clase:		; 0xD681 = la clase del actor de la entrada IY: la entrada +3 (sin el bit 7) de la tabla de la sala (0xAE12) o, con el bit 7, de la del juego (0xA2B4); 6 bytes por clase
+	bit 7,(iy+003h)		;8fae   ; el bit 7 de +3 de la entrada?
+	ld hl,0a2b4h		;8fb2   ; la del juego
+	jr nz,L_8FBA		;8fb5   ; si
+	ld hl,(0ae12h)		;8fb7   ; la de la sala
 L_8FBA:
-	ex de,hl			;8fba
-	ld a,(iy+003h)		;8fbb
+	ex de,hl			;8fba   ; DE = la tabla
+	ld a,(iy+003h)		;8fbb   ; +3 de la entrada
 	and 07fh		;8fbe   ; A = lo que se suma a HL (suma_a_hl)
-	ld l,a			;8fc0
-	ld h,000h		;8fc1
-	add hl,hl			;8fc3
-	call 009f5h		;8fc4   ; -> motor suma_a_hl_m
-	add hl,hl			;8fc7
-	add hl,de			;8fc8
-	ld (0d681h),hl		;8fc9   ; 0xD681 tr_fila = HL (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-	ret			;8fcc
+	ld l,a			;8fc0   ; L
+	ld h,000h		;8fc1   ; H = 0
+	add hl,hl			;8fc3   ; x 2
+	call 009f5h		;8fc4   ; -> motor suma_a_hl_m | + la clase: x 3
+	add hl,hl			;8fc7   ; x 6
+	add hl,de			;8fc8   ; + la tabla
+	ld (0d681h),hl		;8fc9   ; 0xD681 = la clase
+	ret			;8fcc   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x8fcd..0x8fe1  (20 bytes)
-DATA_8FCD:
+; DATOS sin_trazar_8FCD: 20 bytes de codigo que el trazado no alcanza: call
+;   0x8FE1, ld a,c, ret; ld hl,(0xC508), ex de,hl, ld e,(ix+..)...
+;   0x8fcd..0x8fe1  (20 bytes)
+DATA_sin_trazar_8FCD:
 	defb 0cdh,0e1h,08fh,079h,0c9h,02ah,008h,0c5h,0ebh,0ddh,06eh,008h,0ddh,066h,009h,0cdh	; 8fcd  ...y.*....n..f..
 	defb 0c2h,093h,0ebh,0c9h	; 8fdd
 
@@ -2449,76 +2451,78 @@ DATA_8FCD:
 ; ======================================================================
 
 
-L_8FE1:
-	ld hl,(0d681h)		;8fe1   ; HL = 0xD681 tr_fila (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-	push hl			;8fe4
-	ld a,(hl)			;8fe5
-	call L_8FF2		;8fe6
-	ld c,l			;8fe9
-	pop hl			;8fea
-	ld b,(hl)			;8feb
-	inc hl			;8fec
-	ld e,(hl)			;8fed
+clase_dibujos:		; De la clase (0xD681): B = su tamano (+0), HL = su lista de dibujos (+1/+2) y C = los bloques de un dibujo (ancho x alto, 0x8FF2)
+	ld hl,(0d681h)		;8fe1   ; la clase
+	push hl			;8fe4   ; se guarda
+	ld a,(hl)			;8fe5   ; el tamano
+	call bloques_de_tamano		;8fe6   ; ancho x alto
+	ld c,l			;8fe9   ; C = los bloques
+	pop hl			;8fea   ; la clase
+	ld b,(hl)			;8feb   ; B = el tamano
+	inc hl			;8fec   ; +1
+	ld e,(hl)			;8fed   ; la lista...
 	inc hl			;8fee
-	ld d,(hl)			;8fef
-	ex de,hl			;8ff0
-	ret			;8ff1
-L_8FF2:
-	call L_944C		;8ff2
-	push bc			;8ff5
-	pop hl			;8ff6
-	jp 00a3ah		;8ff7   ; -> motor multiplica
-L_8FFA:
-	ld hl,(0d681h)		;8ffa   ; HL = 0xD681 tr_fila (trabajo: la fila del bloque dentro del actor (o las paginas de la copia))
-	inc hl			;8ffd
+	ld d,(hl)			;8fef   ; ...de dibujos
+	ex de,hl			;8ff0   ; HL = la lista
+	ret			;8ff1   ; vuelve
+bloques_de_tamano:		; HL = ancho x alto del tamano A (0x944C)
+	call L_944C		;8ff2   ; B y C
+	push bc			;8ff5   ; BC...
+	pop hl			;8ff6   ; ...a HL
+	jp 00a3ah		;8ff7   ; -> motor multiplica | H x L
+clase_tipo:		; De la clase (0xD681): A = el tipo (+3), B = +2 del actor (+4) y C = +1D (+5)
+	ld hl,(0d681h)		;8ffa   ; la clase
+	inc hl			;8ffd   ; +3
 	inc hl			;8ffe
-	inc hl			;8fff
-	ld a,(hl)			;9000
+	inc hl			;8fff   ; A = el tipo
+	ld a,(hl)			;9000   ; +4
 	inc hl			;9001
-	ld b,(hl)			;9002
-	inc hl			;9003
-	ld c,(hl)			;9004
-	ret			;9005
-L_9006:
-	ld de,(0c320h)		;9006   ; DE = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-	ld b,008h		;900a
-	call L_8ECB		;900c
-	ld bc,02e22h		;900f
-	call L_8EC3		;9012
-	ret			;9015
-L_9016:
-	call L_902A		;9016
-	ld iy,0d689h		;9019
-	call L_8FAE		;901d
-	call L_8F88		;9020
-	ret z			;9023
-	call L_8ED2		;9024
-	xor a			;9027
-	inc a			;9028
-	ret			;9029
-L_902A:
-	push hl			;902a
-	ld hl,0d689h		;902b
-	ld de,0d68ah		;902e   ; DE apunta a 0xD68A tr_paginas_act (trabajo: las paginas para pintar los actores)
-	ld bc,0000bh		;9031
-	ld (hl),000h		;9034
-	ldir		;9036
-	pop hl			;9038
-	ld de,0d68ah		;9039   ; DE apunta a 0xD68A tr_paginas_act (trabajo: las paginas para pintar los actores)
-	ld bc,00003h		;903c
-	ldir		;903f
-	push hl			;9041
-	ld hl,09051h		;9042
-	ld bc,00004h		;9045
-	ldir		;9048
-	pop hl			;904a
-	ld bc,00004h		;904b
-	ldir		;904e
-	ret			;9050
+	ld b,(hl)			;9002   ; B
+	inc hl			;9003   ; +5
+	ld c,(hl)			;9004   ; C
+	ret			;9005   ; vuelve
+cerca_8:		; Acarreo si HL esta en la pantalla con 8 bloques de margen (46 x 34)
+	ld de,(0c320h)		;9006   ; la vista
+	ld b,008h		;900a   ; 8 de margen
+	call rectangulo_margen		;900c   ; restados
+	ld bc,02e22h		;900f   ; 46 x 34
+	call en_rectangulo		;9012   ; dentro?
+	ret			;9015   ; vuelve
+actor_suelto:		; 0x8036: saca un actor fuera de la lista de la sala con los 7 bytes de HL (0x902A, entrada en 0xD689): clase, un hueco y sale (0x8ED2); NZ si salio
+	call entrada_suelta		;9016   ; la entrada
+	ld iy,0d689h		;9019   ; IY = la entrada
+	call clase		;901d   ; su clase
+	call hueco		;9020   ; un hueco
+	ret z			;9023   ; ninguno
+	call sale_sin_numero		;9024   ; sale
+	xor a			;9027   ; 0...
+	inc a			;9028   ; ...+1: NZ
+	ret			;9029   ; vuelve
+entrada_suelta:		; Hace una entrada de 12 bytes en 0xD689: a cero, 3 bytes de HL, el terreno 0xFF 0x80 0xFF 0x80 (todo) y 4 bytes mas de HL
+	push hl			;902a   ; se guarda
+	ld hl,0d689h		;902b   ; la entrada...
+	ld de,0d68ah		;902e   ; DE = HL + 1
+	ld bc,0000bh		;9031   ; ...12 bytes...
+	ld (hl),000h		;9034   ; ...a 0
+	ldir		;9036   ; borrada
+	pop hl			;9038   ; lo que se pasa
+	ld de,0d68ah		;9039   ; +1
+	ld bc,00003h		;903c   ; 3 bytes
+	ldir		;903f   ; copiados
+	push hl			;9041   ; se guarda
+	ld hl,09051h		;9042   ; el terreno...
+	ld bc,00004h		;9045   ; ...4 bytes
+	ldir		;9048   ; copiado
+	pop hl			;904a   ; lo que se pasa
+	ld bc,00004h		;904b   ; 4 bytes
+	ldir		;904e   ; copiados
+	ret			;9050   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9051..0x9055  (4 bytes)
-DATA_9051:
+; DATOS terreno_todo: El terreno de un actor suelto: filas 0xFF-0x80, columnas
+;   0xFF-0x80 (sin limites)
+;   0x9051..0x9055  (4 bytes)
+DATA_terreno_todo:
 	defb 0ffh,080h,0ffh,080h	; 9051
 
 ; ======================================================================
@@ -2526,33 +2530,33 @@ DATA_9051:
 ; ======================================================================
 
 
-L_9055:
-	call L_945C		;9055
-	ld (hl),000h		;9058
-	ret			;905a
-L_905B:
-	call L_945C		;905b
-	ld (hl),002h		;905e
-	ret			;9060
-L_9061:
-	call L_945C		;9061
-	ld (hl),080h		;9064
-	ret			;9066
-L_9067:
-	ld ix,0c520h		;9067
-	ld b,00fh		;906b
+lista_vuelve:		; 0x8033: la entrada A de la lista de la sala vuelve a poder salir (+0 = 0)
+	call L_945C		;9055   ; la entrada
+	ld (hl),000h		;9058   ; 0
+	ret			;905a   ; vuelve
+lista_salio:		; 0x8030: la entrada A de la lista de la sala, +0 = 2
+	call L_945C		;905b   ; la entrada
+	ld (hl),002h		;905e   ; 2
+	ret			;9060   ; vuelve
+lista_fuerza:		; 0x805D: la entrada A de la lista de la sala sale en cuanto pueda (+0 = 0x80)
+	call L_945C		;9061   ; la entrada
+	ld (hl),080h		;9064   ; 0x80
+	ret			;9066   ; vuelve
+actores_despues:		; Los actores 1-15: lo de despues de moverse segun su tipo (0x907A)
+	ld ix,0c520h		;9067   ; el actor 1
+	ld b,00fh		;906b   ; 15
 L_906D:
-	push bc			;906d
-	call L_907A		;906e
-	ld bc,00020h		;9071
-	add ix,bc		;9074
-	pop bc			;9076
-	djnz L_906D		;9077
-	ret			;9079
-L_907A:
+	push bc			;906d   ; se guarda
+	call actor_despues		;906e   ; segun su tipo
+	ld bc,00020h		;9071   ; el siguiente...
+	add ix,bc		;9074   ; ...+32
+	pop bc			;9076   ; la cuenta
+	djnz L_906D		;9077   ; quedan
+	ret			;9079   ; vuelve
+actor_despues:		; Segun el tipo (tabla 0x9084; 8 o mas, 0x9094)
 	ld a,(ix+000h)		;907a   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	cp 008h		;907d
-	jr nc,$+21		;907f
+	cp 008h		;907d   ; 8 o mas?
+	jr nc,$+21		;907f   ; si
 	call 009ffh		;9081   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
@@ -2567,104 +2571,106 @@ DATA_saltos_9084:
 ; ======================================================================
 
 
-L_9094:
+tipo_despues_nada:		; Tipos 0 y 1: nada
 	ret			;9094
-L_9095:
+lejos_se_va:		; Tipos 4 y 6 (y los de +2 = 0xFF): si el actor esta a mas de 8 bloques de la pantalla, se va (0x90B0)
 	ld l,(ix+008h)		;9095   ; +08 fila (la fila (y) en el mapa, en bloques)
 	ld h,(ix+009h)		;9098   ; +09 columna (la columna (x) en el mapa, en bloques)
-	call L_9006		;909b
-	call nc,L_90B0		;909e
-	ret			;90a1
-L_90A2:
+	call cerca_8		;909b   ; cerca?
+	call nc,se_va		;909e   ; no: se va
+	ret			;90a1   ; vuelve
+tipo_despues:		; Tipos 2, 3 y 5: con +2 = 0xFF como 0x9095; con +2 = 0xFE nada; con +2 = 0 se va (0x90B0)
 	ld a,(ix+002h)		;90a2   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-	inc a			;90a5
-	jr z,L_9095		;90a6
-	inc a			;90a8
-	ret z			;90a9
-	dec a			;90aa
-	dec a			;90ab
-	call z,L_90B0		;90ac
-	ret			;90af
-L_90B0:
-	ld b,(ix+000h)		;90b0   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	ld (ix+000h),000h		;90b3   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	call L_90BF		;90b7
-	ld hl,0c337h		;90ba
-	inc (hl)			;90bd
-	ret			;90be
-L_90BF:
-	push bc			;90bf
-	call L_9459		;90c0
-	pop bc			;90c3
-	ret c			;90c4
-	ld a,(hl)			;90c5
-	cp 002h		;90c6
-	jr z,L_90CC		;90c8
-	ld (hl),000h		;90ca
+	inc a			;90a5   ; 0xFF?
+	jr z,lejos_se_va		;90a6   ; si: lejos se va
+	inc a			;90a8   ; 0xFE?
+	ret z			;90a9   ; si: nada
+	dec a			;90aa   ; otra vez +2...
+	dec a			;90ab   ; ...0?
+	call z,se_va		;90ac   ; si: se va
+	ret			;90af   ; vuelve
+se_va:		; El actor IX deja su hueco (tipo 0, 0xC337 + 1) y su entrada de la lista se entera (0x90BF)
+	ld b,(ix+000h)		;90b0   ; B = el tipo
+	ld (ix+000h),000h		;90b3   ; tipo 0: libre
+	call entrada_se_va		;90b7   ; su entrada
+	ld hl,0c337h		;90ba   ; los huecos...
+	inc (hl)			;90bd   ; ...+1
+	ret			;90be   ; vuelve
+entrada_se_va:		; La entrada de la lista del actor (0x9459): vuelve a poder salir (+0 = 0) salvo si era 2; los de tipo 4 y 6 dejan alli su sitio (+1/+2) para salir donde se quedaron
+	push bc			;90bf   ; se guarda
+	call L_9459		;90c0   ; HL = su entrada
+	pop bc			;90c3   ; el tipo
+	ret c			;90c4   ; no tiene: vuelve
+	ld a,(hl)			;90c5   ; +0 de la entrada
+	cp 002h		;90c6   ; 2?
+	jr z,L_90CC		;90c8   ; si: se queda
+	ld (hl),000h		;90ca   ; 0: puede volver a salir
 L_90CC:
-	inc hl			;90cc
-	ld a,b			;90cd
-	cp 007h		;90ce
-	ret z			;90d0
-	cp 004h		;90d1
-	jr z,L_90DA		;90d3
-	cp 006h		;90d5
-	jr z,L_90DA		;90d7
-	ret			;90d9
+	inc hl			;90cc   ; +1
+	ld a,b			;90cd   ; el tipo
+	cp 007h		;90ce   ; 7?
+	ret z			;90d0   ; nada
+	cp 004h		;90d1   ; 4?
+	jr z,L_90DA		;90d3   ; si: su sitio
+	cp 006h		;90d5   ; 6?
+	jr z,L_90DA		;90d7   ; si: su sitio
+	ret			;90d9   ; vuelve
 L_90DA:
 	ld a,(ix+008h)		;90da   ; +08 fila (la fila (y) en el mapa, en bloques)
-	ld (hl),a			;90dd
-	inc hl			;90de
+	ld (hl),a			;90dd   ; a +1 de la entrada
+	inc hl			;90de   ; +2
 	ld a,(ix+009h)		;90df   ; +09 columna (la columna (x) en el mapa, en bloques)
-	ld (hl),a			;90e2
-	ret			;90e3
-L_90E4:
-	ld hl,0c1a3h		;90e4
-	ld b,(hl)			;90e7
-	ld (hl),a			;90e8
-	push bc			;90e9
+	ld (hl),a			;90e2   ; a +2 de la entrada
+	ret			;90e3   ; vuelve
+quita_enemigos:		; 0xC1A3 = A mientras se quitan los actores de tipo 4 y 6 o mas (0x90F2); luego vuelve lo que habia
+	ld hl,0c1a3h		;90e4   ; 0xC1A3
+	ld b,(hl)			;90e7   ; B = lo de antes
+	ld (hl),a			;90e8   ; = A
+	push bc			;90e9   ; se guardan
 	push hl			;90ea
-	call L_90F2		;90eb
-	pop hl			;90ee
-	pop bc			;90ef
-	ld (hl),b			;90f0
-	ret			;90f1
-L_90F2:
-	ld ix,0c520h		;90f2
-	ld b,00fh		;90f6
+	call quita_actores		;90eb   ; los quita
+	pop hl			;90ee   ; 0xC1A3
+	pop bc			;90ef   ; lo de antes
+	ld (hl),b			;90f0   ; otra vez
+	ret			;90f1   ; vuelve
+quita_actores:		; Los actores 1-15 (0x9105)
+	ld ix,0c520h		;90f2   ; el actor 1
+	ld b,00fh		;90f6   ; 15
 L_90F8:
-	push bc			;90f8
-	call L_9105		;90f9
-	ld bc,00020h		;90fc
-	add ix,bc		;90ff
-	pop bc			;9101
-	djnz L_90F8		;9102
-	ret			;9104
-L_9105:
+	push bc			;90f8   ; se guarda
+	call quita_actor		;90f9   ; este
+	ld bc,00020h		;90fc   ; el siguiente...
+	add ix,bc		;90ff   ; ...+32
+	pop bc			;9101   ; la cuenta
+	djnz L_90F8		;9102   ; quedan
+	ret			;9104   ; vuelve
+quita_actor:		; Si el actor es de tipo 4 o 6 en adelante se va (0x90B0); los vacios y los que se van quedan a cero (0x941B)
 	ld a,(ix+000h)		;9105   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	and a			;9108
-	jr z,L_9114		;9109
-	cp 004h		;910b
-	ret c			;910d
-	cp 005h		;910e
-	ret z			;9110
-	call L_90B0		;9111
+	and a			;9108   ; 0?
+	jr z,L_9114		;9109   ; vacio: a cero
+	cp 004h		;910b   ; menos de 4?
+	ret c			;910d   ; se queda
+	cp 005h		;910e   ; 5?
+	ret z			;9110   ; se queda
+	call se_va		;9111   ; se va
 L_9114:
-	call L_941B		;9114
-	ret			;9117
-L_9118:
-	ld hl,0c520h		;9118
-	ld de,0c521h		;911b
-	ld bc,001dfh		;911e
-	ld (hl),000h		;9121
-	ldir		;9123
-	ld a,00fh		;9125
-	ld (0c337h),a		;9127
-	ret			;912a
+	call L_941B		;9114   ; a cero
+	ret			;9117   ; vuelve
+actores_borra:		; Los actores 1-15 a cero (0xC520-0xC6FF) y 15 huecos (0xC337)
+	ld hl,0c520h		;9118   ; el actor 1...
+	ld de,0c521h		;911b   ; DE = HL + 1
+	ld bc,001dfh		;911e   ; ...480 bytes...
+	ld (hl),000h		;9121   ; ...a 0
+	ldir		;9123   ; borrados
+	ld a,00fh		;9125   ; 15
+	ld (0c337h),a		;9127   ; 0xC337 = 15 huecos
+	ret			;912a   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x912b..0x9135  (10 bytes)
-DATA_912B:
+; DATOS sin_trazar_912B: 10 bytes de codigo que el trazado no alcanza: ld a,h;
+;   or l; ret z; ld a,(ix+0F); and 0xFE; jr...
+;   0x912b..0x9135  (10 bytes)
+DATA_sin_trazar_912B:
 	defb 07ch,0b5h,0c8h,0ddh,07eh,00fh,0e6h,0feh,018h,01eh	; 912b  |...~.....
 
 ; ======================================================================
@@ -2672,232 +2678,237 @@ DATA_912B:
 ; ======================================================================
 
 
-L_9135:
-	ld a,l			;9135
-	and a			;9136
-	jr z,L_9149		;9137
-	ld a,h			;9139
-	and a			;913a
-	jr z,L_913F		;913b
-	jr L_9174		;913d
+postura:		; Hacia donde mira el actor segun su paso (L en y, H en x): +0F bits 1-2 = 0 abajo, 2 izquierda, 4 derecha, 6 arriba (en diagonal, tabla 0x9191). Si cambia de lado, se gira sin andar (HL = 0); si sigue, el bit 0 de +0F alterna (el paso)
+	ld a,l			;9135   ; en y
+	and a			;9136   ; 0?
+	jr z,L_9149		;9137   ; solo en x
+	ld a,h			;9139   ; en x
+	and a			;913a   ; 0?
+	jr z,L_913F		;913b   ; solo en y
+	jr L_9174		;913d   ; en diagonal
 L_913F:
-	ld a,l			;913f
-	and a			;9140
-	ld a,006h		;9141
-	jp m,L_9153		;9143
-	xor a			;9146
-	jr L_9153		;9147
+	ld a,l			;913f   ; en y
+	and a			;9140   ; hacia arriba?
+	ld a,006h		;9141   ; 6: arriba
+	jp m,L_9153		;9143   ; si
+	xor a			;9146   ; 0: abajo
+	jr L_9153		;9147   ; y sigue
 L_9149:
-	ld a,h			;9149
-	and a			;914a
-	ret z			;914b
-	ld a,002h		;914c
-	jp m,L_9153		;914e
-	ld a,004h		;9151
+	ld a,h			;9149   ; en x
+	and a			;914a   ; 0?
+	ret z			;914b   ; quieto: vuelve
+	ld a,002h		;914c   ; 2: izquierda
+	jp m,L_9153		;914e   ; si
+	ld a,004h		;9151   ; 4: derecha
 L_9153:
-	ld c,a			;9153
-	ld a,(ix+00fh)		;9154   ; +0F dibujos (cuantos dibujos por postura)
-	ld d,a			;9157
-	and 001h		;9158
-	ld b,a			;915a
-	ld a,d			;915b
-	and 0feh		;915c
-	cp c			;915e
-	jr z,L_916A		;915f
-	ld a,c			;9161
-	or b			;9162
-	ld (ix+00fh),a		;9163   ; +0F dibujos (cuantos dibujos por postura)
-	ld hl,00000h		;9166
-	ret			;9169
+	ld c,a			;9153   ; C = hacia donde
+	ld a,(ix+00fh)		;9154   ; +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
+	ld d,a			;9157   ; D = +0F
+	and 001h		;9158   ; el bit 0...
+	ld b,a			;915a   ; ...B = el paso
+	ld a,d			;915b   ; +0F
+	and 0feh		;915c   ; hacia donde mira
+	cp c			;915e   ; el mismo?
+	jr z,L_916A		;915f   ; si: el paso
+	ld a,c			;9161   ; el nuevo...
+	or b			;9162   ; ...con el paso
+	ld (ix+00fh),a		;9163   ; a +0F
+	ld hl,00000h		;9166   ; se gira sin andar
+	ret			;9169   ; vuelve
 L_916A:
-	ld c,a			;916a
-	inc b			;916b
-	ld a,b			;916c
-	and 001h		;916d
-	or c			;916f
-	ld (ix+00fh),a		;9170   ; +0F dibujos (cuantos dibujos por postura)
-	ret			;9173
+	ld c,a			;916a   ; C = hacia donde
+	inc b			;916b   ; el paso...
+	ld a,b			;916c   ; ...siguiente
+	and 001h		;916d   ; 0 o 1
+	or c			;916f   ; con la direccion
+	ld (ix+00fh),a		;9170   ; a +0F
+	ret			;9173   ; vuelve
 L_9174:
-	rlca			;9174
-	and 001h		;9175
-	ld b,a			;9177
-	ld a,l			;9178
+	rlca			;9174   ; el signo de x...
+	and 001h		;9175   ; ...al bit 0
+	ld b,a			;9177   ; B
+	ld a,l			;9178   ; el signo de y...
 	rlca			;9179
-	and 001h		;917a
-	add a,a			;917c
-	add a,b			;917d
-	ld b,a			;917e
-	ld a,(ix+00fh)		;917f   ; +0F dibujos (cuantos dibujos por postura)
-	and 006h		;9182
-	add a,a			;9184
+	and 001h		;917a   ; ...al bit 0
+	add a,a			;917c   ; x 2
+	add a,b			;917d   ; + el de x
+	ld b,a			;917e   ; B = los dos signos
+	ld a,(ix+00fh)		;917f   ; hacia donde miraba...
+	and 006h		;9182   ; ...bits 1-2...
+	add a,a			;9184   ; ...x 2
 	add a,b			;9185   ; A = lo que se suma a HL (suma_a_hl)
-	push hl			;9186
-	ld hl,09191h		;9187
-	call 009f5h		;918a   ; -> motor suma_a_hl_m
-	ld a,(hl)			;918d
-	pop hl			;918e
-	jr L_9153		;918f
+	push hl			;9186   ; se guarda
+	ld hl,09191h		;9187   ; la tabla
+	call 009f5h		;918a   ; -> motor suma_a_hl_m | la entrada
+	ld a,(hl)			;918d   ; hacia donde
+	pop hl			;918e   ; el paso
+	jr L_9153		;918f   ; y sigue
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x9191..0x91a1  (16 bytes)
-DATA_9191:
-	defb 000h,000h,004h,002h,004h,002h,004h,002h,004h,002h,004h,002h,004h,002h,006h,006h	; 9191  ................
+; DATOS postura_diagonal: En diagonal, hacia donde mira por lo que miraba (4
+;   entradas de 4: abajo, izquierda, derecha, arriba) y los signos de y y x
+;   0x9191..0x91a1  (16 bytes)
+DATA_postura_diagonal:
+	defb 000h,000h,004h,002h	; 9191
+	defb 004h,002h,004h,002h	; 9195
+	defb 004h,002h,004h,002h	; 9199
+	defb 004h,002h,006h,006h	; 919d
 
 ; ======================================================================
 ; CODIGO 0x91a1..0x93ac  (523 bytes)
 ; ======================================================================
 
 
-L_91A1:
-	ld b,a			;91a1
+postura_quieto:		; Los de tipo 4-6 con el bit 5 de +2 que no se han movido (+6 y +7 a 0): el bit 0 de +0F = el bit 0 de B (0xD6A4)
+	ld b,a			;91a1   ; B
 	ld a,(ix+000h)		;91a2   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	cp 004h		;91a5
-	ret c			;91a7
-	cp 007h		;91a8
-	ret z			;91aa
-	bit 5,(ix+002h)		;91ab   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
-	ret z			;91af
-	ld a,(ix+006h)		;91b0
-	or (ix+007h)		;91b3
-	ret nz			;91b6
-	ld a,(ix+00fh)		;91b7   ; +0F dibujos (cuantos dibujos por postura)
-	srl a		;91ba
-	rr b		;91bc
-	rla			;91be
-	ld (ix+00fh),a		;91bf   ; +0F dibujos (cuantos dibujos por postura)
-	ret			;91c2
-L_91C3:
-	ld a,l			;91c3
-	and a			;91c4
-	ret z			;91c5
-	ld a,h			;91c6
-	and a			;91c7
-	ret z			;91c8
-	ld a,(ix+004h)		;91c9   ; +04 pasos (cuenta de pasos)
-	rra			;91cc
-	jr c,L_91D2		;91cd
-	ld h,000h		;91cf
-	ret			;91d1
+	cp 004h		;91a5   ; menos de 4?
+	ret c			;91a7   ; nada
+	cp 007h		;91a8   ; 7?
+	ret z			;91aa   ; nada
+	bit 5,(ix+002h)		;91ab   ; bit 5 de +2?
+	ret z			;91af   ; sin el: nada
+	ld a,(ix+006h)		;91b0   ; lo que se movio...
+	or (ix+007h)		;91b3   ; ...en y o en x
+	ret nz			;91b6   ; se movio: nada
+	ld a,(ix+00fh)		;91b7   ; +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
+	srl a		;91ba   ; sin el bit 0...
+	rr b		;91bc   ; ...el bit 0 de B...
+	rla			;91be   ; ...en su sitio
+	ld (ix+00fh),a		;91bf   ; +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
+	ret			;91c2   ; vuelve
+paso_recto:		; En diagonal (L y H no 0) el paso va en y o en x segun el bit 0 de +4 (los pasos): uno en cada eje
+	ld a,l			;91c3   ; en y
+	and a			;91c4   ; 0?
+	ret z			;91c5   ; recto: vuelve
+	ld a,h			;91c6   ; en x
+	and a			;91c7   ; 0?
+	ret z			;91c8   ; recto: vuelve
+	ld a,(ix+004h)		;91c9   ; los pasos
+	rra			;91cc   ; impar?
+	jr c,L_91D2		;91cd   ; si: en x
+	ld h,000h		;91cf   ; en y
+	ret			;91d1   ; vuelve
 L_91D2:
-	ld l,000h		;91d2
-	ret			;91d4
-L_91D5:
+	ld l,000h		;91d2   ; en x
+	ret			;91d4   ; vuelve
+sitio_guarda:		; +10/+11 = el sitio de ahora (+8/+9)
 	ld a,(ix+008h)		;91d5   ; +08 fila (la fila (y) en el mapa, en bloques)
 	ld (ix+010h),a		;91d8   ; +10 fila_antes (la fila de antes)
 	ld a,(ix+009h)		;91db   ; +09 columna (la columna (x) en el mapa, en bloques)
 	ld (ix+011h),a		;91de   ; +11 columna_antes (la columna de antes)
-	ret			;91e1
-L_91E2:
+	ret			;91e1   ; vuelve
+lo_movido:		; +6/+7 = lo que se ha movido (el sitio menos el de antes)
 	ld a,(ix+008h)		;91e2   ; +08 fila (la fila (y) en el mapa, en bloques)
-	sub (ix+010h)		;91e5   ; +10 fila_antes (la fila de antes)
-	ld (ix+006h),a		;91e8
+	sub (ix+010h)		;91e5   ; menos la de antes
+	ld (ix+006h),a		;91e8   ; +6 = en y
 	ld a,(ix+009h)		;91eb   ; +09 columna (la columna (x) en el mapa, en bloques)
-	sub (ix+011h)		;91ee   ; +11 columna_antes (la columna de antes)
-	ld (ix+007h),a		;91f1
-	ret			;91f4
-L_91F5:
-	ld ix,0c500h		;91f5
-	ld b,010h		;91f9
+	sub (ix+011h)		;91ee   ; menos la de antes
+	ld (ix+007h),a		;91f1   ; +7 = en x
+	ret			;91f4   ; vuelve
+actores_en_pantalla:		; Los 16 actores con tipo: su sitio en la pantalla (0x920C)
+	ld ix,0c500h		;91f5   ; el jugador
+	ld b,010h		;91f9   ; 16
 L_91FB:
-	push bc			;91fb
+	push bc			;91fb   ; se guarda
 	ld a,(ix+000h)		;91fc   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)
-	and a			;91ff
-	call nz,L_920C		;9200
-	ld bc,00020h		;9203
-	add ix,bc		;9206
-	pop bc			;9208
-	djnz L_91FB		;9209
-	ret			;920b
-L_920C:
-	push hl			;920c
+	and a			;91ff   ; 0?
+	call nz,en_pantalla		;9200   ; si no: en la pantalla
+	ld bc,00020h		;9203   ; el siguiente...
+	add ix,bc		;9206   ; ...+32
+	pop bc			;9208   ; la cuenta
+	djnz L_91FB		;9209   ; quedan
+	ret			;920b   ; vuelve
+en_pantalla:		; +0A/+0B del actor = su sitio menos la vista
+	push hl			;920c   ; se guardan
 	push de			;920d
-	ld hl,(0c320h)		;920e   ; HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
+	ld hl,(0c320h)		;920e   ; la vista
 	ld e,(ix+008h)		;9211   ; +08 fila (la fila (y) en el mapa, en bloques)
 	ld d,(ix+009h)		;9214   ; +09 columna (la columna (x) en el mapa, en bloques)
-	call L_9223		;9217
-	ld (ix+00ah),l		;921a   ; +0A fila_vista (la fila en la pantalla, en bloques)
-	ld (ix+00bh),h		;921d   ; +0B columna_vista (la columna en la pantalla, en bloques)
-	pop de			;9220
+	call menos_hl		;9217   ; menos la vista
+	ld (ix+00ah),l		;921a   ; +0A
+	ld (ix+00bh),h		;921d   ; +0B
+	pop de			;9220   ; se recuperan
 	pop hl			;9221
-	ret			;9222
-L_9223:
-	ld a,e			;9223
-	sub l			;9224
-	ld l,a			;9225
-	ld a,d			;9226
-	sub h			;9227
-	ld h,a			;9228
-	ret			;9229
-L_922A:
-	ld a,e			;922a
-	sub l			;922b
-	ld e,a			;922c
-	ld a,d			;922d
-	sub h			;922e
-	ld d,a			;922f
-	ret			;9230
-L_9231:
-	ld a,h			;9231
-	push af			;9232
-	ld a,l			;9233
-	ld hl,(0c320h)		;9234   ; HL = 0xC320 vista_y (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-	call L_923F		;9237
-	pop af			;923a
-	call L_9272		;923b
-	ret			;923e
-L_923F:
-	push af			;923f
-	ld a,(0c1d2h)		;9240
-	ld b,a			;9243
-	sub 052h		;9244
-	neg		;9246
+	ret			;9222   ; vuelve
+menos_hl:		; HL = DE - HL (en cada byte)
+	ld a,e			;9223   ; E...
+	sub l			;9224   ; ...- L
+	ld l,a			;9225   ; L
+	ld a,d			;9226   ; D...
+	sub h			;9227   ; ...- H
+	ld h,a			;9228   ; H
+	ret			;9229   ; vuelve
+menos_de:		; DE = DE - HL (en cada byte)
+	ld a,e			;922a   ; E...
+	sub l			;922b   ; ...- L
+	ld e,a			;922c   ; E
+	ld a,d			;922d   ; D...
+	sub h			;922e   ; ...- H
+	ld d,a			;922f   ; D
+	ret			;9230   ; vuelve
+vista_sigue_actor:		; La vista se mueve una fila (0x923F) y una columna (0x9272) si el sitio HL del actor pasa de los margenes de 0xC1D2 (filas) y 0xC1D3 (columnas), sin salir de la sala
+	ld a,h			;9231   ; la columna
+	push af			;9232   ; se guarda
+	ld a,l			;9233   ; A = la fila
+	ld hl,(0c320h)		;9234   ; la vista
+	call vista_filas		;9237   ; las filas
+	pop af			;923a   ; la columna
+	call vista_columnas		;923b   ; las columnas
+	ret			;923e   ; vuelve
+vista_filas:		; Si la fila del actor en la pantalla (+0A + A) llega a 18 - margen (0xC1D2), la vista baja una fila (sin pasar de 0xC333 - 17); si queda por encima del margen, sube (sin pasar de 0xC332)
+	push af			;923f   ; se guarda
+	ld a,(0c1d2h)		;9240   ; el margen de filas
+	ld b,a			;9243   ; B
+	sub 052h		;9244   ; 0x52...
+	neg		;9246   ; ...- el margen: D
 	ld d,a			;9248
-	ld a,b			;9249
-	add a,040h		;924a
+	ld a,b			;9249   ; el margen...
+	add a,040h		;924a   ; ...+ 0x40: E
 	ld e,a			;924c
-	pop af			;924d
-	add a,(ix+00ah)		;924e   ; +0A fila_vista (la fila en la pantalla, en bloques)
-	add a,040h		;9251
-	cp d			;9253
-	jr nc,L_925A		;9254
-	cp e			;9256
-	jr c,L_9267		;9257
-	ret			;9259
+	pop af			;924d   ; lo que se mueve
+	add a,(ix+00ah)		;924e   ; + la fila en la pantalla
+	add a,040h		;9251   ; + 0x40 (para comparar sin signo)
+	cp d			;9253   ; abajo del margen?
+	jr nc,L_925A		;9254   ; si: baja
+	cp e			;9256   ; arriba del margen?
+	jr c,L_9267		;9257   ; si: sube
+	ret			;9259   ; vuelve
 L_925A:
-	inc l			;925a
-	ld a,(0c333h)		;925b
-	sub 011h		;925e
-	cp l			;9260
-	ret z			;9261
-	ld a,l			;9262
+	inc l			;925a   ; una fila mas
+	ld a,(0c333h)		;925b   ; la ultima de la sala...
+	sub 011h		;925e   ; ...- 17
+	cp l			;9260   ; llego?
+	ret z			;9261   ; si: no baja
+	ld a,l			;9262   ; la nueva
 	ld (0c320h),a		;9263   ; 0xC320 vista_y = A (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-	ret			;9266
+	ret			;9266   ; vuelve
 L_9267:
-	dec l			;9267
-	ld a,(0c332h)		;9268
-	cp l			;926b
-	ret z			;926c
-	ld a,l			;926d
+	dec l			;9267   ; una fila menos
+	ld a,(0c332h)		;9268   ; la primera de la sala
+	cp l			;926b   ; llego?
+	ret z			;926c   ; si: no sube
+	ld a,l			;926d   ; la nueva
 	ld (0c320h),a		;926e   ; 0xC320 vista_y = A (la fila del mapa en lo alto de la pantalla (en bloques; se ven 18))
-	ret			;9271
-L_9272:
-	push af			;9272
-	ld a,(0c1d3h)		;9273
-	ld b,a			;9276
-	sub 05eh		;9277
-	neg		;9279
+	ret			;9271   ; vuelve
+vista_columnas:		; Lo mismo con las columnas: si la columna en la pantalla llega a 30 - margen (0xC1D3) o queda por debajo del margen, la vista se mueve una columna
+	push af			;9272   ; se guarda
+	ld a,(0c1d3h)		;9273   ; el margen de columnas
+	ld b,a			;9276   ; B
+	sub 05eh		;9277   ; 0x5E...
+	neg		;9279   ; ...- el margen: D
 	ld d,a			;927b
-	ld a,b			;927c
-	add a,040h		;927d
+	ld a,b			;927c   ; el margen...
+	add a,040h		;927d   ; ...+ 0x40: E
 	ld e,a			;927f
-	pop af			;9280
-	add a,(ix+00bh)		;9281   ; +0B columna_vista (la columna en la pantalla, en bloques)
-	add a,040h		;9284
-	cp d			;9286
-	jr nc,L_928D		;9287
-	cp e			;9289
-	jr c,L_929A		;928a
-	ret			;928c
+	pop af			;9280   ; lo que se mueve
+	add a,(ix+00bh)		;9281   ; + la columna en la pantalla
+	add a,040h		;9284   ; + 0x40
+	cp d			;9286   ; a la derecha del margen?
+	jr nc,L_928D		;9287   ; si
+	cp e			;9289   ; a la izquierda?
+	jr c,L_929A		;928a   ; si
+	ret			;928c   ; vuelve
 L_928D:
 	inc h			;928d
 	ld a,(0c335h)		;928e
@@ -3118,7 +3129,7 @@ DATA_93AC:
 
 
 L_93C2:
-	call L_922A		;93c2
+	call menos_de		;93c2
 	push de			;93c5
 	call L_93F1		;93c6
 	pop de			;93c9
@@ -3230,7 +3241,7 @@ L_9451:
 	ld b,a			;9457
 	ret			;9458
 L_9459:
-	ld a,(ix+012h)		;9459
+	ld a,(ix+012h)		;9459   ; +12 en_lista (su entrada en la lista de actores de la sala (0xFF: suelto))
 L_945C:
 	inc a			;945c
 	scf			;945d
@@ -3304,13 +3315,13 @@ L_9493:
 	ld (ix+00ah),e		;94bc   ; +0A fila_vista (la fila en la pantalla, en bloques)
 	ld (ix+010h),l		;94bf   ; +10 fila_antes (la fila de antes)
 	xor a			;94c2
-	ld (ix+00eh),a		;94c3   ; +0E cuenta (cuenta (16 al volver del combate))
-	ld (ix+00fh),a		;94c6   ; +0F dibujos (cuantos dibujos por postura)
+	ld (ix+00eh),a		;94c3   ; +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
+	ld (ix+00fh),a		;94c6   ; +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
 	ld hl,081e0h		;94c9
 	ld (ix+013h),l		;94cc   ; +13 dibujos_lo (la lista de sus dibujos (byte bajo))
 	ld (ix+014h),h		;94cf   ; +14 dibujos_hi (la lista de sus dibujos (byte alto))
 	ld hl,02204h		;94d2
-	ld (ix+015h),l		;94d5   ; +15 postura (la entrada de la postura en la lista de dibujos)
+	ld (ix+015h),l		;94d5   ; +15 bloques_dibujo (cuantos bloques tiene un dibujo (ancho x alto))
 	ld (ix+016h),h		;94d8   ; +16 tamano (nibble bajo: el alto en bloques; alto: el ancho)
 	ret			;94db
 L_94DC:
@@ -3879,13 +3890,13 @@ L_97E2:
 	call z,L_9879		;9802
 	ld (0c321h),a		;9805   ; 0xC321 vista_x = A (la columna del mapa a la izquierda de la pantalla (en bloques; se ven 30))
 	call L_9861		;9808
-	call L_91D5		;980b
+	call sitio_guarda		;980b
 L_980E:
 	ld hl,(0c50ah)		;980e
 	push hl			;9811
 	ld hl,00000h		;9812
 	ld ix,0c500h		;9815
-	call L_9231		;9819
+	call vista_sigue_actor		;9819
 	call L_9861		;981c
 	pop de			;981f
 	ld hl,(0c50ah)		;9820
@@ -3933,7 +3944,7 @@ DATA_984D:
 
 L_9861:
 	ld ix,0c500h		;9861
-	call L_920C		;9865
+	call en_pantalla		;9865
 	ret			;9868
 L_9869:
 	ld a,(0c508h)		;9869
@@ -4116,7 +4127,7 @@ L_99B4:
 	pop hl			;99c3
 	call L_9A31		;99c4
 	ld a,(0c1c7h)		;99c7
-	call L_90E4		;99ca
+	call quita_enemigos		;99ca
 	ld a,(0c1a3h)		;99cd
 	ld (0c1c7h),a		;99d0
 	ld a,(0c1a2h)		;99d3
@@ -4278,12 +4289,12 @@ L_9ADA:
 	jr nc,L_9AE7		;9ae2
 	ld hl,0a2a8h		;9ae4
 L_9AE7:
-	ld a,(ix+00eh)		;9ae7   ; +0E cuenta (cuenta (16 al volver del combate))
+	ld a,(ix+00eh)		;9ae7   ; +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
 	and a			;9aea
 	jr z,L_9AF7		;9aeb
 	inc a			;9aed
 	jr z,L_9AF7		;9aee
-	dec (ix+00eh)		;9af0   ; +0E cuenta (cuenta (16 al volver del combate))
+	dec (ix+00eh)		;9af0   ; +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
 L_9AF3:
 	ld hl,00000h		;9af3
 	ret			;9af6
@@ -4293,7 +4304,7 @@ L_9AF7:
 	jr z,L_9B07		;9afb
 	call L_9B6F		;9afd
 	dec (ix+005h)		;9b00
-	ld (ix+00eh),c		;9b03   ; +0E cuenta (cuenta (16 al volver del combate))
+	ld (ix+00eh),c		;9b03   ; +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
 	ret			;9b06
 L_9B07:
 	push hl			;9b07
@@ -4304,7 +4315,7 @@ L_9B07:
 	jr nc,L_9B1D		;9b11
 	call L_9B2B		;9b13
 	ld (ix+005h),b		;9b16
-	ld (ix+00eh),c		;9b19   ; +0E cuenta (cuenta (16 al volver del combate))
+	ld (ix+00eh),c		;9b19   ; +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
 	ret			;9b1c
 L_9B1D:
 	cp 0f0h		;9b1d
@@ -4319,7 +4330,7 @@ L_9B2B:
 	ret nz			;9b2f
 	bit 5,(ix+01dh)		;9b30   ; +1D banderas (bits 0-1: 0 anda a los cuatro lados, 1 arriba y abajo, 2 a los lados, 3 quieto; bit 4: no se empuja; bit 5: postura fija; bit 6: no se ve; bit 7: la mitad de los dibujos)
 	ret nz			;9b34
-	ld (ix+00fh),000h		;9b35   ; +0F dibujos (cuantos dibujos por postura)
+	ld (ix+00fh),000h		;9b35   ; +0F mira (bits 1-2: hacia donde mira (0 abajo, 2 izquierda, 4 derecha, 6 arriba); bit 0: el paso; es el dibujo que toca)
 	ret			;9b39
 L_9B3A:
 	push hl			;9b3a
@@ -4475,7 +4486,7 @@ L_9C19:
 	ld (ix+002h),a		;9c1a   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
 	ld hl,00000h		;9c1d
 	ld (ix+003h),h		;9c20
-	ld (ix+00eh),h		;9c23   ; +0E cuenta (cuenta (16 al volver del combate))
+	ld (ix+00eh),h		;9c23   ; +0E cuenta (lo que espera quieto (16 tras un choque o un combate; 0xFF: una espera al azar))
 	ld (ix+005h),h		;9c26
 	ret			;9c29
 L_9C2A:
@@ -4590,7 +4601,7 @@ L_9CD0:
 	ld b,(ix+003h)		;9cdb
 	ld l,(ix+004h)		;9cde   ; +04 pasos (cuenta de pasos)
 	ld h,(ix+005h)		;9ce1
-	ld a,(ix+006h)		;9ce4
+	ld a,(ix+006h)		;9ce4   ; +06 movido_y (lo que se movio en y en el ultimo paso)
 	ret			;9ce7
 L_9CE8:
 	ld b,000h		;9ce8
@@ -5857,7 +5868,7 @@ L_A787:
 	ld ix,0c090h		;a79b
 	ld a,(ix+002h)		;a79f   ; +02 estado (bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador)
 	ld b,(ix+004h)		;a7a2   ; +04 pasos (cuenta de pasos)
-	ld c,(ix+006h)		;a7a5
+	ld c,(ix+006h)		;a7a5   ; +06 movido_y (lo que se movio en y en el ultimo paso)
 	ld d,(ix+008h)		;a7a8   ; +08 fila (la fila (y) en el mapa, en bloques)
 	ld e,(ix+00ah)		;a7ab   ; +0A fila_vista (la fila en la pantalla, en bloques)
 	ld (ix+000h),c		;a7ae   ; +00 tipo (0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar)

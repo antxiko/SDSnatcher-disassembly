@@ -38,6 +38,8 @@ def variables():
         if ln.startswith("["):
             grupo = ln.strip("[] ")
             continue
+        if grupo.startswith(("iy:", "ix:")):
+            continue
         a, n, nombre, *resto = ln.split(None, 3)
         for k in range(int(n)):
             v.setdefault(grupo, {})[int(a, 0) + k] = (int(a, 0), nombre, " ".join(resto), k)
@@ -58,7 +60,19 @@ def campos():
     return c
 
 
-IY_TAMBIEN = {"partida"}    # donde IY apunta tambien a la misma estructura (los actores de 0xC500)
+def tramos_iy():
+    """Secciones [iy:modulo] de src/variables.txt: los tramos (desde hasta) donde IY apunta a la misma estructura
+    que IX (fuera de ellos IY recorre otras listas y no se comenta)."""
+    t, actual = {}, None
+    for ln in open(os.path.join(RAIZ, "src", "variables.txt"), encoding="utf-8"):
+        ln = ln.split("#", 1)[0].rstrip()
+        if ln.startswith("["):
+            actual = ln.strip("[] ")[3:] if ln.strip("[] ").startswith("iy:") else None
+            continue
+        if actual and ln.strip():
+            a, b = ln.split()[:2]
+            t.setdefault(actual, []).append((int(a, 0), int(b, 0)))
+    return t
 
 
 def comenta_ix(instr, tabla, con_iy=False):
@@ -104,6 +118,7 @@ def comenta(instr, tabla):
 def main():
     tablas = variables()
     estructuras = campos()
+    iys = tramos_iy()
     mods = sys.argv[1:] or list(MODULOS)
     for m in mods:
         tabla = dict(tablas.get("todos", {}))
@@ -124,7 +139,8 @@ def main():
             if a in a_mano:
                 continue
             ins = re.sub(r"\s+", " ", mm.group(1).strip())
-            c = comenta(ins, tabla) or (comenta_ix(ins, estructuras[m], m in IY_TAMBIEN) if m in estructuras else None)
+            con_iy = any(x <= a < y for x, y in iys.get(m, ()))
+            c = comenta(ins, tabla) or (comenta_ix(ins, estructuras[m], con_iy) if m in estructuras else None)
             if c:
                 nuevas.append("C 0x%04X %s" % (a, c))
         out = txt.rstrip("\n") + "\n" + MARCA_I + "\n" + "\n".join(nuevas) + "\n" + MARCA_F + "\n"
