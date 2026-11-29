@@ -274,17 +274,47 @@
 
 [m:partida]
 # en la partida 0xD680-0xD6FF es trabajo de los actores y de la pantalla (no lo del disco del motor)
-0xD680 2 tr_paginas  trabajo: las paginas y la operacion de la copia de bloques
+0xD680 1 tr_d680  trabajo de la partida (las paginas de la copia, una marca, un sitio...)
+0xD681 1 tr_fila  trabajo: la fila del bloque dentro del actor (o las paginas de la copia)
 0xD682 1 tr_columna  trabajo: la columna del bloque dentro del actor (o la fila de los bloques)
-0xD683 1 tr_fila  trabajo: el bloque del actor que se pinta
+0xD683 1 tr_bloque  trabajo: el bloque del actor que se pinta
 0xD684 2 tr_punto  trabajo: el punto (x, y) donde se pinta el bloque
 0xD686 2 tr_sitio  trabajo: columna y fila del bloque en la pantalla (0xFFFF: fuera)
 0xD688 2 tr_en_tabla  trabajo: el sitio del bloque en la tabla de bloques
 0xD68A 2 tr_paginas_act  trabajo: las paginas para pintar los actores
 0xD68C 1 lista_cuantos  cuantos actores hay en la lista de 0xD690
 0xD68D 3 lista_cambio  trabajo: una entrada de la lista al ordenarla
-0xD690 48 lista_actores  los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion)
+0xD690 16 lista_actores  los actores que se ven: fila de abajo y direccion (3 bytes; luego solo la direccion)
+0xD6A0 2 tr_destino  trabajo: a donde iria el actor (fila, columna)
+0xD6A2 2 tr_vale  trabajo: a donde puede ir el actor
+0xD6A4 1 tr_dibujos  trabajo: +0F del actor
 0xD6E0 1 tr_detras  trabajo: 1 si se pinta un actor de detras
 0xD6E1 1 tr_tapa  trabajo: 1 si el bloque tapa al actor
 0xD6E2 2 tr_origen  trabajo: el origen de los dibujos de los bloques
+
+[ix:partida]
+# los actores: 16 de 32 bytes en 0xC500 (el 0 es el jugador); IX o IY apuntan a uno
+0x00 1 tipo  0 vacio, 1 el jugador; de 5 en adelante dan combate al chocar
+0x02 1 estado  bits 0-2: lo que espera; bit 3: ya no choca; bit 6: no se da la vuelta; bit 7: persigue al jugador
+0x04 1 pasos  cuenta de pasos
+0x08 1 fila  la fila (y) en el mapa, en bloques
+0x09 1 columna  la columna (x) en el mapa, en bloques
+0x0A 1 fila_vista  la fila en la pantalla, en bloques
+0x0B 1 columna_vista  la columna en la pantalla, en bloques
+0x0C 1 mueve_y  hacia donde va en y (-1, 0, 1)
+0x0D 1 mueve_x  hacia donde va en x (-1, 0, 1)
+0x0E 1 cuenta  cuenta (16 al volver del combate)
+0x0F 1 dibujos  cuantos dibujos por postura
+0x10 1 fila_antes  la fila de antes
+0x11 1 columna_antes  la columna de antes
+0x13 1 dibujos_lo  la lista de sus dibujos (byte bajo)
+0x14 1 dibujos_hi  la lista de sus dibujos (byte alto)
+0x15 1 postura  la entrada de la postura en la lista de dibujos
+0x16 1 tamano  nibble bajo: el alto en bloques; alto: el ancho
+0x17 1 terreno_arriba  su terreno: la fila de arriba
+0x18 1 terreno_abajo  su terreno: la fila de abajo
+0x19 1 terreno_izq  su terreno: la columna izquierda
+0x1A 1 terreno_der  su terreno: la columna derecha
+0x1D 1 banderas  bits 0-1: 0 anda a los cuatro lados, 1 arriba y abajo, 2 a los lados, 3 quieto; bit 4: no se empuja; bit 5: postura fija; bit 6: no se ve; bit 7: la mitad de los dibujos
+0x1F 1 enemigo  el enemigo del combate que da al chocar
 

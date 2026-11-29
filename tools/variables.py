@@ -58,8 +58,11 @@ def campos():
     return c
 
 
-def comenta_ix(instr, tabla):
-    m = re.search(r"\(ix\+0?([0-9a-f]+)h\)", instr)
+IY_TAMBIEN = {"partida"}    # donde IY apunta tambien a la misma estructura (los actores de 0xC500)
+
+
+def comenta_ix(instr, tabla, con_iy=False):
+    m = re.search(r"\((?:ix%s)\+0?([0-9a-f]+)h\)" % ("|iy" if con_iy else ""), instr)
     if not m:
         return None
     off = int(m.group(1), 16)
@@ -121,7 +124,7 @@ def main():
             if a in a_mano:
                 continue
             ins = re.sub(r"\s+", " ", mm.group(1).strip())
-            c = comenta(ins, tabla) or (comenta_ix(ins, estructuras[m]) if m in estructuras else None)
+            c = comenta(ins, tabla) or (comenta_ix(ins, estructuras[m], m in IY_TAMBIEN) if m in estructuras else None)
             if c:
                 nuevas.append("C 0x%04X %s" % (a, c))
         out = txt.rstrip("\n") + "\n" + MARCA_I + "\n" + "\n".join(nuevas) + "\n" + MARCA_F + "\n"

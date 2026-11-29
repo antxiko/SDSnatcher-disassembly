@@ -1279,12 +1279,10 @@ C 0x11C4 0xC051: la rutina
 C 0x11C8 0xC066: el argumento
 C 0x11CB 0xC050 = 1: llamada en marcha
 C 0x11F1 la rutina * 2
-L 0x31E6 cada_cuadro_juego  La musica de la sala, la del actor (0x3207) y una cuenta (0xC214) que al acabar pide el sonido guardado en 0xC216
 C 0x31EC la cuenta
 C 0x31F2 una menos
 C 0x31F9 el sonido guardado
 C 0x3202 una vez
-L 0x3207 musica_actor  Si hay actor con musica (0xC1A7) y cambio (0xC1F5/0xC1AB), pide su sonido
 L 0x1513 carga_grupo_tabla  Copia el grupo (8 bytes) de la palabra de HL a 0xC108 y lo carga
 C 0x1513 el puntero al grupo
 C 0x1518 a 0xC108
@@ -1740,7 +1738,6 @@ C 0x37A7 el fondo...
 C 0x37A8 ...al C alterno
 C 0x37AB la tinta
 C 0x37AF la pinta
-C 0x3207 0xC1A7: actor con musica
 C 0x320C ninguno
 C 0x3210 lo de antes
 C 0x3213 lo de ahora
@@ -1831,7 +1828,6 @@ C 0x1D75 la fuente
 C 0x1D7B la pagina...
 C 0x1D7C ...en los bits 6-7...
 C 0x1D7D ...y en 4-5
-C 0x1D7E
 C 0x1D81 fuente y destino la misma
 C 0x1D84 DE = el destino: la esquina
 C 0x1D88 los extremos
@@ -1872,7 +1868,6 @@ C 0x2A57 el acarreo: ancho impar
 C 0x2A58 par
 C 0x2A5A impar: un punto mas
 C 0x2A7A se guardan
-C 0x2A7F
 C 0x2A84 la y...
 C 0x2A86 ...+ el alto
 C 0x2A87 la y del destino...
@@ -1887,21 +1882,15 @@ C 0x2AA8 un punto mas arriba
 C 0x2AAE dos mas de alto
 C 0x2AB1 queda otro paso
 C 0x27E9 DE = la que hacia falta
-C 0x27ED
 C 0x27F0 justo: no sube
 C 0x27F2 menos: no sube
-C 0x27F7
 C 0x27FA HL = lo que separa los dos niveles
-C 0x27FE
 C 0x27FF lo que lleva de este nivel
 C 0x2801 BC = lo ganado...
 C 0x2803 ...en 32 bits
-C 0x2806
 C 0x2807 DE' = el tramo del nivel
 C 0x2808 en 32 bits
-C 0x280B
 C 0x2810 la mitad
-C 0x2812
 C 0x2813 0: no
 C 0x2815 acarreo: sube
 C 0x2816 vuelve
@@ -1912,6 +1901,9 @@ L 0x3300 bloques_turno  Rota los punteros de las tablas de bloques (0xC318 -> 0x
 L 0x32F6 bloques_siguiente  0xC31E + 1 (0, 1, 2) y rota las tablas de bloques (0x3300)
 D 0x331A 0x3320 tablas_bloques  Las tres tablas de bloques de la pantalla: 0xB800, 0xBA40, 0xBC80
 F 0x331A w3
+L 0x3207 sonido_zona  Si el jugador esta en una zona de la sala (0xC1A7, de partida 0x8A63) y cambio de zona (0xC1F5 contra 0xC1AB), pide el sonido de la zona (0x322B)
+C 0x3207 0xC1A7: la zona + 1
+L 0x31E6 cada_cuadro_juego  La musica de la sala, el sonido de la zona (0x3207) y una cuenta (0xC214) que al acabar pide el sonido guardado en 0xC216
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x02BC DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x0305 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)

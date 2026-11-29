@@ -3885,7 +3885,7 @@ sube_texto_m:		; Sube el texto de la ventana una linea (LMMM) y borra la de abaj
 	rrca			;1d7b   ; la pagina...
 	rrca			;1d7c   ; ...en los bits 6-7...
 	ld d,a			;1d7d   ; ...y en 4-5
-	rrca			;1d7e   ; 
+	rrca			;1d7e
 	rrca			;1d7f
 	or d			;1d80   ; ...como fuente y como destino
 	and 0f0h		;1d81   ; fuente y destino la misma
@@ -5099,28 +5099,28 @@ sube_de_nivel:		; Acarreo si la experiencia del primero (0xCE82) paso de la mita
 	call exp_nivel_1_antes		;27e6   ; la del nivel de ahora
 	ex de,hl			;27e9   ; DE = la que hacia falta
 	ld hl,(0ce82h)		;27ea   ; la de ahora
-	or a			;27ed   ; 
+	or a			;27ed
 	sbc hl,de		;27ee   ; menos: no
 	jr z,L_2817		;27f0   ; justo: no sube
 	jr c,L_2817		;27f2   ; menos: no sube
 	call exp_siguiente_1		;27f4   ; la del siguiente
-	or a			;27f7   ; 
+	or a			;27f7
 	sbc hl,de		;27f8   ; lo que hay entre los dos
 	push hl			;27fa   ; HL = lo que separa los dos niveles
 	ld hl,(0ce82h)		;27fb   ; lo que ya lleva
-	or a			;27fe   ; 
+	or a			;27fe
 	sbc hl,de		;27ff   ; lo que lleva de este nivel
 	ld c,l			;2801   ; BC = lo ganado...
 	ld b,h			;2802
 	ld de,00000h		;2803   ; ...en 32 bits
-	exx			;2806   ; 
+	exx			;2806
 	pop de			;2807   ; DE' = el tramo del nivel
 	ld bc,00000h		;2808   ; en 32 bits
-	exx			;280b   ; 
+	exx			;280b
 	call divide_32		;280c   ; su proporcion
 	ld a,d			;280f   ; mas de la mitad?
 	srl a		;2810   ; la mitad
-	or a			;2812   ; 
+	or a			;2812
 	jr z,L_2817		;2813   ; 0: no
 	scf			;2815   ; acarreo: sube
 	ret			;2816   ; vuelve
@@ -5509,7 +5509,7 @@ ventana_cierra:		; Un paso de cerrar la ventana IX: copia dos lineas de fondo en
 	push hl			;2a7a   ; se guardan
 	push de			;2a7b
 	call L_2AB2		;2a7c   ; una linea de fondo
-	pop de			;2a7f   ; 
+	pop de			;2a7f
 	pop hl			;2a80
 	ld b,(ix+00eh)		;2a81   ; el ancho
 	ld a,l			;2a84   ; la y...
@@ -6496,9 +6496,9 @@ L_31E0:
 	ld a,(0c090h)		;31e0
 L_31E3:
 	jp 0801eh		;31e3   ; -> partida L_801E
-cada_cuadro_juego:		; La musica de la sala, la del actor (0x3207) y una cuenta (0xC214) que al acabar pide el sonido guardado en 0xC216
+cada_cuadro_juego:		; La musica de la sala, el sonido de la zona (0x3207) y una cuenta (0xC214) que al acabar pide el sonido guardado en 0xC216
 	call musica_sala		;31e6
-	call musica_actor		;31e9
+	call sonido_zona		;31e9
 	ld hl,(0c214h)		;31ec   ; la cuenta
 	ld a,h			;31ef
 	or l			;31f0
@@ -6518,8 +6518,8 @@ cada_cuadro_juego:		; La musica de la sala, la del actor (0x3207) y una cuenta (
 	ld (hl),000h		;3202   ; una vez
 	dec a			;3204
 	jr L_322B		;3205
-musica_actor:		; Si hay actor con musica (0xC1A7) y cambio (0xC1F5/0xC1AB), pide su sonido
-	ld hl,0c1a7h		;3207   ; 0xC1A7: actor con musica
+sonido_zona:		; Si el jugador esta en una zona de la sala (0xC1A7, de partida 0x8A63) y cambio de zona (0xC1F5 contra 0xC1AB), pide el sonido de la zona (0x322B)
+	ld hl,0c1a7h		;3207   ; 0xC1A7: la zona + 1
 	ld a,(hl)			;320a
 	and a			;320b
 	jr z,L_3277		;320c   ; ninguno
