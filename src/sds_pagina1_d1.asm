@@ -2178,14 +2178,14 @@ ventanas_combate:		; 0x4E10 en las paginas 0 y 1, 0x4E07 y dos lineas (0x2F9C) e
 	call L_4E07		;4df2   ; 0x4E07
 	ld hl,000bah		;4df5   ; (0, 0xBA)
 	ld bc,0001ah		;4df8   ; 0x1A
-	call 02f9ch		;4dfb   ; -> motor L_2F9C | 0x2F9C
+	call 02f9ch		;4dfb   ; -> motor cifras_b | 0x2F9C
 	ld hl,000a1h		;4dfe   ; (0, 0xA1)
 	ld bc,00018h		;4e01   ; 0x18
-	jp 02f9ch		;4e04   ; -> motor L_2F9C | 0x2F9C
+	jp 02f9ch		;4e04   ; -> motor cifras_b | 0x2F9C
 L_4E07:
 	ld hl,00081h		;4e07
 	ld bc,0001fh		;4e0a
-	jp 02f9ch		;4e0d   ; -> motor L_2F9C
+	jp 02f9ch		;4e0d   ; -> motor cifras_b
 L_4E10:
 	ld hl,00080h		;4e10   ; HL = el sitio (x, y) (rellena)
 	ld bc,00054h		;4e13   ; BC = ancho x alto (rellena)
@@ -3055,7 +3055,7 @@ L_54B4:
 	ld c,002h		;54b4
 	ld hl,054ceh		;54b6   ; HL = la tabla de palabras (palabra_de_tabla)
 	call 00a10h		;54b9   ; -> motor palabra_de_tabla_m
-	jp 037e3h		;54bc   ; -> motor L_37E3
+	jp 037e3h		;54bc   ; -> motor texto_3800
 L_54BF:
 	ld bc,00500h		;54bf
 colores_b:		; B veces 0x54AF con C y 15 (C + 1 cada vez)
