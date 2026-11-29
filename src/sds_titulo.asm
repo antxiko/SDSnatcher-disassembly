@@ -188,7 +188,7 @@ lee_estado_t:		; A = el registro de estado A del VDP
 	ld c,h			;2137   ; C = el de control
 	out (c),a		;2138   ; R#15 = A
 	ld a,08fh		;213a
-	out (c),a		;213c
+	out (c),a		;213c   ; al registro R#15 puntero de estado
 	ld c,l			;213e   ; el de datos/estado
 	in a,(c)		;213f   ; se lee el estado
 	push af			;2141   ; se guarda
@@ -196,7 +196,7 @@ lee_estado_t:		; A = el registro de estado A del VDP
 	ld c,h			;2143   ; C = el de control
 	out (c),a		;2144
 	ld a,08fh		;2146   ; R#15...
-	out (c),a		;2148
+	out (c),a		;2148   ; al registro R#15 puntero de estado
 	pop af			;214a   ; el estado leido
 	pop hl			;214b
 	pop bc			;214c
@@ -260,7 +260,7 @@ color_t:		; El color A = D, E
 	ld c,a			;21ab
 	out (c),b		;21ac   ; R#16 = el color
 	ld a,090h		;21ae   ; R#16 con...
-	out (c),a		;21b0
+	out (c),a		;21b0   ; al registro R#16 puntero de paleta
 	inc c			;21b2   ; el puerto de la paleta
 	out (c),d		;21b3   ; rojo y azul
 	push af			;21b5   ; pausa
@@ -417,7 +417,7 @@ empieza_partida:		; Prepara la partida (nueva o cargada, segun 0xDD1E), lee graf
 	ld a,001h		;22da   ; 0xC1B5 = 1
 	ld (0c1b5h),a		;22dc
 	call lee_fichero1		;22df   ; el fichero 1 del disco 1 al cartucho (bancos 14-15)
-	call graficos_juego		;22e2   ; graficos 0x40 x23 a la VRAM
+	call combate_a_vram		;22e2   ; graficos 0x40 x23 a la VRAM
 	call 0160bh		;22e5   ; -> nucleo fuente_a_vram | la fuente a la VRAM
 	ld de,0d700h		;22e8   ; DTA = 0xD700
 	ld c,01ah		;22eb   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
@@ -537,7 +537,7 @@ lee_fichero1:		; El fichero 1 del disco 1 (0x20 x32) al cartucho por lee_al_cart
 	ld bc,00020h		;23e0   ; desde el 0x20
 	ld de,04000h		;23e3   ; direccion virtual 0x4000
 	jp 008dfh		;23e6   ; -> nucleo lee_al_cartucho
-graficos_juego:		; Lee 0x40 x23 en 0x8000 y lo pasa a la VRAM: 4 KB a 0x0F000 y 8 KB a 0x28000
+combate_a_vram:		; Lee el programa del combate (0x40 x23) en 0x8000 y lo aparca en la VRAM: 4 KB a 0x0F000 y 8 KB a 0x28000 (el motor 0x1024 lo cambia por la RAM al entrar en combate)
 	call 00810h		;23e9   ; -> nucleo ram_en_1_y_2
 	ld de,08000h		;23ec   ; DTA = 0x8000
 	ld c,01ah		;23ef   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)

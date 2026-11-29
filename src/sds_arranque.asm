@@ -52,7 +52,7 @@ arranque:		; El MSX-DOS llama aqui dos veces: sin acarreo (vuelve) y con el (arr
 	jp 02000h		;c053   ; -> titulo titulo | al titulo
 lee_titulo:		; Lee 36 sectores desde 0x490 en 0x2000 (el programa del titulo)
 	ld de,02000h		;c056   ; DTA = 0x2000
-	ld c,01ah		;c059
+	ld c,01ah		;c059   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;c05b   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld hl,02400h		;c05e   ; H = 0x24 sectores, L = 0 (unidad por defecto)
 	ld de,00490h		;c061   ; desde el sector 0x490
@@ -101,7 +101,7 @@ DATA_fila_teclado:
 
 lee_nucleo:		; Lee 15 sectores desde 0x570 en 0x0200 (el nucleo)
 	ld de,00200h		;c0ad   ; DTA = 0x0200: la RAM de la pagina 0
-	ld c,01ah		;c0b0
+	ld c,01ah		;c0b0   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;c0b2   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld hl,00f00h		;c0b5   ; H = 0x0F sectores, L = 0
 	ld de,00570h		;c0b8   ; desde el sector 0x570

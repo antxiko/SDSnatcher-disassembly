@@ -17,6 +17,8 @@ C 0xDB16 un cuadro de H.TIMI
 C 0xDB19 de vuelta
 C 0xDB1A 256 veces
 C 0xDB1D al motor
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 # --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---

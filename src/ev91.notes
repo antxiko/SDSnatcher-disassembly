@@ -41,3 +41,26 @@ C 0x67F0 BC = ancho x alto (copia_hmmm)
 C 0x67F8 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 C 0x687F DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 # --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+C 0x6129 A = 0xC042 cuenta_n_m (cuenta de cuadros que baja)
+C 0x613B HL apunta a 0xC03C cuadro_m (sube en cada interrupcion)
+C 0x617D 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x61B6 A = 0xC014 cuadros_m (cuadros desde la vuelta anterior)
+C 0x6201 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x6210 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x6227 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x622E 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x6245 0xC03C cuadro_m = A (sube en cada interrupcion)
+C 0x6252 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x625F 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x6273 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x62AA 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x62D8 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x62DD 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x6307 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x630F 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x6317 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
+C 0x67F3 A = 0xC028 pagina (la pagina que se ve (0 o 1))
+# --- fin de variables.py ---

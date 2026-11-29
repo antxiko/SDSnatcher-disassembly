@@ -191,7 +191,7 @@ L_6120:
 	call L_66B7		;6123
 L_6126:
 	call L_6136		;6126
-	ld a,(0c042h)		;6129
+	ld a,(0c042h)		;6129   ; A = 0xC042 cuenta_n_m (cuenta de cuadros que baja)
 	or a			;612c
 	jr nz,L_6126		;612d
 	ld a,(0c989h)		;612f
@@ -202,7 +202,7 @@ L_6136:
 	ld a,(0c98ah)		;6136
 	or a			;6139
 	ret z			;613a
-	ld hl,0c03ch		;613b
+	ld hl,0c03ch		;613b   ; HL apunta a 0xC03C cuadro_m (sube en cada interrupcion)
 	ld a,(hl)			;613e
 	cp 03ch		;613f
 	ret c			;6141
@@ -238,7 +238,7 @@ L_6176:
 	ld a,036h		;6176
 	call 00257h		;6178   ; -> motor L_0257
 	ld a,03ch		;617b
-	ld (0c042h),a		;617d
+	ld (0c042h),a		;617d   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	xor a			;6180
 	ld (0c98ah),a		;6181
 	ld (0c9b8h),a		;6184
@@ -261,7 +261,7 @@ L_6176:
 	ld (0c9a5h),a		;61ad
 	ld a,(0c9b3h)		;61b0
 	ld (0c9b9h),a		;61b3
-	ld a,(0c014h)		;61b6
+	ld a,(0c014h)		;61b6   ; A = 0xC014 cuadros_m (cuadros desde la vuelta anterior)
 	and 00fh		;61b9
 	ld (0c9bah),a		;61bb
 	ld a,r		;61be
@@ -297,14 +297,14 @@ L_61FA:
 	ret			;61fe
 L_61FF:
 	ld a,004h		;61ff
-	ld (0c042h),a		;6201
+	ld (0c042h),a		;6201   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	ld a,03ch		;6204
 	ld (0c99eh),a		;6206
 	call L_6718		;6209
 	jr L_61FA		;620c
 L_620E:
 	ld a,004h		;620e
-	ld (0c042h),a		;6210
+	ld (0c042h),a		;6210   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	ld a,(0c99eh)		;6213
 	bit 1,a		;6216
 	push af			;6218
@@ -315,11 +315,11 @@ L_620E:
 	dec (hl)			;6223
 	ret nz			;6224
 	ld a,001h		;6225
-	ld (0c042h),a		;6227
+	ld (0c042h),a		;6227   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	jr L_61FA		;622a
 L_622C:
 	ld a,001h		;622c
-	ld (0c042h),a		;622e
+	ld (0c042h),a		;622e   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	call L_671C		;6231
 	ld a,014h		;6234
 	ld (0c98ch),a		;6236
@@ -328,21 +328,21 @@ L_622C:
 	ld (0c98ah),a		;623e
 	xor a			;6241
 	ld (0c98bh),a		;6242
-	ld (0c03ch),a		;6245
+	ld (0c03ch),a		;6245   ; 0xC03C cuadro_m = A (sube en cada interrupcion)
 	jr L_61FA		;6248
 L_624A:
 	ld a,(0c98bh)		;624a
 	or a			;624d
 	jr nz,L_6259		;624e
 	ld a,001h		;6250
-	ld (0c042h),a		;6252
+	ld (0c042h),a		;6252   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	call L_6320		;6255
 	ret			;6258
 L_6259:
 	xor a			;6259
 	ld (0c98ah),a		;625a
 	ld a,001h		;625d
-	ld (0c042h),a		;625f
+	ld (0c042h),a		;625f   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	ld a,001h		;6262
 	call L_6334		;6264
 	ld a,005h		;6267
@@ -351,7 +351,7 @@ L_6259:
 	jr L_61FA		;626f
 L_6271:
 	ld a,002h		;6271
-	ld (0c042h),a		;6273
+	ld (0c042h),a		;6273   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	call L_6567		;6276
 	call L_6557		;6279
 	ret nz			;627c
@@ -377,7 +377,7 @@ L_629D:
 	ret			;62a7
 L_62A8:
 	ld a,004h		;62a8
-	ld (0c042h),a		;62aa
+	ld (0c042h),a		;62aa   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	ld a,(0c99eh)		;62ad
 	bit 1,a		;62b0
 	push af			;62b2
@@ -401,9 +401,9 @@ L_62A8:
 	jp L_61FA		;62d3
 L_62D6:
 	ld a,001h		;62d6
-	ld (0c042h),a		;62d8
+	ld (0c042h),a		;62d8   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	ld a,004h		;62db
-	ld (0c042h),a		;62dd
+	ld (0c042h),a		;62dd   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	ld a,(0c99eh)		;62e0
 	bit 1,a		;62e3
 	push af			;62e5
@@ -424,15 +424,15 @@ L_62D6:
 	jp L_61FA		;6302
 L_6305:
 	ld a,001h		;6305
-	ld (0c042h),a		;6307
+	ld (0c042h),a		;6307   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	jp L_61FA		;630a
 L_630D:
 	ld a,001h		;630d
-	ld (0c042h),a		;630f
+	ld (0c042h),a		;630f   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	jp L_61FA		;6312
 L_6315:
 	ld a,03ch		;6315
-	ld (0c042h),a		;6317
+	ld (0c042h),a		;6317   ; 0xC042 cuenta_n_m = A (cuenta de cuadros que baja)
 	ld a,001h		;631a
 	ld (0c989h),a		;631c
 	ret			;631f
@@ -1167,7 +1167,7 @@ L_67E0:
 L_67ED:
 	call L_67FE		;67ed
 	ld bc,00808h		;67f0   ; BC = ancho x alto (copia_hmmm)
-	ld a,(0c028h)		;67f3
+	ld a,(0c028h)		;67f3   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	rlca			;67f6
 	rlca			;67f7
 	or 002h		;67f8   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)

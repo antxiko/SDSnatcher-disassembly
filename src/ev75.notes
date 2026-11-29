@@ -7,3 +7,8 @@ C 0x6113 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F by
 C 0x612C DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 C 0x6135 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 # --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
+# --- variables.py: accesos a variables con nombre (no editar a mano) ---
+C 0x6141 BC apunta a 0xC042 cuenta_n_m (cuenta de cuadros que baja)
+# --- fin de variables.py ---

@@ -225,9 +225,9 @@ cabecera_nueva:		; 0xD700-0xD7FF a cero; la marca (0x11, "0" en 0x1D) y los 10 h
 	ld (hl),000h		;d1a6
 	ldir		;d1a8
 	ld a,011h		;d1aa   ; 0x11
-	ld (0d701h),a		;d1ac
+	ld (0d701h),a		;d1ac   ; 0xD701 dir_bufer+1 = A (una parte del directorio (o el sector 0) leida)
 	ld a,030h		;d1af   ; "0"
-	ld (0d71dh),a		;d1b1
+	ld (0d71dh),a		;d1b1   ; 0xD71D dir_bufer+29 = A (una parte del directorio (o el sector 0) leida)
 	ld hl,0d730h		;d1b4   ; los 10 huecos
 	ld b,00ah		;d1b7
 L_D1B9:
@@ -308,7 +308,7 @@ L_D22C:
 	call cambia_hueco		;d246
 	jr L_D22C		;d249
 L_D24B:
-	ld a,(0dd19h)		;d24b
+	ld a,(0dd19h)		;d24b   ; A = 0xDD19 viene_de_cargar (1: la partida viene de cargarse)
 	or a			;d24e
 	jr nz,L_D226		;d24f
 	jp sin_guardar		;d251
@@ -342,10 +342,10 @@ L_D284:
 	call borra_paginas		;d295   ; limpia
 	ei			;d298
 	ld a,001h		;d299   ; 0xDD08 = 1: cargando
-	ld (0dd08h),a		;d29b
+	ld (0dd08h),a		;d29b   ; 0xDD08 cargando_partida = A (1 mientras se carga una partida)
 	call 0803fh		;d29e   ; -> partida L_803F | la partida se pone en marcha (fichero 0, 0x803F)
 	xor a			;d2a1   ; 0xDD08 = 0
-	ld (0dd08h),a		;d2a2
+	ld (0dd08h),a		;d2a2   ; 0xDD08 cargando_partida = A (1 mientras se carga una partida)
 	xor a			;d2a5   ; A = el valor (pon_variable)
 	ld de,011c8h		;d2a6   ; un texto del motor
 	call 018e1h		;d2a9   ; -> motor pon_variable
@@ -517,7 +517,7 @@ lee_cabecera:		; Lee el sector 0 del disco de partidas en 0xD700
 escribe_cabecera:		; Escribe 0xD700 en el sector 0 del disco de partidas
 	ld a,001h		;d3ea   ; 1 sector
 	ld bc,00000h		;d3ec   ; el 0
-	ld de,0d700h		;d3ef   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+	ld de,0d700h		;d3ef   ; DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
 	call escribe_sin_int		;d3f2
 	call 00679h		;d3f5   ; -> motor espera_256
 	ret			;d3f8

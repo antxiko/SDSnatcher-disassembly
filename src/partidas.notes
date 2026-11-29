@@ -296,6 +296,13 @@ C 0xD46C BC = ancho x alto (hmmc)
 C 0xD472 DE = a (x, y) (hmmc)
 C 0xD4A2 DE = a (x, y) (hmmc)
 # --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
-C 0xD3EF DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
+C 0xD1AC 0xD701 dir_bufer+1 = A (una parte del directorio (o el sector 0) leida)
+C 0xD1B1 0xD71D dir_bufer+29 = A (una parte del directorio (o el sector 0) leida)
+C 0xD24B A = 0xDD19 viene_de_cargar (1: la partida viene de cargarse)
+C 0xD29B 0xDD08 cargando_partida = A (1 mientras se carga una partida)
+C 0xD2A2 0xDD08 cargando_partida = A (1 mientras se carga una partida)
+C 0xD3EF DE apunta a 0xD700 dir_bufer (una parte del directorio (o el sector 0) leida)
 # --- fin de variables.py ---

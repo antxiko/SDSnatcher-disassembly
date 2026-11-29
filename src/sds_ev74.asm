@@ -16,9 +16,9 @@
 
 L_6000:
 	ei			;6000
-	ld a,(0c028h)		;6001
+	ld a,(0c028h)		;6001   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 L_6004:
-	ld (0c160h),a		;6004
+	ld (0c160h),a		;6004   ; 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 	call 032aah		;6007   ; -> motor L_32AA
 	call 020d7h		;600a   ; -> motor L_20D7
 	call 01d17h		;600d   ; -> motor L_1D17
@@ -56,7 +56,7 @@ L_6038:
 	call 00257h		;6055   ; -> motor L_0257
 L_6058:
 	call 020ddh		;6058   ; -> motor L_20DD
-	ld bc,0ce8dh		;605b
+	ld bc,0ce8dh		;605b   ; BC apunta a 0xCE8D dinero (el dinero (16 bits y uno mas))
 	ld de,0208dh		;605e   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 	ld a,(bc)			;6061   ; A = el valor (pon_variable)
 	call 018e1h		;6062   ; -> motor pon_variable
@@ -67,7 +67,7 @@ L_6058:
 	call L_606F		;606b
 	ret			;606e
 L_606F:
-	ld a,(0c028h)		;606f
+	ld a,(0c028h)		;606f   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	and 001h		;6072
 	push af			;6074
 	xor 001h		;6075
@@ -100,7 +100,7 @@ L_6089:
 	ld hl,00080h		;60b1   ; HL = desde (x, y) (copia_hmmm)
 	ld de,04808h		;60b4   ; DE = a (x, y) (copia_hmmm)
 	ld bc,07048h		;60b7   ; BC = ancho x alto (copia_hmmm)
-	ld a,(0c028h)		;60ba
+	ld a,(0c028h)		;60ba   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;60bd
 	add a,a			;60be
 	and 00ch		;60bf
@@ -109,7 +109,7 @@ L_6089:
 	ld hl,07080h		;60c6   ; HL = desde (x, y) (copia_hmmm)
 	ld de,04850h		;60c9   ; DE = a (x, y) (copia_hmmm)
 	ld bc,07048h		;60cc   ; BC = ancho x alto (copia_hmmm)
-	ld a,(0c028h)		;60cf
+	ld a,(0c028h)		;60cf   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;60d2
 	add a,a			;60d3
 	and 00ch		;60d4
@@ -117,13 +117,13 @@ L_6089:
 	call 00f0ch		;60d8   ; -> motor copia_hmmm_nucleo
 	call L_617B		;60db
 	call L_60F7		;60de
-	ld a,(0c03ch)		;60e1
+	ld a,(0c03ch)		;60e1   ; A = 0xC03C cuadro_m (sube en cada interrupcion)
 	ld (0c905h),a		;60e4
 	ret			;60e7
 L_60E8:
 	ld hl,04008h		;60e8   ; HL = los bytes (hmmc)
 	ld bc,09090h		;60eb   ; BC = ancho x alto (hmmc)
-	ld a,(0c028h)		;60ee
+	ld a,(0c028h)		;60ee   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld d,a			;60f1   ; DE = a (x, y) (hmmc)
 	ld a,088h		;60f2   ; A = la pagina (hmmc)
 	jp 00ed0h		;60f4   ; -> motor hmmc_nucleo
@@ -179,7 +179,7 @@ L_6168:
 	call 00a10h		;616b   ; -> motor palabra_de_tabla_m
 	pop de			;616e
 L_616F:
-	ld a,(0c028h)		;616f
+	ld a,(0c028h)		;616f   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;6172
 	add a,a			;6173
 	and 00ch		;6174
@@ -194,7 +194,7 @@ L_617B:
 L_6187:
 	ld de,0b828h		;6187   ; DE = a (x, y) (copia_hmmm)
 	ld bc,01048h		;618a   ; BC = ancho x alto (copia_hmmm)
-	ld a,(0c028h)		;618d
+	ld a,(0c028h)		;618d   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;6190
 	add a,a			;6191
 	and 00ch		;6192
@@ -357,11 +357,11 @@ L_62D5:
 	add a,005h		;62e8
 	ld (hl),a			;62ea
 	call L_655A		;62eb
-	ld hl,(0ce8dh)		;62ee
+	ld hl,(0ce8dh)		;62ee   ; HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
 	ld bc,00005h		;62f1
 	or a			;62f4
 	sbc hl,bc		;62f5
-	ld (0ce8dh),hl		;62f7
+	ld (0ce8dh),hl		;62f7   ; 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
 	call L_6917		;62fa
 	ld a,091h		;62fd
 	call 00257h		;62ff   ; -> motor L_0257
@@ -379,7 +379,7 @@ L_6309:
 	add a,l			;6315
 	and 007h		;6316
 	ld b,a			;6318
-	ld a,(0c03ch)		;6319
+	ld a,(0c03ch)		;6319   ; A = 0xC03C cuadro_m (sube en cada interrupcion)
 	rra			;631c
 	rra			;631d
 	rra			;631e
@@ -616,7 +616,7 @@ L_64E2:
 	cp 00fh		;64ea
 	jr z,L_6512		;64ec
 	ld b,a			;64ee
-	ld a,(0c03ch)		;64ef
+	ld a,(0c03ch)		;64ef   ; A = 0xC03C cuadro_m (sube en cada interrupcion)
 	add a,b			;64f2
 	and 00fh		;64f3
 	cp 00eh		;64f5
@@ -679,7 +679,7 @@ L_6548:
 	push de			;6549
 	push bc			;654a
 	ld c,a			;654b
-	ld a,(0c028h)		;654c
+	ld a,(0c028h)		;654c   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld b,a			;654f
 	ld a,c			;6550
 	ld c,00fh		;6551
@@ -880,7 +880,7 @@ L_686E:
 L_688C:
 	call 00b81h		;688c   ; -> motor lee_mandos_m
 	ld hl,0c800h		;688f
-	ld a,(0c01ah)		;6892
+	ld a,(0c01ah)		;6892   ; A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 	rra			;6895
 	rra			;6896
 	rra			;6897
@@ -891,7 +891,7 @@ L_688C:
 	jr c,L_68E0		;689e
 	rra			;68a0
 	jr c,L_68E2		;68a1
-	ld a,(0c01bh)		;68a3
+	ld a,(0c01bh)		;68a3   ; A = 0xC01B pulsado_m (lo pulsado en este cuadro)
 	and 010h		;68a6
 	jr z,L_68B5		;68a8
 	ld hl,0c950h		;68aa
@@ -944,7 +944,7 @@ L_68E9:
 	ld c,008h		;68ed
 	ld hl,00050h		;68ef
 	ld de,(0c804h)		;68f2   ; DE = a (x, y) (copia_lmmm)
-	ld a,(0c028h)		;68f6
+	ld a,(0c028h)		;68f6   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;68f9
 	add a,a			;68fa
 	add a,a			;68fb
@@ -960,7 +960,7 @@ L_68E9:
 	call 037d9h		;6913   ; -> motor L_37D9
 	ret			;6916
 L_6917:
-	ld hl,(0ce8dh)		;6917
+	ld hl,(0ce8dh)		;6917   ; HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
 	ld de,058a8h		;691a
 	push de			;691d
 	ex de,hl			;691e
@@ -978,7 +978,7 @@ L_6917:
 	ret			;6938
 L_6939:
 	call 00dc2h		;6939   ; -> motor L_0DC2
-	ld a,(0c028h)		;693c
+	ld a,(0c028h)		;693c   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld b,a			;693f
 	ld a,0e2h		;6940
 	ld c,002h		;6942
@@ -988,7 +988,7 @@ L_6939:
 	ld d,a			;694a
 	ret			;694b
 L_694C:
-	ld hl,(0ce8dh)		;694c
+	ld hl,(0ce8dh)		;694c   ; HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
 	call L_69AB		;694f
 	ld a,001h		;6952
 	ld (0c810h),a		;6954
@@ -1009,12 +1009,12 @@ L_6960:
 	sbc hl,bc		;696e
 	ld (ix+000h),l		;6970
 	ld (ix+001h),h		;6973
-	ld hl,(0ce8dh)		;6976
+	ld hl,(0ce8dh)		;6976   ; HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
 	add hl,bc			;6979
 	jr nc,L_697F		;697a
 	ld hl,0ffffh		;697c
 L_697F:
-	ld (0ce8dh),hl		;697f
+	ld (0ce8dh),hl		;697f   ; 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
 	push ix		;6982
 	call L_6917		;6984
 	call L_658C		;6987

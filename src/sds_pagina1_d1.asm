@@ -9,12 +9,6 @@
 	org 0x04000
 
 
-; ----------------------------------------------------------------------
-; Etiquetas que no caen en ninguna posicion emitida del listado
-; (destinos fuera del binario o dentro de una instruccion).
-; ----------------------------------------------------------------------
-L_6004:	equ 0x06004
-
 ; ======================================================================
 ; CODIGO 0x4000..0x40cb  (203 bytes)
 ; ======================================================================
@@ -37,9 +31,9 @@ L_4012:
 L_4015:
 	jp L_5907		;4015
 L_4018:
-	jp 09361h		;4018   ; -> partida L_9361
+	jp 09361h		;4018   ; -> combate L_9361
 L_401B:
-	jp 093f5h		;401b   ; -> partida L_93F5
+	jp 093f5h		;401b   ; -> combate L_93F5
 L_401E:
 	jp L_4EFF		;401e
 L_4021:
@@ -65,23 +59,23 @@ L_4030:
 	call L_4FDB		;404a
 	xor a			;404d
 	ld (0c2a7h),a		;404e
-	xor a			;4051   ; A = el valor (pon_variable)
-	ld de,0111dh		;4052   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	xor a			;4051
+	ld de,0111dh		;4052
 	call 018e1h		;4055   ; -> motor pon_variable
-	xor a			;4058   ; A = el valor (pon_variable)
-	ld de,010abh		;4059   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	xor a			;4058
+	ld de,010abh		;4059
 	call 018e1h		;405c   ; -> motor pon_variable
 	call 01b65h		;405f   ; -> motor L_1B65
 	call 01b28h		;4062   ; -> motor ventana_texto_b
 	call 01c74h		;4065   ; -> motor L_1C74
-	ld a,001h		;4068   ; A = el valor (pon_variable)
-	ld de,010bbh		;406a   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,001h		;4068
+	ld de,010bbh		;406a
 	call 018e1h		;406d   ; -> motor pon_variable
-	xor a			;4070   ; A = el valor (pon_variable)
-	ld de,0103ch		;4071   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	xor a			;4070
+	ld de,0103ch		;4071
 	call 018e1h		;4074   ; -> motor pon_variable
-	ld a,0ffh		;4077   ; A = el valor (pon_variable)
-	ld de,020a9h		;4079   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,0ffh		;4077
+	ld de,020a9h		;4079
 	call 018e1h		;407c   ; -> motor pon_variable
 	xor a			;407f
 	ld (0c2cch),a		;4080
@@ -89,14 +83,14 @@ L_4030:
 	ld (0c2cbh),a		;4086
 	dec a			;4089
 	ld (0c705h),a		;408a
-	call 09443h		;408d   ; -> partida L_9443
+	call 09443h		;408d   ; -> combate L_9443
 	and 001h		;4090
 	ld (0c2f7h),a		;4092
 	call L_4127		;4095
-	call 08113h		;4098   ; -> partida L_8113
+	call 08113h		;4098   ; -> combate L_8113
 	call L_40B0		;409b
 	call L_4F98		;409e
-	call 08680h		;40a1   ; -> partida L_8680
+	call 08680h		;40a1   ; -> combate L_8680
 	call L_4F91		;40a4
 	ld a,081h		;40a7
 	call L_4FD6		;40a9
@@ -215,7 +209,7 @@ L_4158:
 	ld a,b			;4160
 	call L_416C		;4161
 	ld a,(ix+001h)		;4164
-	call 08220h		;4167   ; -> partida L_8220
+	call 08220h		;4167   ; -> combate L_8220
 	scf			;416a
 	ret			;416b
 L_416C:
@@ -247,7 +241,7 @@ L_416C:
 	ld (ix+007h),a		;41a4
 	push iy		;41a7
 	pop hl			;41a9
-	ld a,011h		;41aa   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,011h		;41aa
 	call 009f5h		;41ac   ; -> motor suma_a_hl_m
 	push ix		;41af
 	pop de			;41b1
@@ -281,10 +275,10 @@ L_41E6:
 	ld (ix+002h),a		;41e6
 	ld (ix+006h),a		;41e9
 L_41EC:
-	call 0a1fdh		;41ec   ; -> partida L_A1FD
+	call 0a1fdh		;41ec   ; -> combate L_A1FD
 	ret			;41ef
 L_41F0:
-	call 09e8dh		;41f0   ; -> partida L_9E8D
+	call 09e8dh		;41f0   ; -> combate L_9E8D
 	ld a,b			;41f3
 	cp 002h		;41f4
 	jr z,L_4200		;41f6
@@ -305,7 +299,7 @@ L_420E:
 	ld l,e			;420f
 	ld a,003h		;4210
 	call 009fah		;4212   ; -> motor suma_a_de_m
-	ld a,009h		;4215   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,009h		;4215
 	call 009f5h		;4217   ; -> motor suma_a_hl_m
 	ld a,(de)			;421a
 	add a,(hl)			;421b
@@ -363,7 +357,7 @@ L_4279:
 	cp 0ffh		;4279
 	jr z,L_4287		;427b
 	call 03350h		;427d   ; -> motor actor
-	ld a,01fh		;4280   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,01fh		;4280
 	call 009f5h		;4282   ; -> motor suma_a_hl_m
 	ld a,(hl)			;4285
 	ret			;4286
@@ -373,7 +367,7 @@ L_4287:
 L_4289:
 	ld a,(ix+001h)		;4289
 L_428C:
-	jp 08333h		;428c   ; -> partida L_8333
+	jp 08333h		;428c   ; -> combate L_8333
 L_428F:
 	ld a,001h		;428f
 L_4291:
@@ -410,14 +404,14 @@ L_42CB:
 	push bc			;42cb
 	ld a,002h		;42cc
 	call L_4291		;42ce
-	ld a,005h		;42d1   ; A = cuadros que se espera (espera_n)
+	ld a,005h		;42d1
 	call 005a6h		;42d3   ; -> motor espera_n_m
 	call L_429C		;42d6
 	pop bc			;42d9
 	djnz L_42CB		;42da
 	ret			;42dc
 L_42DD:
-	ld a,(0c1b6h)		;42dd   ; A = la entrada de la tabla (salta_tabla)
+	ld a,(0c1b6h)		;42dd
 	call 009ffh		;42e0   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
@@ -496,7 +490,7 @@ L_4360:
 	jr L_4318		;4360
 L_4362:
 	ld hl,0c2a0h		;4362
-	ld a,(hl)			;4365   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,(hl)			;4365
 	ld (hl),000h		;4366
 	ld hl,04374h		;4368
 	call 009f5h		;436b   ; -> motor suma_a_hl_m
@@ -532,7 +526,7 @@ L_438D:
 	ld hl,0c21ah		;438d
 	ld (hl),001h		;4390
 L_4392:
-	call 0a6c2h		;4392   ; -> partida L_A6C2
+	call 0a6c2h		;4392   ; -> combate L_A6C2
 	call 0025dh		;4395   ; -> motor L_025D
 	call L_428F		;4398
 	call L_5183		;439b
@@ -563,7 +557,7 @@ L_43C9:
 	inc hl			;43c9
 	ld a,(hl)			;43ca
 	ld b,a			;43cb
-	call 09443h		;43cc   ; -> partida L_9443
+	call 09443h		;43cc   ; -> combate L_9443
 	cp b			;43cf
 	ret c			;43d0
 	ld a,002h		;43d1
@@ -571,15 +565,38 @@ L_43C9:
 	ret			;43d6
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x43d7..0x4441  (106 bytes)
+; DATOS sin identificar  0x43d7..0x4403  (44 bytes)
 DATA_43D7:
 	defb 002h,0e6h,006h,0e6h,007h,0b3h,008h,0e6h,00eh,0b3h,00fh,0e6h,010h,0e6h,011h,0e6h	; 43d7  ................
 	defb 014h,0e6h,015h,0e6h,019h,0cch,016h,0e6h,00ch,0cch,01ch,0cch,01dh,0cch,031h,0cch	; 43e7  ..............1.
-	defb 03ch,0b3h,03dh,0b3h,040h,0e6h,041h,0e6h,042h,0c0h,043h,0c0h,0f5h,0afh,032h,068h	; 43f7  <.=.@.A.B.C...2h
-	defb 0c2h,0f1h,021h,01bh,044h,001h,013h,000h,0edh,0b1h,0c0h,001h,012h,000h,009h,07eh	; 4407  ..!.D..........~
-	defb 032h,068h,0c2h,0c9h,012h,028h,02ah,034h,02fh,03bh,013h,03dh,03eh,042h,043h,027h	; 4417  2h...(*4/..=>BC'
-	defb 032h,029h,033h,02bh,02ch,02eh,02dh,012h,028h,02ah,034h,02fh,03bh,013h,03dh,03eh	; 4427  2)3+,.-.(*4/..=>
-	defb 042h,043h,027h,032h,033h,033h,02bh,02bh,02dh,02dh	; 4437  BC'233++--
+	defb 03ch,0b3h,03dh,0b3h,040h,0e6h,041h,0e6h,042h,0c0h,043h,0c0h	; 43f7  <.=.@.A.B.C.
+
+; ======================================================================
+; CODIGO 0x4403..0x441b  (24 bytes)
+; ======================================================================
+
+
+L_4403:
+	push af			;4403
+	xor a			;4404
+	ld (0c268h),a		;4405
+	pop af			;4408
+	ld hl,0441bh		;4409
+	ld bc,00013h		;440c
+	cpir		;440f
+	ret nz			;4411
+	ld bc,00012h		;4412
+	add hl,bc			;4415
+	ld a,(hl)			;4416
+	ld (0c268h),a		;4417
+	ret			;441a
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x441b..0x4441  (38 bytes)
+DATA_441B:
+	defb 012h,028h,02ah,034h,02fh,03bh,013h,03dh,03eh,042h,043h,027h,032h,029h,033h,02bh	; 441b  .(*4/..=>BC'2)3+
+	defb 02ch,02eh,02dh,012h,028h,02ah,034h,02fh,03bh,013h,03dh,03eh,042h,043h,027h,032h	; 442b  ,.-.(*4/..=>BC'2
+	defb 033h,033h,02bh,02bh,02dh,02dh	; 443b
 
 ; ======================================================================
 ; CODIGO 0x4441..0x446f  (46 bytes)
@@ -625,25 +642,25 @@ DATA_446F:
 	defb 000h,000h,0b7h,0c9h,037h,0c9h	; 446f
 
 ; ======================================================================
-; CODIGO 0x4475..0x4553  (222 bytes)
+; CODIGO 0x4475..0x46fc  (647 bytes)
 ; ======================================================================
 
 
 L_4475:
-	call 09c8dh		;4475   ; -> partida L_9C8D
+	call 09c8dh		;4475   ; -> combate L_9C8D
 	xor a			;4478
 	ld (0c2cfh),a		;4479
 	ld c,c			;447c
 	ld c,001h		;447d
 	call L_7F5D		;447f
 	ld c,c			;4482
-	call 08022h		;4483   ; -> partida L_8022
+	call 08022h		;4483   ; -> combate L_8022
 	ld c,c			;4486
 	call L_466A		;4487
 	jp c,L_465F		;448a
 	ld c,c			;448d
 	call L_530C		;448e
-	call 0869ch		;4491   ; -> partida L_869C
+	call 0869ch		;4491   ; -> combate L_869C
 	ld a,(0c2aah)		;4494
 	cp 005h		;4497
 	jp nc,L_4524		;4499
@@ -654,13 +671,13 @@ L_4475:
 	ld c,c			;44a6
 	jp c,L_460C		;44a7
 	ld c,c			;44aa
-	call 0a306h		;44ab   ; -> partida L_A306
-	call 080fch		;44ae   ; -> partida L_80FC
+	call 0a306h		;44ab   ; -> combate L_A306
+	call 080fch		;44ae   ; -> combate L_80FC
 	ld c,c			;44b1
 	call L_57E6		;44b2
 	ld c,c			;44b5
-	call 08a40h		;44b6   ; -> partida L_8A40
-	call 086e8h		;44b9   ; -> partida L_86E8
+	call 08a40h		;44b6   ; -> combate L_8A40
+	call 086e8h		;44b9   ; -> combate L_86E8
 	ld c,c			;44bc
 	call L_5D1F		;44bd
 	ld c,c			;44c0
@@ -669,24 +686,24 @@ L_4475:
 	or a			;44c7
 	call nz,L_4637		;44c8
 	ld c,c			;44cb
-	call 0a5b8h		;44cc   ; -> partida L_A5B8
+	call 0a5b8h		;44cc   ; -> combate L_A5B8
 	ld c,c			;44cf
 	jp nc,L_44E9		;44d0
 	ld c,c			;44d3
-	call 0a587h		;44d4   ; -> partida L_A587
+	call 0a587h		;44d4   ; -> combate L_A587
 	ld c,c			;44d7
 	call L_57E6		;44d8
 	ld a,099h		;44db
 	call 00257h		;44dd   ; -> motor L_0257
 	ld c,c			;44e0
-	call 087f5h		;44e1   ; -> partida L_87F5
+	call 087f5h		;44e1   ; -> combate L_87F5
 	ld c,c			;44e4
 	call L_5D3E		;44e5
 	ld c,c			;44e8
 L_44E9:
 	ld c,c			;44e9
 	call L_7B0B		;44ea
-	ld de,0111dh		;44ed   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	ld de,0111dh		;44ed
 	call 018c4h		;44f0   ; -> motor lee_variable
 	or a			;44f3
 	ret nz			;44f4
@@ -714,7 +731,7 @@ L_44E9:
 	call nz,L_59C3		;4521
 L_4524:
 	ld c,c			;4524
-	call 0a2f2h		;4525   ; -> partida L_A2F2
+	call 0a2f2h		;4525   ; -> combate L_A2F2
 	ld c,c			;4528
 	call c,L_47C0		;4529
 	ld c,c			;452c
@@ -737,20 +754,33 @@ L_4539:
 	xor a			;454e
 	ld (0c2c8h),a		;454f
 	ret			;4552
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4553..0x4587  (52 bytes)
-DATA_4553:
-	defb 0cdh,0d3h,057h,0cdh,0f2h,057h,049h,0cdh,0f5h,087h,049h,0cdh,03eh,05dh,049h,0cdh	; 4553  ..W..WI...I.>]I.
-	defb 0b8h,0a5h,0d2h,07eh,045h,049h,0cdh,087h,0a5h,049h,0cdh,0e6h,057h,03eh,099h,0cdh	; 4563  ...~EI...I..W>..
-	defb 057h,002h,049h,0cdh,0f5h,087h,049h,0cdh,03eh,05dh,049h,049h,0cdh,00bh,07bh,049h	; 4573  W.I...I.>]II..{I
-	defb 0cdh,098h,04fh,0c9h	; 4583
-
-; ======================================================================
-; CODIGO 0x4587..0x46fc  (373 bytes)
-; ======================================================================
-
-
+L_4553:
+	call L_57D3		;4553
+	call L_57F2		;4556
+	ld c,c			;4559
+	call 087f5h		;455a   ; -> combate L_87F5
+	ld c,c			;455d
+	call L_5D3E		;455e
+	ld c,c			;4561
+	call 0a5b8h		;4562   ; -> combate L_A5B8
+	jp nc,L_457E		;4565
+	ld c,c			;4568
+	call 0a587h		;4569   ; -> combate L_A587
+	ld c,c			;456c
+	call L_57E6		;456d
+	ld a,099h		;4570
+	call 00257h		;4572   ; -> motor L_0257
+	ld c,c			;4575
+	call 087f5h		;4576   ; -> combate L_87F5
+	ld c,c			;4579
+	call L_5D3E		;457a
+	ld c,c			;457d
+L_457E:
+	ld c,c			;457e
+	call L_7B0B		;457f
+	ld c,c			;4582
+	call L_4F98		;4583
+	ret			;4586
 L_4587:
 	ld a,(0c2aah)		;4587
 	cp 003h		;458a
@@ -792,7 +822,7 @@ L_45C7:
 	jp L_59C3		;45c9
 L_45CC:
 	call 0025dh		;45cc   ; -> motor L_025D
-	call 0914bh		;45cf   ; -> partida L_914B
+	call 0914bh		;45cf   ; -> combate L_914B
 	ld a,001h		;45d2
 	ld (0c2bbh),a		;45d4
 	ret			;45d7
@@ -833,7 +863,7 @@ L_460C:
 	call L_4612		;460c
 	jp L_4524		;460f
 L_4612:
-	ld de,01101h		;4612   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	ld de,01101h		;4612
 	call 018c4h		;4615   ; -> motor lee_variable
 	or a			;4618
 	jr nz,L_462E		;4619
@@ -842,12 +872,12 @@ L_4612:
 	ld a,00dh		;461f
 	jp nz,L_59C3		;4621
 	ld c,c			;4624
-	call 08f5bh		;4625   ; -> partida L_8F5B
+	call 08f5bh		;4625   ; -> combate L_8F5B
 	ld c,c			;4628
 	ld a,00dh		;4629
 	jp m,L_59C3		;462b
 L_462E:
-	call 0914bh		;462e   ; -> partida L_914B
+	call 0914bh		;462e   ; -> combate L_914B
 	ld a,001h		;4631
 	ld (0c2bbh),a		;4633
 	ret			;4636
@@ -882,7 +912,7 @@ L_466A:
 	ld a,(0c2eeh)		;466a
 	or a			;466d
 	ret z			;466e
-	call 09e8dh		;466f   ; -> partida L_9E8D
+	call 09e8dh		;466f   ; -> combate L_9E8D
 	ld a,b			;4672
 	or a			;4673
 	ret z			;4674
@@ -909,7 +939,7 @@ L_468F:
 	inc a			;4692
 	jr z,L_469B		;4693
 	dec a			;4695
-	call 0839fh		;4696   ; -> partida L_839F
+	call 0839fh		;4696   ; -> combate L_839F
 	ld a,d			;4699
 	or e			;469a
 L_469B:
@@ -922,7 +952,7 @@ L_469B:
 	scf			;46a2
 	ret			;46a3
 L_46A4:
-	call 09ffch		;46a4   ; -> partida L_9FFC
+	call 09ffch		;46a4   ; -> combate L_9FFC
 	ld a,(ix+001h)		;46a7
 	or a			;46aa
 	ret z			;46ab
@@ -930,22 +960,22 @@ L_46A4:
 	ld c,003h		;46af
 	call L_7F5D		;46b1
 	ld c,c			;46b4
-	call 0803ah		;46b5   ; -> partida L_803A
+	call 0803ah		;46b5   ; -> combate L_803A
 	ld c,c			;46b8
-	call 09245h		;46b9   ; -> partida L_9245
+	call 09245h		;46b9   ; -> combate L_9245
 	ld a,(ix+017h)		;46bc
 	or a			;46bf
 	ld a,01ah		;46c0
 	call nz,L_59C3		;46c2
 	ld c,c			;46c5
-	call 0a28dh		;46c6   ; -> partida L_A28D
+	call 0a28dh		;46c6   ; -> combate L_A28D
 	ld c,c			;46c9
 	ld a,001h		;46ca
 	ld (0c761h),a		;46cc
 	ld a,(0c218h)		;46cf
 	push af			;46d2
 	call L_484E		;46d3
-	call 09fb5h		;46d6   ; -> partida L_9FB5
+	call 09fb5h		;46d6   ; -> combate L_9FB5
 	ld c,c			;46d9
 	call L_4729		;46da
 	pop af			;46dd
@@ -976,7 +1006,7 @@ DATA_46FC:
 
 
 L_46FD:
-	ld de,01100h		;46fd   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	ld de,01100h		;46fd
 	call 018c4h		;4700   ; -> motor lee_variable
 	or a			;4703
 	ret nz			;4704
@@ -994,17 +1024,17 @@ L_470D:
 	ld (0c380h),a		;4717
 	ret			;471a
 L_471B:
-	call 0a2f2h		;471b   ; -> partida L_A2F2
+	call 0a2f2h		;471b   ; -> combate L_A2F2
 	push af			;471e
 	ld a,09fh		;471f
 	call c,00257h		;4721   ; -> motor L_0257
 	pop af			;4724
-	jp c,0a642h		;4725   ; -> partida L_A642
+	jp c,0a642h		;4725   ; -> combate L_A642
 	ret			;4728
 L_4729:
 	ld c,c			;4729
-	xor a			;472a   ; A = el valor (pon_variable)
-	ld de,020fah		;472b   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	xor a			;472a
+	ld de,020fah		;472b
 	call 018e1h		;472e   ; -> motor pon_variable
 	ld c,c			;4731
 	call L_5AAC		;4732
@@ -1033,34 +1063,34 @@ L_4729:
 	ret			;4764
 L_4765:
 	ld c,c			;4765
-	call 09229h		;4766   ; -> partida L_9229
+	call 09229h		;4766   ; -> combate L_9229
 	ld c,c			;4769
 	call L_5907		;476a
 	ld c,c			;476d
-	jp 093f5h		;476e   ; -> partida L_93F5
+	jp 093f5h		;476e   ; -> combate L_93F5
 L_4771:
-	call 09245h		;4771   ; -> partida L_9245
+	call 09245h		;4771   ; -> combate L_9245
 	call L_482E		;4774
 	jr z,L_47B3		;4777
-	call 09245h		;4779   ; -> partida L_9245
-	call 09022h		;477c   ; -> partida L_9022
+	call 09245h		;4779   ; -> combate L_9245
+	call 09022h		;477c   ; -> combate L_9022
 	ld c,c			;477f
-	call 09245h		;4780   ; -> partida L_9245
+	call 09245h		;4780   ; -> combate L_9245
 	call L_47AA		;4783
-	call 09363h		;4786   ; -> partida L_9363
+	call 09363h		;4786   ; -> combate L_9363
 	ld c,c			;4789
 	call L_7B0B		;478a
 	ld c,c			;478d
-	call 0a5b8h		;478e   ; -> partida L_A5B8
+	call 0a5b8h		;478e   ; -> combate L_A5B8
 	jp nc,L_479A		;4791
-	call 0a587h		;4794   ; -> partida L_A587
+	call 0a587h		;4794   ; -> combate L_A587
 	call L_7B0B		;4797
 L_479A:
 	call L_42C9		;479a
 	ld c,c			;479d
 	call L_4F98		;479e
 	ld c,c			;47a1
-	call 093f5h		;47a2   ; -> partida L_93F5
+	call 093f5h		;47a2   ; -> combate L_93F5
 	ld a,017h		;47a5
 	jp L_59C3		;47a7
 L_47AA:
@@ -1089,7 +1119,7 @@ L_47C0:
 	inc hl			;47d2
 	ld a,(0c764h)		;47d3
 	ld (hl),a			;47d6
-	call 0a642h		;47d7   ; -> partida L_A642
+	call 0a642h		;47d7   ; -> combate L_A642
 	ld c,c			;47da
 	ret			;47db
 L_47DC:
@@ -1100,7 +1130,7 @@ L_47DC:
 L_47E5:
 	ld a,015h		;47e5
 	call L_59C3		;47e7
-	call 0914bh		;47ea   ; -> partida L_914B
+	call 0914bh		;47ea   ; -> combate L_914B
 	ld a,001h		;47ed
 	ld (0c2bbh),a		;47ef
 	ret			;47f2
@@ -1247,7 +1277,7 @@ L_48E1:
 L_48EE:
 	push hl			;48ee
 	ld a,(hl)			;48ef
-	dec a			;48f0   ; A = lo que se suma a HL (suma_a_hl)
+	dec a			;48f0
 	ld hl,0d6c0h		;48f1
 	call 009f5h		;48f4   ; -> motor suma_a_hl_m
 	set 7,(hl)		;48f7
@@ -1257,8 +1287,8 @@ L_48FB:
 	ld a,(ix+00ch)		;48fb
 	and a			;48fe
 	ret z			;48ff
-	dec a			;4900   ; A = la entrada (palabra_de_tabla)
-	ld hl,(0d6a6h)		;4901   ; HL = la tabla de palabras (palabra_de_tabla)
+	dec a			;4900
+	ld hl,(0d6a6h)		;4901
 	call 00a10h		;4904   ; -> motor palabra_de_tabla_m
 	jr L_48E1		;4907
 L_4909:
@@ -1288,14 +1318,14 @@ L_4922:
 L_492D:
 	call L_4289		;492d
 L_4930:
-	ld a,00fh		;4930   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,00fh		;4930
 	call 009f5h		;4932   ; -> motor suma_a_hl_m
 	ld a,(hl)			;4935
 	and a			;4936
 	ret			;4937
 L_4938:
 	call L_4289		;4938
-	ld a,00eh		;493b   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,00eh		;493b
 	call 009f5h		;493d   ; -> motor suma_a_hl_m
 	ld a,(hl)			;4940
 	ret			;4941
@@ -1370,7 +1400,7 @@ L_49C6:
 L_49D0:
 	ld hl,(0d6a4h)		;49d0
 	inc hl			;49d3
-	ld a,(ix+00bh)		;49d4   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,(ix+00bh)		;49d4
 	call 009f5h		;49d7   ; -> motor suma_a_hl_m
 	ld a,(hl)			;49da
 	and a			;49db
@@ -1484,7 +1514,7 @@ L_4A77:
 	ld a,h			;4a7a
 	or l			;4a7b
 	jr z,L_4A8B		;4a7c
-	ld a,b			;4a7e   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,b			;4a7e
 	call 009f5h		;4a7f   ; -> motor suma_a_hl_m
 	ld a,(hl)			;4a82
 	ld (0d685h),a		;4a83
@@ -1517,7 +1547,7 @@ DATA_4AAC:
 	defb 000h,001h	; 4abc
 
 ; ======================================================================
-; CODIGO 0x4abe..0x4c7f  (449 bytes)
+; CODIGO 0x4abe..0x4e78  (954 bytes)
 ; ======================================================================
 
 
@@ -1628,7 +1658,7 @@ L_4B58:
 	ex de,hl			;4b61
 	ret			;4b62
 L_4B63:
-	ld a,d			;4b63   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,d			;4b63
 	ld l,e			;4b64
 	ld h,000h		;4b65
 	add hl,hl			;4b67
@@ -1643,7 +1673,7 @@ L_4B71:
 	and a			;4b71
 	ret z			;4b72
 	push hl			;4b73
-	dec a			;4b74   ; A = lo que se suma a HL (suma_a_hl)
+	dec a			;4b74
 	ld hl,0d690h		;4b75
 	call 009f5h		;4b78   ; -> motor suma_a_hl_m
 	ld a,(hl)			;4b7b
@@ -1832,20 +1862,44 @@ L_4C75:
 L_4C78:
 	ld (0c2fch),de		;4c78
 	jp L_4BA2		;4c7c
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4c7f..0x4cb7  (56 bytes)
-DATA_4C7F:
-	defb 0e5h,0cdh,016h,049h,0ebh,0e1h,018h,00dh,0e5h,0cdh,02dh,049h,0e1h,028h,027h,0e5h	; 4c7f  ...I......-I.('.
-	defb 0cdh,01bh,049h,0ebh,0e1h,0cbh,03ch,0cbh,03dh,07dh,0ddh,0beh,008h,030h,017h,07ch	; 4c8f  ..I...<.=}...0.|
-	defb 0ddh,0beh,009h,030h,011h,0d5h,0e5h,0ddh,066h,009h,0cdh,03ah,00ah,0f1h,0cdh,0f5h	; 4c9f  ...0....f..:....
-	defb 009h,0d1h,019h,07eh,0a7h,0c9h,0afh,0c9h	; 4caf  ...~....
-
-; ======================================================================
-; CODIGO 0x4cb7..0x4e78  (449 bytes)
-; ======================================================================
-
-
+L_4C7F:
+	push hl			;4c7f
+	call L_4916		;4c80
+	ex de,hl			;4c83
+	pop hl			;4c84
+	jr L_4C94		;4c85
+L_4C87:
+	push hl			;4c87
+	call L_492D		;4c88
+	pop hl			;4c8b
+	jr z,L_4CB5		;4c8c
+	push hl			;4c8e
+	call L_491B		;4c8f
+	ex de,hl			;4c92
+	pop hl			;4c93
+L_4C94:
+	srl h		;4c94
+	srl l		;4c96
+	ld a,l			;4c98
+	cp (ix+008h)		;4c99
+	jr nc,L_4CB5		;4c9c
+	ld a,h			;4c9e
+	cp (ix+009h)		;4c9f
+	jr nc,L_4CB5		;4ca2
+	push de			;4ca4
+	push hl			;4ca5
+	ld h,(ix+009h)		;4ca6
+	call 00a3ah		;4ca9   ; -> motor multiplica
+	pop af			;4cac
+	call 009f5h		;4cad   ; -> motor suma_a_hl_m
+	pop de			;4cb0
+	add hl,de			;4cb1
+	ld a,(hl)			;4cb2
+	and a			;4cb3
+	ret			;4cb4
+L_4CB5:
+	xor a			;4cb5
+	ret			;4cb6
 L_4CB7:
 	push de			;4cb7
 	push hl			;4cb8
@@ -2064,9 +2118,9 @@ L_4E07:
 	ld bc,0001fh		;4e0a
 	jp 02f9ch		;4e0d   ; -> motor L_2F9C
 L_4E10:
-	ld hl,00080h		;4e10   ; HL = los bytes (hmmc)
-	ld bc,00054h		;4e13   ; BC = ancho x alto (hmmc)
-	ld a,0ffh		;4e16   ; A = la pagina (hmmc)
+	ld hl,00080h		;4e10
+	ld bc,00054h		;4e13
+	ld a,0ffh		;4e16
 	jp 00ed0h		;4e18   ; -> motor hmmc_nucleo
 L_4E1B:
 	xor a			;4e1b
@@ -2101,12 +2155,12 @@ L_4E51:
 L_4E56:
 	push de			;4e56
 	push bc			;4e57
-	ld hl,0f838h		;4e58   ; HL = desde (x, y) (copia_hmmm)
-	ld bc,00808h		;4e5b   ; BC = ancho x alto (copia_hmmm)
+	ld hl,0f838h		;4e58
+	ld bc,00808h		;4e5b
 	ld a,(0c160h)		;4e5e   ; A = 0xC160 pagina_cifras (la pagina donde se escriben las cifras)
 	add a,a			;4e61
 	add a,a			;4e62
-	or 002h		;4e63   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+	or 002h		;4e63
 	call 00f0ch		;4e65   ; -> motor copia_hmmm_nucleo
 	pop bc			;4e68
 	pop de			;4e69
@@ -2209,10 +2263,10 @@ L_4F12:
 	ret			;4f74
 L_4F75:
 	ld a,001h		;4f75
-	call 09270h		;4f77   ; -> partida L_9270
+	call 09270h		;4f77   ; -> combate L_9270
 	push af			;4f7a
 	ld a,002h		;4f7b
-	call 09270h		;4f7d   ; -> partida L_9270
+	call 09270h		;4f7d   ; -> combate L_9270
 	pop bc			;4f80
 	cp b			;4f81
 	jr nc,L_4F85		;4f82
@@ -2220,7 +2274,7 @@ L_4F75:
 L_4F85:
 	push af			;4f85
 	ld a,003h		;4f86
-	call 09270h		;4f88   ; -> partida L_9270
+	call 09270h		;4f88   ; -> combate L_9270
 	pop bc			;4f8b
 	cp b			;4f8c
 	jr nc,L_4F90		;4f8d
@@ -2257,7 +2311,7 @@ L_4FB9:
 	jr z,L_4FC3		;4fbf
 	ld c,001h		;4fc1
 L_4FC3:
-	ld a,(0c160h)		;4fc3   ; A = la pagina (marco)
+	ld a,(0c160h)		;4fc3
 	jp 00ea2h		;4fc6   ; -> motor marco_nucleo
 L_4FC9:
 	ld a,(0c2f9h)		;4fc9
@@ -2391,13 +2445,13 @@ L_5099:
 	rlca			;50a1
 	rlca			;50a2
 	and 003h		;50a3
-	dec a			;50a5   ; A = lo que se suma a HL (suma_a_hl)
+	dec a			;50a5
 	ld hl,001d6h		;50a6
 	call 009f5h		;50a9   ; -> motor suma_a_hl_m
 	call L_512C		;50ac
-	ld bc,00808h		;50af   ; BC = ancho x alto (copia_hmmm)
+	ld bc,00808h		;50af
 	ld a,(0d681h)		;50b2   ; A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
-	and 0fch		;50b5   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+	and 0fch		;50b5
 	jp 00f0ch		;50b7   ; -> motor copia_hmmm_nucleo
 L_50BA:
 	push de			;50ba
@@ -2418,20 +2472,20 @@ L_50CA:
 	ld b,a			;50d0
 	ld a,(0d681h)		;50d1   ; A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 	and 0fch		;50d4
-	or b			;50d6   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
-	ld bc,00808h		;50d7   ; BC = ancho x alto (copia_hmmm)
+	or b			;50d6
+	ld bc,00808h		;50d7
 	jp 00f0ch		;50da   ; -> motor copia_hmmm_nucleo
 L_50DD:
 	ld a,h			;50dd
 	rra			;50de
 	and 00fh		;50df
-	dec a			;50e1   ; A = lo que se suma a HL (suma_a_hl)
+	dec a			;50e1
 	ld hl,001d8h		;50e2
 	call 009f5h		;50e5   ; -> motor suma_a_hl_m
 	call L_512C		;50e8
-	ld bc,00808h		;50eb   ; BC = ancho x alto (copia_lmmm)
+	ld bc,00808h		;50eb
 	ld a,(0d680h)		;50ee   ; A = 0xD680 disco_pedido_m (el disco que se pide)
-	and 03fh		;50f1   ; A = paginas y operacion logica (copia_lmmm)
+	and 03fh		;50f1
 	jp 00f92h		;50f3   ; -> motor copia_lmmm_nucleo
 L_50F6:
 	ld a,(0c028h)		;50f6   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
@@ -2581,33 +2635,84 @@ L_51D8:
 	ld (0c31ch),hl		;51dc
 	ld hl,(0c318h)		;51df
 	ld (0c31ah),hl		;51e2
-	ld a,(0c31eh)		;51e5   ; A = la entrada (palabra_de_tabla)
-	ld hl,051f2h		;51e8   ; HL = la tabla de palabras (palabra_de_tabla)
+	ld a,(0c31eh)		;51e5
+	ld hl,051f2h		;51e8
 	call 00a10h		;51eb   ; -> motor palabra_de_tabla_m
 	ld (0c318h),hl		;51ee
 	ret			;51f1
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x51f2..0x530c  (282 bytes)
+; DATOS sin identificar  0x51f2..0x51f8  (6 bytes)
 DATA_51F2:
-	defb 000h,0b8h,0c0h,0bbh,000h,0d0h,0cdh,022h,052h,018h,00dh,0cdh,022h,052h,0e5h,0cdh	; 51f2  ......."R..."R..
-	defb 00ah,052h,0e1h,0d0h,011h,040h,000h,019h,023h,07eh,023h,0cdh,014h,052h,0d0h,023h	; 5202  .R...@..#~#..R.#
-	defb 07eh,023h,0cbh,06fh,028h,002h,0cbh,0b7h,0e6h,0deh,0c8h,0e6h,0c0h,0c8h,037h,0c9h	; 5212  ~#.o(.........7.
-	defb 07ch,026h,000h,029h,029h,029h,029h,029h,0cdh,0f5h,009h,029h,0edh,05bh,01ah,0c3h	; 5222  |&.)))))...).[..
-	defb 019h,0c9h,022h,002h,000h,004h,007h,003h,070h,003h,022h,002h,024h,004h,036h,006h	; 5232  ..".....p.".$.6.
-	defb 003h,003h,002h,001h,004h,002h,006h,004h,006h,003h,012h,002h,024h,004h,007h,003h	; 5242  ............$...
-	defb 035h,005h,012h,002h,024h,004h,007h,003h,035h,005h,002h,001h,004h,002h,006h,004h	; 5252  5...$...5.......
-	defb 006h,003h,022h,002h,006h,004h,007h,003h,007h,002h,002h,001h,004h,002h,006h,004h	; 5262  ..".............
-	defb 006h,003h,022h,002h,024h,004h,007h,003h,012h,002h,022h,002h,024h,004h,035h,006h	; 5272  ..".$.....".$.5.
-	defb 012h,002h,003h,001h,005h,002h,006h,003h,006h,004h,011h,002h,003h,003h,003h,004h	; 5282  ................
-	defb 004h,006h,022h,002h,044h,004h,005h,005h,007h,003h,022h,003h,003h,004h,005h,006h	; 5292  ..".D.....".....
-	defb 007h,003h,022h,002h,044h,004h,007h,003h,071h,004h,013h,002h,005h,002h,027h,005h	; 52a2  ..".D...q.....'.
-	defb 007h,003h,003h,002h,005h,003h,006h,005h,007h,004h,011h,002h,023h,003h,034h,005h	; 52b2  ............#.4.
-	defb 045h,006h,022h,002h,074h,007h,007h,004h,007h,002h,013h,002h,005h,003h,027h,005h	; 52c2  E.".t.........'.
-	defb 006h,004h,022h,002h,074h,007h,007h,004h,007h,003h,013h,002h,024h,003h,035h,004h	; 52d2  ..".t.......$.5.
-	defb 057h,006h,013h,002h,024h,003h,035h,004h,057h,006h,050h,003h,070h,004h,022h,002h	; 52e2  W...$.5.W.P.p.".
-	defb 007h,003h,022h,002h,050h,002h,072h,005h,007h,003h,022h,002h,007h,005h,007h,004h	; 52f2  ..".P.r...".....
-	defb 007h,003h,022h,002h,004h,002h,005h,003h,006h,004h	; 5302  ..".......
+	defb 000h,0b8h,0c0h,0bbh,000h,0d0h	; 51f2
+
+; ======================================================================
+; CODIGO 0x51f8..0x5234  (60 bytes)
+; ======================================================================
+
+
+L_51F8:
+	call L_5222		;51f8
+	jr L_520A		;51fb
+L_51FD:
+	call L_5222		;51fd
+	push hl			;5200
+	call L_520A		;5201
+	pop hl			;5204
+	ret nc			;5205
+	ld de,00040h		;5206
+	add hl,de			;5209
+L_520A:
+	inc hl			;520a
+	ld a,(hl)			;520b
+	inc hl			;520c
+	call L_5214		;520d
+	ret nc			;5210
+	inc hl			;5211
+	ld a,(hl)			;5212
+	inc hl			;5213
+L_5214:
+	bit 5,a		;5214
+	jr z,L_521A		;5216
+	res 6,a		;5218
+L_521A:
+	and 0deh		;521a
+	ret z			;521c
+	and 0c0h		;521d
+	ret z			;521f
+	scf			;5220
+	ret			;5221
+L_5222:
+	ld a,h			;5222
+	ld h,000h		;5223
+	add hl,hl			;5225
+	add hl,hl			;5226
+	add hl,hl			;5227
+	add hl,hl			;5228
+	add hl,hl			;5229
+	call 009f5h		;522a   ; -> motor suma_a_hl_m
+	add hl,hl			;522d
+	ld de,(0c31ah)		;522e
+	add hl,de			;5232
+	ret			;5233
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x5234..0x530c  (216 bytes)
+DATA_5234:
+	defb 022h,002h,000h,004h,007h,003h,070h,003h,022h,002h,024h,004h,036h,006h,003h,003h	; 5234  ".....p.".$.6...
+	defb 002h,001h,004h,002h,006h,004h,006h,003h,012h,002h,024h,004h,007h,003h,035h,005h	; 5244  ..........$...5.
+	defb 012h,002h,024h,004h,007h,003h,035h,005h,002h,001h,004h,002h,006h,004h,006h,003h	; 5254  ..$...5.........
+	defb 022h,002h,006h,004h,007h,003h,007h,002h,002h,001h,004h,002h,006h,004h,006h,003h	; 5264  "...............
+	defb 022h,002h,024h,004h,007h,003h,012h,002h,022h,002h,024h,004h,035h,006h,012h,002h	; 5274  ".$.....".$.5...
+	defb 003h,001h,005h,002h,006h,003h,006h,004h,011h,002h,003h,003h,003h,004h,004h,006h	; 5284  ................
+	defb 022h,002h,044h,004h,005h,005h,007h,003h,022h,003h,003h,004h,005h,006h,007h,003h	; 5294  ".D.....".......
+	defb 022h,002h,044h,004h,007h,003h,071h,004h,013h,002h,005h,002h,027h,005h,007h,003h	; 52a4  ".D...q.....'...
+	defb 003h,002h,005h,003h,006h,005h,007h,004h,011h,002h,023h,003h,034h,005h,045h,006h	; 52b4  ..........#.4.E.
+	defb 022h,002h,074h,007h,007h,004h,007h,002h,013h,002h,005h,003h,027h,005h,006h,004h	; 52c4  ".t.........'...
+	defb 022h,002h,074h,007h,007h,004h,007h,003h,013h,002h,024h,003h,035h,004h,057h,006h	; 52d4  ".t.......$.5.W.
+	defb 013h,002h,024h,003h,035h,004h,057h,006h,050h,003h,070h,004h,022h,002h,007h,003h	; 52e4  ..$.5.W.P.p."...
+	defb 022h,002h,050h,002h,072h,005h,007h,003h,022h,002h,007h,005h,007h,004h,007h,003h	; 52f4  ".P.r...".......
+	defb 022h,002h,004h,002h,005h,003h,006h,004h	; 5304  ".......
 
 ; ======================================================================
 ; CODIGO 0x530c..0x531f  (19 bytes)
@@ -2622,7 +2727,7 @@ L_530C:
 	jr c,L_530C		;5316
 	ret			;5318
 L_5319:
-	ld a,(0c2aah)		;5319   ; A = la entrada de la tabla (salta_tabla)
+	ld a,(0c2aah)		;5319
 	call 009ffh		;531c   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
@@ -2666,7 +2771,7 @@ L_5359:
 	ld a,(0c230h)		;5359
 	ld hl,0c150h		;535c
 	call L_550F		;535f
-	ld de,020aah		;5362   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld de,020aah		;5362
 	call 018e1h		;5365   ; -> motor pon_variable
 	and a			;5368
 	ret			;5369
@@ -2675,14 +2780,14 @@ L_536A:
 	ld (hl),000h		;536d
 	ret			;536f
 L_5370:
-	ld de,0106fh		;5370   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	ld de,0106fh		;5370
 	call 018c4h		;5373   ; -> motor lee_variable
 	or a			;5376
 	jr nz,L_53B3		;5377
 	ld a,(0c2a9h)		;5379
 	and a			;537c
 	jr nz,L_53AE		;537d
-	call 09d2ah		;537f   ; -> partida L_9D2A
+	call 09d2ah		;537f   ; -> combate L_9D2A
 	ld a,(0c701h)		;5382
 	cp 0ffh		;5385
 	jr z,L_53AE		;5387
@@ -2753,7 +2858,7 @@ L_53E4:
 	scf			;53ef
 	ret			;53f0
 L_53F1:
-	ld de,0106fh		;53f1   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	ld de,0106fh		;53f1
 	call 018c4h		;53f4   ; -> motor lee_variable
 	or a			;53f7
 	jr nz,L_5404		;53f8
@@ -2839,7 +2944,7 @@ L_548A:
 	call L_550F		;5490
 	cp 0ffh		;5493
 	jr z,L_549D		;5495
-	call 0839fh		;5497   ; -> partida L_839F
+	call 0839fh		;5497   ; -> combate L_839F
 	ld a,d			;549a
 	or e			;549b
 	ret nz			;549c
@@ -2859,7 +2964,7 @@ L_54AF:
 	xor a			;54b3
 L_54B4:
 	ld c,002h		;54b4
-	ld hl,054ceh		;54b6   ; HL = la tabla de palabras (palabra_de_tabla)
+	ld hl,054ceh		;54b6
 	call 00a10h		;54b9   ; -> motor palabra_de_tabla_m
 	jp 037e3h		;54bc   ; -> motor L_37E3
 L_54BF:
@@ -3070,7 +3175,7 @@ L_561D:
 	jr z,L_5638		;5623
 	push de			;5625
 	push af			;5626
-	call 0839fh		;5627   ; -> partida L_839F
+	call 0839fh		;5627   ; -> combate L_839F
 	ld a,e			;562a
 	or d			;562b
 	pop bc			;562c
@@ -3130,8 +3235,8 @@ L_5689:
 	ld c,a			;5689
 	call L_550F		;568a
 	ld b,a			;568d
-	ld a,c			;568e   ; A = la entrada (palabra_de_tabla)
-	ld hl,056aeh		;568f   ; HL = la tabla de palabras (palabra_de_tabla)
+	ld a,c			;568e
+	ld hl,056aeh		;568f
 	call 00a10h		;5692   ; -> motor palabra_de_tabla_m
 	ld a,b			;5695
 	ret			;5696
@@ -3139,9 +3244,9 @@ L_5697:
 	ld d,a			;5697
 	call L_550F		;5698
 	call L_5712		;569b
-	ld a,d			;569e   ; A = la entrada (palabra_de_tabla)
+	ld a,d			;569e
 	push bc			;569f
-	ld hl,056aeh		;56a0   ; HL = la tabla de palabras (palabra_de_tabla)
+	ld hl,056aeh		;56a0
 	call 00a10h		;56a3   ; -> motor palabra_de_tabla_m
 	ld de,0080ah		;56a6
 	add hl,de			;56a9
@@ -3178,7 +3283,7 @@ L_56C2:
 	ld a,(0c2ach)		;56c2
 	cp 0ffh		;56c5
 	ret z			;56c7
-	call 0839fh		;56c8   ; -> partida L_839F
+	call 0839fh		;56c8   ; -> combate L_839F
 	call 00b68h		;56cb   ; -> motor hl_a_bcd
 	ld (0c0b9h),de		;56ce   ; 0xC0B9 cifras = DE (el numero en decimal que se escribe)
 	ld a,c			;56d2
@@ -3272,7 +3377,7 @@ L_5760:
 	pop hl			;5767
 	ld a,001h		;5768
 L_576A:
-	ld c,005h		;576a   ; C = color (marco)
+	ld c,005h		;576a
 	jp 00ea2h		;576c   ; -> motor marco_nucleo
 L_576F:
 	ld a,(0c01ah)		;576f   ; A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
@@ -3469,7 +3574,7 @@ DATA_5888:
 	defb 0ddh,021h,000h,0c8h,0cdh,093h,058h,0ddh,021h,040h,0cah	; 5888  .!....X.!@.
 
 ; ======================================================================
-; CODIGO 0x5893..0x58a1  (14 bytes)
+; CODIGO 0x5893..0x5c27  (916 bytes)
 ; ======================================================================
 
 
@@ -3480,18 +3585,19 @@ L_5893:
 	ld (ix+015h),000h		;5898
 	call L_58E2		;589c
 	jr $-28		;589f
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x58a1..0x58be  (29 bytes)
-DATA_58A1:
-	defb 0ddh,021h,000h,0c8h,0cdh,0ach,058h,0ddh,021h,040h,0cah,0ddh,07eh,000h,0a7h,0c8h	; 58a1  .!....X.!@..~...
-	defb 0ddh,07eh,007h,0ddh,077h,003h,0ddh,07eh,006h,0ddh,077h,002h,0c9h	; 58b1  .~..w..~..w..
-
-; ======================================================================
-; CODIGO 0x58be..0x5c27  (873 bytes)
-; ======================================================================
-
-
+L_58A1:
+	ld ix,0c800h		;58a1
+	call L_58AC		;58a5
+	ld ix,0ca40h		;58a8
+L_58AC:
+	ld a,(ix+000h)		;58ac
+	and a			;58af
+	ret z			;58b0
+	ld a,(ix+007h)		;58b1
+	ld (ix+003h),a		;58b4
+	ld a,(ix+006h)		;58b7
+	ld (ix+002h),a		;58ba
+	ret			;58bd
 L_58BE:
 	ld a,(ix+003h)		;58be
 	cp (ix+007h)		;58c1
@@ -3529,7 +3635,7 @@ L_58F2:
 	ld l,a			;58fc
 	ld b,(hl)			;58fd
 	inc hl			;58fe
-	ld a,(ix+00bh)		;58ff   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,(ix+00bh)		;58ff
 	call 009f5h		;5902   ; -> motor suma_a_hl_m
 	ld a,(hl)			;5905
 	ret			;5906
@@ -3627,7 +3733,7 @@ L_5994:
 	pop af			;59a3
 	call 00a10h		;59a4   ; -> motor palabra_de_tabla_m
 	pop bc			;59a7
-	ld a,b			;59a8   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,b			;59a8
 	call 009f5h		;59a9   ; -> motor suma_a_hl_m
 	ld c,(hl)			;59ac
 	inc hl			;59ad
@@ -3654,7 +3760,7 @@ L_59BC:
 L_59C3:
 	ld b,a			;59c3
 	push bc			;59c4
-	ld de,0106fh		;59c5   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+	ld de,0106fh		;59c5
 	call 018c4h		;59c8   ; -> motor lee_variable
 	pop bc			;59cb
 	or a			;59cc
@@ -3677,10 +3783,10 @@ L_59E2:
 	xor 001h		;59e6
 	add a,a			;59e8
 	add a,a			;59e9
-	or b			;59ea   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
-	ld hl,00081h		;59eb   ; HL = desde (x, y) (copia_hmmm)
-	ld de,00081h		;59ee   ; DE = a (x, y) (copia_hmmm)
-	ld bc,0001fh		;59f1   ; BC = ancho x alto (copia_hmmm)
+	or b			;59ea
+	ld hl,00081h		;59eb
+	ld de,00081h		;59ee
+	ld bc,0001fh		;59f1
 	jp 00f0ch		;59f4   ; -> motor copia_hmmm_nucleo
 L_59F7:
 	ld a,b			;59f7
@@ -3758,8 +3864,8 @@ L_5A69:
 L_5A72:
 	ld c,007h		;5a72
 	call L_7F5D		;5a74
-	ld a,001h		;5a77   ; A = el valor (pon_variable)
-	ld de,010abh		;5a79   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+	ld a,001h		;5a77
+	ld de,010abh		;5a79
 	call 018e1h		;5a7c   ; -> motor pon_variable
 	ld a,(ix+001h)		;5a7f
 	ld (0c2a7h),a		;5a82
@@ -3804,7 +3910,7 @@ L_5AAC:
 	ld a,(0c0e1h)		;5ad3   ; A = 0xC0E1 destello_cuenta (cuadros que quedan de destello)
 	ld c,a			;5ad6
 	push bc			;5ad7
-	call 09229h		;5ad8   ; -> partida L_9229
+	call 09229h		;5ad8   ; -> combate L_9229
 	ld a,(0ce81h)		;5adb   ; A = 0xCE81 nivel_antes (el nivel de antes)
 	cp 00ah		;5ade
 	pop bc			;5ae0
@@ -3848,10 +3954,10 @@ L_5B27:
 	xor 001h		;5b28
 	add a,a			;5b2a
 	add a,a			;5b2b
-	add a,c			;5b2c   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
-	ld hl,00000h		;5b2d   ; HL = desde (x, y) (copia_hmmm)
-	ld de,00000h		;5b30   ; DE = a (x, y) (copia_hmmm)
-	ld bc,00080h		;5b33   ; BC = ancho x alto (copia_hmmm)
+	add a,c			;5b2c
+	ld hl,00000h		;5b2d
+	ld de,00000h		;5b30
+	ld bc,00080h		;5b33
 	jp 00f0ch		;5b36   ; -> motor copia_hmmm_nucleo
 L_5B39:
 	call L_5B43		;5b39
@@ -4148,9 +4254,9 @@ DATA_5CFF:
 L_5D1F:
 	call L_6DAC		;5d1f
 	ld c,c			;5d22
-	call 083bch		;5d23   ; -> partida L_83BC
+	call 083bch		;5d23   ; -> combate L_83BC
 	ld c,c			;5d26
-	call 08086h		;5d27   ; -> partida L_8086
+	call 08086h		;5d27   ; -> combate L_8086
 	ld c,c			;5d2a
 	call L_5D77		;5d2b
 	ld c,c			;5d2e
@@ -4164,20 +4270,20 @@ L_5D1F:
 L_5D3E:
 	call L_6DAC		;5d3e
 	ld c,c			;5d41
-	call 083c4h		;5d42   ; -> partida L_83C4
+	call 083c4h		;5d42   ; -> combate L_83C4
 	ld c,c			;5d45
-	call 08086h		;5d46   ; -> partida L_8086
+	call 08086h		;5d46   ; -> combate L_8086
 	ld c,c			;5d49
 	call L_77AF		;5d4a
 	ld c,c			;5d4d
-	call 0807bh		;5d4e   ; -> partida L_807B
+	call 0807bh		;5d4e   ; -> combate L_807B
 	ld c,c			;5d51
 	ld c,00bh		;5d52
 	call L_7F5D		;5d54
 	ld c,c			;5d57
 	call L_7B0B		;5d58
 	ld c,c			;5d5b
-	call 083c0h		;5d5c   ; -> partida L_83C0
+	call 083c0h		;5d5c   ; -> combate L_83C0
 	ld c,c			;5d5f
 	ret			;5d60
 L_5D61:
@@ -4222,7 +4328,7 @@ L_5DB6:
 	cp 00ch		;5dbe
 	ret nc			;5dc0
 	inc (hl)			;5dc1
-	call 08eb2h		;5dc2   ; -> partida L_8EB2
+	call 08eb2h		;5dc2   ; -> combate L_8EB2
 	dec b			;5dc5
 	dec c			;5dc6
 	ld hl,(0c7e4h)		;5dc7
@@ -4356,7 +4462,7 @@ L_5E99:
 	pop de			;5eb7
 	call L_7C76		;5eb8
 	call L_7B64		;5ebb
-	ld a,03ch		;5ebe   ; A = cuadros que se espera (espera_n)
+	ld a,03ch		;5ebe
 	jp 005a6h		;5ec0   ; -> motor espera_n_m
 L_5EC3:
 	call L_5F0D		;5ec3
@@ -4385,7 +4491,7 @@ L_5EE8:
 	ld (ix+00fh),a		;5ef0
 	ld a,(0c2a5h)		;5ef3
 	ld (ix+010h),a		;5ef6
-	call 08423h		;5ef9   ; -> partida L_8423
+	call 08423h		;5ef9   ; -> combate L_8423
 	ld l,00ah		;5efc
 	ld h,022h		;5efe
 	ld a,009h		;5f00
@@ -4444,11 +4550,11 @@ L_5F51:
 	djnz L_5F51		;5f68
 	call L_6171		;5f6a
 	call L_4FE1		;5f6d
-	ld a,00ah		;5f70   ; A = cuadros que se espera (espera_n)
+	ld a,00ah		;5f70
 	call 005a6h		;5f72   ; -> motor espera_n_m
 	call L_42C5		;5f75
 	call L_6171		;5f78
-	ld a,03ch		;5f7b   ; A = cuadros que se espera (espera_n)
+	ld a,03ch		;5f7b
 	call 005a6h		;5f7d   ; -> motor espera_n_m
 	ld a,(0c2a9h)		;5f80
 	and 07fh		;5f83
@@ -4530,7 +4636,6 @@ L_5FF5:
 	ld a,006h		;5ff9
 	call L_6E99		;5ffb
 	ld a,001h		;5ffe
-L_6000:
 	ld (0c2a8h),a		;6000
 	ld b,006h		;6003
 L_6005:
@@ -4591,15 +4696,15 @@ L_605E:
 	jp z,L_60A2		;6061
 	dec b			;6064
 	ld a,c			;6065
-	dec a			;6066   ; A = la entrada (palabra_de_tabla)
-	ld hl,0604eh		;6067   ; HL = la tabla de palabras (palabra_de_tabla)
+	dec a			;6066
+	ld hl,0604eh		;6067
 	call 00a10h		;606a   ; -> motor palabra_de_tabla_m
 	ex de,hl			;606d
 	ld hl,(0c7e4h)		;606e
 	push hl			;6071
 	push de			;6072
 	push bc			;6073
-	call 08c0eh		;6074   ; -> partida L_8C0E
+	call 08c0eh		;6074   ; -> combate L_8C0E
 	pop bc			;6077
 	pop de			;6078
 	pop hl			;6079
@@ -4664,7 +4769,7 @@ L_60DA:
 	sub 005h		;60db
 	jr nc,L_60DA		;60dd
 L_60DF:
-	ld a,(0c2a5h)		;60df   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,(0c2a5h)		;60df
 	ld hl,06186h		;60e2
 	call 009f5h		;60e5   ; -> motor suma_a_hl_m
 	ld a,(hl)			;60e8
@@ -4689,7 +4794,7 @@ L_6101:
 	cp 00ch		;6106
 	ret nc			;6108
 	ld hl,(0c7e4h)		;6109
-	call 08c0eh		;610c   ; -> partida L_8C0E
+	call 08c0eh		;610c   ; -> combate L_8C0E
 	jr c,L_6171		;610f
 	ld a,(ix+006h)		;6111
 	or a			;6114
@@ -4794,7 +4899,7 @@ L_61B4:
 	ld l,a			;61c2
 	ret			;61c3
 L_61C4:
-	ld a,(0c2a5h)		;61c4   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,(0c2a5h)		;61c4
 	ld hl,061d2h		;61c7
 	call 009f5h		;61ca   ; -> motor suma_a_hl_m
 	ld a,(hl)			;61cd
@@ -4860,7 +4965,7 @@ L_6262:
 L_626E:
 	add hl,de			;626e
 	ld a,(hl)			;626f
-	dec a			;6270   ; A = la entrada de la tabla (salta_tabla)
+	dec a			;6270
 	call 009ffh		;6271   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
@@ -4991,7 +5096,7 @@ L_634B:
 L_635F:
 	push bc			;635f
 	ld a,005h		;6360
-	sub b			;6362   ; A = lo que se suma a HL (suma_a_hl)
+	sub b			;6362
 	ld hl,0638bh		;6363
 	call 009f5h		;6366   ; -> motor suma_a_hl_m
 	ld c,(hl)			;6369
@@ -5280,7 +5385,7 @@ L_6524:
 	jr nz,L_6540		;653b
 	ld hl,0657ch		;653d
 L_6540:
-	ld a,c			;6540   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,c			;6540
 	call 009f5h		;6541   ; -> motor suma_a_hl_m
 	ld a,(hl)			;6544
 	ex de,hl			;6545
@@ -5525,7 +5630,7 @@ L_673A:
 	call L_68D6		;6749
 	ret			;674c
 L_674D:
-	ld a,(0c7f0h)		;674d   ; A = la entrada de la tabla (salta_tabla)
+	ld a,(0c7f0h)		;674d
 	call 009ffh		;6750   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
@@ -5775,7 +5880,7 @@ L_68E9:
 	ret z			;68f9
 	jr L_68E9		;68fa
 L_68FC:
-	ld a,(0c7f0h)		;68fc   ; A = la entrada de la tabla (salta_tabla)
+	ld a,(0c7f0h)		;68fc
 	call 009ffh		;68ff   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
@@ -5856,7 +5961,7 @@ L_6989:
 	ld l,a			;6999
 	ex de,hl			;699a
 	ld c,000h		;699b
-	ld a,(0c7f2h)		;699d   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,(0c7f2h)		;699d
 	ld hl,069c8h		;69a0
 	call 009f5h		;69a3   ; -> motor suma_a_hl_m
 	ld a,(hl)			;69a6
@@ -6051,7 +6156,7 @@ L_6AFB:
 	ld (0d62eh),hl		;6afb
 	ret			;6afe
 L_6AFF:
-	ld a,(ix+001h)		;6aff   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,(ix+001h)		;6aff
 	ld hl,06b10h		;6b02
 	call 009f5h		;6b05   ; -> motor suma_a_hl_m
 	ld a,(hl)			;6b08
@@ -6101,7 +6206,7 @@ L_6B73:
 	dec a			;6b94
 L_6B95:
 	ld (0c7e5h),a		;6b95
-	call 09c8dh		;6b98   ; -> partida L_9C8D
+	call 09c8dh		;6b98   ; -> combate L_9C8D
 	jr L_6BB0		;6b9b
 L_6B9D:
 	ld a,(0c2a1h)		;6b9d
@@ -6153,8 +6258,8 @@ L_6BF3:
 	ld (hl),002h		;6bf5
 L_6BF7:
 	ld b,a			;6bf7
-	ld a,(0c7e6h)		;6bf8   ; A = la entrada (palabra_de_tabla)
-	ld hl,06e51h		;6bfb   ; HL = la tabla de palabras (palabra_de_tabla)
+	ld a,(0c7e6h)		;6bf8
+	ld hl,06e51h		;6bfb
 	call 00a10h		;6bfe   ; -> motor palabra_de_tabla_m
 	ld a,b			;6c01
 	push af			;6c02
@@ -6207,7 +6312,7 @@ L_6C45:
 	ld a,h			;6c48
 L_6C49:
 	ld (0c7e5h),a		;6c49
-	call 09c8dh		;6c4c   ; -> partida L_9C8D
+	call 09c8dh		;6c4c   ; -> combate L_9C8D
 	ret			;6c4f
 L_6C50:
 	ld a,(0c7e0h)		;6c50
@@ -6244,7 +6349,7 @@ L_6C8A:
 	scf			;6c90
 	ret			;6c91
 L_6C92:
-	ld a,(0c7e0h)		;6c92   ; A = la entrada de la tabla (salta_tabla)
+	ld a,(0c7e0h)		;6c92
 	call 009ffh		;6c95   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
@@ -6283,7 +6388,7 @@ L_6CBF:
 	ld h,a			;6cc9
 	ld (0c7e4h),hl		;6cca
 	call L_6D47		;6ccd
-	ld a,(0c2a5h)		;6cd0   ; A = lo que se suma a HL (suma_a_hl)
+	ld a,(0c2a5h)		;6cd0
 	ld hl,06e2eh		;6cd3
 	call 009f5h		;6cd6   ; -> motor suma_a_hl_m
 	ld a,(hl)			;6cd9
@@ -6298,8 +6403,8 @@ L_6CE7:
 	dec (hl)			;6cea
 	ret nz			;6ceb
 	ld (hl),002h		;6cec
-	ld a,(0c7e6h)		;6cee   ; A = la entrada (palabra_de_tabla)
-	ld hl,06dbfh		;6cf1   ; HL = la tabla de palabras (palabra_de_tabla)
+	ld a,(0c7e6h)		;6cee
+	ld hl,06dbfh		;6cf1
 	call 00a10h		;6cf4   ; -> motor palabra_de_tabla_m
 	ld a,(0c7e2h)		;6cf7
 	inc a			;6cfa
@@ -6320,7 +6425,7 @@ L_6D03:
 	rra			;6d14
 	rra			;6d15
 	rra			;6d16
-	and 01fh		;6d17   ; A = lo que se suma a HL (suma_a_hl)
+	and 01fh		;6d17
 	ld hl,06d27h		;6d19
 	call 009f5h		;6d1c   ; -> motor suma_a_hl_m
 	ld a,(hl)			;6d1f
@@ -6354,11 +6459,11 @@ L_6D50:
 	ld c,001h		;6d5a
 	ld a,(0c7e6h)		;6d5c
 	call L_6EDA		;6d5f
-	ld a,(0c7e6h)		;6d62   ; A = la entrada (palabra_de_tabla)
-	ld hl,06dbfh		;6d65   ; HL = la tabla de palabras (palabra_de_tabla)
+	ld a,(0c7e6h)		;6d62
+	ld hl,06dbfh		;6d65
 	call 00a10h		;6d68   ; -> motor palabra_de_tabla_m
 	inc hl			;6d6b
-	ld a,(0c7e2h)		;6d6c   ; A = la entrada (palabra_de_tabla)
+	ld a,(0c7e2h)		;6d6c
 	call 00a10h		;6d6f   ; -> motor palabra_de_tabla_m
 	ex de,hl			;6d72
 	ld hl,(0c7e4h)		;6d73
@@ -6404,7 +6509,7 @@ L_6DB6:
 	jp L_4FD6		;6dbc
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x6dbf..0x6e85  (198 bytes)
+; DATOS sin identificar  0x6dbf..0x6e5b  (156 bytes)
 DATA_6DBF:
 	defb 0c9h,06dh,0dah,06dh,0ebh,06dh,000h,06eh,015h,06eh,008h,0f5h,0fbh,0f5h,0f8h,0f5h	; 6dbf  .m.m.m.n.n......
 	defb 0f5h,0f8h,0f5h,0fbh,0f5h,0fbh,0f8h,0fbh,0fbh,0f8h,0fbh,008h,0f9h,007h,0f9h,000h	; 6dcf  ................
@@ -6415,10 +6520,41 @@ DATA_6DBF:
 	defb 0f9h,00eh,0f9h,017h,0f9h,017h,004h,017h,00eh,017h,017h,00ch,017h,002h,017h,000h	; 6e1f  ................
 	defb 000h,000h,000h,001h,000h,001h,001h,003h,002h,000h,004h,000h,000h,000h,000h,000h	; 6e2f  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,001h,001h,002h,002h,002h,003h,003h,002h	; 6e3f  ................
-	defb 003h,003h,00eh,01eh,00ch,01ch,00ch,01ah,00ah,01ch,00ah,01ah,021h,02eh,06eh,0cdh	; 6e4f  ............!.n.
-	defb 0f5h,009h,07eh,021h,080h,06eh,0cdh,0f5h,009h,046h,02ah,0a1h,0c2h,07ch,0cdh,077h	; 6e5f  ..~!.n...F*..|.w
-	defb 06eh,067h,07dh,0cdh,077h,06eh,06fh,0c9h,0cbh,018h,0d0h,0feh,002h,0d8h,03dh,03dh	; 6e6f  ng}.wno.......==
-	defb 0c9h,000h,000h,001h,002h,003h	; 6e7f
+	defb 003h,003h,00eh,01eh,00ch,01ch,00ch,01ah,00ah,01ch,00ah,01ah	; 6e4f  ............
+
+; ======================================================================
+; CODIGO 0x6e5b..0x6e80  (37 bytes)
+; ======================================================================
+
+
+L_6E5B:
+	ld hl,06e2eh		;6e5b
+	call 009f5h		;6e5e   ; -> motor suma_a_hl_m
+	ld a,(hl)			;6e61
+	ld hl,06e80h		;6e62
+	call 009f5h		;6e65   ; -> motor suma_a_hl_m
+	ld b,(hl)			;6e68
+	ld hl,(0c2a1h)		;6e69
+	ld a,h			;6e6c
+	call L_6E77		;6e6d
+	ld h,a			;6e70
+	ld a,l			;6e71
+	call L_6E77		;6e72
+	ld l,a			;6e75
+	ret			;6e76
+L_6E77:
+	rr b		;6e77
+	ret nc			;6e79
+	cp 002h		;6e7a
+	ret c			;6e7c
+	dec a			;6e7d
+	dec a			;6e7e
+	ret			;6e7f
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x6e80..0x6e85  (5 bytes)
+DATA_6E80:
+	defb 000h,000h,001h,002h,003h	; 6e80
 
 ; ======================================================================
 ; CODIGO 0x6e85..0x6e86  (1 bytes)
@@ -6475,12 +6611,12 @@ L_6EA6:
 	rrca			;6ebf
 	rrca			;6ec0
 	and 0c0h		;6ec1
-	ld h,a			;6ec3   ; HL = desde (x, y) (copia_hmmm)
-	ld bc,04001h		;6ec4   ; BC = ancho x alto (copia_hmmm)
+	ld h,a			;6ec3
+	ld bc,04001h		;6ec4
 	ld a,00fh		;6ec7
 	di			;6ec9
 	push af			;6eca
-	ld a,001h		;6ecb   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+	ld a,001h		;6ecb
 	ld (0c019h),a		;6ecd
 	pop af			;6ed0
 	call 00f0ch		;6ed1   ; -> motor copia_hmmm_nucleo
@@ -6506,14 +6642,14 @@ L_6EDA:
 	ld b,a			;6ef0
 	call L_6F65		;6ef1
 	pop bc			;6ef4
-	ld a,b			;6ef5   ; A = la entrada (palabra_de_tabla)
-	ld hl,07020h		;6ef6   ; HL = la tabla de palabras (palabra_de_tabla)
+	ld a,b			;6ef5
+	ld hl,07020h		;6ef6
 	call 00a10h		;6ef9   ; -> motor palabra_de_tabla_m
 	ld b,(hl)			;6efc
 L_6EFD:
 	ld a,c			;6efd
 	add a,a			;6efe
-	add a,a			;6eff   ; A = lo que se suma a HL (suma_a_hl)
+	add a,a			;6eff
 	ld hl,0d603h		;6f00
 	call 009f5h		;6f03   ; -> motor suma_a_hl_m
 	ld a,c			;6f06
@@ -6868,7 +7004,7 @@ DATA_77C5:
 
 
 L_77CA:
-	ld a,00ah		;77ca   ; A = cuadros que se espera (espera_n)
+	ld a,00ah		;77ca
 	call 005a6h		;77cc   ; -> motor espera_n_m
 	ld l,066h		;77cf
 	ld h,000h		;77d1
@@ -6893,7 +7029,7 @@ L_77DF:
 	cp 012h		;77f5
 	ld a,004h		;77f7
 	jr z,L_7800		;77f9
-	call 09443h		;77fb   ; -> partida L_9443
+	call 09443h		;77fb   ; -> combate L_9443
 	and 003h		;77fe
 L_7800:
 	ld (0c2f1h),a		;7800
@@ -6929,7 +7065,7 @@ L_781E:
 	cp 012h		;7834
 	ld a,005h		;7836
 	jr z,L_783F		;7838
-	call 09443h		;783a   ; -> partida L_9443
+	call 09443h		;783a   ; -> combate L_9443
 	and 003h		;783d
 L_783F:
 	ld (0c2f1h),a		;783f
@@ -7249,7 +7385,7 @@ L_7A36:
 L_7A40:
 	ld (0c2a8h),a		;7a40
 	call L_4FE1		;7a43
-	ld a,004h		;7a46   ; A = cuadros que se espera (espera_n)
+	ld a,004h		;7a46
 	call 005a6h		;7a48   ; -> motor espera_n_m
 	pop bc			;7a4b
 	djnz L_7A36		;7a4c
@@ -7369,7 +7505,7 @@ L_7B06:
 	ret			;7b0a
 L_7B0B:
 	ld ix,0c800h		;7b0b
-	call 0a5c9h		;7b0f   ; -> partida L_A5C9
+	call 0a5c9h		;7b0f   ; -> combate L_A5C9
 	jr c,L_7B2B		;7b12
 	ld hl,0c81ch		;7b14
 	bit 7,(hl)		;7b17
@@ -7381,7 +7517,7 @@ L_7B0B:
 	call L_7B46		;7b28
 L_7B2B:
 	ld ix,0ca40h		;7b2b
-	call 0a5c9h		;7b2f   ; -> partida L_A5C9
+	call 0a5c9h		;7b2f   ; -> combate L_A5C9
 	ret c			;7b32
 	ld hl,0ca5ch		;7b33
 	bit 7,(hl)		;7b36
@@ -7693,11 +7829,11 @@ L_7D08:
 	jr c,L_7D15		;7d11
 	ld a,00eh		;7d13
 L_7D15:
-	ld hl,07d1bh		;7d15   ; HL = la tabla de palabras (palabra_de_tabla)
+	ld hl,07d1bh		;7d15
 	jp 00a10h		;7d18   ; -> motor palabra_de_tabla_m
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7d1b..0x7e82  (359 bytes)
+; DATOS sin identificar  0x7d1b..0x7e02  (231 bytes)
 DATA_7D1B:
 	defb 03dh,07dh,044h,07dh,04eh,07dh,05bh,07dh,068h,07dh,075h,07dh,088h,07dh,098h,07dh	; 7d1b  =}D}N}[}h}u}.}.}
 	defb 0a5h,07dh,0b2h,07dh,0c5h,07dh,0d8h,07dh,0ebh,07dh,0f8h,07dh,002h,07eh,00fh,07eh	; 7d2b  .}.}.}.}.}.}.~.~
@@ -7713,26 +7849,103 @@ DATA_7D1B:
 	defb 030h,0f8h,0f4h,034h,0f7h,00eh,03ch,0f4h,008h,028h,0f0h,0feh,03ch,006h,000h,0fdh	; 7dcb  0..4..<..(..<...
 	defb 0feh,0ffh,0f1h,0f2h,0fah,00ch,00dh,0f7h,00eh,0f4h,0f3h,0f0h,010h,0f2h,006h,002h	; 7ddb  ................
 	defb 004h,000h,0f4h,004h,0fch,000h,0f9h,0f8h,008h,006h,0f4h,010h,0fdh,003h,000h,000h	; 7deb  ................
-	defb 00ah,0fch,00eh,010h,0f8h,010h,004h,004h,000h,0feh,0feh,0fbh,003h,006h,0f7h,0f6h	; 7dfb  ................
-	defb 004h,0f5h,008h,0fbh,004h,000h,000h,002h,0fdh,0f4h,008h,0f8h,0f9h,0ffh,0f5h,0f0h	; 7e0b  ................
-	defb 0fch,008h,000h,008h,000h,0feh,018h,0e8h,0fbh,0fch,015h,0f7h,014h,0fch,0f3h,0e2h	; 7e1b  ................
-	defb 0fah,0f1h,0f4h,0ebh,0ech,0e8h,01ah,0e9h,010h,00ch,0ddh,021h,000h,0c8h,0cdh,045h	; 7e2b  ...........!...E
-	defb 07eh,03ah,066h,0c7h,0b7h,0c0h,0ddh,021h,040h,0cah,0ddh,07eh,001h,0b7h,0c8h,0cdh	; 7e3b  ~:f....!@..~....
-	defb 0c4h,07eh,0d8h,0cdh,075h,094h,0d3h,052h,0ddh,07eh,001h,00eh,002h,0cdh,020h,083h	; 7e4b  .~..u..R.~.... .
-	defb 0d8h,07eh,0cdh,0a3h,095h,000h,0cdh,075h,094h,001h,051h,0cdh,075h,094h,032h,001h	; 7e5b  .~.....u..Q.u.2.
-	defb 0cdh,038h,094h,0cdh,075h,094h,084h,002h,0cdh,0afh,095h,004h,0feh,007h,0d4h,080h	; 7e6b  .8..u...........
-	defb 07eh,0ddh,077h,017h,0c9h,0afh,0c9h	; 7e7b
+	defb 00ah,0fch,00eh,010h,0f8h,010h,004h	; 7dfb
 
 ; ======================================================================
-; CODIGO 0x7e82..0x7e8f  (13 bytes)
+; CODIGO 0x7e02..0x7e33  (49 bytes)
 ; ======================================================================
 
 
+L_7E02:
+	inc b			;7e02
+	nop			;7e03
+	cp 0feh		;7e04
+	ei			;7e06
+	inc bc			;7e07
+	ld b,0f7h		;7e08
+	or 004h		;7e0a
+	push af			;7e0c
+	ex af,af'			;7e0d
+	ei			;7e0e
+	inc b			;7e0f
+	nop			;7e10
+	nop			;7e11
+	ld (bc),a			;7e12
+	defb 0fdh,0f4h,008h	;illegal sequence		;7e13
+	ret m			;7e16
+	ld sp,hl			;7e17
+	rst 38h			;7e18
+	push af			;7e19
+	ret p			;7e1a
+	call m,00008h		;7e1b   ; BIOS SYNCHR - tests whether the character of [HL] is the specified character
+	ex af,af'			;7e1e
+	nop			;7e1f
+	cp 018h		;7e20
+	ret pe			;7e22
+	ei			;7e23
+	call m,0f715h		;7e24
+	inc d			;7e27
+	call m,0e2f3h		;7e28
+	jp m,0f4f1h		;7e2b
+	ex de,hl			;7e2e
+	call pe,01ae8h		;7e2f   ; -> motor L_1AE8
+	jp (hl)			;7e32
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x7e33..0x7e35  (2 bytes)
+DATA_7E33:
+	defb 010h,00ch	; 7e33
+
+; ======================================================================
+; CODIGO 0x7e35..0x7e8f  (90 bytes)
+; ======================================================================
+
+
+L_7E35:
+	ld ix,0c800h		;7e35
+	call L_7E45		;7e39
+	ld a,(0c766h)		;7e3c
+	or a			;7e3f
+	ret nz			;7e40
+	ld ix,0ca40h		;7e41
+L_7E45:
+	ld a,(ix+001h)		;7e45
+	or a			;7e48
+	ret z			;7e49
+	call L_7EC4		;7e4a
+	ret c			;7e4d
+	call 09475h		;7e4e   ; -> combate L_9475
+	out (052h),a		;7e51
+	ld a,(ix+001h)		;7e53
+	ld c,002h		;7e56
+	call 08320h		;7e58   ; -> combate L_8320
+	ret c			;7e5b
+	ld a,(hl)			;7e5c
+	call 095a3h		;7e5d   ; -> combate L_95A3
+	nop			;7e60
+	call 09475h		;7e61   ; -> combate L_9475
+	ld bc,0cd51h		;7e64
+	ld (hl),l			;7e67
+	sub h			;7e68
+	ld (0cd01h),a		;7e69
+	jr c,$-106		;7e6c
+	call 09475h		;7e6e   ; -> combate L_9475
+	add a,h			;7e71
+	ld (bc),a			;7e72
+	call 095afh		;7e73   ; -> combate L_95AF
+	inc b			;7e76
+	cp 007h		;7e77
+	call nc,L_7E80		;7e79
+	ld (ix+017h),a		;7e7c
+	ret			;7e7f
+L_7E80:
+	xor a			;7e80
+	ret			;7e81
 L_7E82:
-	call 09245h		;7e82   ; -> partida L_9245
+	call 09245h		;7e82   ; -> combate L_9245
 	call L_7EC4		;7e85
 	ret c			;7e88
-	call 09475h		;7e89   ; -> partida L_9475
+	call 09475h		;7e89   ; -> combate L_9475
 	jp 0cd52h		;7e8c
 
 ; ----------------------------------------------------------------------
@@ -7750,10 +7963,10 @@ L_7E96:
 	ld (0c218h),a		;7e98
 	ret			;7e9b
 L_7E9C:
-	call 09245h		;7e9c   ; -> partida L_9245
+	call 09245h		;7e9c   ; -> combate L_9245
 	call L_7EC4		;7e9f
 	ret c			;7ea2
-	call 09475h		;7ea3   ; -> partida L_9475
+	call 09475h		;7ea3   ; -> combate L_9475
 	jp 0cd52h		;7ea6
 
 ; ----------------------------------------------------------------------
@@ -7767,10 +7980,10 @@ DATA_7EA9:
 
 
 L_7EB0:
-	call 09245h		;7eb0   ; -> partida L_9245
+	call 09245h		;7eb0   ; -> combate L_9245
 	call L_7EC4		;7eb3
 	ret c			;7eb6
-	call 09475h		;7eb7   ; -> partida L_9475
+	call 09475h		;7eb7   ; -> combate L_9475
 	jp 0cd52h		;7eba
 
 ; ----------------------------------------------------------------------
@@ -7779,20 +7992,20 @@ DATA_7EBD:
 	defb 0afh,095h,003h,032h,066h,0c7h,0c9h	; 7ebd
 
 ; ======================================================================
-; CODIGO 0x7ec4..0x7fa4  (224 bytes)
+; CODIGO 0x7ec4..0x8000  (316 bytes)
 ; ======================================================================
 
 
 L_7EC4:
 	ld a,(ix+001h)		;7ec4
 	ld c,002h		;7ec7
-	call 08320h		;7ec9   ; -> partida L_8320
+	call 08320h		;7ec9   ; -> combate L_8320
 	ret c			;7ecc
 	ld a,(hl)			;7ecd
-	call 095a3h		;7ece   ; -> partida L_95A3
+	call 095a3h		;7ece   ; -> combate L_95A3
 	nop			;7ed1
 	ld a,(0ce80h)		;7ed2   ; A = 0xCE80 nivel_1 (el nivel del primero (el jugador))
-	call 095a3h		;7ed5   ; -> partida L_95A3
+	call 095a3h		;7ed5   ; -> combate L_95A3
 	ld bc,075cdh		;7ed8
 	sub h			;7edb
 	ld (bc),a			;7edc
@@ -7804,7 +8017,7 @@ L_7EE0:
 	ld a,080h		;7ee9
 	ld (0c2cbh),a		;7eeb
 	ld (0c2bch),a		;7eee
-	jp 09c8dh		;7ef1   ; -> partida L_9C8D
+	jp 09c8dh		;7ef1   ; -> combate L_9C8D
 L_7EF4:
 	push de			;7ef4
 	ld ix,0c800h		;7ef5
@@ -7860,8 +8073,8 @@ L_7F40:
 	xor 001h		;7f4e
 	add a,a			;7f50
 	add a,a			;7f51
-	or c			;7f52   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
-	ld bc,00201h		;7f53   ; BC = ancho x alto (copia_hmmm)
+	or c			;7f52
+	ld bc,00201h		;7f53
 	call 00f0ch		;7f56   ; -> motor copia_hmmm_nucleo
 	pop de			;7f59
 	pop bc			;7f5a
@@ -7889,7 +8102,7 @@ L_7F65:
 	ret z			;7f82
 L_7F83:
 	push bc			;7f83
-	call 08333h		;7f84   ; -> partida L_8333
+	call 08333h		;7f84   ; -> combate L_8333
 	ld h,b			;7f87
 	ld l,c			;7f88
 	pop bc			;7f89
@@ -7917,13 +8130,69 @@ L_7F8F:
 L_7FA2:
 	ex de,hl			;7fa2
 	jp (hl)			;7fa3
-
-; ----------------------------------------------------------------------
-; DATOS sin identificar  0x7fa4..0x8000  (92 bytes)
-DATA_7FA4:
-	defb 0fdh,0e5h,0ddh,07eh,001h,0ddh,0e5h,0fdh,0e1h,00eh,005h,0cdh,020h,083h,049h,0cdh	; 7fa4  ...~........ .I.
-	defb 0bah,07fh,049h,0fdh,0e1h,0c9h,0e9h,00eh,000h,018h,002h,00eh,001h,03ah,0e4h,0d6h	; 7fb4  ..I..........:..
-	defb 0b7h,0c8h,0cdh,0cah,07fh,0c9h,0c5h,0fdh,07eh,001h,00eh,004h,0cdh,020h,083h,0c1h	; 7fc4  ........~.... ..
-	defb 0d8h,046h,078h,0e6h,00fh,0c8h,023h,05eh,023h,056h,023h,0c5h,0e5h,0cdh,0ebh,07fh	; 7fd4  .Fx...#^#V#.....
-	defb 0e1h,0c1h,023h,023h,010h,0f1h,0c9h,0ebh,0e5h,0d5h,0ddh,0e5h,0e1h,0fdh,0e5h,0d1h	; 7fe4  ..##............
-	defb 0b7h,0edh,052h,0cbh,03ch,0cbh,01dh,0cbh,03ch,0cbh,01dh,07dh	; 7ff4  ..R.<...<..}
+L_7FA4:
+	push iy		;7fa4
+	ld a,(ix+001h)		;7fa6
+	push ix		;7fa9
+	pop iy		;7fab
+	ld c,005h		;7fad
+	call 08320h		;7faf   ; -> combate L_8320
+	ld c,c			;7fb2
+	call L_7FBA		;7fb3
+	ld c,c			;7fb6
+	pop iy		;7fb7
+	ret			;7fb9
+L_7FBA:
+	jp (hl)			;7fba
+L_7FBB:
+	ld c,000h		;7fbb
+	jr L_7FC1		;7fbd
+L_7FBF:
+	ld c,001h		;7fbf
+L_7FC1:
+	ld a,(0d6e4h)		;7fc1
+	or a			;7fc4
+	ret z			;7fc5
+	call L_7FCA		;7fc6
+	ret			;7fc9
+L_7FCA:
+	push bc			;7fca
+	ld a,(iy+001h)		;7fcb
+	ld c,004h		;7fce
+	call 08320h		;7fd0   ; -> combate L_8320
+	pop bc			;7fd3
+	ret c			;7fd4
+	ld b,(hl)			;7fd5
+	ld a,b			;7fd6
+	and 00fh		;7fd7
+	ret z			;7fd9
+	inc hl			;7fda
+L_7FDB:
+	ld e,(hl)			;7fdb
+	inc hl			;7fdc
+	ld d,(hl)			;7fdd
+	inc hl			;7fde
+	push bc			;7fdf
+	push hl			;7fe0
+	call L_7FEB		;7fe1
+	pop hl			;7fe4
+	pop bc			;7fe5
+	inc hl			;7fe6
+	inc hl			;7fe7
+	djnz L_7FDB		;7fe8
+	ret			;7fea
+L_7FEB:
+	ex de,hl			;7feb
+	push hl			;7fec
+	push de			;7fed
+	push ix		;7fee
+	pop hl			;7ff0
+	push iy		;7ff1
+	pop de			;7ff3
+	or a			;7ff4
+	sbc hl,de		;7ff5
+	srl h		;7ff7
+	rr l		;7ff9
+	srl h		;7ffb
+	rr l		;7ffd
+	ld a,l			;7fff

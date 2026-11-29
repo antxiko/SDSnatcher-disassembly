@@ -1208,31 +1208,6 @@ C 0x3399 la variable 0x2050...
 C 0x339C ...= 0x40
 C 0x33A1 la 0x2051...
 C 0x33A4 ...= 0x50
-# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
-C 0x0377 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
-C 0x037A C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
-C 0x037F HL = H sectores y L la unidad (2Fh) (BDOS)
-C 0x0382 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
-C 0x0385 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
-C 0x038F DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
-C 0x0392 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
-C 0x0397 HL = H sectores y L la unidad (2Fh) (BDOS)
-C 0x039A DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
-C 0x039D C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
-C 0x03A7 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
-C 0x03AA C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
-C 0x03AF HL = H sectores y L la unidad (2Fh) (BDOS)
-C 0x03B2 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
-C 0x03B5 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
-C 0x081F C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
-C 0x0826 HL = H sectores y L la unidad (2Fh) (BDOS)
-C 0x0828 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
-C 0x3B85 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
-C 0x3B88 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
-C 0x3B8D HL = H sectores y L la unidad (2Fh) (BDOS)
-C 0x3B90 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
-C 0x3B93 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
-# --- fin de argumentos.py ---
 L 0x3230 musica_sala  Si toca (0xC1A5), la musica de la sala segun su tipo (actor 0x3350: tipos 3 y 4): si cambio (0xC1F7), pide su musica (+1B, +1C)
 C 0x3230 la vuelta por defecto
 C 0x3234 toca?
@@ -1659,6 +1634,352 @@ L 0x3AAC fila_destino  E = 0x20 + elegido * 12 (D = 0x80): la fila del elegido
 L 0x10C5 tiras_byte  Escribe y sigue con la tira siguiente (+0x48 y 0x78)
 L 0x11A2 llama_lejos_pagina  Llama a la rutina A del banco 13 escribiendo en la pagina que se ve (0xC06F = 1)
 L 0x1293 tras_orden  Segun 0xC0D7 (0x30, 0x32...) despues de una orden del guion
+C 0x2D37 escritas
+C 0x2D3D en decimal
+C 0x2D44 2 cifras
+C 0x2D4A escritas
+C 0x2D50 en decimal
+C 0x2D5D escritas
+C 0x2D64 en decimal
+C 0x2D6F 4 cifras
+C 0x2D75 escritas
+C 0x2D7D 0 si es el ultimo
+C 0x2D83 a HL
+C 0x2D84 en decimal
+C 0x2D8F 4 cifras
+C 0x2D95 escritas
+C 0x1122 sin interrupciones
+C 0x112E A se guarda
+C 0x1130 AF'
+C 0x1133 DE, HL
+C 0x1135 los alternos
+C 0x1139 IX, IY
+C 0x113D el sonido otra vez a la pila
+C 0x115A con interrupciones
+C 0x115E sin interrupciones
+C 0x1165 a 0x4000
+C 0x1168 el de 0x6000
+C 0x116B a 0x6000
+C 0x116E el de 0x8000
+C 0x1171 a 0x8000
+C 0x1174 el de 0xA000
+C 0x1177 a 0xA000
+C 0x117D el modo
+C 0x046E dentro: fuera
+C 0x0473 ya dentro: fuera
+C 0x0476 dentro
+C 0x047C se guardan los slots...
+C 0x0480 ...el modo...
+C 0x0484 ...y los bancos
+C 0x0489 el cartucho en las paginas 1 y 2
+C 0x048C modo 0x20
+C 0x0498 banco 10
+C 0x049C banco 11
+C 0x04AD a 0xB000
+C 0x04B0 el de 0x8000
+C 0x04B5 el de 0x6000
+C 0x04B9 el de 0x4000
+C 0x0F96 B y C se guardan
+C 0x0F9B C = el de control
+C 0x0F9E sin interrupciones
+C 0x0FA3 R#17 con bit 7
+C 0x0FA6 C = 0x9B
+C 0x0FAA SX alto = 0
+C 0x0FB1 se guarda
+C 0x0FB9 DX alto
+C 0x0FBD los bits
+C 0x0FC9 NX alto
+C 0x0FCD NY alto
+C 0x0FCF R#44
+C 0x0FD1 R#45
+C 0x0F10 B y C se guardan
+C 0x0F14 + 1
+C 0x0F15 el de control
+C 0x0F18 sin interrupciones
+C 0x0F1D R#17 con bit 7
+C 0x0F20 C = 0x9B
+C 0x0F24 SX alto
+C 0x0F2A la pagina de la fuente
+C 0x0F2C SY alto
+C 0x0F30 DX alto
+C 0x0F31 = 0
+C 0x0F33 DY
+C 0x0F36 la pagina del destino
+C 0x0F3A DY alto
+C 0x0F46 R#44
+C 0x0F48 R#45
+C 0x0F4C R#46
+C 0x1205 la rutina...
+C 0x1207 ...de la tabla
+C 0x121E el de 0xA000
+C 0x121F a 0xB000
+C 0x1225 el de 0x8000
+C 0x1226 a 0x9000
+C 0x122D el de 0x6000
+C 0x122E a 0x7000
+C 0x1234 el de 0x4000
+C 0x1235 a 0x5000
+C 0x1241 la pagina 1
+C 0x1246 la pagina 2
+C 0x1249 interrupciones
+C 0x03C5 AF'
+C 0x03C7 BC, DE, HL
+C 0x03CA los alternos
+C 0x03CE IX, IY
+C 0x03D5 todo como estaba
+C 0x03DC los alternos
+C 0x03DD los normales
+C 0x03E1 AF'
+C 0x03E6 interrupciones
+C 0x378A se guardan
+C 0x378F la letra en la fuente
+C 0x3795 8 bytes de la VRAM...
+C 0x379B ...a 0xCCD0
+C 0x379E la letra de 1 bit
+C 0x37A1 los colores
+C 0x37A3 el bit 16 de la VRAM
+C 0x37A7 el fondo...
+C 0x37A8 ...al C alterno
+C 0x37AB la tinta
+C 0x37AF la pinta
+C 0x3207 0xC1A7: actor con musica
+C 0x320C ninguno
+C 0x3210 lo de antes
+C 0x3213 lo de ahora
+C 0x321A igual: nada
+C 0x321B el nuevo
+C 0x3221 el canal
+C 0x3224 el sonido
+C 0x2C97 6 x 6...
+C 0x2C9A ...en (0x94, 0xF4)...
+C 0x2C9D ...color 3
+C 0x2CA2 5 x 5
+C 0x2CA8 color 2
+C 0x2CAD 4 x 4
+C 0x2CB8 3 x 3
+C 0x2CBE color 1
+C 0x2CC3 2 x 2
+C 0x2D9B en decimal
+C 0x2DA2 las 2 cifras bajas
+C 0x2DA8 escritas
+C 0x2DAE en decimal
+C 0x2DB5 las 2 cifras bajas
+C 0x2DBB escritas
+C 0x2DC2 en decimal
+C 0x2DCD las 4 cifras bajas
+C 0x2DD3 escritas
+C 0x2DD9 64: el ultimo nivel
+C 0x2DDB 0 si es el ultimo
+C 0x2DE1 a HL
+C 0x2DE2 en decimal
+C 0x2DED las 4 cifras bajas
+C 0x2DF3 escritas
+C 0x2DF9 en decimal
+C 0x2E00 las 2 cifras bajas
+C 0x2E06 escritas
+C 0x2E0C en decimal
+C 0x2E13 las 2 cifras bajas
+C 0x2E19 escritas
+C 0x2E20 en decimal
+C 0x2E2B las 4 cifras bajas
+C 0x2E31 escritas
+C 0x2E37 64: el ultimo nivel
+C 0x2E39 0 si es el ultimo
+C 0x2E3F a HL
+C 0x2E40 en decimal
+C 0x2E4B las 4 cifras bajas
+C 0x2E51 escritas
+C 0x2E57 en decimal
+C 0x2E5E las 2 cifras bajas
+C 0x2E64 escritas
+C 0x2E6A en decimal
+C 0x2E71 las 2 cifras bajas
+C 0x2E77 escritas
+C 0x2E7E en decimal
+C 0x2E89 las 4 cifras bajas
+C 0x2E8F escritas
+C 0x2E95 64: el ultimo nivel
+C 0x2E97 0 si es el ultimo
+C 0x2E9D a HL
+C 0x2E9E en decimal
+C 0x2EA9 las 4 cifras bajas
+C 0x2EAF escritas
+C 0x2EB2 las cuatro fichas pintadas
+C 0x1123 A se guarda
+C 0x112A 0xC039 = 0
+C 0x1131 A otra vez
+C 0x1134 HL
+C 0x1136 BC'
+C 0x1137 DE'
+C 0x1138 HL'
+C 0x113B IY
+C 0x1183 el slot de la pagina 1
+C 0x118C todo como estaba
+C 0x1193 los alternos
+C 0x1194 los normales
+C 0x1198 AF'
+C 0x1199 A
+C 0x119B ya no esta dentro
+C 0x119F A
+C 0x11A0 interrupciones
+C 0x1D5C se guardan los extremos
+C 0x1D66 menos lo que sube
+C 0x1D69 el ancho...
+C 0x1D6A ...mas 8
+C 0x1D6D la esquina
+C 0x1D6E lo que sube...
+C 0x1D72 ...mas 8: la fuente
+C 0x1D75 la fuente
+C 0x1D7B la pagina...
+C 0x1D7C ...en los bits 6-7...
+C 0x1D7D ...y en 4-5
+C 0x1D7E
+C 0x1D81 fuente y destino la misma
+C 0x1D84 DE = el destino: la esquina
+C 0x1D88 los extremos
+C 0x1D8D L = la ultima fila
+C 0x1D8F ancho...
+C 0x1D90 ...mas 8
+C 0x1D92 B = ancho
+C 0x1D95 la pagina
+C 0x1D99 el color del fondo
+C 0x1D9C borra la fila de abajo
+C 0x0C38 BC se guarda
+C 0x0C3C x 2
+C 0x0C3D B = el bit 16 en el bit 2
+C 0x0C3E el puerto del VDP...
+C 0x0C41 ...+1: el de control
+C 0x0C44 los bits 14-15...
+C 0x0C46 ...en los bits 0-1
+C 0x0C48 con el bit 16
+C 0x0C4E R#14
+C 0x0C58 ...y el 6: escribir
+C 0x0C5A la direccion puesta
+C 0x0C5C interrupciones
+C 0x2A2D el color
+C 0x2A2F C = color
+C 0x2A3C dos mas de ancho
+C 0x2A42 quedan pasos
+C 0x2A46 la mitad del ancho
+C 0x2A48 y su acarreo
+C 0x2A49 C = la mitad
+C 0x2A4A + x...
+C 0x2A4D ...- 1
+C 0x2A4E D = el centro en x
+C 0x2A50 + y...
+C 0x2A53 ...- 1
+C 0x2A54 E = el centro en y
+C 0x2A55 L = 1
+C 0x2A57 el acarreo: ancho impar
+C 0x2A58 par
+C 0x2A5A impar: un punto mas
+C 0x2A7A se guardan
+C 0x2A7F
+C 0x2A84 la y...
+C 0x2A86 ...+ el alto
+C 0x2A87 la y del destino...
+C 0x2A89 ...+ el alto
+C 0x2A93 la fila de arriba...
+C 0x2A96 ...menos 1
+C 0x2A97 se borra
+C 0x2A9A la fila de abajo...
+C 0x2AA1 ...mas 1
+C 0x2AA2 se borra
+C 0x2AA8 un punto mas arriba
+C 0x2AAE dos mas de alto
+C 0x2AB1 queda otro paso
+C 0x27E9 DE = la que hacia falta
+C 0x27ED
+C 0x27F0 justo: no sube
+C 0x27F2 menos: no sube
+C 0x27F7
+C 0x27FA HL = lo que separa los dos niveles
+C 0x27FE
+C 0x27FF lo que lleva de este nivel
+C 0x2801 BC = lo ganado...
+C 0x2803 ...en 32 bits
+C 0x2806
+C 0x2807 DE' = el tramo del nivel
+C 0x2808 en 32 bits
+C 0x280B
+C 0x2810 la mitad
+C 0x2812
+C 0x2813 0: no
+C 0x2815 acarreo: sube
+C 0x2816 vuelve
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+C 0x03F7 al registro R#15 puntero de estado
+C 0x040F al registro R#15 puntero de estado
+C 0x0412 lee S#0 interrupcion de cuadro
+C 0x042B al registro R#2 tabla de nombres
+C 0x057B al registro R#16 puntero de paleta
+C 0x0593 al registro R#15 puntero de estado
+C 0x0C50 al registro R#14 VRAM, bits 14-16
+C 0x0C77 al registro R#14 VRAM, bits 14-16
+C 0x0D1F al registro R#16 puntero de paleta
+C 0x0DD8 al registro R#15 puntero de estado
+C 0x0E3A al registro R#17 puntero indirecto
+C 0x0E41 R#37 DX alto = A
+C 0x0E48 R#39 DY alto = A
+C 0x0E77 al registro R#17 puntero indirecto
+C 0x0E7E R#37 DX alto = A
+C 0x0E85 R#39 DY alto = A
+C 0x0EE1 al registro R#17 puntero indirecto
+C 0x0EE8 R#37 DX alto = A
+C 0x0F60 al registro R#17 puntero indirecto
+C 0x0FEF al registro R#17 puntero indirecto
+C 0x0FF6 R#37 DX alto = A
+# --- fin de vdp_notas.py ---
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+C 0x02BC DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x0305 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x0377 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x037A C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x037F HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x0382 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x0385 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x038F DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x0392 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x0397 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x039A DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x039D C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x03A7 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x03AA C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x03AF HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x03B2 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x03B5 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x0803 A = el valor (pon_variable)
+C 0x0805 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x081F C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x0826 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x0828 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x125F A = el valor (pon_variable)
+C 0x1262 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x13E0 A = el valor (pon_variable)
+C 0x13EE A = el valor (pon_variable)
+C 0x1A1A A = el valor (pon_variable)
+C 0x1A1D DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x20F1 A = el valor (pon_variable)
+C 0x20F3 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x210D DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x22C9 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x233C DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x2713 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x3260 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x3268 A = el valor (pon_variable)
+C 0x3269 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x371A DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x3725 A = el valor (pon_variable)
+C 0x3727 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x397C DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x39D3 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
+C 0x39FD DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
+C 0x3B85 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x3B88 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x3B8D HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x3B90 DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x3B93 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+# --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0315 0xC010 con_sprites = A (distinto de 0: se ven los sprites)
 C 0x0454 HL apunta a 0xC053 cuenta_c053 (cuenta de cuadros que baja)
@@ -1738,9 +2059,6 @@ C 0x1091 HL = 0xC024 sprites_colores (tabla de colores de los sprites en uso)
 C 0x10D3 A = 0xDD18 nombre_jugador+7 (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 C 0x10DE 0xDD18 nombre_jugador+7 = A (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
 C 0x1126 0xC037 pidiendo_sonido_m = A (1 mientras se habla con el controlador de sonido)
-C 0x1168 A = 0xDD0D bancos_guardados+1 (los bancos guardados)
-C 0x116E A = 0xDD0E bancos_guardados+2 (los bancos guardados)
-C 0x1174 A = 0xDD0F bancos_guardados+3 (los bancos guardados)
 C 0x1180 A = 0xDD0A slots_guardados (los slots guardados)
 C 0x1186 A = 0xDD0B slots_guardados+1 (los slots guardados)
 C 0x119C 0xC037 pidiendo_sonido_m = A (1 mientras se habla con el controlador de sonido)
@@ -1766,7 +2084,6 @@ C 0x19EE 0xC111 lectura+1 = HL (la lectura en marcha)
 C 0x19F1 A = 0xC0C2 sala_carga (la sala que se carga)
 C 0x19FD 0xC114 lectura+4 = HL (la lectura en marcha)
 C 0x1A14 A = 0xC0C2 sala_carga (la sala que se carga)
-C 0x1A1A A = 0xDD08 cargando_partida (1 mientras se carga una partida)
 C 0x1A2B 0xFAF6 vram_banco = A (bit 16 de la direccion de la VRAM para las rutinas de copia)
 C 0x1A2E A = 0xC0C2 sala_carga (la sala que se carga)
 C 0x1A8C A = 0xC028 pagina (la pagina que se ve (0 o 1))

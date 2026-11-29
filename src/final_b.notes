@@ -292,6 +292,52 @@ C 0x20D7 ya dentro?
 C 0x20DA dentro
 C 0x20DB contadores
 C 0x20E9 0xC92A + 1
+# --- modismos.py: secuencias que se repiten (no editar a mano) ---
+C 0x2003 ...mientras se usa el disco
+C 0x2031 0x38 = jp: la interrupcion otra vez
+C 0x2112 salta segun el estado (tabla de detras)
+C 0x212A salta segun el subestado (tabla de detras)
+C 0x213F salta segun el subestado (tabla de detras)
+C 0x2159 un cuadro menos de espera
+C 0x215A aun no
+C 0x216D el texto aun se escribe?
+C 0x216E si: nada este cuadro
+C 0x2182 salta segun el subestado (tabla de detras)
+C 0x2199 un cuadro menos de espera
+C 0x219A aun no
+C 0x21A7 el texto aun se escribe?
+C 0x21A8 si: nada este cuadro
+C 0x21B2 salta segun el subestado (tabla de detras)
+C 0x21C9 un cuadro menos de espera
+C 0x21CA aun no
+C 0x21D7 el texto aun se escribe?
+C 0x21D8 si: nada este cuadro
+C 0x21E2 salta segun el subestado (tabla de detras)
+C 0x21FC un cuadro menos de espera
+C 0x21FD aun no
+C 0x220D el texto aun se escribe?
+C 0x220E si: nada este cuadro
+C 0x228F salta segun el subestado (tabla de detras)
+C 0x22A9 un cuadro menos de espera
+C 0x22AA aun no
+C 0x22B1 salta segun el subestado (tabla de detras)
+C 0x23CF HL, DE y BC se guardan
+C 0x23D5 de vuelta
+# --- fin de modismos.py ---
+# --- copia_notas.py desde titulo: el mismo codigo que alli (no editar a mano) ---
+L 0x21F6 sub_anima_titulo  Animacion hasta que acabe la espera; luego borra
+L 0x22A6 sub5_4_titulo  Espera y al estado siguiente
+C 0x23C6 la x
+C 0x23D8 x del destino + lo copiado
+L 0x23C6 copia_vuelta_titulo  Copia una franja que da la vuelta por el borde (dos copias)
+C 0x221C borde negro
+C 0x2094 BC'
+C 0x2099 IY
+C 0x20A0 IX
+C 0x20A7 DE
+C 0x20AB AF
+C 0x20AD fuera
+# --- fin de copia_notas.py desde titulo ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x2042 C = el registro del VDP (vdp_registro)
 C 0x2044 B = el valor (vdp_registro)
@@ -396,52 +442,9 @@ C 0x266E A = byte de color (rect_lleno)
 C 0x266F D = pagina (rect_lleno)
 C 0x33CD HL = las 80 letras que van delante (fuente_a_ram)
 # --- fin de argumentos.py ---
-# --- modismos.py: secuencias que se repiten (no editar a mano) ---
-C 0x2003 ...mientras se usa el disco
-C 0x2031 0x38 = jp: la interrupcion otra vez
-C 0x2112 salta segun el estado (tabla de detras)
-C 0x212A salta segun el subestado (tabla de detras)
-C 0x213F salta segun el subestado (tabla de detras)
-C 0x2159 un cuadro menos de espera
-C 0x215A aun no
-C 0x216D el texto aun se escribe?
-C 0x216E si: nada este cuadro
-C 0x2182 salta segun el subestado (tabla de detras)
-C 0x2199 un cuadro menos de espera
-C 0x219A aun no
-C 0x21A7 el texto aun se escribe?
-C 0x21A8 si: nada este cuadro
-C 0x21B2 salta segun el subestado (tabla de detras)
-C 0x21C9 un cuadro menos de espera
-C 0x21CA aun no
-C 0x21D7 el texto aun se escribe?
-C 0x21D8 si: nada este cuadro
-C 0x21E2 salta segun el subestado (tabla de detras)
-C 0x21FC un cuadro menos de espera
-C 0x21FD aun no
-C 0x220D el texto aun se escribe?
-C 0x220E si: nada este cuadro
-C 0x228F salta segun el subestado (tabla de detras)
-C 0x22A9 un cuadro menos de espera
-C 0x22AA aun no
-C 0x22B1 salta segun el subestado (tabla de detras)
-C 0x23CF HL, DE y BC se guardan
-C 0x23D5 de vuelta
-# --- fin de modismos.py ---
-# --- copia_notas.py desde titulo: el mismo codigo que alli (no editar a mano) ---
-L 0x21F6 sub_anima_titulo  Animacion hasta que acabe la espera; luego borra
-L 0x22A6 sub5_4_titulo  Espera y al estado siguiente
-C 0x23C6 la x
-C 0x23D8 x del destino + lo copiado
-L 0x23C6 copia_vuelta_titulo  Copia una franja que da la vuelta por el borde (dos copias)
-C 0x221C borde negro
-C 0x2094 BC'
-C 0x2099 IY
-C 0x20A0 IX
-C 0x20A7 DE
-C 0x20AB AF
-C 0x20AD fuera
-# --- fin de copia_notas.py desde titulo ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+C 0x20CF al registro R#2 tabla de nombres
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x200B 0xC93E escena = A (escena del titulo)
 C 0x20D4 HL apunta a 0xC018 en_interrupcion (1 mientras la interrupcion hace sus cosas (no se reentra))

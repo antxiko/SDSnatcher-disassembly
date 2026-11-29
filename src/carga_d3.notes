@@ -41,6 +41,8 @@ C 0xD040 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0xD05A C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0xD065 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 # --- fin de argumentos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

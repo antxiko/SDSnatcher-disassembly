@@ -186,7 +186,7 @@ L_6119:
 	call 018c4h		;6138   ; -> motor lee_variable
 	ld (0c933h),a		;613b
 	ld hl,0202eh		;613e
-	ld bc,0c042h		;6141
+	ld bc,0c042h		;6141   ; BC apunta a 0xC042 cuenta_n_m (cuenta de cuadros que baja)
 	ld de,00302h		;6144
 	call 028cfh		;6147   ; -> motor L_28CF
 	call L_6157		;614a

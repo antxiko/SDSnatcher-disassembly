@@ -43,7 +43,7 @@ DATA_aviso:
 
 lee_protegido:		; Lee el sector 0x0E en 0xC2CA con el gestor de errores de disco cambiado por 0xC259
 	ld de,0c2cah		;c22d   ; DTA = 0xC2CA
-	ld c,01ah		;c230
+	ld c,01ah		;c230   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;c232   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ld hl,(0f323h)		;c235   ; DISKVE: el puntero al gestor de errores de disco del MSX-DOS...
 	push hl			;c238   ; ...se guarda para devolverlo

@@ -1244,6 +1244,35 @@ C 0x1530 el C alterno (el fondo)...
 C 0x1532 ...y los normales se guardan
 C 0x153B D = x, E = y
 C 0x154E el C alterno como estaba
+# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
+
+# --- fin de tablas_notas.py ---
+# --- modismos.py: secuencias que se repiten (no editar a mano) ---
+C 0x0664 de vuelta
+C 0x066E de vuelta
+C 0x09F1 ...mientras se usa el disco
+# --- fin de modismos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+C 0x041A al registro R#14 VRAM, bits 14-16
+C 0x04BA al registro R#16 puntero de paleta
+C 0x05B6 al registro R#15 puntero de estado
+C 0x05DC al registro R#17 puntero indirecto
+C 0x05E3 R#37 DX alto = A
+C 0x05EA R#39 DY alto = A
+C 0x0619 al registro R#17 puntero indirecto
+C 0x0620 R#37 DX alto = A
+C 0x0627 R#39 DY alto = A
+C 0x0683 al registro R#17 puntero indirecto
+C 0x068A R#37 DX alto = A
+C 0x06D4 al registro R#17 puntero indirecto
+C 0x06DB R#37 DX alto = A
+C 0x0710 al registro R#17 puntero indirecto
+C 0x0717 R#33 SX alto = A
+C 0x0754 al registro R#17 puntero indirecto
+C 0x075B R#33 SX alto = A
+C 0x07A0 al registro R#17 puntero indirecto
+C 0x07A7 R#37 DX alto = A
+# --- fin de vdp_notas.py ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x0469 A = byte de color (rect_lleno)
 C 0x0478 B = el valor (vdp_registro)
@@ -1257,6 +1286,11 @@ C 0x0933 DE = donde (lee_sectores)
 C 0x0937 BC = el primero (lee_sectores)
 C 0x094D A = lo que se suma a HL (suma_a_hl)
 C 0x096D A = cuantos sectores (lee_sectores)
+C 0x09F7 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0x09FA DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+C 0x09FD C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x0A16 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0x0A2A C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 C 0x0A6D BC = cuantos bytes (ram_a_vram)
 C 0x0B72 HL = los bytes (hmmc)
 C 0x0B78 A = la pagina (hmmc)
@@ -1328,14 +1362,6 @@ C 0x1D0A DE = a (x, y) (copia_hmmm)
 C 0x1D10 BC = ancho x alto (copia_hmmm)
 C 0x1D16 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 # --- fin de argumentos.py ---
-# --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
-
-# --- fin de tablas_notas.py ---
-# --- modismos.py: secuencias que se repiten (no editar a mano) ---
-C 0x0664 de vuelta
-C 0x066E de vuelta
-C 0x09F1 ...mientras se usa el disco
-# --- fin de modismos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0218 0xC016 cuenta_hl = HL (cuenta de cuadros que baja (espera_hl))
 C 0x021F 0xC0D5 cuadros_contados = HL (cuadros desde pon_cuenta_a_cero)

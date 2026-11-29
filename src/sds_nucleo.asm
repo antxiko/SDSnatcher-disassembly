@@ -418,7 +418,7 @@ vram_dir_escribe:		; Pone la direccion de escritura de la VRAM: HL, con el bit 1
 	di			;0415
 	out (c),a		;0416   ; R#14 = los 3 bits altos
 	ld a,08eh		;0418   ; a R#14
-	out (c),a		;041a
+	out (c),a		;041a   ; al registro R#14 VRAM, bits 14-16
 	ld a,l			;041c   ; los 8 bits bajos
 	out (c),a		;041d
 	ld a,h			;041f   ; los 6 siguientes, con el bit 6: escribir
@@ -516,7 +516,7 @@ paleta_color:		; El color A de la paleta = D (0RRR0BBB), E (00000GGG)
 	di			;04b5
 	out (c),b		;04b6   ; R#16 = el color
 	ld a,090h		;04b8   ; R#16 = A: el color que se escribe
-	out (c),a		;04ba
+	out (c),a		;04ba   ; al registro R#16 puntero de paleta
 	inc c			;04bc   ; el puerto de la paleta (0x9A)
 	out (c),d		;04bd   ; rojo y azul
 	push af			;04bf   ; una pausa para el VDP
@@ -689,7 +689,7 @@ lee_estado:		; A = el registro de estado A del VDP (y deja puesto el S#0)
 	di			;05b1
 	out (c),a		;05b2   ; R#15 = A
 	ld a,08fh		;05b4   ; R#15 = A
-	out (c),a		;05b6
+	out (c),a		;05b6   ; al registro R#15 puntero de estado
 	ld c,l			;05b8
 	in a,(c)		;05b9   ; se lee
 	push af			;05bb   ; el estado se guarda
@@ -715,15 +715,15 @@ linea_h:		; LINE horizontal: desde (H, L) de la pagina 0xC02B, B puntos, color C
 	di			;05d7
 	out (c),a		;05d8
 	ld a,091h		;05da   ; R#17 con bit 7
-	out (c),a		;05dc
+	out (c),a		;05dc   ; al registro R#17 puntero indirecto
 	inc c			;05de   ; C = 0x9B
 	inc c			;05df
 	out (c),h		;05e0   ; DX = H
 	xor a			;05e2
-	out (c),a		;05e3
+	out (c),a		;05e3   ; R#37 DX alto = A
 	out (c),l		;05e5   ; DY = L...
 	ld a,(0c02bh)		;05e7   ; ...y su parte alta: la pagina (0xC02B)
-	out (c),a		;05ea
+	out (c),a		;05ea   ; R#39 DY alto = A
 	pop hl			;05ec   ; H = B (largo), L = C (color)
 	xor a			;05ed
 	cp h			;05ee   ; B = 0...
@@ -754,15 +754,15 @@ linea_v:		; LINE vertical: desde (H, L) de la pagina 0xC02B, B puntos, color C
 	di			;0614
 	out (c),a		;0615
 	ld a,091h		;0617   ; R#17 con bit 7
-	out (c),a		;0619
+	out (c),a		;0619   ; al registro R#17 puntero indirecto
 	inc c			;061b   ; C = 0x9B
 	inc c			;061c
 	out (c),h		;061d   ; DX = H
 	xor a			;061f
-	out (c),a		;0620
+	out (c),a		;0620   ; R#37 DX alto = A
 	out (c),l		;0622   ; DY = L...
 	ld a,(0c02bh)		;0624   ; ...y la pagina
-	out (c),a		;0627
+	out (c),a		;0627   ; R#39 DY alto = A
 	pop hl			;0629   ; H = largo, L = color
 	xor a			;062a
 	cp h			;062b   ; B = 0: 256
@@ -830,12 +830,12 @@ hmmc:		; HMMC: rectangulo de bytes desde la RAM (HL) a (D, E) de la pagina A, B 
 	di			;067e
 	out (c),a		;067f
 	ld a,091h		;0681   ; R#17 con bit 7
-	out (c),a		;0683
+	out (c),a		;0683   ; al registro R#17 puntero indirecto
 	inc c			;0685   ; C = 0x9B
 	inc c			;0686
 	out (c),d		;0687   ; DX = D
 	xor a			;0689
-	out (c),a		;068a
+	out (c),a		;068a   ; R#37 DX alto = A
 	out (c),e		;068c   ; DY = E...
 	ex af,af'			;068e
 	out (c),a		;068f   ; ...y la pagina
@@ -883,12 +883,12 @@ rect_lleno:		; HMMV: rectangulo lleno desde (H, L) de la pagina D, B x C puntos 
 	di			;06cf
 	out (c),a		;06d0
 	ld a,091h		;06d2   ; R#17 con bit 7
-	out (c),a		;06d4
+	out (c),a		;06d4   ; al registro R#17 puntero indirecto
 	inc c			;06d6   ; C = 0x9B
 	inc c			;06d7
 	out (c),h		;06d8   ; DX = H
 	xor a			;06da
-	out (c),a		;06db
+	out (c),a		;06db   ; R#37 DX alto = A
 	out (c),l		;06dd   ; DY = L, pagina D
 	out (c),d		;06df   ; DY alto: la pagina
 	pop hl			;06e1   ; H = ancho, L = alto
@@ -924,12 +924,12 @@ copia_hmmm:		; HMMM: copia (H, L) de la pagina A bits 0-1 a (D, E) de la pagina 
 	di			;070b
 	out (c),a		;070c
 	ld a,091h		;070e
-	out (c),a		;0710
+	out (c),a		;0710   ; al registro R#17 puntero indirecto
 	inc c			;0712   ; C = 0x9B
 	inc c			;0713
 	out (c),h		;0714   ; SX = H
 	xor a			;0716   ; SX alto = 0
-	out (c),a		;0717
+	out (c),a		;0717   ; R#33 SX alto = A
 	out (c),l		;0719   ; SY = L...
 	ex af,af'			;071b
 	ld l,a			;071c   ; ...y la pagina de la fuente (bits 0-1)
@@ -967,12 +967,12 @@ copia_lmmm:		; LMMM: como copia_hmmm pero punto a punto con operacion logica; A 
 	di			;074f
 	out (c),a		;0750
 	ld a,091h		;0752   ; R#17 con bit 7: R#32 en adelante seguidos
-	out (c),a		;0754
+	out (c),a		;0754   ; al registro R#17 puntero indirecto
 	inc c			;0756   ; C = 0x9B: el puerto de registros indirectos
 	inc c			;0757
 	out (c),h		;0758   ; SX = H
 	xor a			;075a
-	out (c),a		;075b
+	out (c),a		;075b   ; R#33 SX alto = A
 	out (c),l		;075d   ; SY = L
 	ex af,af'			;075f   ; las paginas
 	rlca			;0760   ; los bits 7-6 abajo: la pagina de la fuente
@@ -1017,12 +1017,12 @@ rect_logico:		; LMMV: rectangulo lleno con operacion logica; A = operacion (nibb
 	di			;079b
 	out (c),a		;079c
 	ld a,091h		;079e
-	out (c),a		;07a0
+	out (c),a		;07a0   ; al registro R#17 puntero indirecto
 	inc c			;07a2
 	inc c			;07a3
 	out (c),h		;07a4   ; DX = H
 	xor a			;07a6
-	out (c),a		;07a7
+	out (c),a		;07a7   ; R#37 DX alto = A
 	out (c),l		;07a9   ; DY = L
 	out (c),d		;07ab   ; y su parte alta: la pagina D
 	pop hl			;07ad   ; H = ancho, L = alto
@@ -1358,9 +1358,9 @@ lee_470:		; Lee 16 sectores desde 0x470 al banco 11, con la interrupcion parada 
 	ld a,0c9h		;09ef   ; 0x38 = ret mientras se lee
 	ld (00038h),a		;09f1   ; ...mientras se usa el disco
 	call dta_banco_11		;09f4
-	ld hl,01000h		;09f7
-	ld de,00470h		;09fa
-	ld c,02fh		;09fd
+	ld hl,01000h		;09f7   ; HL = H sectores y L la unidad (2Fh) (BDOS)
+	ld de,00470h		;09fa   ; DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
+	ld c,02fh		;09fd   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;09ff   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	call ram_en_1_y_2		;0a02
 	di			;0a05
@@ -1372,7 +1372,7 @@ lee_130:		; Lee 16 sectores desde 0x130 al banco 11
 	call dta_banco_11		;0a0d   ; DTA en el banco 11
 	ld hl,01000h		;0a10   ; H = 16 sectores
 	ld de,00130h		;0a13   ; desde 0x130
-	ld c,02fh		;0a16
+	ld c,02fh		;0a16   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;0a18   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	call ram_en_1_y_2		;0a1b   ; la RAM otra vez
 	ret			;0a1e
@@ -1381,7 +1381,7 @@ dta_banco_11:		; El cartucho en la pagina 2 con el banco 11 en 0x8000, y el DTA 
 	ld a,00bh		;0a22   ; banco 11...
 	call banco_8000		;0a24   ; ...en 0x8000
 	ld de,08000h		;0a27   ; DTA = 0x8000
-	ld c,01ah		;0a2a
+	ld c,01ah		;0a2a   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;0a2c   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ret			;0a2f
 

@@ -6,7 +6,7 @@ corre desde esos bytes, s.sigue_origen()). Lo que no esta aqui es dato (tools/di
 
 GRUPO: que esta en memoria a la vez. None = siempre (el controlador de sonido del banco 8 del
 cartucho, que cargan tanto el titulo como el motor). "titulo" = nucleo 0x0200 + programa 0x2000;
-"juego" = motor 0x0200 + fichero 0 en 0x8000. El arranque y la proteccion van solos.
+"juego" = motor 0x0200 + fichero 0 en 0x8000; "combate" = el motor con pagina1_d1 y el combate en 0x8000. El arranque y la proteccion van solos.
 
 Uso: modulos.py lista
      modulos.py org <nombre>
@@ -37,8 +37,13 @@ MODULOS = {
     "carga_motor": (1, 0x491, 1, 0xDB00, "titulo",
                     "titulo 0x2377-0x2382: copia sus bytes 0x2385-0x23A3 a 0xDB00 y salta; lee el motor encima del nucleo",
                     0x185, 0x1F),
-    "pagina1_d1": (1, 0x020, 32, 0x4000, "juego",
-                   "fichero 0x01 del disco 1 (x32, al cartucho y de ahi a la pagina 1): el motor llama 0x4000/0x4003/0x401E"),
+    "pagina1_d1": (1, 0x020, 32, 0x4000, "combate",
+                   "fichero 0x01 del disco 1 (x32, al cartucho, bancos 14-15, y de ahi a la pagina 1): el codigo del combate; "
+                   "el motor llama 0x4003/0x4000 en los estados 8 y 9 y 0x401E con la pausa puesta"),
+    "combate": (1, 0x040, 23, 0x8000, "combate",
+                "titulo 0x23E9: 0x40 x23 del disco 1 a 0x8000 y de ahi a la VRAM (0x8000-0x8FFF a 0x0F000, 0x9000-0xAFFF "
+                "a 0x28000); el motor 0x1024 lo cambia por la RAM 0x8000-0xB7FF al entrar en combate (0x36F4) y al "
+                "salir (0x3703): la parte del combate que va en la pagina 2"),
     "ev92": (2, 0x020, 8, 0x6000, "juego",
              "fichero 0x92 del disco 2 (banderas 0x0C, destino 0x6000: banco 13): codigo de un acontecimiento; el motor "
              "pone los bancos 12-13 en la pagina 1 y salta a 0x6000/0x6004 (0x02C6 y vecinas)"),
@@ -65,7 +70,10 @@ COPIAS = {
 }
 
 # grupos que ademas ven a otro (el nucleo esta con el titulo y con los dos programas del disco 3)
-VE_TAMBIEN = {"final_a": {"titulo"}, "final_b": {"titulo"}, "juego": set()}
+VE_TAMBIEN = {"final_a": {"titulo"}, "final_b": {"titulo"}, "juego": set(), "combate": {"juego"}}
+# y modulos de un grupo visto que NO estan a la vez: en combate la pagina 2 es el combate (0x1024 aparta la partida a
+# la VRAM) y la pagina 1, los bancos 14-15 (pagina1_d1), no los 12-13 de los acontecimientos
+NO_VE = {"combate": {"partida", "ev92", "ev3F", "ev74", "ev75", "ev8A", "ev91", "partidas", "carga_d3"}}
 
 
 def situacion(m):

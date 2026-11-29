@@ -140,7 +140,7 @@ C 0x23DE 32 sectores
 C 0x23E0 desde el 0x20
 C 0x23E3 direccion virtual 0x4000
 D 0x23D6 0x23D7 banderas_f1  0x2C: las banderas del fichero 1 que lee_fichero1 pasa en IX (bits 2, 3 y 5)
-L 0x23E9 graficos_juego  Lee 0x40 x23 en 0x8000 y lo pasa a la VRAM: 4 KB a 0x0F000 y 8 KB a 0x28000
+L 0x23E9 combate_a_vram  Lee el programa del combate (0x40 x23) en 0x8000 y lo aparca en la VRAM: 4 KB a 0x0F000 y 8 KB a 0x28000 (el motor 0x1024 lo cambia por la RAM al entrar en combate)
 C 0x23EC DTA = 0x8000
 C 0x23F4 23 sectores
 C 0x23F7 desde 0x40
@@ -1686,6 +1686,73 @@ D 0x57F0 0x633F ventanas_textos  Ventanas y textos de la presentacion y del prol
 D 0x6350 0x6428 letras_6350  27 letras de 8 x 8 a 1 bit (las de 0x633F)
 F 0x6350 8
 D 0x642A 0x6800 relleno_titulo  Ceros hasta el final de los 36 sectores leidos
+# --- modismos.py: secuencias que se repiten (no editar a mano) ---
+C 0x2003 ...mientras se usa el disco
+C 0x203A 0x38 = jp: la interrupcion otra vez
+C 0x22A4 ...mientras se usa el disco
+C 0x30B9 0x38 = ret: la interrupcion no hace nada...
+C 0x30BB ...mientras se usa el disco
+C 0x3176 salta segun el estado (tabla de detras)
+C 0x31E4 el texto aun se escribe?
+C 0x31E5 si: nada este cuadro
+C 0x31F1 un cuadro menos de espera
+C 0x31F2 aun no
+C 0x3201 salta segun el subestado (tabla de detras)
+C 0x324B un cuadro menos de espera
+C 0x324C aun no
+C 0x325E un cuadro menos de espera
+C 0x325F aun no
+C 0x3275 el texto aun se escribe?
+C 0x3276 si: nada este cuadro
+C 0x3287 un cuadro menos de espera
+C 0x3288 aun no
+C 0x329C un cuadro menos de espera
+C 0x329D aun no
+C 0x32A7 salta segun el subestado (tabla de detras)
+C 0x32DC el texto aun se escribe?
+C 0x32DD si: nada este cuadro
+C 0x32E9 un cuadro menos de espera
+C 0x32EA aun no
+C 0x32F1 salta segun el subestado (tabla de detras)
+C 0x3327 un cuadro menos de espera
+C 0x3328 aun no
+C 0x3337 un cuadro menos de espera
+C 0x3338 aun no
+C 0x3347 un cuadro menos de espera
+C 0x3348 aun no
+C 0x3385 un cuadro menos de espera
+C 0x3386 aun no
+C 0x33C1 salta segun el subestado (tabla de detras)
+C 0x33F9 un cuadro menos de espera
+C 0x33FA aun no
+C 0x3426 un cuadro menos de espera
+C 0x3427 aun no
+C 0x3438 un cuadro menos de espera
+C 0x3439 aun no
+C 0x3455 un cuadro menos de espera
+C 0x3456 aun no
+C 0x349F salta segun el estado (tabla de detras)
+C 0x34F1 el texto aun se escribe?
+C 0x34F2 si: nada este cuadro
+C 0x3532 el texto aun se escribe?
+C 0x3533 si: nada este cuadro
+C 0x3A90 ...mientras se usa el disco
+C 0x3D04 aun no
+C 0x3F15 un cuadro menos de espera
+C 0x3F16 aun no
+C 0x3FB1 el texto aun se escribe?
+C 0x3FB2 si: nada este cuadro
+C 0x409F HL, DE y BC se guardan
+C 0x40A5 de vuelta
+C 0x4E18 salta segun el estado (tabla de detras)
+C 0x4F8F un cuadro menos de espera
+C 0x4F90 aun no
+# --- fin de modismos.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+C 0x213C al registro R#15 puntero de estado
+C 0x2148 al registro R#15 puntero de estado
+C 0x21B0 al registro R#16 puntero de paleta
+# --- fin de vdp_notas.py ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x20F4 D = la pagina (borra_pagina)
 C 0x20F9 D = la pagina (borra_pagina)
@@ -2097,68 +2164,6 @@ C 0x57E4 HL = desde (vram_relleno)
 C 0x57E7 A = el byte (vram_relleno)
 C 0x57E9 BC = cuantos (vram_relleno)
 # --- fin de argumentos.py ---
-# --- modismos.py: secuencias que se repiten (no editar a mano) ---
-C 0x2003 ...mientras se usa el disco
-C 0x203A 0x38 = jp: la interrupcion otra vez
-C 0x22A4 ...mientras se usa el disco
-C 0x30B9 0x38 = ret: la interrupcion no hace nada...
-C 0x30BB ...mientras se usa el disco
-C 0x3176 salta segun el estado (tabla de detras)
-C 0x31E4 el texto aun se escribe?
-C 0x31E5 si: nada este cuadro
-C 0x31F1 un cuadro menos de espera
-C 0x31F2 aun no
-C 0x3201 salta segun el subestado (tabla de detras)
-C 0x324B un cuadro menos de espera
-C 0x324C aun no
-C 0x325E un cuadro menos de espera
-C 0x325F aun no
-C 0x3275 el texto aun se escribe?
-C 0x3276 si: nada este cuadro
-C 0x3287 un cuadro menos de espera
-C 0x3288 aun no
-C 0x329C un cuadro menos de espera
-C 0x329D aun no
-C 0x32A7 salta segun el subestado (tabla de detras)
-C 0x32DC el texto aun se escribe?
-C 0x32DD si: nada este cuadro
-C 0x32E9 un cuadro menos de espera
-C 0x32EA aun no
-C 0x32F1 salta segun el subestado (tabla de detras)
-C 0x3327 un cuadro menos de espera
-C 0x3328 aun no
-C 0x3337 un cuadro menos de espera
-C 0x3338 aun no
-C 0x3347 un cuadro menos de espera
-C 0x3348 aun no
-C 0x3385 un cuadro menos de espera
-C 0x3386 aun no
-C 0x33C1 salta segun el subestado (tabla de detras)
-C 0x33F9 un cuadro menos de espera
-C 0x33FA aun no
-C 0x3426 un cuadro menos de espera
-C 0x3427 aun no
-C 0x3438 un cuadro menos de espera
-C 0x3439 aun no
-C 0x3455 un cuadro menos de espera
-C 0x3456 aun no
-C 0x349F salta segun el estado (tabla de detras)
-C 0x34F1 el texto aun se escribe?
-C 0x34F2 si: nada este cuadro
-C 0x3532 el texto aun se escribe?
-C 0x3533 si: nada este cuadro
-C 0x3A90 ...mientras se usa el disco
-C 0x3D04 aun no
-C 0x3F15 un cuadro menos de espera
-C 0x3F16 aun no
-C 0x3FB1 el texto aun se escribe?
-C 0x3FB2 si: nada este cuadro
-C 0x409F HL, DE y BC se guardan
-C 0x40A5 de vuelta
-C 0x4E18 salta segun el estado (tabla de detras)
-C 0x4F8F un cuadro menos de espera
-C 0x4F90 aun no
-# --- fin de modismos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x2043 0xC93E escena = A (escena del titulo)
 C 0x2046 0xC90C c90c = A (a 0 al empezar)

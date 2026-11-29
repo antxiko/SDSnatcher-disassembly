@@ -7,6 +7,8 @@ F 0x9084 w8
 D 0x9BAE 0x9BC4 saltos_9BAE  Tabla de saltos (11 destinos de codigo), tras el call de 0x9BAB
 F 0x9BAE w8
 # --- fin de tablas_notas.py ---
+# --- vdp_notas.py: registros del VDP de cada out (no editar a mano) ---
+# --- fin de vdp_notas.py ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x8145 A = lo que se suma a HL (suma_a_hl)
 C 0x814A A = el valor (pon_variable)
@@ -230,7 +232,6 @@ C 0xA555 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direcc
 C 0xA568 0xD681 tmp_d680+1 = A (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 C 0xA57A A = 0xD680 disco_pedido_m (el disco que se pide)
 C 0xA590 A = 0xD680 disco_pedido_m (el disco que se pide)
-C 0xA59A A = 0xD681 tmp_d680+1 (trabajo: el disco pedido (pide_disco), la direccion de lectura (lee_al_cartucho), la paleta del fundido)
 C 0xA5C9 0xD680 disco_pedido_m = A (el disco que se pide)
 C 0xA5D4 0xD680 disco_pedido_m = A (el disco que se pide)
 C 0xA616 0xD680 disco_pedido_m = A (el disco que se pide)

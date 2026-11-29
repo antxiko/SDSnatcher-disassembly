@@ -31,8 +31,8 @@ L_600A:
 	ld de,0c171h		;6012
 	ld bc,00007h		;6015
 	ldir		;6018
-	ld a,(0c028h)		;601a
-	ld (0c160h),a		;601d
+	ld a,(0c028h)		;601a   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
+	ld (0c160h),a		;601d   ; 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
 	call 032aah		;6020   ; -> motor L_32AA
 	ld hl,00058h		;6023   ; HL = los bytes (hmmc)
 	ld bc,00020h		;6026   ; BC = ancho x alto (hmmc)
@@ -138,7 +138,7 @@ DATA_60E1:
 
 
 L_61B1:
-	ld a,(0c028h)		;61b1
+	ld a,(0c028h)		;61b1   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	and 001h		;61b4
 	push af			;61b6
 	add a,a			;61b7
@@ -224,7 +224,7 @@ L_6241:
 	jr c,L_6250		;624c
 	ld h,0f0h		;624e
 L_6250:
-	ld a,(0c028h)		;6250
+	ld a,(0c028h)		;6250   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;6253
 	add a,a			;6254
 	add a,a			;6255
@@ -486,7 +486,7 @@ L_63E8:
 L_6402:
 	call L_6282		;6402
 	ex de,hl			;6405
-	ld a,(0c028h)		;6406
+	ld a,(0c028h)		;6406   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	ld d,a			;6409   ; DE = a (x, y) (hmmc)
 	ld a,022h		;640a   ; A = la pagina (hmmc)
 	call 00ed0h		;640c   ; -> motor hmmc_nucleo
@@ -659,7 +659,7 @@ L_6521:
 L_653F:
 	call 00b81h		;653f   ; -> motor lee_mandos_m
 	ld hl,0c800h		;6542
-	ld a,(0c01ah)		;6545
+	ld a,(0c01ah)		;6545   ; A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
 	rra			;6548
 	rra			;6549
 	rra			;654a
@@ -713,7 +713,7 @@ L_658A:
 	ld c,008h		;658e
 	ld hl,00050h		;6590
 	ld de,(0c804h)		;6593   ; DE = a (x, y) (copia_lmmm)
-	ld a,(0c028h)		;6597
+	ld a,(0c028h)		;6597   ; A = 0xC028 pagina (la pagina que se ve (0 o 1))
 	add a,a			;659a
 	add a,a			;659b
 	add a,a			;659c

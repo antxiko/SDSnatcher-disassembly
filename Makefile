@@ -11,7 +11,7 @@ SRC      = src
 WORK     = work
 TITULO   = SD SNATCHER - Konami (1990) - MSX2 + cartucho de sonido - tres discos de 720 KB
 
-MODULOS  = arranque proteccion nucleo titulo sonido motor partida carga_motor pagina1_d1 ev92 ev3F ev74 ev75 ev8A ev91 partidas carga_d3 final_a final_b
+MODULOS  = arranque proteccion nucleo titulo sonido motor partida carga_motor pagina1_d1 combate ev92 ev3F ev74 ev75 ev8A ev91 partidas carga_d3 final_a final_b
 
 all: listado verify test
 
@@ -54,6 +54,7 @@ verify: listado
 # (src/variables.txt) a las notas, y los listados otra vez
 notas:
 	$(PY) tools/argumentos.py
+	$(PY) tools/vdp_notas.py
 	$(PY) tools/variables.py
 	$(MAKE) listado
 

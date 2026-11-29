@@ -151,7 +151,7 @@ cada_cuadro_b:		; Cada interrupcion: S#0, la pagina que se ve (R#2 segun 0xC028:
 	or 01fh		;20c9   ; con los bits 0-4 a 1
 	out (c),a		;20cb   ; R#2: la pagina que se ve
 	ld a,082h		;20cd
-	out (c),a		;20cf
+	out (c),a		;20cf   ; al registro R#2 tabla de nombres
 	call 00260h		;20d1   ; -> nucleo sonido_cuadro | un cuadro de sonido
 	ld hl,0c018h		;20d4   ; HL apunta a 0xC018 en_interrupcion (1 mientras la interrupcion hace sus cosas (no se reentra))
 	ld a,(hl)			;20d7   ; ya dentro?

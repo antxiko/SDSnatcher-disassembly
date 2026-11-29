@@ -9,6 +9,20 @@
 	org 0x04400
 
 
+; ----------------------------------------------------------------------
+; Etiquetas que no caen en ninguna posicion emitida del listado
+; (destinos fuera del binario o dentro de una instruccion).
+; ----------------------------------------------------------------------
+L_4553:	equ 0x04553
+L_4E07:	equ 0x04e07
+L_4F75:	equ 0x04f75
+L_4F98:	equ 0x04f98
+L_51F8:	equ 0x051f8
+L_51FD:	equ 0x051fd
+L_58A1:	equ 0x058a1
+L_5922:	equ 0x05922
+L_59AA:	equ 0x059aa
+
 ; ======================================================================
 ; CODIGO 0x4400..0x4922  (1314 bytes)
 ; ======================================================================
@@ -249,6 +263,7 @@ L_45B1:
 	ld (0400fh),a		;45cf
 	ld (0404fh),a		;45d2
 	ld (0408fh),a		;45d5
+L_45D8:
 	ld a,(0400eh)		;45d8
 	res 4,a		;45db
 	ld (0400eh),a		;45dd
@@ -622,7 +637,7 @@ DATA_tabla_notas:
 	defb 06ah,064h,05eh,059h,054h,04fh,04ah,046h,042h,03fh,03bh,038h,035h	; 4922  jd^YTOJFB?.85
 
 ; ======================================================================
-; CODIGO 0x492f..0x4fd6  (1703 bytes)
+; CODIGO 0x492f..0x5434  (2821 bytes)
 ; ======================================================================
 
 
@@ -942,6 +957,7 @@ vibrato_orden:		; En la tabla de vibrato: 0xFB repetir n veces (+35), 0xFC-0xFE 
 	cp 0fbh		;4b95   ; 0xFB
 	jp z,L_4BA9		;4b97
 	jp nc,vibrato_fin		;4b9a
+L_4B9D:
 	inc (ix+02fh)		;4b9d   ; marca: el paso siguiente
 	ld a,(ix+02fh)		;4ba0   ; +2F vib_paso (paso del vibrato)
 	ld (ix+034h),a		;4ba3   ; +34 vib_marca (marca de la tabla de vibrato)
@@ -1043,6 +1059,7 @@ envolvente_quieta:		; +2B bit 2: la envolvente ya no se mueve
 	ret			;4c83
 baja_mas:		; Baja el volumen +22 de golpe
 	ld d,(ix+022h)		;4c84   ; +22 env_paso (paso de la envolvente)
+L_4C87:
 	ld a,e			;4c87
 	sub d			;4c88
 	ld e,a			;4c89
@@ -1434,6 +1451,7 @@ L_4F84:
 	ld (ix+001h),a		;4f88   ; +01 prioridad (la prioridad del sonido que suena)
 	ld (ix+005h),a		;4f8b   ; +05 repeticiones (veces hechas de la repeticion 0xFB)
 	ld (ix+006h),a		;4f8e   ; +06 saltos (veces hechas del salto 0xFC)
+L_4F91:
 	ld (ix+00ch),a		;4f91   ; +0C periodo (el periodo que va a los chips)
 	ld (ix+00dh),a		;4f94
 	ld (ix+00eh),a		;4f97   ; +0E volumen (el volumen que va a los chips)
@@ -1461,7 +1479,7 @@ L_4FC0:
 	ret			;4fc4
 orden:		; Una orden (A = 0xD0-0xFE, DE = sus datos): salta a su rutina de la tabla 0x4FD6
 	sub 0d0h		;4fc5   ; 0-0x2E
-	ld hl,04fd6h		;4fc7   ; la tabla
+	ld hl,L_4FD6		;4fc7   ; la tabla
 	add a,a			;4fca
 	add a,l			;4fcb
 	ld l,a			;4fcc
@@ -1473,24 +1491,92 @@ L_4FD1:
 	ld h,(hl)			;4fd3
 	ld l,a			;4fd4
 	jp (hl)			;4fd5   ; a ella
-
-; ----------------------------------------------------------------------
-; DATOS ordenes_musica: Las rutinas de las 47 ordenes 0xD0-0xFE de los datos
-;   de musica (una palabra cada una)
-;   0x4fd6..0x5034  (94 bytes)
-DATA_ordenes_musica:
-	defw 05034h,05034h,05034h,05034h,05034h,05034h,0503bh,0504dh	; 4fd6
-	defw 05054h,05059h,0506eh,05083h,05089h,0508eh,05093h,050b8h	; 4fe6
-	defw 050bdh,050d2h,050bdh,050d2h,050f1h,0511bh,0512bh,05137h	; 4ff6
-	defw 05148h,05156h,05160h,05168h,051afh,051b8h,051c7h,051d1h	; 5006
-	defw 051d6h,0520eh,05257h,0526ch,05281h,0529ah,052a1h,052a6h	; 5016
-	defw 052afh,052cdh,052d7h,052deh,052f7h,05314h,05317h	; 5026
-
-; ======================================================================
-; CODIGO 0x5034..0x5434  (1024 bytes)
-; ======================================================================
-
-
+L_4FD6:
+	inc (hl)			;4fd6
+	ld d,b			;4fd7
+	inc (hl)			;4fd8
+	ld d,b			;4fd9
+	inc (hl)			;4fda
+	ld d,b			;4fdb
+	inc (hl)			;4fdc
+	ld d,b			;4fdd
+	inc (hl)			;4fde
+	ld d,b			;4fdf
+	inc (hl)			;4fe0
+	ld d,b			;4fe1
+	dec sp			;4fe2
+	ld d,b			;4fe3
+	ld c,l			;4fe4
+	ld d,b			;4fe5
+	ld d,h			;4fe6
+	ld d,b			;4fe7
+	ld e,c			;4fe8
+	ld d,b			;4fe9
+	ld l,(hl)			;4fea
+	ld d,b			;4feb
+	add a,e			;4fec
+	ld d,b			;4fed
+	adc a,c			;4fee
+	ld d,b			;4fef
+	adc a,(hl)			;4ff0
+	ld d,b			;4ff1
+	sub e			;4ff2
+	ld d,b			;4ff3
+	cp b			;4ff4
+	ld d,b			;4ff5
+	cp l			;4ff6
+	ld d,b			;4ff7
+	jp nc,0bd50h		;4ff8
+	ld d,b			;4ffb
+	jp nc,0f150h		;4ffc
+	ld d,b			;4fff
+	dec de			;5000
+	ld d,c			;5001
+	dec hl			;5002
+	ld d,c			;5003
+	scf			;5004
+	ld d,c			;5005
+	ld c,b			;5006
+	ld d,c			;5007
+	ld d,(hl)			;5008
+	ld d,c			;5009
+	ld h,b			;500a
+	ld d,c			;500b
+	ld l,b			;500c
+	ld d,c			;500d
+	xor a			;500e
+	ld d,c			;500f
+	cp b			;5010
+	ld d,c			;5011
+	rst 0			;5012
+	ld d,c			;5013
+	pop de			;5014
+	ld d,c			;5015
+	sub 051h		;5016
+	ld c,052h		;5018
+	ld d,a			;501a
+	ld d,d			;501b
+	ld l,h			;501c
+	ld d,d			;501d
+	add a,c			;501e
+	ld d,d			;501f
+	sbc a,d			;5020
+	ld d,d			;5021
+	and c			;5022
+	ld d,d			;5023
+	and (hl)			;5024
+	ld d,d			;5025
+	xor a			;5026
+	ld d,d			;5027
+	call 0d752h		;5028
+	ld d,d			;502b
+	sbc a,052h		;502c
+	rst 30h			;502e
+	ld d,d			;502f
+	inc d			;5030
+	ld d,e			;5031
+	rla			;5032
+	ld d,e			;5033
 
 ; ----------------------------------------------------------------------
 ; =====  Las ordenes de los datos de musica (0xD0-0xFE)  =====
@@ -2510,9 +2596,9 @@ DATA_tablas_arpegio:
 	defw 05897h,058b8h,058d6h,058efh,05908h,05923h,05940h,05961h,05982h,059a3h,059c4h,059e1h	; 5751
 
 ; ----------------------------------------------------------------------
-; DATOS arpegios: Las secuencias de arpegio: datos de nota como los de un
-;   canal, acabados en 0xFF
-;   0x5769..0x59fe  (661 bytes)
+; DATOS arpegios (tramo): Las secuencias de arpegio: datos de nota como los de
+;   un canal, acabados en 0xFF
+;   0x5769..0x57dd  (116 bytes)  de 0x5769..0x59fe (661 bytes)
 DATA_arpegios:
 	defb 0e3h,001h,0e4h,000h,070h,00bh,050h,00ah,0ffh,0e3h,001h,0e4h,000h,070h,00ah,050h	; 5769  ....p.P......p.P
 	defb 009h,0e2h,008h,000h,000h,0e3h,001h,010h,009h,0e2h,008h,000h,000h,0e3h,001h,000h	; 5779  ................
@@ -2521,37 +2607,339 @@ DATA_arpegios:
 	defb 0e1h,001h,0e4h,001h,007h,006h,005h,004h,003h,002h,001h,0ffh,0e2h,001h,0e5h,00ah	; 57a9  ................
 	defb 000h,070h,000h,000h,0e8h,0e1h,001h,0e4h,004h,007h,006h,005h,004h,003h,002h,001h	; 57b9  .p..............
 	defb 0ffh,0e2h,001h,0e5h,00ah,000h,042h,0c1h,0b0h,0e8h,0e1h,001h,0e4h,008h,008h,007h	; 57c9  ......B.........
-	defb 006h,005h,004h,003h,002h,002h,001h,001h,000h,0ffh,0e2h,001h,0e5h,00ah,000h,012h	; 57d9  ................
-	defb 0c4h,000h,0e8h,0e1h,001h,0e4h,008h,009h,008h,007h,006h,005h,0e4h,00ah,0e1h,002h	; 57e9  ................
-	defb 006h,005h,004h,003h,002h,001h,000h,0e1h,006h,0e4h,00bh,001h,000h,0ffh,0e2h,001h	; 57f9  ................
-	defb 0a1h,080h,0e1h,001h,0e4h,004h,007h,006h,005h,004h,003h,002h,001h,000h,0ffh,0e2h	; 5809  ................
-	defb 001h,0e5h,00ah,000h,060h,000h,000h,0e8h,0e1h,001h,0e4h,008h,009h,0e3h,002h,0e4h	; 5819  ....`...........
-	defb 005h,070h,00eh,060h,00dh,050h,00ch,040h,00bh,030h,00ah,020h,009h,010h,008h,0e4h	; 5829  .p.`.P.@.0. ....
-	defb 002h,020h,00bh,010h,00ah,000h,009h,0ffh,0e2h,002h,0e5h,009h,000h,0a0h,0a2h,080h	; 5839  . ..............
-	defb 0e1h,001h,0e4h,008h,006h,0e4h,003h,005h,004h,003h,002h,001h,000h,0ffh,0e2h,001h	; 5849  ................
-	defb 0e5h,008h,001h,000h,000h,001h,0e8h,064h,000h,054h,080h,045h,000h,0e2h,003h,005h	; 5859  .......d.T.E....
-	defb 000h,0e2h,001h,004h,000h,004h,080h,005h,000h,006h,000h,0ffh,0e2h,001h,0e5h,008h	; 5869  ................
-	defb 001h,080h,097h,000h,098h,000h,0e8h,0e2h,001h,064h,000h,054h,080h,045h,000h,0e2h	; 5879  .........d.T.E..
-	defb 003h,005h,000h,0e2h,001h,004h,000h,004h,080h,005h,000h,006h,000h,0ffh,0e2h,001h	; 5889  ................
-	defb 091h,0c0h,0e1h,001h,0e4h,004h,007h,006h,005h,004h,003h,0e1h,002h,0e4h,003h,004h	; 5899  ................
-	defb 003h,002h,001h,0e4h,002h,002h,001h,000h,0e1h,003h,0e4h,001h,001h,000h,0ffh,0e2h	; 58a9  ................
-	defb 001h,080h,046h,0e1h,001h,0e4h,001h,009h,008h,007h,006h,005h,004h,003h,002h,001h	; 58b9  ..F.............
-	defb 0e1h,003h,004h,003h,002h,001h,0e1h,00ah,0e4h,000h,001h,000h,0ffh,0e2h,001h,0a1h	; 58c9  ................
-	defb 02ah,091h,04ah,081h,055h,071h,060h,061h,06ah,051h,075h,041h,080h,031h,08ah,021h	; 58d9  *.J.Uq`ajQuA.1.!
-	defb 095h,011h,0a0h,001h,0b0h,0ffh,0e2h,001h,0b1h,05ah,091h,080h,081h,08ah,071h,095h	; 58e9  .........Z....q.
-	defb 061h,0a0h,051h,0aah,041h,0b5h,031h,0c0h,021h,0cah,011h,0d5h,001h,0e0h,0ffh,0e2h	; 58f9  a.Q.A.1.!.......
-	defb 001h,0b1h,095h,0a1h,0c0h,091h,0cah,0b1h,0d5h,071h,0e0h,061h,0eah,051h,0f5h,042h	; 5909  .........q.a.Q.B
-	defb 000h,032h,00ah,022h,015h,012h,020h,002h,030h,0ffh,0e2h,001h,0c1h,0e0h,0b2h,010h	; 5919  .2.".. .0.......
-	defb 0a2h,01ah,092h,025h,082h,030h,072h,03ah,062h,045h,052h,050h,042h,05ah,032h,065h	; 5929  ...%.0r:bERPBZ2e
-	defb 022h,070h,012h,07ah,002h,085h,0ffh,0e2h,001h,061h,0f8h,0e1h,001h,0e4h,004h,005h	; 5939  "p.z.....a......
-	defb 004h,003h,002h,001h,0e1h,002h,0e4h,003h,002h,001h,000h,000h,0e4h,002h,000h,000h	; 5949  ................
-	defb 000h,0e1h,003h,0e4h,001h,000h,000h,0ffh,0e2h,001h,071h,0f8h,0e1h,001h,0e4h,004h	; 5959  ..........q.....
-	defb 005h,004h,003h,002h,001h,0e1h,002h,0e4h,003h,002h,001h,001h,000h,0e4h,002h,001h	; 5969  ................
-	defb 000h,000h,0e1h,003h,0e4h,001h,000h,000h,0ffh,0e2h,001h,081h,0f8h,0e1h,001h,0e4h	; 5979  ................
-	defb 004h,006h,005h,004h,003h,002h,0e1h,002h,0e4h,003h,003h,002h,001h,000h,0e4h,002h	; 5989  ................
-	defb 001h,000h,000h,0e1h,003h,0e4h,001h,000h,000h,0ffh,0e2h,001h,091h,0f8h,0e1h,001h	; 5999  ................
-	defb 0e4h,004h,007h,006h,005h,004h,003h,0e1h,002h,0e4h,003h,004h,003h,002h,001h,0e4h	; 59a9  ................
-	defb 002h,002h,001h,000h,0e1h,003h,0e4h,001h,001h,000h,0ffh,0e2h,001h,070h,018h,0e1h	; 59b9  .............p..
+	defb 006h,005h,004h,003h	; 57d9
+
+; ======================================================================
+; CODIGO 0x57dd..0x59c9  (492 bytes)
+; ======================================================================
+
+
+L_57DD:
+	ld (bc),a			;57dd
+	ld (bc),a			;57de
+	ld bc,00001h		;57df
+	rst 38h			;57e2
+	jp po,0e501h		;57e3
+	ld a,(bc)			;57e6
+	nop			;57e7
+	ld (de),a			;57e8
+	call nz,0e800h		;57e9
+	pop hl			;57ec
+	ld bc,008e4h		;57ed
+	add hl,bc			;57f0
+	ex af,af'			;57f1
+	rlca			;57f2
+	ld b,005h		;57f3
+	call po,0e10ah		;57f5
+	ld (bc),a			;57f8
+	ld b,005h		;57f9
+	inc b			;57fb
+	inc bc			;57fc
+	ld (bc),a			;57fd
+	ld bc,0e100h		;57fe
+	ld b,0e4h		;5801
+	dec bc			;5803
+	ld bc,0ff00h		;5804
+	jp po,0a101h		;5807
+	add a,b			;580a
+	pop hl			;580b
+	ld bc,004e4h		;580c
+	rlca			;580f
+	ld b,005h		;5810
+	inc b			;5812
+	inc bc			;5813
+	ld (bc),a			;5814
+	ld bc,0ff00h		;5815
+	jp po,0e501h		;5818
+	ld a,(bc)			;581b
+	nop			;581c
+	ld h,b			;581d
+	nop			;581e
+	nop			;581f
+	ret pe			;5820
+	pop hl			;5821
+	ld bc,008e4h		;5822
+	add hl,bc			;5825
+	ex (sp),hl			;5826
+	ld (bc),a			;5827
+	call po,07005h		;5828
+	ld c,060h		;582b
+	dec c			;582d
+	ld d,b			;582e
+	inc c			;582f
+	ld b,b			;5830
+	dec bc			;5831
+	jr nc,L_583E		;5832
+	jr nz,L_583F		;5834
+	djnz L_5840		;5836
+	call po,02002h		;5838
+	dec bc			;583b
+	djnz L_5848		;583c
+L_583E:
+	nop			;583e
+L_583F:
+	add hl,bc			;583f
+L_5840:
+	rst 38h			;5840
+	jp po,0e502h		;5841
+	add hl,bc			;5844
+	nop			;5845
+	and b			;5846
+	and d			;5847
+L_5848:
+	add a,b			;5848
+	pop hl			;5849
+	ld bc,008e4h		;584a
+	ld b,0e4h		;584d
+	inc bc			;584f
+	dec b			;5850
+	inc b			;5851
+	inc bc			;5852
+	ld (bc),a			;5853
+	ld bc,0ff00h		;5854
+	jp po,0e501h		;5857
+	ex af,af'			;585a
+	ld bc,00000h		;585b
+	ld bc,064e8h		;585e
+	nop			;5861
+	ld d,h			;5862
+	add a,b			;5863
+	ld b,l			;5864
+	nop			;5865
+	jp po,00503h		;5866
+	nop			;5869
+	jp po,00401h		;586a
+	nop			;586d
+	inc b			;586e
+	add a,b			;586f
+	dec b			;5870
+	nop			;5871
+	ld b,000h		;5872
+	rst 38h			;5874
+	jp po,0e501h		;5875
+	ex af,af'			;5878
+	ld bc,09780h		;5879
+	nop			;587c
+	sbc a,b			;587d
+	nop			;587e
+	ret pe			;587f
+	jp po,06401h		;5880
+	nop			;5883
+	ld d,h			;5884
+	add a,b			;5885
+	ld b,l			;5886
+	nop			;5887
+	jp po,00503h		;5888
+	nop			;588b
+	jp po,00401h		;588c
+	nop			;588f
+	inc b			;5890
+	add a,b			;5891
+	dec b			;5892
+	nop			;5893
+	ld b,000h		;5894
+	rst 38h			;5896
+	jp po,09101h		;5897
+	ret nz			;589a
+	pop hl			;589b
+	ld bc,004e4h		;589c
+	rlca			;589f
+	ld b,005h		;58a0
+	inc b			;58a2
+	inc bc			;58a3
+	pop hl			;58a4
+	ld (bc),a			;58a5
+	call po,00403h		;58a6
+	inc bc			;58a9
+	ld (bc),a			;58aa
+	ld bc,002e4h		;58ab
+	ld (bc),a			;58ae
+	ld bc,0e100h		;58af
+	inc bc			;58b2
+	call po,00101h		;58b3
+	nop			;58b6
+	rst 38h			;58b7
+	jp po,08001h		;58b8
+	ld b,(hl)			;58bb
+	pop hl			;58bc
+	ld bc,001e4h		;58bd
+	add hl,bc			;58c0
+	ex af,af'			;58c1
+	rlca			;58c2
+	ld b,005h		;58c3
+	inc b			;58c5
+	inc bc			;58c6
+	ld (bc),a			;58c7
+	ld bc,003e1h		;58c8
+	inc b			;58cb
+L_58CC:
+	inc bc			;58cc
+	ld (bc),a			;58cd
+	ld bc,00ae1h		;58ce
+	call po,00100h		;58d1
+	nop			;58d4
+	rst 38h			;58d5
+	jp po,0a101h		;58d6
+	ld hl,(04a91h)		;58d9
+	add a,c			;58dc
+	ld d,l			;58dd
+	ld (hl),c			;58de
+	ld h,b			;58df
+	ld h,c			;58e0
+	ld l,d			;58e1
+	ld d,c			;58e2
+	ld (hl),l			;58e3
+	ld b,c			;58e4
+	add a,b			;58e5
+	ld sp,0218ah		;58e6
+	sub l			;58e9
+	ld de,001a0h		;58ea
+	or b			;58ed
+	rst 38h			;58ee
+	jp po,0b101h		;58ef
+	ld e,d			;58f2
+	sub c			;58f3
+	add a,b			;58f4
+	add a,c			;58f5
+	adc a,d			;58f6
+	ld (hl),c			;58f7
+	sub l			;58f8
+	ld h,c			;58f9
+	and b			;58fa
+	ld d,c			;58fb
+	xor d			;58fc
+	ld b,c			;58fd
+	or l			;58fe
+	ld sp,021c0h		;58ff
+	jp z,0d511h		;5902
+	ld bc,0ffe0h		;5905
+	jp po,0b101h		;5908
+	sub l			;590b
+	and c			;590c
+	ret nz			;590d
+	sub c			;590e
+	jp z,0d5b1h		;590f
+	ld (hl),c			;5912
+	ret po			;5913
+	ld h,c			;5914
+	jp pe,0f551h		;5915
+	ld b,d			;5918
+	nop			;5919
+	ld (0220ah),a		;591a
+	dec d			;591d
+	ld (de),a			;591e
+	jr nz,L_5923		;591f
+	jr nc,$+1		;5921
+L_5923:
+	jp po,0c101h		;5923
+	ret po			;5926
+	or d			;5927
+	djnz L_58CC		;5928
+	ld a,(de)			;592a
+	sub d			;592b
+	dec h			;592c
+	add a,d			;592d
+	jr nc,L_59A2		;592e
+	ld a,(04562h)		;5930
+	ld d,d			;5933
+	ld d,b			;5934
+	ld b,d			;5935
+	ld e,d			;5936
+	ld (02265h),a		;5937
+	ld (hl),b			;593a
+	ld (de),a			;593b
+	ld a,d			;593c
+	ld (bc),a			;593d
+	add a,l			;593e
+	rst 38h			;593f
+	jp po,06101h		;5940
+	ret m			;5943
+	pop hl			;5944
+	ld bc,004e4h		;5945
+	dec b			;5948
+	inc b			;5949
+	inc bc			;594a
+	ld (bc),a			;594b
+	ld bc,002e1h		;594c
+	call po,00203h		;594f
+	ld bc,00000h		;5952
+	call po,00002h		;5955
+	nop			;5958
+	nop			;5959
+	pop hl			;595a
+	inc bc			;595b
+	call po,00001h		;595c
+	nop			;595f
+	rst 38h			;5960
+	jp po,07101h		;5961
+	ret m			;5964
+	pop hl			;5965
+	ld bc,004e4h		;5966
+	dec b			;5969
+	inc b			;596a
+	inc bc			;596b
+	ld (bc),a			;596c
+	ld bc,002e1h		;596d
+	call po,00203h		;5970
+	ld bc,00001h		;5973
+	call po,00102h		;5976   ; BIOS UPC - Shifts screen pixel up
+	nop			;5979
+	nop			;597a
+	pop hl			;597b
+	inc bc			;597c
+	call po,00001h		;597d
+	nop			;5980
+	rst 38h			;5981
+	jp po,08101h		;5982
+	ret m			;5985
+	pop hl			;5986
+	ld bc,004e4h		;5987
+	ld b,005h		;598a
+	inc b			;598c
+	inc bc			;598d
+	ld (bc),a			;598e
+	pop hl			;598f
+	ld (bc),a			;5990
+	call po,00303h		;5991
+	ld (bc),a			;5994
+	ld bc,0e400h		;5995
+	ld (bc),a			;5998
+	ld bc,00000h		;5999
+	pop hl			;599c
+	inc bc			;599d
+	call po,00001h		;599e
+	nop			;59a1
+L_59A2:
+	rst 38h			;59a2
+	jp po,09101h		;59a3
+	ret m			;59a6
+	pop hl			;59a7
+	ld bc,004e4h		;59a8
+	rlca			;59ab
+	ld b,005h		;59ac
+	inc b			;59ae
+	inc bc			;59af
+	pop hl			;59b0
+	ld (bc),a			;59b1
+	call po,00403h		;59b2
+	inc bc			;59b5
+	ld (bc),a			;59b6
+	ld bc,002e4h		;59b7
+	ld (bc),a			;59ba
+	ld bc,0e100h		;59bb
+	inc bc			;59be
+	call po,00101h		;59bf
+	nop			;59c2
+L_59C3:
+	rst 38h			;59c3
+	jp po,07001h		;59c4
+	jr $-29		;59c7
+
+; ----------------------------------------------------------------------
+; DATOS arpegios (tramo): Las secuencias de arpegio: datos de nota como los de
+;   un canal, acabados en 0xFF
+;   0x59c9..0x59fe  (53 bytes)  de 0x5769..0x59fe (661 bytes)
+DATA_arpegios_59C9:
 	defb 001h,0e4h,001h,009h,008h,007h,006h,005h,004h,003h,002h,001h,0e1h,003h,004h,003h	; 59c9  ................
 	defb 002h,001h,0e1h,00ah,0e4h,000h,001h,0ffh,0e3h,001h,0e4h,000h,070h,014h,050h,014h	; 59d9  ............p.P.
 	defb 040h,013h,030h,016h,020h,014h,010h,015h,000h,013h,000h,016h,000h,014h,000h,015h	; 59e9  @.0. ...........

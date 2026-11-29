@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from modulos import MODULOS, VE_TAMBIEN, largo   # noqa: E402
+from modulos import MODULOS, NO_VE, VE_TAMBIEN, largo   # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 os.chdir(RAIZ)
@@ -37,6 +37,9 @@ ASIGNADAS = {
                ("titulo", 0x229B),
                # motor 0x03BD tras leerlo (0x9E x16) y bancos; 0x04A4 tras bancos 8-11 (0x0491); 0x115B igual
                ("motor", 0x03BD), ("motor", 0x04A4), ("motor", 0x115B)},            # jp 0x0200 tras leer 0x1E1 x31 en 0x0200
+    # motor 0x3692 (estado 8), 0x3698 (estado 9) y 0x274E (con la pausa puesta): el combate, con los bancos 14-15
+    # en la pagina 1 (0x36F0)
+    "pagina1_d1": {("motor", 0x3692), ("motor", 0x3698), ("motor", 0x274E)},
     "final_a": {("carga_d3", 0xD00F)},             # jp 0x2000 tras leer d3 0x530 x40 en 0x2000
     "final_b": {("carga_d3", 0xD01B)},             # jp 0x2000 tras leer d3 0x558 x24 en 0x2000
 }
@@ -52,6 +55,8 @@ def duenos_de(m, desde, a):
         org2, g2 = v2[3], v2[4]
         if m2 == m or not org2 <= a < org2 + largo(m2):
             continue
+        if m2 in NO_VE.get(g, ()):
+            continue      # del grupo visto, pero no en memoria a la vez
         if asignados and m2 not in asignados:
             continue      # la llamada tiene dueno comprobado: solo va a el
         if (g2 is not None and g != g2 and g2 not in VE_TAMBIEN.get(g, ())) and                 (m, desde) not in ASIGNADAS.get(m2, ()):
