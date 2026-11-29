@@ -1,4 +1,828 @@
 # notas de ev74
+B 0x6000 =====  Acontecimiento 0x74: la tragaperras (BET / START / END): tres rodillos de 8 figuras, se apuesta de 5 en 5 con el dinero (0xCE8D) y el premio sale de la tabla 0x6605  =====
+L 0x6000 ev74_tragaperras  Prepara (0x6089) con el sonido 0x9B; cada cuadro los mandos y la fase (0x61AA) hasta 0xC900; con 0xC94C = 2, 0x6038; las figuras y 0xC94D + 1
+C 0x6000 la pagina que se ve
+C 0x6004 la de las cifras
+C 0x6007 0x32AA
+C 0x600A el texto 0x20E3
+C 0x600D la ventana
+C 0x6010 el sonido 0x9B
+C 0x6012 se pide
+C 0x6015 prepara
+C 0x6018 los mandos
+C 0x601B la fase
+C 0x601E acabar?
+C 0x6021 0?
+C 0x6022 no: sale
+C 0x6024 0xC94C
+C 0x6027 2?
+C 0x6029 si: 0x6038
+C 0x602C las figuras
+C 0x602F un cuadro
+C 0x6032 la cuenta
+C 0x6035 + 1
+C 0x6036 otra
+L 0x6038 ev74_especial  Si la variable 0x11AC es 0: a 1, el sonido 0x80, 144 cuadros, el sonido 0x30 y sale (quita la vuelta de la pila)
+C 0x603B se lee
+C 0x603E 0?
+C 0x603F no: vuelve
+C 0x6040 fuera la vuelta
+C 0x6046 se pone
+C 0x6049 el sonido 0x80
+C 0x604B se pide
+C 0x6050 se esperan
+C 0x6053 el sonido 0x30
+C 0x6055 se pide
+L 0x6058 ev74_sale  El texto 0x20E9, el dinero (0xCE8D, 0xCE8E) a las variables 0x208D y 0x208E y la pantalla de antes (0x606F)
+C 0x6058 el texto 0x20E9
+C 0x605B el dinero
+C 0x6062 se pone
+C 0x6065 el alto
+C 0x6066 0x208E
+C 0x6068 se pone
+C 0x606B la pantalla de antes
+C 0x606E vuelve
+L 0x606F ev74_restaura  HMMM de 240 x 144 en (8, 8) de la otra pagina a la que se ve
+C 0x606F la que se ve
+C 0x6072 0 o 1
+C 0x6074 se guarda
+C 0x6075 la otra
+C 0x6077 B: fuente
+C 0x6078 la que se ve
+C 0x6079 x 4...
+C 0x607A ...destino
+C 0x6085 HMMM
+C 0x6088 vuelve
+L 0x6089 ev74_prepara  0xC900-0xCAFF y 0xC800 a 0, 0xC94A y 0xC94B = las variables 0x11AA y 0x11AB; el fondo, las figuras, la maquina (dos HMMM de la pagina 2), la palanca, y la semilla 0xC905 = el cuadro
+C 0x6089 0
+C 0x608A 0xC900...
+C 0x608D DE = HL + 1
+C 0x6090 ...512 bytes
+C 0x6093 a 0
+C 0x6094 borrado
+C 0x6096 lo elegido
+C 0x609C se lee
+C 0x609F 0xC94A
+C 0x60A5 se lee
+C 0x60A8 0xC94B
+C 0x60AB el fondo
+C 0x60AE las figuras
+C 0x60BA la que se ve
+C 0x60BD x 4
+C 0x60BF destino
+C 0x60C3 HMMM
+C 0x60CF la que se ve
+C 0x60D2 x 4
+C 0x60D4 destino
+C 0x60D8 HMMM
+C 0x60DB la palanca
+C 0x60DE las figuras
+C 0x60E1 el cuadro
+C 0x60E4 la semilla
+C 0x60E7 vuelve
+L 0x60E8 ev74_fondo  Rellena con 0x88 los 144 x 144 de (0x40, 0x08) en la pagina que se ve
+C 0x60EE la que se ve
+C 0x60F4 se rellena
+L 0x60F7 ev74_figuras  Las 9 figuras de 0xC910: por rodillo (x = 0x50, 0x70, 0x90) la de en medio entera en y = 0x30, la de arriba su mitad de abajo en 0x28 y la de abajo su mitad de arriba en 0x40
+C 0x60F7 las figuras
+C 0x60FB rodillo 1, en medio
+C 0x60FE (0x50, 0x30)
+C 0x6101 entera
+C 0x6104 arriba
+C 0x6107 (0x50, 0x28)
+C 0x610A media de abajo
+C 0x610D abajo
+C 0x6110 (0x50, 0x40)
+C 0x6113 media de arriba
+C 0x6116 rodillo 2, en medio
+C 0x6119 (0x70, 0x30)
+C 0x611C entera
+C 0x611F arriba
+C 0x6122 (0x70, 0x28)
+C 0x6125 media de abajo
+C 0x6128 abajo
+C 0x612B (0x70, 0x40)
+C 0x612E media de arriba
+C 0x6131 rodillo 3, en medio
+C 0x6134 (0x90, 0x30)
+C 0x6137 entera
+C 0x613A arriba
+C 0x613D (0x90, 0x28)
+C 0x6140 media de abajo
+C 0x6143 abajo
+C 0x6146 (0x90, 0x40)
+C 0x6149 media de arriba
+C 0x614C vuelve
+L 0x614D ev74_media_baja  La figura A de 0x619A, sus 8 lineas de abajo (32 x 8), en DE
+C 0x614D se guarda
+C 0x614E 32 x 8
+C 0x6154 HL = la suya
+C 0x6157 8...
+C 0x6159 ...mas abajo
+C 0x615A L
+C 0x615B DE
+C 0x615C se copia
+L 0x615E ev74_media_alta  La figura A, sus 8 lineas de arriba (32 x 8), en DE
+C 0x615E se guarda
+C 0x615F 32 x 8
+C 0x6162 y sigue
+L 0x6164 ev74_entera  La figura A entera (32 x 16) en DE
+C 0x6164 se guarda
+C 0x6165 32 x 16
+C 0x616B HL = la suya
+C 0x616E DE
+L 0x616F ev74_copia  HMMM de la pagina 2 a la que se ve
+C 0x616F la que se ve
+C 0x6172 x 4
+C 0x6174 destino
+C 0x6178 HMMM
+L 0x617B ev74_palanca  La palanca, 16 x 72 en (0xB8, 0x28): arriba (0xE0, 0x80) o, con 0xC948, abajo (0xF0, 0x80)
+C 0x617B arriba
+C 0x617E 0xC948
+C 0x6181 0?
+C 0x6182 si
+C 0x6184 abajo
+C 0x618D la que se ve
+C 0x6190 x 4
+C 0x6192 destino
+C 0x6196 HMMM
+C 0x6199 vuelve
+D 0x619A 0x61AA ev74_figuras_sitios  Los sitios (x, y) de las 8 figuras en la pagina 2: (0x00, 0xC8), (0x20, 0xC8)... (0xE0, 0xC8), 32 x 16 cada una
+L 0x61AA ev74_fase  Salta por la fase 0xC901 (la tabla 0x61B0)
+C 0x61AD se salta
+D 0x61B0 0x61BE ev74_fases  Las 7 fases: 0x61C3 empieza, 0x61D3 el menu, 0x6202 tira, 0x6213 giran, 0x6239 espera, 0x6247 paga, 0x625A acaba la tirada
+L 0x61BE ev74_siguiente  La fase siguiente
+C 0x61BE la fase
+C 0x61C1 + 1
+C 0x61C2 vuelve
+L 0x61C3 ev74_empieza  Fase 0: apuesta y premio a 0, 0xC950 = 32 (la repeticion del disparo) y el menu en BET
+C 0x61C3 todo a 0
+C 0x61C6 32
+C 0x61C8 0xC950
+C 0x61CB 0
+C 0x61CC BET
+C 0x61CF la siguiente
+C 0x61D2 vuelve
+L 0x61D3 ev74_menu  Fase 1: las cifras y el menu; BET apuesta 5 (0x62D5) y otra vez; START con apuesta tira (si no, el sonido 0x92); END: 0xC900 = 1
+C 0x61D3 premio y ganancia a 0
+C 0x61D6 la apuesta
+C 0x61D9 el premio
+C 0x61DC la ganancia
+C 0x61DF el menu
+C 0x61E2 lo elegido
+C 0x61E5 BET?
+C 0x61E6 si
+C 0x61E8 START?
+C 0x61E9 si
+C 0x61EB END: 1
+C 0x61ED acabar
+C 0x61F0 vuelve
+C 0x61F1 la apuesta
+C 0x61F4 0?
+C 0x61F5 no: tira
+C 0x61F7 el sonido 0x92
+C 0x61F9 se pide
+C 0x61FC vuelve
+C 0x61FD apuesta
+C 0x6200 otra vez
+L 0x6202 ev74_tira  Fase 2: una tirada mas (0xC907), los resultados amanados (0x64D1), la palanca abajo (0x632F) y los rodillos a girar (0x63F6)
+C 0x6202 las tiradas
+C 0x6205 + 1
+C 0x6206 amanados?
+C 0x6209 la palanca
+C 0x620C los rodillos
+C 0x620F la siguiente
+C 0x6212 vuelve
+L 0x6213 ev74_giran  Fase 3: la palanca, los rodillos (0x6449), sus figuras y sus sonidos; con los tres parados (bits 0-2 de 0xC902), el premio (0x6570), la ganancia (0x6589) y 128 cuadros de espera
+C 0x6213 la palanca
+C 0x6216 los rodillos
+C 0x6219 las figuras
+C 0x621C los sonidos
+C 0x621F los parados
+C 0x6222 bits 0-2
+C 0x6224 los tres?
+C 0x6226 no: vuelve
+C 0x6227 la apuesta
+C 0x622A el premio
+C 0x622D la ganancia
+C 0x6230 128 cuadros
+C 0x6232 0xC902
+C 0x6235 la siguiente
+C 0x6238 vuelve
+L 0x6239 ev74_espera  Fase 4: 0xC902 - 1 hasta 0; el sonido 0xAD
+C 0x6239 la cuenta
+C 0x623C - 1
+C 0x623D quedan: vuelve
+C 0x623E el sonido 0xAD
+C 0x6240 se pide
+C 0x6243 la siguiente
+C 0x6246 vuelve
+L 0x6247 ev74_paga  Fase 5: con 0xC94A (la variable 0x11AA) a 0, la ganancia al dinero (0x695D) y apuesta a 0; con ella puesta no se paga
+C 0x6247 0xC94A
+C 0x624A 0?
+C 0x624B no: no paga
+C 0x624D la ganancia
+C 0x6250 al dinero
+C 0x6253 a 0
+C 0x6256 la siguiente
+C 0x6259 vuelve
+L 0x625A ev74_acaba_tirada  Fase 6: 0xC94C sube de 1 a 3 (no desde 0); la fase a 0
+C 0x625A 0xC94C
+C 0x625D A
+C 0x625E 0?
+C 0x625F si
+C 0x6261 3?
+C 0x6263 si: se queda
+C 0x6265 + 1
+C 0x6266 0
+C 0x6267 la fase 0
+C 0x626A vuelve
+L 0x626B ev74_pinta_menu  Espera al VDP; los textos 0x62A7 y 0x62C4, el dinero (0x6917) y el menu BET / START / END (0x6835)
+C 0x626B espera al VDP
+C 0x626E el titulo y 1BET
+C 0x6271 se escribe
+C 0x6274 INSERT COINS
+C 0x6277 colores
+C 0x627A se escribe
+C 0x627D el dinero
+C 0x6280 BET / START / END
+C 0x6283 el sitio
+C 0x6286 3 y el ancho
+C 0x6289 el menu
+C 0x628C vuelve
+D 0x628D 0x62D5 ev74_textos  Las 3 palabras del menu (0x6293 BET, 0x6299 START, 0x62A1 END), el titulo y 1BET = 05 (0x62A7) e INSERT COINS (0x62C4), en la letra del juego con su sitio delante
+L 0x62D5 ev74_apuesta  BET: con 5 o mas de dinero (0x694C) y apuesta menor de 0x5F: apuesta + 5, dinero - 5, el sonido 0x91; sin dinero, el sonido 0x92
+C 0x62D5 5
+C 0x62D8 hay dinero?
+C 0x62DB 0xC810
+C 0x62DE 0?
+C 0x62DF no: no hay
+C 0x62E1 la apuesta
+C 0x62E4 A
+C 0x62E5 0x5F o mas?
+C 0x62E7 si: vuelve
+C 0x62E8 + 5
+C 0x62EA guardada
+C 0x62EB se pinta
+C 0x62EE el dinero
+C 0x62F1 5
+C 0x62F4 sin acarreo
+C 0x62F5 - 5
+C 0x62F7 guardado
+C 0x62FA se pinta
+C 0x62FD el sonido 0x91
+C 0x62FF se pide
+C 0x6302 vuelve
+C 0x6303 el sonido 0x92
+C 0x6305 se pide
+C 0x6308 vuelve
+L 0x6309 ev74_azar  A = la semilla 0xC905 mas R, 0xC951, la cuenta 0xC94D / 4; se guarda en 0xC905 (la suma con 0xC03C de 0x6319 no se usa)
+C 0x630B 0xC951
+C 0x630E + R
+C 0x6311 guardado
+C 0x6314 H...
+C 0x6315 ...+ L
+C 0x6316 bits 0-2
+C 0x6318 B
+C 0x6319 el cuadro
+C 0x631C / 8
+C 0x631F + B (no se usa)
+C 0x6320 la semilla
+C 0x6323 C
+C 0x6324 la cuenta
+C 0x6327 / 4
+C 0x6329 + B
+C 0x632A + la semilla
+C 0x632B la nueva
+C 0x632E vuelve
+L 0x632F ev74_palanca_baja  0xC949 = 48 cuadros, 0xC948 = 1 (abajo) y se pinta; las marcas de parado (+6) a 0 y el sonido 0x8E
+C 0x632F 48 cuadros
+C 0x6331 0xC949
+C 0x6334 1
+C 0x6336 abajo
+C 0x6339 se pinta
+C 0x633C 0
+C 0x633D rodillo 1
+C 0x6340 rodillo 2
+C 0x6343 rodillo 3
+C 0x6346 el sonido 0x8E
+C 0x6348 se pide
+C 0x634B vuelve
+L 0x634C ev74_palanca_sube  0xC949 - 1; al llegar a 0, la palanca arriba
+C 0x634C la cuenta
+C 0x634F A
+C 0x6350 0?
+C 0x6351 si: vuelve
+C 0x6352 - 1
+C 0x6353 quedan: vuelve
+C 0x6354 0
+C 0x6355 arriba
+C 0x6358 se pinta
+C 0x635B vuelve
+L 0x635C ev74_figuras_de  Las 9 figuras de 0xC910 desde la posicion de cada rodillo (0xC920, 0xC928, 0xC930) y su tira (0x639C, 0x63A4, 0x63AC)
+C 0x635C rodillo 1
+C 0x635F su tira
+C 0x6362 a 0xC910
+C 0x6365 tres
+C 0x6368 rodillo 2
+C 0x636B su tira
+C 0x636E a 0xC913
+C 0x6371 tres
+C 0x6374 rodillo 3
+C 0x6377 su tira
+C 0x637A a 0xC916
+C 0x637D tres
+C 0x6380 vuelve
+L 0x6381 ev74_tres  A (BC), la de antes y la de despues (las 8 de la tira con vuelta)
+C 0x6381 la de en medio
+C 0x6384 la posicion
+C 0x6385 - 1
+C 0x6386 la de arriba
+C 0x6389 la posicion
+C 0x638A + 2...
+C 0x638B ...: + 1
+C 0x638C la de abajo
+C 0x638F vuelve
+L 0x6390 ev74_de_la_tira  (BC) = la figura A (0-7) de la tira HL; BC + 1
+C 0x6390 se guarda
+C 0x6391 0-7
+C 0x6393 E
+C 0x6394 D = 0
+C 0x6396 + la tira
+C 0x6397 la figura
+C 0x6398 a (BC)
+C 0x6399 siguiente
+C 0x639A HL
+C 0x639B vuelve
+D 0x639C 0x63B4 ev74_tiras  Las tiras de los tres rodillos, 8 figuras cada una (0x639C, 0x63A4, 0x63AC)
+L 0x63B4 ev74_sonidos  Por rodillo, al pararse (+1 a 0), una vez (+6): el sonido 0x8F (rodillos 1 y 2) o 0x90 (el 3); si con un 0x8F ya estan los tres, tambien 0x90
+C 0x63B4 0x8F
+C 0x63B6 rodillo 1
+C 0x63BA se mira
+C 0x63BD 0x8F
+C 0x63BF rodillo 2
+C 0x63C3 se mira
+C 0x63C6 0x90
+C 0x63C8 rodillo 3
+C 0x63CC los pasos
+C 0x63CF 0?
+C 0x63D0 no: vuelve
+C 0x63D1 ya sono?
+C 0x63D4 si: vuelve
+C 0x63D5 sonado
+C 0x63DA el sonido
+C 0x63DB se pide
+C 0x63DE B
+C 0x63DF 0x8F?
+C 0x63E1 no: vuelve
+C 0x63E2 rodillo 1
+C 0x63E6 el 1...
+C 0x63E9 ...y el 2...
+C 0x63EC ...y el 3
+C 0x63EF no: vuelve
+C 0x63F0 el sonido 0x90
+C 0x63F2 se pide
+C 0x63F5 vuelve
+L 0x63F6 ev74_giran_ya  0xC902 (los parados) a 0; cada rodillo: pasos = azar (0-7) + 0x20, 0x3C o 0x58; cuenta 1, retardo 1 y su bit (1, 2, 4)
+C 0x63F6 0
+C 0x63F7 ninguno parado
+C 0x63FA rodillo 1
+C 0x63FE azar
+C 0x6401 0-7
+C 0x6403 + 0x20
+C 0x6405 los pasos
+C 0x6408 la cuenta
+C 0x640C el retardo
+C 0x6410 bit 0
+C 0x6414 rodillo 2
+C 0x6418 azar
+C 0x641B 0-7
+C 0x641D + 0x3C
+C 0x641F los pasos
+C 0x6422 la cuenta
+C 0x6426 el retardo
+C 0x642A bit 1
+C 0x642E rodillo 3
+C 0x6432 azar
+C 0x6435 0-7
+C 0x6437 + 0x58
+C 0x6439 los pasos
+C 0x643C la cuenta
+C 0x6440 el retardo
+C 0x6444 bit 2
+C 0x6448 vuelve
+L 0x6449 ev74_ruedan  Un paso de los tres rodillos (0x6468) con su tira
+C 0x6449 rodillo 1
+C 0x644D su tira
+C 0x6450 un paso
+C 0x6453 rodillo 2
+C 0x6457 su tira
+C 0x645A un paso
+C 0x645D rodillo 3
+C 0x6461 su tira
+C 0x6464 un paso
+C 0x6467 vuelve
+L 0x6468 ev74_rueda  El rodillo IX (si no esta parado): cada +3 cuadros baja una figura; acabados los pasos, retardo + 1 y pasos nuevos (retardo + 0x64CD); con retardo 6 se para; en el 5 y con 0xC906, los pasos se alargan hasta la figura +5
+C 0x6468 los parados
+C 0x646B este?
+C 0x646E si: vuelve
+C 0x646F la cuenta - 1
+C 0x6472 quedan: vuelve
+C 0x6473 el retardo
+C 0x6476 a la cuenta
+C 0x6479 la posicion - 1
+C 0x647C los pasos - 1
+C 0x647F quedan: vuelve
+C 0x6480 retardo + 1
+C 0x6483 el nuevo
+C 0x6486 6?
+C 0x6488 si: se para
+C 0x648A la cuenta
+C 0x648D E
+C 0x648E D = 0
+C 0x6490 0x64CB...
+C 0x6493 ...+ el retardo (2-5): 0x64CD
+C 0x6494 + el retardo
+C 0x6495 los pasos
+C 0x6498 el retardo
+C 0x6499 5?
+C 0x649B no: vuelve
+C 0x649C amanado?
+C 0x649F no: vuelve
+C 0x64A1 la posicion...
+C 0x64A4 ...- los pasos: donde para
+C 0x64A7 D
+C 0x64A8 E = 0
+C 0x64AA la posicion
+C 0x64AB 0-7
+C 0x64AD L
+C 0x64AE H = 0
+C 0x64B0 + la tira
+C 0x64B1 la figura
+C 0x64B2 la buscada?
+C 0x64B5 si
+C 0x64B7 una mas abajo
+C 0x64B8 un paso mas
+C 0x64B9 otra
+C 0x64BB los de mas
+C 0x64BC + los pasos
+C 0x64BF guardados
+C 0x64C2 vuelve
+C 0x64C3 los parados
+C 0x64C6 + este
+C 0x64C9 guardados
+C 0x64CC vuelve
+D 0x64CD 0x64D1 ev74_pasos  Los pasos que se suman al retardo al frenar (retardos 2 a 5): 4, 4, 4, 12
+L 0x64D1 ev74_amana  Con las variables 0x11AA y 0x11AB puestas, 0xC906 = 1 y las tres figuras de parada (+5) de la entrada (tiradas + cuadro) & 15 de 0x6805 (la 15 en la tirada 15); las 14 y 15 ponen 0xC94C = 1
+C 0x64D1 0xC94A
+C 0x64D4 0?
+C 0x64D5 si: no
+C 0x64D7 0xC94B
+C 0x64DA 0?
+C 0x64DB no: si
+C 0x64DD 0
+C 0x64DE no amanado
+C 0x64E1 vuelve
+C 0x64E2 1
+C 0x64E4 amanado
+C 0x64E7 las tiradas
+C 0x64EA 15?
+C 0x64EC si
+C 0x64EE B
+C 0x64EF el cuadro
+C 0x64F2 + las tiradas
+C 0x64F3 0-15
+C 0x64F5 14 o 15?
+C 0x64F7 si: 0x6519
+C 0x64FA B
+C 0x64FB x 2...
+C 0x64FD las paradas
+C 0x6500 la entrada
+C 0x6503 rodillo 1
+C 0x6504 +5
+C 0x6507 siguiente
+C 0x6508 rodillo 2
+C 0x6509 +5
+C 0x650C siguiente
+C 0x650D rodillo 3
+C 0x650E +5
+C 0x6511 vuelve
+C 0x6512 0xC94C
+C 0x6515 la 15
+C 0x6517 y sigue
+L 0x6519 ev74_marca_c94c  Con 0xC94B, 0xC94C = 1; A se guarda
+C 0x6519 se guarda
+C 0x651A 0xC94B
+C 0x651D 0?
+C 0x651E si
+C 0x6520 1
+C 0x6522 0xC94C
+C 0x6525 A
+C 0x6526 vuelve
+C 0x6527 A
+C 0x6528 0 (no se usa)
+C 0x6529 vuelve
+L 0x652A ev74_cifras  B bytes en BCD desde HL hacia atras, dos cifras cada uno (0x653E)
+C 0x652A el byte
+C 0x652B el nibble alto...
+C 0x652D ...al bajo
+C 0x6531 la cifra
+C 0x6534 el byte
+C 0x6535 el nibble bajo
+C 0x6537 la cifra
+C 0x653A el de antes
+C 0x653B otro
+C 0x653D vuelve
+L 0x653E ev74_cifra  La cifra A (letra 0x50 + A) y D + 8
+C 0x653E + 0x50
+C 0x6540 se pinta
+C 0x6543 8...
+C 0x6545 ...+ D
+C 0x6546 D
+C 0x6547 vuelve
+L 0x6548 ev74_letra  La letra A (fuente 1, color 0x0F) en la pagina que se ve, con HL, DE y BC guardados
+C 0x6548 se guardan
+C 0x654B C
+C 0x654C la que se ve
+C 0x654F B
+C 0x6550 la letra
+C 0x6551 color 0x0F
+C 0x6553 se pinta
+C 0x6556 se recuperan
+C 0x6559 vuelve
+L 0x655A ev74_apuesta_pinta  La apuesta (0xC942) en 2 cifras en (0x6C, 0x60)
+C 0x655A la apuesta
+C 0x655D C
+C 0x655E a BCD
+C 0x6561 0xC943
+C 0x6564 el byte
+C 0x6567 (0x6C, 0x60)
+C 0x656A 1 byte
+C 0x656C se pinta
+C 0x656F vuelve
+L 0x6570 ev74_premio_pinta  El premio de las figuras (0x65E1) y, desde 0x6573, el premio (0xC940) en 2 cifras en (0x84, 0x60)
+C 0x6570 el premio
+C 0x6573 0xC940
+C 0x6576 C
+C 0x6577 a BCD
+C 0x657A 0xC941
+C 0x657D el byte
+C 0x6580 (0x84, 0x60)
+C 0x6583 1 byte
+C 0x6585 se pinta
+C 0x6588 vuelve
+L 0x6589 ev74_ganancia_pinta  La ganancia = premio x apuesta (0x65D2) y, desde 0x658C, la ganancia (0xC944) en 4 cifras en (0x70, 0x70)
+C 0x6589 premio x apuesta
+C 0x658C la ganancia
+C 0x658F a BCD
+C 0x6592 0xC946
+C 0x6596 el byte alto
+C 0x6599 (0x70, 0x70)
+C 0x659C 2 bytes
+C 0x659E se pinta
+C 0x65A1 vuelve
+L 0x65A2 ev74_a_cero  La apuesta a 0 y, desde 0x65A6, el premio y la ganancia a 0 y pintados
+C 0x65A2 0
+C 0x65A3 la apuesta
+C 0x65A6 0
+C 0x65A7 el premio
+C 0x65AA se pinta
+C 0x65AD 0
+C 0x65B0 la ganancia
+C 0x65B3 se pinta
+C 0x65B6 vuelve
+L 0x65B7 ev74_bcd8  A = C en BCD (dos cifras: de 100 para arriba se pierden)
+C 0x65B7 0
+C 0x65B8 8 bits
+C 0x65BA el bit alto de C...
+C 0x65BC ...al doble de A
+C 0x65BD en decimal
+C 0x65BE otro
+C 0x65C0 vuelve
+L 0x65C1 ev74_bcd16  DE = HL en BCD (cuatro cifras)
+C 0x65C1 0
+C 0x65C4 16 bits
+C 0x65C6 el bit alto de HL
+C 0x65C7 E...
+C 0x65C8 ...doble y el bit
+C 0x65C9 en decimal
+C 0x65CA E
+C 0x65CB D...
+C 0x65CC ...doble y el acarreo
+C 0x65CD en decimal
+C 0x65CE D
+C 0x65CF otro
+C 0x65D1 vuelve
+L 0x65D2 ev74_ganancia  0xC944 = el premio (0xC940) x la apuesta (0xC942)
+C 0x65D2 el premio
+C 0x65D5 L
+C 0x65D6 la apuesta
+C 0x65D9 H
+C 0x65DA se multiplican
+C 0x65DD la ganancia
+C 0x65E0 vuelve
+L 0x65E1 ev74_premio  0xC940 = el byte 0x6605 + figura1 x 64 + figura2 x 8 + figura3 (las de en medio)
+C 0x65E1 la figura 1
+C 0x65E4 L
+C 0x65E5 H = 0
+C 0x65E7 x 64
+C 0x65ED la figura 2
+C 0x65F0 x 8
+C 0x65F3 E
+C 0x65F4 D = 0
+C 0x65F6 sumada
+C 0x65F7 la figura 3
+C 0x65FA E
+C 0x65FB sumada
+C 0x65FC la tabla
+C 0x65FF sumada
+C 0x6600 el premio
+C 0x6601 0xC940
+C 0x6604 vuelve
+D 0x6605 0x6805 ev74_premios  El premio por moneda de cada jugada: 512 bytes, figura1 x 64 + figura2 x 8 + figura3
+D 0x6805 0x6835 ev74_paradas  Las 16 jugadas amanadas: 3 figuras de parada cada una (rodillo 1, 2 y 3)
+L 0x6835 ev74_menu_elige  Un menu como el de 0x8A: 0xC802 = los textos (HL), 0xC804 = el sitio (DE), 0xC806 = cuantos (B), 0xC807 = el ancho (C); se pinta (0x684B) y se elige (0x688C)
+C 0x6835 los textos
+C 0x6838 el sitio
+C 0x683C cuantos
+C 0x683D 0xC806
+C 0x6840 el ancho
+C 0x6841 0xC807
+C 0x6844 se pinta
+C 0x6847 se elige
+C 0x684A vuelve
+L 0x684B ev74_menu_pinta  En la pagina 3 borra (0, 0x50) 256 x 16, copia (0xC8, 0xE0) 40 x 16 a (0xD8, 0x50) y escribe los textos 8 a la derecha cada uno; luego a la pantalla (0x68E9)
+C 0x6855 se rellena
+C 0x6863 se copia
+C 0x6866 (0, 0x50)
+C 0x6869 cuantos
+C 0x686C B
+C 0x686D C
+C 0x686E se guarda
+C 0x686F C...
+C 0x6874 HL = el texto
+C 0x6877 los 2 bytes...
+C 0x6878 ...de sitio, fuera
+C 0x6879 tipo 3
+C 0x687B fuente 0x0F, colores 2
+C 0x687E se escribe
+C 0x6881 D...
+C 0x6882 ...+ 8
+C 0x6884 D
+C 0x6885 BC
+C 0x6886 otro
+C 0x6888 a la pantalla
+C 0x688B vuelve
+L 0x688C ev74_menu_mandos  Izquierda o derecha mueven 0xC800; el disparo elige; GRAPH: el ultimo y acarreo; con el disparo apretado, a los 0xC950 cuadros elige solo (y luego cada cuadro)
+C 0x688C los mandos
+C 0x688F lo elegido
+C 0x6892 lo recien pulsado
+C 0x6895 los bits...
+C 0x6897 ...de las flechas
+C 0x6898 izquierda
+C 0x689A derecha?
+C 0x689B si
+C 0x689D el disparo?
+C 0x689E si
+C 0x68A0 GRAPH?
+C 0x68A1 si
+C 0x68A3 lo apretado
+C 0x68A6 el disparo?
+C 0x68A8 no
+C 0x68AA la cuenta
+C 0x68AD - 1
+C 0x68AE quedan
+C 0x68B0 1: cada cuadro
+C 0x68B2 guardada
+C 0x68B3 elige
+C 0x68B5 un cuadro
+C 0x68B8 otra
+L 0x68BA ev74_menu_izquierda  0xC800 - 1; desde 0, el ultimo
+C 0x68BA el elegido
+C 0x68BB 0?
+C 0x68BC no
+C 0x68BE cuantos
+C 0x68C1 a 0xC800
+C 0x68C2 - 1
+C 0x68C3 y sigue
+L 0x68C5 ev74_menu_derecha  0xC800 + 1; desde el ultimo, 0; el sonido 0x64 y la cuenta otra vez a 32
+C 0x68C5 cuantos...
+C 0x68C8 ...- 1
+C 0x68C9 B
+C 0x68CA el elegido
+C 0x68CB menos?
+C 0x68CC si
+C 0x68CE 0xFF
+C 0x68D0 + 1
+C 0x68D1 el sonido 0x64
+C 0x68D3 se pide
+C 0x68D6 a la pantalla
+C 0x68D9 32
+C 0x68DB la cuenta
+C 0x68DE otra
+L 0x68E0 ev74_menu_disparo  Sin acarreo: elegido
+C 0x68E0 sin acarreo
+C 0x68E1 vuelve
+L 0x68E2 ev74_menu_graph  0xC800 = el ultimo (END) y acarreo
+C 0x68E2 cuantos...
+C 0x68E5 ...- 1
+C 0x68E6 el elegido
+C 0x68E7 acarreo
+C 0x68E8 vuelve
+L 0x68E9 ev74_menu_a_pantalla  La franja del menu de la pagina 3 a su sitio (0xC804) en la que se ve; espera al VDP; el elegido otra vez con color 0x0102
+C 0x68E9 el ancho
+C 0x68EC B
+C 0x68ED 8 de alto
+C 0x68EF (0, 0x50)
+C 0x68F6 la que se ve
+C 0x68F9 x 16
+C 0x68FD bits 4-5
+C 0x6901 se copia
+C 0x6904 espera al VDP
+C 0x690D HL = el suyo
+C 0x6910 colores
+C 0x6913 se escribe
+C 0x6916 vuelve
+L 0x6917 ev74_dinero  El dinero (0xCE8D) en decimal (0xC808-0xC80A) en (0x58, 0xA8), detras de la letra 0xE2
+C 0x6917 el dinero
+C 0x691A (0x58, 0xA8)
+C 0x691D se guarda
+C 0x691E a HL
+C 0x691F en decimal
+C 0x6922 E
+C 0x6923 0xC808
+C 0x6926 D
+C 0x6927 0xC809
+C 0x692A C
+C 0x692B 0xC80A
+C 0x692E el sitio
+C 0x692F la letra 0xE2
+C 0x6932 las cifras
+C 0x6935 se escriben
+C 0x6938 vuelve
+L 0x6939 ev74_letra_e2  Espera al VDP; la letra 0xE2 con color 2 en DE y D + 8
+C 0x6939 espera al VDP
+C 0x693C la que se ve
+C 0x693F B
+C 0x6940 la letra 0xE2
+C 0x6942 color 2
+C 0x6944 se pinta
+C 0x6947 D...
+C 0x6948 ...+ 8
+C 0x694A D
+C 0x694B vuelve
+L 0x694C ev74_hay_dinero  0xC810 = 1 si el dinero es menor que DE (0x69AB); si no, 0
+C 0x694C el dinero
+C 0x694F contra DE
+C 0x6952 1
+C 0x6954 no hay
+C 0x6957 menos: vuelve
+C 0x6958 0
+C 0x6959 hay
+C 0x695C vuelve
+L 0x695D ev74_cobra  La cuenta (HL) pasa al dinero de 50 en 50 (desde 1000) o de 5 en 5, con el dinero, la ganancia y el sonido 0x91 cada cuadro; para cuando sus dos bytes son iguales (0x0000); el dinero no pasa de 0xFFFF
+C 0x695D la cuenta...
+C 0x695E ...a IX
+C 0x6960 bytes iguales?
+C 0x6963 si: vuelve
+C 0x6964 el bajo
+C 0x6967 el alto
+C 0x696A el paso
+C 0x696D sin acarreo
+C 0x696E - el paso
+C 0x6970 guardado
+C 0x6976 el dinero
+C 0x6979 + el paso
+C 0x697A sin pasar
+C 0x697C 0xFFFF
+C 0x697F guardado
+C 0x6982 se guarda
+C 0x6984 el dinero
+C 0x6987 la ganancia
+C 0x698A un cuadro
+C 0x698D IX
+C 0x698F el sonido 0x91
+C 0x6991 se pide
+C 0x6994 otra
+L 0x6996 ev74_paso  BC = 50 si HL >= 1000; si no, 5
+C 0x6996 1000
+C 0x6999 50
+C 0x699C contra HL
+C 0x699F 1000 o mas: vuelve
+C 0x69A0 5
+C 0x69A3 vuelve
+L 0x69A4 ev74_bytes_iguales  Z si los dos bytes de (IX) son iguales
+C 0x69A4 el bajo
+C 0x69A7 el alto?
+C 0x69AA vuelve
+L 0x69AB ev74_compara  HL contra DE: Z si son iguales, acarreo si HL es menor
+C 0x69AB H
+C 0x69AC contra D
+C 0x69AD distintos: vuelve
+C 0x69AE L
+C 0x69AF contra E
+C 0x69B0 vuelve
+D 0x69B1 0x7000 ev74_ceros  El resto del fichero a cero
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x6038 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (lee_variable)
 C 0x6041 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -53,26 +877,4 @@ C 0x690A HL = la tabla de palabras (palabra_de_tabla)
 # --- fin de vdp_notas.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x6001 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6004 0xC160 pagina_cifras = A (la pagina donde se escriben las cifras)
-C 0x605B BC apunta a 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x606F A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x60BA A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x60CF A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x60E1 A = 0xC03C cuadro_m (sube en cada interrupcion)
-C 0x60EE A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x616F A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x618D A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x62EE HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x62F7 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
-C 0x6319 A = 0xC03C cuadro_m (sube en cada interrupcion)
-C 0x64EF A = 0xC03C cuadro_m (sube en cada interrupcion)
-C 0x654C A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6892 A = 0xC01A recien_pulsado_m (lo que se acaba de pulsar)
-C 0x68A3 A = 0xC01B pulsado_m (lo pulsado en este cuadro)
-C 0x68F6 A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x6917 HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x693C A = 0xC028 pagina (la pagina que se ve (0 o 1))
-C 0x694C HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x6976 HL = 0xCE8D dinero (el dinero (16 bits y uno mas))
-C 0x697F 0xCE8D dinero = HL (el dinero (16 bits y uno mas))
 # --- fin de variables.py ---
