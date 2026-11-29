@@ -1356,7 +1356,7 @@ lee_480:		; Lee 16 sectores desde 0x480 al banco 11 del cartucho (0x8000)
 lee_470:		; Lee 16 sectores desde 0x470 al banco 11, con la interrupcion parada (0x38 = ret)
 	di			;09ee
 	ld a,0c9h		;09ef   ; 0x38 = ret mientras se lee
-	ld (00038h),a		;09f1
+	ld (00038h),a		;09f1   ; ...mientras se usa el disco
 	call dta_banco_11		;09f4
 	ld hl,01000h		;09f7
 	ld de,00470h		;09fa

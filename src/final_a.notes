@@ -534,224 +534,6 @@ C 0x63AD HL = las 80 letras que van delante (fuente_a_ram)
 C 0x6633 HL = las 80 letras que van delante (fuente_a_ram)
 C 0x68B9 HL = las 80 letras que van delante (fuente_a_ram)
 # --- fin de argumentos.py ---
-# --- modismos.py: secuencias que se repiten (no editar a mano) ---
-C 0x2311 salta segun el estado (tabla de detras)
-C 0x234B salta segun el subestado (tabla de detras)
-C 0x2360 salta segun el subestado (tabla de detras)
-C 0x2391 el texto aun se escribe?
-C 0x2392 si: nada este cuadro
-C 0x239F el texto aun se escribe?
-C 0x23A0 si: nada este cuadro
-C 0x23AD el texto aun se escribe?
-C 0x23AE si: nada este cuadro
-C 0x23BB el texto aun se escribe?
-C 0x23BC si: nada este cuadro
-C 0x23C9 el texto aun se escribe?
-C 0x23CA si: nada este cuadro
-C 0x23D7 el texto aun se escribe?
-C 0x23D8 si: nada este cuadro
-C 0x23E5 el texto aun se escribe?
-C 0x23E6 si: nada este cuadro
-C 0x23F3 el texto aun se escribe?
-C 0x23F4 si: nada este cuadro
-C 0x2401 el texto aun se escribe?
-C 0x2402 si: nada este cuadro
-C 0x2416 salta segun el subestado (tabla de detras)
-C 0x2431 el texto aun se escribe?
-C 0x2432 si: nada este cuadro
-C 0x243C salta segun el subestado (tabla de detras)
-C 0x245F el texto aun se escribe?
-C 0x2460 si: nada este cuadro
-C 0x2470 el texto aun se escribe?
-C 0x2471 si: nada este cuadro
-C 0x247B salta segun el subestado (tabla de detras)
-C 0x2498 el texto aun se escribe?
-C 0x2499 si: nada este cuadro
-C 0x24A6 el texto aun se escribe?
-C 0x24A7 si: nada este cuadro
-C 0x24B1 salta segun el subestado (tabla de detras)
-C 0x24FA el texto aun se escribe?
-C 0x24FB si: nada este cuadro
-C 0x252D el texto aun se escribe?
-C 0x252E si: nada este cuadro
-C 0x253B el texto aun se escribe?
-C 0x253C si: nada este cuadro
-C 0x2546 salta segun el subestado (tabla de detras)
-C 0x2565 el texto aun se escribe?
-C 0x2566 si: nada este cuadro
-C 0x2573 el texto aun se escribe?
-C 0x2574 si: nada este cuadro
-C 0x2581 el texto aun se escribe?
-C 0x2582 si: nada este cuadro
-C 0x258C salta segun el subestado (tabla de detras)
-C 0x25AB el texto aun se escribe?
-C 0x25AC si: nada este cuadro
-C 0x25B9 el texto aun se escribe?
-C 0x25BA si: nada este cuadro
-C 0x25C7 el texto aun se escribe?
-C 0x25C8 si: nada este cuadro
-C 0x25D2 salta segun el subestado (tabla de detras)
-C 0x25EF el texto aun se escribe?
-C 0x25F0 si: nada este cuadro
-C 0x25FD el texto aun se escribe?
-C 0x25FE si: nada este cuadro
-C 0x2608 salta segun el subestado (tabla de detras)
-C 0x2629 el texto aun se escribe?
-C 0x262A si: nada este cuadro
-C 0x2634 salta segun el subestado (tabla de detras)
-C 0x266C el texto aun se escribe?
-C 0x266D si: nada este cuadro
-C 0x268F el texto aun se escribe?
-C 0x2690 si: nada este cuadro
-C 0x26B2 el texto aun se escribe?
-C 0x26B3 si: nada este cuadro
-C 0x26BD salta segun el subestado (tabla de detras)
-C 0x26DD el texto aun se escribe?
-C 0x26DE si: nada este cuadro
-C 0x26F1 el texto aun se escribe?
-C 0x26F2 si: nada este cuadro
-C 0x26FC salta segun el subestado (tabla de detras)
-C 0x2719 el texto aun se escribe?
-C 0x271A si: nada este cuadro
-C 0x2727 el texto aun se escribe?
-C 0x2728 si: nada este cuadro
-C 0x2732 salta segun el subestado (tabla de detras)
-C 0x274D el texto aun se escribe?
-C 0x274E si: nada este cuadro
-C 0x2758 salta segun el subestado (tabla de detras)
-C 0x2779 el texto aun se escribe?
-C 0x277A si: nada este cuadro
-C 0x2787 el texto aun se escribe?
-C 0x2788 si: nada este cuadro
-C 0x2795 el texto aun se escribe?
-C 0x2796 si: nada este cuadro
-C 0x27A3 el texto aun se escribe?
-C 0x27A4 si: nada este cuadro
-C 0x27AE salta segun el subestado (tabla de detras)
-C 0x27D4 el texto aun se escribe?
-C 0x27D5 si: nada este cuadro
-C 0x27DF salta segun el subestado (tabla de detras)
-C 0x27FA el texto aun se escribe?
-C 0x27FB si: nada este cuadro
-C 0x2805 salta segun el subestado (tabla de detras)
-C 0x2850 el texto aun se escribe?
-C 0x2851 si: nada este cuadro
-C 0x2883 el texto aun se escribe?
-C 0x2884 si: nada este cuadro
-C 0x2891 el texto aun se escribe?
-C 0x2892 si: nada este cuadro
-C 0x289F el texto aun se escribe?
-C 0x28A0 si: nada este cuadro
-C 0x28AA salta segun el subestado (tabla de detras)
-C 0x28C7 el texto aun se escribe?
-C 0x28C8 si: nada este cuadro
-C 0x28D8 el texto aun se escribe?
-C 0x28D9 si: nada este cuadro
-C 0x28E9 el texto aun se escribe?
-C 0x28EA si: nada este cuadro
-C 0x28F4 salta segun el subestado (tabla de detras)
-C 0x2946 el texto aun se escribe?
-C 0x2947 si: nada este cuadro
-C 0x2979 el texto aun se escribe?
-C 0x297A si: nada este cuadro
-C 0x29AC el texto aun se escribe?
-C 0x29AD si: nada este cuadro
-C 0x29BA el texto aun se escribe?
-C 0x29BB si: nada este cuadro
-C 0x29C8 el texto aun se escribe?
-C 0x29C9 si: nada este cuadro
-C 0x29D6 el texto aun se escribe?
-C 0x29D7 si: nada este cuadro
-C 0x29E4 el texto aun se escribe?
-C 0x29E5 si: nada este cuadro
-C 0x29F2 el texto aun se escribe?
-C 0x29F3 si: nada este cuadro
-C 0x2A00 el texto aun se escribe?
-C 0x2A01 si: nada este cuadro
-C 0x2A0E el texto aun se escribe?
-C 0x2A0F si: nada este cuadro
-C 0x2A1C el texto aun se escribe?
-C 0x2A1D si: nada este cuadro
-C 0x2A2A el texto aun se escribe?
-C 0x2A2B si: nada este cuadro
-C 0x2A38 el texto aun se escribe?
-C 0x2A39 si: nada este cuadro
-C 0x2A46 el texto aun se escribe?
-C 0x2A47 si: nada este cuadro
-C 0x2A54 el texto aun se escribe?
-C 0x2A55 si: nada este cuadro
-C 0x2A62 el texto aun se escribe?
-C 0x2A63 si: nada este cuadro
-C 0x2A6D salta segun el subestado (tabla de detras)
-C 0x2A97 un cuadro menos de espera
-C 0x2A98 aun no
-C 0x2AA8 el texto aun se escribe?
-C 0x2AA9 si: nada este cuadro
-C 0x2AB9 el texto aun se escribe?
-C 0x2ABA si: nada este cuadro
-C 0x2AD5 el texto aun se escribe?
-C 0x2AD6 si: nada este cuadro
-C 0x2AE6 el texto aun se escribe?
-C 0x2AE7 si: nada este cuadro
-C 0x2AF7 el texto aun se escribe?
-C 0x2AF8 si: nada este cuadro
-C 0x2B08 el texto aun se escribe?
-C 0x2B09 si: nada este cuadro
-C 0x2B19 el texto aun se escribe?
-C 0x2B1A si: nada este cuadro
-C 0x2B2A el texto aun se escribe?
-C 0x2B2B si: nada este cuadro
-C 0x2B35 salta segun el subestado (tabla de detras)
-C 0x2B54 el texto aun se escribe?
-C 0x2B55 si: nada este cuadro
-C 0x2B62 el texto aun se escribe?
-C 0x2B63 si: nada este cuadro
-C 0x2B70 el texto aun se escribe?
-C 0x2B71 si: nada este cuadro
-C 0x2B7B salta segun el subestado (tabla de detras)
-C 0x2BC5 el texto aun se escribe?
-C 0x2BC6 si: nada este cuadro
-C 0x2BF8 el texto aun se escribe?
-C 0x2BF9 si: nada este cuadro
-C 0x2C2B el texto aun se escribe?
-C 0x2C2C si: nada este cuadro
-C 0x2C39 el texto aun se escribe?
-C 0x2C3A si: nada este cuadro
-C 0x2C44 salta segun el subestado (tabla de detras)
-C 0x2C6F el texto aun se escribe?
-C 0x2C70 si: nada este cuadro
-C 0x2C7D el texto aun se escribe?
-C 0x2C7E si: nada este cuadro
-C 0x2C8B el texto aun se escribe?
-C 0x2C8C si: nada este cuadro
-C 0x2CB4 un cuadro menos de espera
-C 0x2CB5 aun no
-C 0x2CCF un cuadro menos de espera
-C 0x2CD0 aun no
-C 0x2CEA un cuadro menos de espera
-C 0x2CEB aun no
-C 0x2CF8 el texto aun se escribe?
-C 0x2CF9 si: nada este cuadro
-C 0x2D06 el texto aun se escribe?
-C 0x2D07 si: nada este cuadro
-C 0x2D14 el texto aun se escribe?
-C 0x2D15 si: nada este cuadro
-C 0x2D1F salta segun el subestado (tabla de detras)
-C 0x2D6B el texto aun se escribe?
-C 0x2D6C si: nada este cuadro
-C 0x2D9E el texto aun se escribe?
-C 0x2D9F si: nada este cuadro
-C 0x2DAC el texto aun se escribe?
-C 0x2DAD si: nada este cuadro
-C 0x2DBA el texto aun se escribe?
-C 0x2DBB si: nada este cuadro
-C 0x2DC8 el texto aun se escribe?
-C 0x2DC9 si: nada este cuadro
-C 0x2DD6 el texto aun se escribe?
-C 0x2DD7 si: nada este cuadro
-C 0x2EEB HL, DE y BC se guardan
-C 0x2EF1 de vuelta
-# --- fin de modismos.py ---
 L 0x3628 zoom_cuadro  Un cuadro del efecto que se acerca (0xC94B pasos): anima (0x3695), avanza (0x3677) y, si toca, copia la imagen cada vez mas grande desde el centro
 C 0x3628 0
 C 0x3629 0xC94D = 0: no toca pintar
@@ -1095,6 +877,228 @@ C 0x321A B piezas
 # --- copia_notas.py desde final_b: el mismo codigo que alli (no editar a mano) ---
 
 # --- fin de copia_notas.py desde final_b ---
+# --- modismos.py: secuencias que se repiten (no editar a mano) ---
+C 0x2001 0x38 = ret: la interrupcion no hace nada...
+C 0x2003 ...mientras se usa el disco
+C 0x2034 0x38 = jp: la interrupcion otra vez
+C 0x2124 ...mientras se usa el disco
+C 0x2311 salta segun el estado (tabla de detras)
+C 0x234B salta segun el subestado (tabla de detras)
+C 0x2360 salta segun el subestado (tabla de detras)
+C 0x2391 el texto aun se escribe?
+C 0x2392 si: nada este cuadro
+C 0x239F el texto aun se escribe?
+C 0x23A0 si: nada este cuadro
+C 0x23AD el texto aun se escribe?
+C 0x23AE si: nada este cuadro
+C 0x23BB el texto aun se escribe?
+C 0x23BC si: nada este cuadro
+C 0x23C9 el texto aun se escribe?
+C 0x23CA si: nada este cuadro
+C 0x23D7 el texto aun se escribe?
+C 0x23D8 si: nada este cuadro
+C 0x23E5 el texto aun se escribe?
+C 0x23E6 si: nada este cuadro
+C 0x23F3 el texto aun se escribe?
+C 0x23F4 si: nada este cuadro
+C 0x2401 el texto aun se escribe?
+C 0x2402 si: nada este cuadro
+C 0x2416 salta segun el subestado (tabla de detras)
+C 0x2431 el texto aun se escribe?
+C 0x2432 si: nada este cuadro
+C 0x243C salta segun el subestado (tabla de detras)
+C 0x245F el texto aun se escribe?
+C 0x2460 si: nada este cuadro
+C 0x2470 el texto aun se escribe?
+C 0x2471 si: nada este cuadro
+C 0x247B salta segun el subestado (tabla de detras)
+C 0x2498 el texto aun se escribe?
+C 0x2499 si: nada este cuadro
+C 0x24A6 el texto aun se escribe?
+C 0x24A7 si: nada este cuadro
+C 0x24B1 salta segun el subestado (tabla de detras)
+C 0x24FA el texto aun se escribe?
+C 0x24FB si: nada este cuadro
+C 0x252D el texto aun se escribe?
+C 0x252E si: nada este cuadro
+C 0x253B el texto aun se escribe?
+C 0x253C si: nada este cuadro
+C 0x2546 salta segun el subestado (tabla de detras)
+C 0x2565 el texto aun se escribe?
+C 0x2566 si: nada este cuadro
+C 0x2573 el texto aun se escribe?
+C 0x2574 si: nada este cuadro
+C 0x2581 el texto aun se escribe?
+C 0x2582 si: nada este cuadro
+C 0x258C salta segun el subestado (tabla de detras)
+C 0x25AB el texto aun se escribe?
+C 0x25AC si: nada este cuadro
+C 0x25B9 el texto aun se escribe?
+C 0x25BA si: nada este cuadro
+C 0x25C7 el texto aun se escribe?
+C 0x25C8 si: nada este cuadro
+C 0x25D2 salta segun el subestado (tabla de detras)
+C 0x25EF el texto aun se escribe?
+C 0x25F0 si: nada este cuadro
+C 0x25FD el texto aun se escribe?
+C 0x25FE si: nada este cuadro
+C 0x2608 salta segun el subestado (tabla de detras)
+C 0x2629 el texto aun se escribe?
+C 0x262A si: nada este cuadro
+C 0x2634 salta segun el subestado (tabla de detras)
+C 0x266C el texto aun se escribe?
+C 0x266D si: nada este cuadro
+C 0x268F el texto aun se escribe?
+C 0x2690 si: nada este cuadro
+C 0x26B2 el texto aun se escribe?
+C 0x26B3 si: nada este cuadro
+C 0x26BD salta segun el subestado (tabla de detras)
+C 0x26DD el texto aun se escribe?
+C 0x26DE si: nada este cuadro
+C 0x26F1 el texto aun se escribe?
+C 0x26F2 si: nada este cuadro
+C 0x26FC salta segun el subestado (tabla de detras)
+C 0x2719 el texto aun se escribe?
+C 0x271A si: nada este cuadro
+C 0x2727 el texto aun se escribe?
+C 0x2728 si: nada este cuadro
+C 0x2732 salta segun el subestado (tabla de detras)
+C 0x274D el texto aun se escribe?
+C 0x274E si: nada este cuadro
+C 0x2758 salta segun el subestado (tabla de detras)
+C 0x2779 el texto aun se escribe?
+C 0x277A si: nada este cuadro
+C 0x2787 el texto aun se escribe?
+C 0x2788 si: nada este cuadro
+C 0x2795 el texto aun se escribe?
+C 0x2796 si: nada este cuadro
+C 0x27A3 el texto aun se escribe?
+C 0x27A4 si: nada este cuadro
+C 0x27AE salta segun el subestado (tabla de detras)
+C 0x27D4 el texto aun se escribe?
+C 0x27D5 si: nada este cuadro
+C 0x27DF salta segun el subestado (tabla de detras)
+C 0x27FA el texto aun se escribe?
+C 0x27FB si: nada este cuadro
+C 0x2805 salta segun el subestado (tabla de detras)
+C 0x2850 el texto aun se escribe?
+C 0x2851 si: nada este cuadro
+C 0x2883 el texto aun se escribe?
+C 0x2884 si: nada este cuadro
+C 0x2891 el texto aun se escribe?
+C 0x2892 si: nada este cuadro
+C 0x289F el texto aun se escribe?
+C 0x28A0 si: nada este cuadro
+C 0x28AA salta segun el subestado (tabla de detras)
+C 0x28C7 el texto aun se escribe?
+C 0x28C8 si: nada este cuadro
+C 0x28D8 el texto aun se escribe?
+C 0x28D9 si: nada este cuadro
+C 0x28E9 el texto aun se escribe?
+C 0x28EA si: nada este cuadro
+C 0x28F4 salta segun el subestado (tabla de detras)
+C 0x2946 el texto aun se escribe?
+C 0x2947 si: nada este cuadro
+C 0x2979 el texto aun se escribe?
+C 0x297A si: nada este cuadro
+C 0x29AC el texto aun se escribe?
+C 0x29AD si: nada este cuadro
+C 0x29BA el texto aun se escribe?
+C 0x29BB si: nada este cuadro
+C 0x29C8 el texto aun se escribe?
+C 0x29C9 si: nada este cuadro
+C 0x29D6 el texto aun se escribe?
+C 0x29D7 si: nada este cuadro
+C 0x29E4 el texto aun se escribe?
+C 0x29E5 si: nada este cuadro
+C 0x29F2 el texto aun se escribe?
+C 0x29F3 si: nada este cuadro
+C 0x2A00 el texto aun se escribe?
+C 0x2A01 si: nada este cuadro
+C 0x2A0E el texto aun se escribe?
+C 0x2A0F si: nada este cuadro
+C 0x2A1C el texto aun se escribe?
+C 0x2A1D si: nada este cuadro
+C 0x2A2A el texto aun se escribe?
+C 0x2A2B si: nada este cuadro
+C 0x2A38 el texto aun se escribe?
+C 0x2A39 si: nada este cuadro
+C 0x2A46 el texto aun se escribe?
+C 0x2A47 si: nada este cuadro
+C 0x2A54 el texto aun se escribe?
+C 0x2A55 si: nada este cuadro
+C 0x2A62 el texto aun se escribe?
+C 0x2A63 si: nada este cuadro
+C 0x2A6D salta segun el subestado (tabla de detras)
+C 0x2A97 un cuadro menos de espera
+C 0x2A98 aun no
+C 0x2AA8 el texto aun se escribe?
+C 0x2AA9 si: nada este cuadro
+C 0x2AB9 el texto aun se escribe?
+C 0x2ABA si: nada este cuadro
+C 0x2AD5 el texto aun se escribe?
+C 0x2AD6 si: nada este cuadro
+C 0x2AE6 el texto aun se escribe?
+C 0x2AE7 si: nada este cuadro
+C 0x2AF7 el texto aun se escribe?
+C 0x2AF8 si: nada este cuadro
+C 0x2B08 el texto aun se escribe?
+C 0x2B09 si: nada este cuadro
+C 0x2B19 el texto aun se escribe?
+C 0x2B1A si: nada este cuadro
+C 0x2B2A el texto aun se escribe?
+C 0x2B2B si: nada este cuadro
+C 0x2B35 salta segun el subestado (tabla de detras)
+C 0x2B54 el texto aun se escribe?
+C 0x2B55 si: nada este cuadro
+C 0x2B62 el texto aun se escribe?
+C 0x2B63 si: nada este cuadro
+C 0x2B70 el texto aun se escribe?
+C 0x2B71 si: nada este cuadro
+C 0x2B7B salta segun el subestado (tabla de detras)
+C 0x2BC5 el texto aun se escribe?
+C 0x2BC6 si: nada este cuadro
+C 0x2BF8 el texto aun se escribe?
+C 0x2BF9 si: nada este cuadro
+C 0x2C2B el texto aun se escribe?
+C 0x2C2C si: nada este cuadro
+C 0x2C39 el texto aun se escribe?
+C 0x2C3A si: nada este cuadro
+C 0x2C44 salta segun el subestado (tabla de detras)
+C 0x2C6F el texto aun se escribe?
+C 0x2C70 si: nada este cuadro
+C 0x2C7D el texto aun se escribe?
+C 0x2C7E si: nada este cuadro
+C 0x2C8B el texto aun se escribe?
+C 0x2C8C si: nada este cuadro
+C 0x2CB4 un cuadro menos de espera
+C 0x2CB5 aun no
+C 0x2CCF un cuadro menos de espera
+C 0x2CD0 aun no
+C 0x2CEA un cuadro menos de espera
+C 0x2CEB aun no
+C 0x2CF8 el texto aun se escribe?
+C 0x2CF9 si: nada este cuadro
+C 0x2D06 el texto aun se escribe?
+C 0x2D07 si: nada este cuadro
+C 0x2D14 el texto aun se escribe?
+C 0x2D15 si: nada este cuadro
+C 0x2D1F salta segun el subestado (tabla de detras)
+C 0x2D6B el texto aun se escribe?
+C 0x2D6C si: nada este cuadro
+C 0x2D9E el texto aun se escribe?
+C 0x2D9F si: nada este cuadro
+C 0x2DAC el texto aun se escribe?
+C 0x2DAD si: nada este cuadro
+C 0x2DBA el texto aun se escribe?
+C 0x2DBB si: nada este cuadro
+C 0x2DC8 el texto aun se escribe?
+C 0x2DC9 si: nada este cuadro
+C 0x2DD6 el texto aun se escribe?
+C 0x2DD7 si: nada este cuadro
+C 0x2EEB HL, DE y BC se guardan
+C 0x2EF1 de vuelta
+# --- fin de modismos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x200B 0xC93E escena = A (escena del titulo)
 C 0x2024 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)

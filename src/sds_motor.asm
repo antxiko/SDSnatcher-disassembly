@@ -132,7 +132,7 @@ L_030C:
 	call L_035C		;031c
 	ld hl,003c3h		;031f
 	ld (00039h),hl		;0322
-	ld a,0c3h		;0325
+	ld a,0c3h		;0325   ; 0x38 = jp: la interrupcion otra vez
 	ld (00038h),a		;0327
 	ei			;032a
 	ld a,(0dd1eh)		;032b
@@ -565,8 +565,8 @@ L_05CA:
 	pop hl			;05d7
 L_05D8:
 	di			;05d8
-	ld a,0c9h		;05d9
-	ld (00038h),a		;05db
+	ld a,0c9h		;05d9   ; 0x38 = ret: la interrupcion no hace nada...
+	ld (00038h),a		;05db   ; ...mientras se usa el disco
 	ld (0c040h),hl		;05de
 	ld hl,(0dd02h)		;05e1   ; HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
 	push hl			;05e4
@@ -601,7 +601,7 @@ L_05D8:
 	call slot_pagina1_nucleo		;061f
 	pop af			;0622
 	call slot_pagina2_nucleo		;0623
-	ld a,0c3h		;0626
+	ld a,0c3h		;0626   ; 0x38 = jp: la interrupcion otra vez
 	ld (00038h),a		;0628
 	ei			;062b
 	ret			;062c
@@ -758,11 +758,11 @@ L_0741:
 L_0744:
 	di			;0744
 	push af			;0745
-	ld a,0c9h		;0746
-	ld (00038h),a		;0748
+	ld a,0c9h		;0746   ; 0x38 = ret: la interrupcion no hace nada...
+	ld (00038h),a		;0748   ; ...mientras se usa el disco
 	pop af			;074b
 	call L_081B		;074c
-	ld a,0c3h		;074f
+	ld a,0c3h		;074f   ; 0x38 = jp: la interrupcion otra vez
 	ld (00038h),a		;0751
 	ei			;0754
 	ret			;0755
@@ -1939,20 +1939,20 @@ L_0EA2:
 	ld h,a			;0eba
 	ld b,e			;0ebb
 L_0EBC:
-	push hl			;0ebc
+	push hl			;0ebc   ; HL, DE y BC se guardan
 	push de			;0ebd
 	push bc			;0ebe
 	call L_0E67		;0ebf
-	pop bc			;0ec2
+	pop bc			;0ec2   ; de vuelta
 	pop de			;0ec3
 	pop hl			;0ec4
 	ret			;0ec5
 L_0EC6:
-	push hl			;0ec6
+	push hl			;0ec6   ; HL, DE y BC se guardan
 	push de			;0ec7
 	push bc			;0ec8
 	call L_0E2A		;0ec9
-	pop bc			;0ecc
+	pop bc			;0ecc   ; de vuelta
 	pop de			;0ecd
 	pop hl			;0ece
 	ret			;0ecf
@@ -3203,8 +3203,8 @@ L_197E:
 	di			;197e
 	push af			;197f
 	ld (0c0c2h),a		;1980
-	ld a,0c9h		;1983
-	ld (00038h),a		;1985
+	ld a,0c9h		;1983   ; 0x38 = ret: la interrupcion no hace nada...
+	ld (00038h),a		;1985   ; ...mientras se usa el disco
 	pop af			;1988
 	ld bc,00006h		;1989
 	ld de,0d700h		;198c   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
@@ -3262,7 +3262,7 @@ L_19FD:
 	call L_06C2		;1a08
 L_1A0B:
 	call ram_en_1_y_2_nucleo		;1a0b
-	ld a,0c3h		;1a0e
+	ld a,0c3h		;1a0e   ; 0x38 = jp: la interrupcion otra vez
 	ld (00038h),a		;1a10
 	ei			;1a13
 	ld a,(0c0c2h)		;1a14
@@ -6525,7 +6525,7 @@ L_33B9:
 	bit 6,a		;33c4
 	ret z			;33c6
 	call L_344B		;33c7
-	call c,0d003h		;33ca   ; -> partidas L_D003 o carga_d3 L_D003
+	call c,0d003h		;33ca   ; -> partidas guardar o carga_d3 entrada_final
 L_33CD:
 	xor a			;33cd
 	ld (0c26fh),a		;33ce
@@ -6569,7 +6569,7 @@ L_3416:
 L_341D:
 	call L_344B		;341d
 	jr nc,L_33CD		;3420
-	call 0d000h		;3422   ; -> partidas L_D000 o carga_d3 L_D000
+	call 0d000h		;3422   ; -> partidas cargar o carga_d3 entrada_escena
 	jr nc,L_33CD		;3425
 	jr L_3416		;3427
 L_3429:

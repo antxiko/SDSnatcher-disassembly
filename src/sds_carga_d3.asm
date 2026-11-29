@@ -14,59 +14,64 @@
 ; ======================================================================
 
 
-L_D000:
-	jp L_D006		;d000
-L_D003:
-	jp L_D012		;d003
-L_D006:
-	call L_D046		;d006
-	call L_D057		;d009
-	call L_D01E		;d00c
-	jp 02000h		;d00f   ; -> final_a escena_d3
-L_D012:
-	call L_D046		;d012
-	call L_D057		;d015
-	call L_D032		;d018
-	jp 02000h		;d01b   ; -> final_b final_b
-L_D01E:
-	ld de,02000h		;d01e
-	ld c,01ah		;d021
+
+; ----------------------------------------------------------------------
+; =====  Cargador del disco 3 (sector 0x10): el motor lo lee en 0xD000 y salta a una de sus dos entradas  =====
+; ----------------------------------------------------------------------
+entrada_escena:		; Entrada 0xD000: el nucleo y la escena con conversacion (0x530 x40) en 0x2000
+	jp carga_escena		;d000
+entrada_final:		; Entrada 0xD003: el nucleo y el final (0x558 x24) en 0x2000
+	jp carga_final		;d003
+carga_escena:		; RAM en las paginas 1 y 2, el nucleo y la escena; salta a 0x2000
+	call ram_1_2		;d006   ; la RAM
+	call lee_nucleo_d3		;d009   ; el nucleo
+	call lee_escena		;d00c   ; la escena
+	jp 02000h		;d00f   ; -> final_a escena_d3 | a ella
+carga_final:		; RAM en las paginas 1 y 2, el nucleo y el final; salta a 0x2000
+	call ram_1_2		;d012   ; la RAM
+	call lee_nucleo_d3		;d015   ; el nucleo
+	call lee_final		;d018   ; el final
+	jp 02000h		;d01b   ; -> final_b final_b | a el
+lee_escena:		; Lee 40 sectores desde 0x530 en 0x2000
+	ld de,02000h		;d01e   ; DTA = 0x2000
+	ld c,01ah		;d021   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;d023   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	ld hl,02800h		;d026
-	ld de,00530h		;d029
-	ld c,02fh		;d02c
+	ld hl,02800h		;d026   ; H = 0x28 sectores
+	ld de,00530h		;d029   ; desde 0x530
+	ld c,02fh		;d02c   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;d02e   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ret			;d031
-L_D032:
-	ld de,02000h		;d032
-	ld c,01ah		;d035
+lee_final:		; Lee 24 sectores desde 0x558 en 0x2000
+	ld de,02000h		;d032   ; DTA = 0x2000
+	ld c,01ah		;d035   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;d037   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	ld hl,01800h		;d03a
-	ld de,00558h		;d03d
-	ld c,02fh		;d040
+	ld hl,01800h		;d03a   ; H = 0x18 sectores
+	ld de,00558h		;d03d   ; desde 0x558
+	ld c,02fh		;d040   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;d042   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ret			;d045
-L_D046:
-	ld a,(0f342h)		;d046
-	ld h,040h		;d049
+ram_1_2:		; RAM (RAMAD1, RAMAD2) en las paginas 1 y 2
+	ld a,(0f342h)		;d046   ; RAMAD1
+	ld h,040h		;d049   ; pagina 1
 	call 00024h		;d04b   ; BIOS ENASLT - Switches to specified slot and page definitively
-	ld a,(0f343h)		;d04e
-	ld h,080h		;d051
+	ld a,(0f343h)		;d04e   ; RAMAD2
+	ld h,080h		;d051   ; pagina 2
 	call 00024h		;d053   ; BIOS ENASLT - Switches to specified slot and page definitively
 	ret			;d056
-L_D057:
-	ld de,00200h		;d057
-	ld c,01ah		;d05a
+lee_nucleo_d3:		; Lee 15 sectores desde 0x570 en 0x0200 (el nucleo, el mismo que el del disco 1)
+	ld de,00200h		;d057   ; DTA = 0x0200
+	ld c,01ah		;d05a   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;d05c   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	ld hl,00f00h		;d05f
-	ld de,00570h		;d062
-	ld c,02fh		;d065
+	ld hl,00f00h		;d05f   ; H = 0x0F sectores
+	ld de,00570h		;d062   ; desde 0x570
+	ld c,02fh		;d065   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;d067   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ret			;d06a
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0xd06b..0xd200  (405 bytes)
-DATA_D06B:
+; DATOS relleno_d3: Ceros hasta el final del sector
+;   0xd06b..0xd200  (405 bytes)
+DATA_relleno_d3:
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; d06b  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; d07b  ................
 	defb 000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h,000h	; d08b  ................

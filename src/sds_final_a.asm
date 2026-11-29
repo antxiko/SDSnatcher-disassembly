@@ -20,8 +20,8 @@
 ; ----------------------------------------------------------------------
 escena_d3:		; Entrada (carga_d3 0xD000): registros del VDP, fuente, graficos, la escena por estados y vuelta a la partida (0xDD1E = 1: sin borrar la partida)
 	di			;2000
-	ld a,0c9h		;2001
-	ld (00038h),a		;2003
+	ld a,0c9h		;2001   ; 0x38 = ret: la interrupcion no hace nada...
+	ld (00038h),a		;2003   ; ...mientras se usa el disco
 	ld sp,0dd00h		;2006
 	ld a,002h		;2009   ; 0xC93E = 2: parte 2
 	ld (0c93eh),a		;200b   ; 0xC93E escena = A (escena del titulo)
@@ -39,7 +39,7 @@ escena_d3:		; Entrada (carga_d3 0xD000): registros del VDP, fuente, graficos, la
 	di			;202d
 	ld hl,022a0h		;202e   ; la interrupcion: jp 0x22A0
 	ld (00039h),hl		;2031
-	ld a,0c3h		;2034
+	ld a,0c3h		;2034   ; 0x38 = jp: la interrupcion otra vez
 	ld (00038h),a		;2036
 	ei			;2039
 	call 00473h		;203a   ; -> nucleo pantalla_on | pantalla encendida
@@ -162,7 +162,7 @@ lee_8000_a:		; Lee H sectores desde DE en 0x8000
 empieza_partida_titulo:		; Prepara la partida (nueva o cargada, segun 0xDD1E), lee graficos, el codigo de la partida, el directorio y salta al cargador del motor (0xDB00)
 	di			;2121   ; sin interrupciones
 	ld a,0c9h		;2122   ; 0x38 = ret mientras se carga
-	ld (00038h),a		;2124
+	ld (00038h),a		;2124   ; ...mientras se usa el disco
 	call 0047fh		;2127   ; -> nucleo pantalla_off | pantalla apagada
 	call 0048eh		;212a   ; -> nucleo sprites_off | sin sprites
 	ld a,(0dd1eh)		;212d   ; A = 0xDD1E continua (distinto de 0: se viene de una partida cargada)
@@ -246,7 +246,7 @@ empieza_partida_titulo:		; Prepara la partida (nueva o cargada, segun 0xDD1E), l
 	ld de,0db00h		;21fa   ; ...a 0xDB00
 	ld bc,0001fh		;21fd
 	ldir		;2200
-	jp 0db00h		;2202   ; -> carga_motor L_DB00 | y alli: lee el motor encima del nucleo y salta a 0x0200
+	jp 0db00h		;2202   ; -> carga_motor carga_motor | y alli: lee el motor encima del nucleo y salta a 0x0200
 
 ; ----------------------------------------------------------------------
 ; DATOS carga_motor_d3: Copia del cargador del motor (los mismos 31 bytes que

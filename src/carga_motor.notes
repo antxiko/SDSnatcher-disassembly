@@ -2,6 +2,23 @@
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+B 0xDB00 =====  Cargador del motor: el titulo lo copia aqui (0x2377) porque el motor se lee encima del nucleo  =====
+L 0xDB00 carga_motor  Lee los 31 sectores del motor (0x1E1-0x1FF) en 0x0200, espera 256 cuadros y salta a el
+C 0xDB00 DTA = 0x0200
+C 0xDB03 BDOS 1Ah
+C 0xDB05 poner el DTA
+C 0xDB08 H = 0x1F sectores, L = 0
+C 0xDB0B desde el 0x1E1
+C 0xDB0E BDOS 2Fh
+C 0xDB10 leer: el motor encima del nucleo
+C 0xDB13 256 veces...
+C 0xDB15 ...se guarda la cuenta
+C 0xDB16 un cuadro de H.TIMI
+C 0xDB19 de vuelta
+C 0xDB1A 256 veces
+C 0xDB1D al motor
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

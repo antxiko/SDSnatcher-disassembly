@@ -1334,6 +1334,7 @@ C 0x1D16 A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 # --- modismos.py: secuencias que se repiten (no editar a mano) ---
 C 0x0664 de vuelta
 C 0x066E de vuelta
+C 0x09F1 ...mientras se usa el disco
 # --- fin de modismos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0218 0xC016 cuenta_hl = HL (cuenta de cuadros que baja (espera_hl))

@@ -234,6 +234,22 @@ C 0x0579 R#16 con...
 C 0x0581 pausa para el VDP
 C 0x0585 de vuelta
 # --- fin de copia_notas.py desde titulo ---
+# --- modismos.py: secuencias que se repiten (no editar a mano) ---
+C 0x0325 0x38 = jp: la interrupcion otra vez
+C 0x05D9 0x38 = ret: la interrupcion no hace nada...
+C 0x05DB ...mientras se usa el disco
+C 0x0626 0x38 = jp: la interrupcion otra vez
+C 0x0746 0x38 = ret: la interrupcion no hace nada...
+C 0x0748 ...mientras se usa el disco
+C 0x074F 0x38 = jp: la interrupcion otra vez
+C 0x0EBC HL, DE y BC se guardan
+C 0x0EC2 de vuelta
+C 0x0EC6 HL, DE y BC se guardan
+C 0x0ECC de vuelta
+C 0x1983 0x38 = ret: la interrupcion no hace nada...
+C 0x1985 ...mientras se usa el disco
+C 0x1A0E 0x38 = jp: la interrupcion otra vez
+# --- fin de modismos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0479 HL = 0xDD02 slot_pagina1 (el slot puesto en la pagina 1)
 C 0x047D A = 0xDD01 modo_cartucho (el ultimo valor puesto en el registro de modo 0xBFFE)

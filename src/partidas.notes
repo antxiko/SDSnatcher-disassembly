@@ -9,10 +9,276 @@ C 0xD425 H = cuantos
 C 0xD426 L = 0: la unidad por defecto
 C 0xD428 BDOS 2Fh: leer sectores
 # --- fin de copia_notas.py desde nucleo ---
+B 0xD000 =====  Partidas guardadas (sectores 0x0B-0x0D, en 0xD000): el disco de partidas, 10 huecos  =====
+L 0xD000 cargar  Entrada 0xD000: cargar una partida
+L 0xD003 guardar  Entrada 0xD003: guardar la partida en uno de los 10 huecos
+C 0xD003 la ventana
+C 0xD006 el aviso de meter el disco de partidas
+L 0xD00C guardar_mira  Lee la cabecera del disco (0xD700) y mira si es el de partidas: 0xD701 = 0x0011 y "0" en 0xD71D
+C 0xD00C lee el sector 0
+C 0xD00F la marca: 0x0011
+C 0xD018 no es: preguntar si se formatea
+C 0xD01A "0" en +0x1D...
+C 0xD01F ...es el disco de partidas
+C 0xD021 otro disco del juego: aviso
+C 0xD025 ya avisado una vez?
+C 0xD028 el sonido 0x65...
+C 0xD02C ...o el 0x92
+C 0xD031 "no es el disco de partidas"
+C 0xD037 "pulsa..."
+C 0xD03D 60 cuadros
+L 0xD042 espera_disparo  Disparo A (bit 4): otra vez; disparo B (bit 5): cancelar
+C 0xD042 el mando
+C 0xD045 disparo B: cancela
+C 0xD049 disparo A: vuelve a mirar
+L 0xD04F disco_protegido  Aviso de disco protegido contra escritura y espera
+C 0xD04F el sonido 0x92
+L 0xD067 no_es_partidas  Un disco que no es de partidas: si el error es de proteccion, aviso; si no, se prepara (borra la cabecera y la escribe)
+C 0xD067 el error
+C 0xD06A 0xF8-0xFB...
+C 0xD06E ...proteccion contra escritura
+C 0xD070 cabecera nueva
+C 0xD073 escrita
+L 0xD076 elige_hueco  Pinta los huecos y deja elegir con arriba y abajo; disparo A guarda, B cancela
+C 0xD076 los 10 huecos
+C 0xD079 "elige donde guardar"
+C 0xD07F un cuadro
+C 0xD082 el mando
+C 0xD085 disparo A: guardar aqui
+C 0xD089 disparo B: cancelar
+C 0xD08D arriba o abajo
+C 0xD092 el sonido 0x64
+C 0xD098 cambia de hueco
+L 0xD09D confirma_guardar  "Seguro?" (si/no con 0x18C4); si, guarda y escribe "guardado"
+C 0xD09D la pregunta
+C 0xD0A3 ventana de si/no
+C 0xD0A6 las dos opciones
+C 0xD0AC no: otra vez a elegir
+C 0xD0AF 60 cuadros
+C 0xD0B4 "guardando"
+C 0xD0BA guarda
+C 0xD0C0 acarreo: guardada
+L 0xD0C2 sin_guardar  Sin acarreo: cancelado
+L 0xD0C4 cambia_hueco  Arriba (bit 0) o abajo: hueco anterior o siguiente (0-9, da la vuelta); repinta los dos
+C 0xD0C5 el hueco de ahora...
+C 0xD0C8 ...se guarda en 0xC04F
+C 0xD0CB arriba
+C 0xD0CD abajo: el siguiente
+C 0xD0CE 10: al 0
+C 0xD0D5 arriba: el anterior
+C 0xD0D9 del 0 al 9
+C 0xD0DB el nuevo
+C 0xD0E1 pintado con el cursor
+C 0xD0E4 el viejo...
+C 0xD0EA ...sin el
+L 0xD0EE guarda_hueco  Marca el hueco usado (0xD720), copia el nombre (0xDD11, 7 letras) y el nivel (0xCE80) a su entrada (0xD730 + hueco * 16), escribe la cabecera y la partida: 8 sectores de 0xC000, 2 de 0xB400 y 32 de 0x4000
+C 0xD0EE el hueco
+C 0xD0F1 su marca en 0xD720
+C 0xD0F7 usado
+C 0xD0F9 su entrada
+C 0xD0FD el nombre...
+C 0xD100 ...7 letras
+C 0xD105 el nivel
+C 0xD10A la cabecera al disco
+C 0xD10D el sector del hueco
+C 0xD111 sin interrupciones mientras se escribe
+C 0xD116 desde 0xC000...
+C 0xD119 ...en el sector del hueco...
+C 0xD11D ...8 sectores
+C 0xD122 + 8
+C 0xD12B 0xB400...
+C 0xD12E ...2 sectores
+C 0xD133 + 16
+C 0xD13C 0x4000...
+C 0xD13F ...32 sectores
+L 0xD14B entrada_hueco  HL = 0xD730 + hueco * 16 (nombre y nivel del hueco)
+C 0xD14B el hueco
+C 0xD14E * 16
+C 0xD152 desde 0xD730
+L 0xD159 sector_hueco  0xC0D0 = hueco * 64 + 1: el primer sector de la partida en el disco
+C 0xD159 el hueco
+C 0xD15F * 64
+C 0xD165 + 1
+L 0xD16A ventana_partidas  Prepara la ventana de texto de las partidas (esquina 0x302A, 2 de separacion, colores 2) en la pagina de ahora
+C 0xD16E la esquina
+C 0xD174 lineas y alto
+C 0xD17A el cursor
+C 0xD180 separacion 2
+C 0xD185 colores 2
+C 0xD18A la pagina que se ve
+L 0xD19D cabecera_nueva  0xD700-0xD7FF a cero; la marca (0x11, "0" en 0x1D) y los 10 huecos de 0xD730 vacios (0xFF)
+C 0xD19D 256 bytes a cero
+C 0xD1AA 0x11
+C 0xD1AF "0"
+C 0xD1B4 los 10 huecos
+C 0xD1C1 7 bytes de 0xFF
+C 0xD1C6 el siguiente (16 bytes)
+L 0xD1CE cargar_partida  Como guardar: mira el disco, deja elegir un hueco y lo carga si esta usado
+C 0xD1D1 el aviso
+C 0xD1D7 lee el sector 0
+C 0xD1DA la marca
+C 0xD1E5 "0"
+L 0xD20D espera_disparo_c  Disparo A: otra vez; B: cancelar (si se puede)
+C 0xD21A desde el menu (cargar al empezar) no se cancela
+L 0xD223 elige_cargar  Los huecos y elegir con arriba y abajo
+C 0xD226 "elige cual cargar"
+C 0xD22C un cuadro
+C 0xD22F el mando
+C 0xD232 disparo A
+C 0xD236 disparo B
+L 0xD254 confirma_cargar  "Seguro?"; si el hueco esta vacio, aviso; si no, carga
+C 0xD254 la pregunta
+C 0xD25D si/no
+C 0xD266 el hueco
+C 0xD269 usado?
+C 0xD272 vacio: aviso
+C 0xD284 60 cuadros
+C 0xD289 "cargando"
+C 0xD28F borra las dos paginas
+C 0xD292 lee la partida
+C 0xD295 limpia
+C 0xD299 0xDD08 = 1: cargando
+C 0xD29E la partida se pone en marcha (fichero 0, 0x803F)
+C 0xD2A1 0xDD08 = 0
+C 0xD2A6 un texto del motor
+C 0xD2AC la pregunta de si/no
+C 0xD2B4 si
+C 0xD2B8 no
+C 0xD2CE acarreo: cargada
+L 0xD2D0 lee_hueco  Copia el nombre del hueco a 0xDD11 y lee la partida: 8 sectores a 0xC000, 2 a 0xB400 y 32 a 0x4000
+C 0xD2D0 la entrada del hueco
+C 0xD2D3 el nombre...
+C 0xD2D6 ...7 letras
+C 0xD2DB el sector del hueco
+C 0xD2DF sin interrupciones
+C 0xD2E4 a 0xC000...
+C 0xD2EB ...8 sectores
+C 0xD2F0 + 8
+C 0xD2F9 a 0xB400
+C 0xD2FC 2 sectores
+C 0xD301 + 16
+C 0xD30A a 0x4000
+C 0xD30D 32 sectores
+L 0xD318 sonido_si  Pide el sonido de 0xD33E (sin interrupciones)
+L 0xD32B sonido_no  Pide el sonido de 0xD342
+D 0xD33E 0xD346 sonidos_partida  Dos peticiones de sonido para 0x062D (4 bytes cada una)
+L 0xD346 pinta_huecos  Pinta los 10 huecos (0xC04E de 0 a 9)
+C 0xD347 desde el 0
+C 0xD34A 10
+C 0xD34D uno
+C 0xD350 el siguiente
+L 0xD358 pinta_hueco  Un hueco (0xC04E) en su fila: el numero; si esta usado, el nombre, "LV" y el nivel; con el color del cursor si es el elegido
+C 0xD358 la x de la columna del numero
+C 0xD35B su fila
+C 0xD35E el color: 1 el elegido, 15 los demas
+C 0xD363 colores
+C 0xD36B el numero
+C 0xD371 usado?
+C 0xD378 vacio: solo el numero
+C 0xD379 el hueco * 16
+C 0xD380 su entrada
+C 0xD385 el nombre
+C 0xD389 vacio
+C 0xD38D en x = 0x50
+C 0xD397 escrito
+C 0xD39A "LV"
+C 0xD39D en x = 0x80
+C 0xD3AA el nivel (+8)
+C 0xD3B2 en numeros
+C 0xD3B6 en x = 0xB0
+L 0xD3C4 color_hueco  B = 1 si es el hueco elegido (0xDD1A), 15 si no
+L 0xD3D2 fila_hueco  E = E + hueco * 8 (la fila del hueco)
+L 0xD3DB lee_cabecera  Lee el sector 0 del disco de partidas en 0xD700
+C 0xD3DB 1 sector
+C 0xD3DD el 0
+C 0xD3E0 a 0xD700
+L 0xD3EA escribe_cabecera  Escribe 0xD700 en el sector 0 del disco de partidas
+C 0xD3EA 1 sector
+C 0xD3EC el 0
+L 0xD3F9 escribe_sin_int  Escribe sectores con la interrupcion parada
+L 0xD40B lee_sin_int  Lee sectores con la interrupcion parada
+L 0xD41D lee_sectores_p  Lee A sectores desde BC en DE (BDOS 1Ah y 2Fh)
+L 0xD42E escribe_sectores  Escribe A sectores desde DE en el sector BC (BDOS 1Ah y 30h)
+C 0xD430 DTA = DE
+C 0xD435 DE = el primer sector
+C 0xD436 H = cuantos
+C 0xD437 L = 0
+C 0xD439 BDOS 30h: escribir sectores
+L 0xD43F borra_paginas  El recuadro (8, 8) de 0x90 x 0xF0 a cero en las paginas 0 y 1
+C 0xD43F desde (8, 8)...
+C 0xD442 ...0xF0 x 0x90
+C 0xD446 pagina 0
+C 0xD452 pagina 1
+L 0xD458 borra_otra  El recuadro en la pagina que no se ve
+C 0xD45E la que no se ve
+L 0xD469 fondo_ventana  El recuadro con el color 0x22 en la pagina que se ve
+C 0xD46F la que se ve
+C 0xD473 color 0x22
+L 0xD479 titulos_partidas  Escribe las tres cadenas de la cabecera (0xD4AF, 0xD4B4, 0xD4BB)
+L 0xD48C mensaje  Borra la linea del mensaje (0xD499) y escribe la cadena con su posicion de HL
+L 0xD491 cadena_pos  Cadena con su posicion: DE = (HL), HL + 2 el texto; la escribe (0x3807)
+C 0xD491 la posicion
+C 0xD495 escribe
+L 0xD499 borra_mensaje  La linea del mensaje (0x20, 0x28) de 0xB0 x 0x12 con el color 0x22 en la pagina que se ve
+C 0xD499 desde (0x20, 0x28)
+C 0xD49C 0xB0 x 0x12
+C 0xD49F la pagina que se ve
+C 0xD4A3 color 0x22
+D 0xD4A9 0xD5AF textos_partidas  Los textos del disco de partidas: "LV" (0xD4A9), las cabeceras (0xD4AF, 0xD4B4, 0xD4BB), los avisos de meter el disco (0xD4C2, 0xD4CB), "no es el disco" (0xD4D4), elegir hueco (0xD504, 0xD51B), seguro (0xD532, 0xD546), guardando/cargando (0xD55A, 0xD569), protegido (0xD578), vacio (0xD58F) y pulsa (0xD59E): cada uno con su posicion (palabra) delante
+D 0xD5AF 0xD600 variables_partidas  0xD5AF (aviso ya dado), 0xD5AB-0xD5AE (colores y entrada del hueco) y ceros hasta el final del sector 0x0D
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+# --- fin de argumentos.py ---
+C 0xD3FA A se guarda
+C 0xD400 A otra vez
+C 0xD401 escribe
+C 0xD412 A otra vez
+C 0xD413 lee
+C 0xD31E la peticion de 0xD33E
+C 0xD321 pide el sonido
+C 0xD331 la de 0xD342
+C 0xD334 pide el sonido
+C 0xD3C4 el hueco que se pinta
+C 0xD3C8 el elegido
+C 0xD3CB el mismo?
+C 0xD3CC color 1
+C 0xD3CF si no, 15
+L 0xD1EC aviso_disco_c  Aviso de que no es el disco de partidas: la primera vez el sonido 0x65, despues el 0x92
+C 0xD1EC ya avisado?
+C 0xD1F0 ahora si
+C 0xD1F3 0x65
+C 0xD1F7 0x92
+C 0xD1F9 el sonido
+C 0xD1FC el aviso
+C 0xD202 "pulsa..."
+C 0xD208 60 cuadros
+C 0xD3D2 el hueco
+C 0xD3D5 * 8
+C 0xD3D8 + la fila de partida
+C 0xD479 la primera
+C 0xD47F la segunda
+C 0xD485 la tercera
+C 0xD20D el mando
+C 0xD210 disparo B
+C 0xD214 disparo A
+C 0xD218 otra vez
+# --- modismos.py: secuencias que se repiten (no editar a mano) ---
+C 0xD113 ...mientras se usa el disco
+C 0xD144 0x38 = jp: la interrupcion otra vez
+C 0xD2E1 ...mientras se usa el disco
+C 0xD312 0x38 = jp: la interrupcion otra vez
+C 0xD319 0x38 = ret: la interrupcion no hace nada...
+C 0xD31B ...mientras se usa el disco
+C 0xD324 0x38 = jp: la interrupcion otra vez
+C 0xD32C 0x38 = ret: la interrupcion no hace nada...
+C 0xD32E ...mientras se usa el disco
+C 0xD337 0x38 = jp: la interrupcion otra vez
+C 0xD3FB 0x38 = ret: la interrupcion no hace nada...
+C 0xD3FD ...mientras se usa el disco
+C 0xD404 0x38 = jp: la interrupcion otra vez
+C 0xD40D 0x38 = ret: la interrupcion no hace nada...
+C 0xD40F ...mientras se usa el disco
+C 0xD416 0x38 = jp: la interrupcion otra vez
+# --- fin de modismos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
-C 0xD0FD HL apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
-C 0xD19D HL apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
-C 0xD2D3 DE apunta a 0xDD11 nombre_jugador (el nombre del jugador (orden de texto 0x04), acabado en 0xFF)
-C 0xD3E0 DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 C 0xD3EF DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 # --- fin de variables.py ---

@@ -21,7 +21,7 @@
 titulo:		; Entrada (el arranque salta aqui): prepara la maquina, busca el cartucho de sonido y entra en el bucle del titulo
 	di			;2000
 	ld a,0c9h		;2001   ; 0x38 = ret mientras se prepara
-	ld (00038h),a		;2003
+	ld (00038h),a		;2003   ; ...mientras se usa el disco
 	ld sp,0dd00h		;2006   ; la pila bajo 0xDD00
 	call registros_vdp		;2009   ; los registros del VDP de la tabla 0x20B0
 	call borra_variables		;200c   ; borra las variables 0xC000-0xDAFF
@@ -40,7 +40,7 @@ titulo:		; Entrada (el arranque salta aqui): prepara la maquina, busca el cartuc
 	call 009d2h		;2031   ; -> nucleo espera_256_ganchos | 256 cuadros de espera
 	ld hl,021bch		;2034   ; la interrupcion: jp 0x21BC en 0x38
 	ld (00039h),hl		;2037
-	ld a,0c3h		;203a
+	ld a,0c3h		;203a   ; 0x38 = jp: la interrupcion otra vez
 	ld (00038h),a		;203c
 	im 1		;203f   ; modo de interrupcion 1
 	ei			;2041
@@ -392,7 +392,7 @@ carga_sonido:		; Lee el controlador de sonido (0x80 x14) al banco 8 + 0x400 y su
 empieza_partida:		; Prepara la partida (nueva o cargada, segun 0xDD1E), lee graficos, el codigo de la partida, el directorio y salta al cargador del motor (0xDB00)
 	di			;22a1   ; sin interrupciones
 	ld a,0c9h		;22a2   ; 0x38 = ret mientras se carga
-	ld (00038h),a		;22a4
+	ld (00038h),a		;22a4   ; ...mientras se usa el disco
 	call 0047fh		;22a7   ; -> nucleo pantalla_off | pantalla apagada
 	call 0048eh		;22aa   ; -> nucleo sprites_off | sin sprites
 	ld a,(0dd1eh)		;22ad   ; 0xDD1E: 0 partida nueva
@@ -476,7 +476,7 @@ empieza_partida:		; Prepara la partida (nueva o cargada, segun 0xDD1E), lee graf
 	ld de,0db00h		;237a   ; ...a 0xDB00
 	ld bc,0001fh		;237d
 	ldir		;2380
-	jp 0db00h		;2382   ; -> carga_motor L_DB00 | y alli: lee el motor encima del nucleo y salta a 0x0200
+	jp 0db00h		;2382   ; -> carga_motor carga_motor | y alli: lee el motor encima del nucleo y salta a 0x0200
 
 ; ----------------------------------------------------------------------
 ; DATOS carga_motor: Los 31 bytes que 0x2377 copia a 0xDB00 y ejecuta alli: su
@@ -1517,8 +1517,8 @@ L_30A8:
 a_la_partida:		; Borra variables y bancos y empieza_partida (0xDD1E = 0)
 	call 002d7h		;30b5   ; -> nucleo sonido_f5_y_1
 	di			;30b8
-	ld a,0c9h		;30b9
-	ld (00038h),a		;30bb
+	ld a,0c9h		;30b9   ; 0x38 = ret: la interrupcion no hace nada...
+	ld (00038h),a		;30bb   ; ...mientras se usa el disco
 	call borra_variables		;30be
 	call borra_bancos		;30c1
 	xor a			;30c4
@@ -2666,7 +2666,7 @@ lee_8000:		; Lee H sectores desde DE en 0x8000 con la interrupcion parada (0x38 
 	push hl			;3a8c   ; se guardan
 	push de			;3a8d
 	ld a,0c9h		;3a8e   ; 0x38 = ret
-	ld (00038h),a		;3a90
+	ld (00038h),a		;3a90   ; ...mientras se usa el disco
 	ld de,08000h		;3a93   ; DTA = 0x8000
 	ld c,01ah		;3a96   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;3a98   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)

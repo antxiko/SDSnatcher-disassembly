@@ -21,7 +21,7 @@
 final_b:		; Entrada (carga_d3 0xD003): registros del VDP, graficos, el banco 11, y los estados del final hasta el ultimo
 	di			;2000
 	ld a,0c9h		;2001   ; 0x38 = ret mientras se prepara
-	ld (00038h),a		;2003
+	ld (00038h),a		;2003   ; ...mientras se usa el disco
 	ld sp,0dd00h		;2006   ; la pila
 	ld a,003h		;2009   ; 0xC93E = 3: la parte del juego
 	ld (0c93eh),a		;200b   ; 0xC93E escena = A (escena del titulo)
@@ -38,7 +38,7 @@ final_b:		; Entrada (carga_d3 0xD003): registros del VDP, graficos, el banco 11,
 	di			;202a
 	ld hl,0208ch		;202b   ; la interrupcion: jp 0x208C
 	ld (00039h),hl		;202e
-	ld a,0c3h		;2031
+	ld a,0c3h		;2031   ; 0x38 = jp: la interrupcion otra vez
 	ld (00038h),a		;2033
 	ei			;2036   ; en marcha
 final_bucle:		; Los estados una y otra vez

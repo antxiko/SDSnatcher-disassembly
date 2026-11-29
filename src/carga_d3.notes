@@ -2,6 +2,45 @@
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
+B 0xD000 =====  Cargador del disco 3 (sector 0x10): el motor lo lee en 0xD000 y salta a una de sus dos entradas  =====
+L 0xD000 entrada_escena  Entrada 0xD000: el nucleo y la escena con conversacion (0x530 x40) en 0x2000
+L 0xD003 entrada_final  Entrada 0xD003: el nucleo y el final (0x558 x24) en 0x2000
+L 0xD006 carga_escena  RAM en las paginas 1 y 2, el nucleo y la escena; salta a 0x2000
+C 0xD006 la RAM
+C 0xD009 el nucleo
+C 0xD00C la escena
+C 0xD00F a ella
+L 0xD012 carga_final  RAM en las paginas 1 y 2, el nucleo y el final; salta a 0x2000
+C 0xD012 la RAM
+C 0xD015 el nucleo
+C 0xD018 el final
+C 0xD01B a el
+L 0xD01E lee_escena  Lee 40 sectores desde 0x530 en 0x2000
+C 0xD01E DTA = 0x2000
+C 0xD026 H = 0x28 sectores
+C 0xD029 desde 0x530
+L 0xD032 lee_final  Lee 24 sectores desde 0x558 en 0x2000
+C 0xD032 DTA = 0x2000
+C 0xD03A H = 0x18 sectores
+C 0xD03D desde 0x558
+L 0xD046 ram_1_2  RAM (RAMAD1, RAMAD2) en las paginas 1 y 2
+C 0xD046 RAMAD1
+C 0xD049 pagina 1
+C 0xD04E RAMAD2
+C 0xD051 pagina 2
+L 0xD057 lee_nucleo_d3  Lee 15 sectores desde 0x570 en 0x0200 (el nucleo, el mismo que el del disco 1)
+C 0xD057 DTA = 0x0200
+C 0xD05F H = 0x0F sectores
+C 0xD062 desde 0x570
+D 0xD06B 0xD200 relleno_d3  Ceros hasta el final del sector
+# --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+C 0xD021 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0xD02C C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0xD035 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0xD040 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0xD05A C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0xD065 C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+# --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 
 # --- fin de variables.py ---

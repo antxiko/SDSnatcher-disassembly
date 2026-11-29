@@ -30,6 +30,10 @@ MODISMOS = [
     # el subestado de 0xC801 y su tabla
     (("titulo",), [(r"ld a,\(0c801h\)", None), (r"call 00333h", "salta segun el subestado (tabla de detras)")]),
     (("titulo",), [(r"ld a,\(0c800h\)", None), (r"call 00333h", "salta segun el estado (tabla de detras)")]),
+    # parar la interrupcion propia mientras se usa el disco (0x38 = ret) y volver a ponerla (0x38 = jp)
+    (("titulo", "juego"), [(r"ld a,0c9h", "0x38 = ret: la interrupcion no hace nada..."),
+                           (r"ld \(00038h\),a", "...mientras se usa el disco")]),
+    (("titulo", "juego"), [(r"ld a,0c3h", "0x38 = jp: la interrupcion otra vez"), (r"ld \(00038h\),a", None)]),
     # guardar y recuperar registros alrededor de una llamada
     (("titulo", "juego"), [(r"push hl", "HL, DE y BC se guardan"), (r"push de", None), (r"push bc", None),
                            (r"call .*", None), (r"pop bc", "de vuelta"), (r"pop de", None), (r"pop hl", None)]),
