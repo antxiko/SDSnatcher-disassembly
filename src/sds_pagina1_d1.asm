@@ -14,10 +14,14 @@
 ; ======================================================================
 
 
+
+; ----------------------------------------------------------------------
+; =====  El combate (pagina 1, bancos 14-15 del cartucho): las entradas que llaman el motor (0x4000 cada cuadro, 0x4003 al empezar, 0x401E con la pausa) y el combate de 0x8000  =====
+; ----------------------------------------------------------------------
 L_4000:
-	jp L_42DD		;4000
+	jp combate_cuadro		;4000
 L_4003:
-	jp L_4030		;4003
+	jp combate_empieza		;4003
 L_4006:
 	jp L_59C3		;4006
 L_4009:
@@ -46,115 +50,138 @@ L_402A:
 	jp L_402A		;402a
 L_402D:
 	jp L_402D		;402d
-L_4030:
-	call L_4241		;4030
-	call L_5D61		;4033
-	call L_4DA8		;4036
-	call 0107ah		;4039   ; -> motor L_107A
-	call L_4DA9		;403c
-	ld bc,00808h		;403f
-	call 00c93h		;4042   ; -> motor vdp_registro_m
-	call L_40F9		;4045
-	ld a,081h		;4048
-	call L_4FDB		;404a
-	xor a			;404d
-	ld (0c2a7h),a		;404e
+combate_empieza:		; 0x4003 (estado 8): borra la memoria del combate (0x4241), 0x5D61, 0x4DA8, 0x107A, 0x4DA9, R#8 = 8, el fondo (0x40F9), 0x4FDB con 0x81, las banderas 0x111D/0x10AB/0x103C a 0 y 0x10BB a 1, la variable 0x20A9 = 0xFF, la ventana de texto, el azar (0xC2F7), los enemigos (0x4127), los especiales (0x8113), la musica (0x40B0), 0x4F98, las cualidades (0x8680), 0x4F91, 0x4FD6 y la paleta (0x429C)
+	call combate_borra		;4030   ; borra
+	call L_5D61		;4033   ; 0x5D61
+	call L_4DA8		;4036   ; 0x4DA8
+	call 0107ah		;4039   ; -> motor L_107A | 0x107A
+	call L_4DA9		;403c   ; 0x4DA9
+	ld bc,00808h		;403f   ; R#8 = 8
+	call 00c93h		;4042   ; -> motor vdp_registro_m | se pone
+	call combate_fondo		;4045   ; el fondo
+	ld a,081h		;4048   ; 0x81
+	call L_4FDB		;404a   ; 0x4FDB
+	xor a			;404d   ; 0
+	ld (0c2a7h),a		;404e   ; 0xC2A7 = 0
 	xor a			;4051   ; A = el valor (pon_variable)
 	ld de,0111dh		;4052   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;4055   ; -> motor pon_variable
+	call 018e1h		;4055   ; -> motor pon_variable | a 0
 	xor a			;4058   ; A = el valor (pon_variable)
 	ld de,010abh		;4059   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;405c   ; -> motor pon_variable
-	call 01b65h		;405f   ; -> motor L_1B65
-	call 01b28h		;4062   ; -> motor ventana_texto_b
-	call 01c74h		;4065   ; -> motor L_1C74
+	call 018e1h		;405c   ; -> motor pon_variable | a 0
+	call 01b65h		;405f   ; -> motor L_1B65 | 0x1B65
+	call 01b28h		;4062   ; -> motor ventana_texto_b | la ventana de texto
+	call 01c74h		;4065   ; -> motor L_1C74 | 0x1C74
 	ld a,001h		;4068   ; A = el valor (pon_variable)
 	ld de,010bbh		;406a   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;406d   ; -> motor pon_variable
+	call 018e1h		;406d   ; -> motor pon_variable | a 1
 	xor a			;4070   ; A = el valor (pon_variable)
 	ld de,0103ch		;4071   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;4074   ; -> motor pon_variable
+	call 018e1h		;4074   ; -> motor pon_variable | a 0
 	ld a,0ffh		;4077   ; A = el valor (pon_variable)
 	ld de,020a9h		;4079   ; DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
-	call 018e1h		;407c   ; -> motor pon_variable
-	xor a			;407f
-	ld (0c2cch),a		;4080
-	ld (0c2bch),a		;4083
-	ld (0c2cbh),a		;4086
-	dec a			;4089
-	ld (0c705h),a		;408a
-	call 09443h		;408d   ; -> combate azar_c
-	and 001h		;4090
-	ld (0c2f7h),a		;4092
-	call L_4127		;4095
-	call 08113h		;4098   ; -> combate enemigo_especial
-	call L_40B0		;409b
-	call L_4F98		;409e
-	call 08680h		;40a1   ; -> combate cualidades
-	call L_4F91		;40a4
-	ld a,081h		;40a7
-	call L_4FD6		;40a9
-	call L_429C		;40ac
-	ret			;40af
-L_40B0:
-	ld hl,040cbh		;40b0
-	ld a,(0c801h)		;40b3
-	ld b,017h		;40b6
-	call L_40BE		;40b8
-	jp 00257h		;40bb   ; -> motor L_0257
-L_40BE:
-	cp (hl)			;40be
-	jr z,L_40C8		;40bf
-	inc hl			;40c1
-	inc hl			;40c2
-	djnz L_40BE		;40c3
-	ld a,01bh		;40c5
-	ret			;40c7
+	call 018e1h		;407c   ; -> motor pon_variable | = 0xFF
+	xor a			;407f   ; 0
+	ld (0c2cch),a		;4080   ; 0xC2CC = 0
+	ld (0c2bch),a		;4083   ; 0xC2BC = 0
+	ld (0c2cbh),a		;4086   ; 0xC2CB = 0
+	dec a			;4089   ; 0xFF
+	ld (0c705h),a		;408a   ; 0xC705 = 0xFF
+	call 09443h		;408d   ; -> combate azar_c | al azar
+	and 001h		;4090   ; 0 o 1
+	ld (0c2f7h),a		;4092   ; 0xC2F7
+	call enemigos_pon		;4095   ; los enemigos
+	call 08113h		;4098   ; -> combate enemigo_especial | los especiales
+	call combate_musica		;409b   ; la musica
+	call L_4F98		;409e   ; 0x4F98
+	call 08680h		;40a1   ; -> combate cualidades | las cualidades
+	call L_4F91		;40a4   ; 0x4F91
+	ld a,081h		;40a7   ; 0x81
+	call L_4FD6		;40a9   ; 0x4FD6
+	call paleta_pon		;40ac   ; la paleta
+	ret			;40af   ; vuelve
+combate_musica:		; La musica del combate por el enemigo (0xC801) en la lista de parejas 0x40CB (23); si no esta, la 0x1B
+	ld hl,040cbh		;40b0   ; la lista
+	ld a,(0c801h)		;40b3   ; el enemigo
+	ld b,017h		;40b6   ; 23 parejas
+	call pareja_busca		;40b8   ; busca
+	jp 00257h		;40bb   ; -> motor L_0257 | se pide
+pareja_busca:		; A = el segundo byte de la pareja de HL cuyo primero es A (B parejas); 0x1B si no esta
+	cp (hl)			;40be   ; este?
+	jr z,L_40C8		;40bf   ; si
+	inc hl			;40c1   ; la siguiente...
+	inc hl			;40c2   ; ...pareja
+	djnz pareja_busca		;40c3   ; quedan
+	ld a,01bh		;40c5   ; 0x1B
+	ret			;40c7   ; vuelve
 L_40C8:
-	inc hl			;40c8
-	ld a,(hl)			;40c9
-	ret			;40ca
+	inc hl			;40c8   ; el segundo
+	ld a,(hl)			;40c9   ; A
+	ret			;40ca   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x40cb..0x40f9  (46 bytes)
-DATA_40CB:
-	defb 035h,01ch,009h,01ch,00ah,01ch,012h,01ch,028h,01ch,013h,01ch,033h,01ch,029h,01ch	; 40cb  5.......(...3.).
-	defb 02ah,01ch,02bh,01ch,02ch,01ch,02eh,01ch,02fh,01ch,030h,01ch,03eh,01ch,027h,01ch	; 40db  *.+.,.../.0.>.'.
-	defb 032h,01ch,03bh,033h,045h,04fh,046h,0abh,047h,04ah,042h,01ch,043h,01ch	; 40eb  2..3EOF.GJB.C.
+; DATOS musica_enemigo: La musica de cada enemigo: 23 parejas (enemigo,
+;   musica): la mayoria 0x1C; 0x3B 0x33, 0x45 0x4F, 0x46 0xAB, 0x47 0x4A...
+;   0x40cb..0x40f9  (46 bytes)
+DATA_musica_enemigo:
+	defb 035h,01ch	; 40cb
+	defb 009h,01ch	; 40cd
+	defb 00ah,01ch	; 40cf
+	defb 012h,01ch	; 40d1
+	defb 028h,01ch	; 40d3
+	defb 013h,01ch	; 40d5
+	defb 033h,01ch	; 40d7
+	defb 029h,01ch	; 40d9
+	defb 02ah,01ch	; 40db
+	defb 02bh,01ch	; 40dd
+	defb 02ch,01ch	; 40df
+	defb 02eh,01ch	; 40e1
+	defb 02fh,01ch	; 40e3
+	defb 030h,01ch	; 40e5
+	defb 03eh,01ch	; 40e7
+	defb 027h,01ch	; 40e9
+	defb 032h,01ch	; 40eb
+	defb 03bh,033h	; 40ed
+	defb 045h,04fh	; 40ef
+	defb 046h,0abh	; 40f1
+	defb 047h,04ah	; 40f3
+	defb 042h,01ch	; 40f5
+	defb 043h,01ch	; 40f7
 
 ; ======================================================================
 ; CODIGO 0x40f9..0x4122  (41 bytes)
 ; ======================================================================
 
 
-L_40F9:
-	ld a,(0c26eh)		;40f9
-	and a			;40fc
-	jr nz,L_411C		;40fd
-	ld a,(0c1a2h)		;40ff
-	cp 012h		;4102
-	jr z,L_4111		;4104
-	cp 009h		;4106
-	jr nz,L_4117		;4108
-	ld a,(0c1a3h)		;410a
-	cp 000h		;410d
-	jr nz,L_4117		;410f
+combate_fondo:		; 0xC2A9 = el fondo del combate: 0x82 si 0xC26E (los enemigos 0x45-0x47); 0x81 en el area 0x12 o en la parte 0 del area 9; si no, 0
+	ld a,(0c26eh)		;40f9   ; 0xC26E
+	and a			;40fc   ; 0?
+	jr nz,L_411C		;40fd   ; no: 0x82
+	ld a,(0c1a2h)		;40ff   ; el area
+	cp 012h		;4102   ; 0x12?
+	jr z,L_4111		;4104   ; si: 0x81
+	cp 009h		;4106   ; 9?
+	jr nz,L_4117		;4108   ; no: 0
+	ld a,(0c1a3h)		;410a   ; la parte
+	cp 000h		;410d   ; 0?
+	jr nz,L_4117		;410f   ; no: 0
 L_4111:
-	ld a,081h		;4111
-	ld (0c2a9h),a		;4113
-	ret			;4116
+	ld a,081h		;4111   ; 0x81
+	ld (0c2a9h),a		;4113   ; 0xC2A9
+	ret			;4116   ; vuelve
 L_4117:
-	xor a			;4117
-	ld (0c2a9h),a		;4118
-	ret			;411b
+	xor a			;4117   ; 0
+	ld (0c2a9h),a		;4118   ; 0xC2A9
+	ret			;411b   ; vuelve
 L_411C:
-	ld a,082h		;411c
-	ld (0c2a9h),a		;411e
-	ret			;4121
+	ld a,082h		;411c   ; 0x82
+	ld (0c2a9h),a		;411e   ; 0xC2A9
+	ret			;4121   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4122..0x4127  (5 bytes)
-DATA_4122:
+; DATOS bytes_4122: 5 bytes: 6, 0xFF, 0x4F, 0x18, 0x25
+;   0x4122..0x4127  (5 bytes)
+DATA_bytes_4122:
 	defb 006h,0ffh,04fh,018h,025h	; 4122
 
 ; ======================================================================
@@ -162,16 +189,18 @@ DATA_4122:
 ; ======================================================================
 
 
-L_4127:
-	ld hl,0c21ch		;4127   ; HL apunta a 0xC21C combate_actor (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
-	call L_413F		;412a
-	call c,L_4139		;412d
-	ld hl,0c21eh		;4130
-	jr $+12		;4133
+enemigos_pon:		; Los dos enemigos del combate: el de 0xC21C (y si se pone, 0xC21C/0xC21D a 0) y el de 0xC21E (0x413F)
+	ld hl,0c21ch		;4127   ; el primero
+	call enemigo_pon		;412a   ; se pone
+	call c,dos_cero		;412d   ; puesto: a 0
+	ld hl,0c21eh		;4130   ; el segundo
+	jr $+12		;4133   ; se pone
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4135..0x4139  (4 bytes)
-DATA_4135:
+; DATOS sin_trazar_4135: 4 bytes de codigo que el trazado no alcanza: call
+;   c,0x4139; ret
+;   0x4135..0x4139  (4 bytes)
+DATA_sin_trazar_4135:
 	defb 0dch,039h,041h,0c9h	; 4135
 
 ; ======================================================================
@@ -179,238 +208,238 @@ DATA_4135:
 ; ======================================================================
 
 
-L_4139:
-	ld (hl),000h		;4139
-	inc hl			;413b
-	ld (hl),000h		;413c
-	ret			;413e
-L_413F:
-	ld a,(hl)			;413f
-	and a			;4140
-	ret z			;4141
-	ld b,(hl)			;4142
-	inc hl			;4143
-	ld c,(hl)			;4144
-	dec hl			;4145
-	push hl			;4146
-	call L_414C		;4147
-	pop hl			;414a
-	ret			;414b
-L_414C:
-	ld ix,0c800h		;414c
-	call L_4158		;4150
-	ret c			;4153
-	ld ix,0ca40h		;4154
-L_4158:
-	ld a,(ix+000h)		;4158
-	and a			;415b
-	ret nz			;415c
-	call L_422B		;415d
-	ld a,b			;4160
-	call L_416C		;4161
-	ld a,(ix+001h)		;4164
-	call 08220h		;4167   ; -> combate enemigo_carga
-	scf			;416a
-	ret			;416b
-L_416C:
-	ld b,a			;416c
-	push bc			;416d
-	call L_4279		;416e
-	ld d,a			;4171
-	push de			;4172
-	call L_428C		;4173
-	pop de			;4176
-	pop bc			;4177
-	ret c			;4178
-	ld (ix+000h),b		;4179
-	ld (ix+001h),d		;417c
-	push hl			;417f
-	pop iy		;4180
-	ld a,(iy+00ch)		;4182
-	ld (ix+008h),a		;4185
-	ld a,(iy+00dh)		;4188
-	ld (ix+009h),a		;418b
-	ld (ix+00dh),001h		;418e
-	ld a,007h		;4192
-	sub (ix+008h)		;4194
-	add a,a			;4197
-	ld (ix+002h),a		;4198
-	ld (ix+006h),a		;419b
-	call L_41F0		;419e
-	ld (ix+003h),a		;41a1
-	ld (ix+007h),a		;41a4
-	push iy		;41a7
-	pop hl			;41a9
+dos_cero:		; (HL) y (HL + 1) a 0
+	ld (hl),000h		;4139   ; a 0
+	inc hl			;413b   ; siguiente
+	ld (hl),000h		;413c   ; a 0
+	ret			;413e   ; vuelve
+enemigo_pon:		; Si (HL) tiene actor: B = el actor, C = (HL + 1) y se pone en un hueco (0x414C)
+	ld a,(hl)			;413f   ; el actor
+	and a			;4140   ; 0?
+	ret z			;4141   ; no: vuelve
+	ld b,(hl)			;4142   ; B
+	inc hl			;4143   ; +1
+	ld c,(hl)			;4144   ; C
+	dec hl			;4145   ; HL
+	push hl			;4146   ; se guarda
+	call enemigo_hueco		;4147   ; un hueco
+	pop hl			;414a   ; HL
+	ret			;414b   ; vuelve
+enemigo_hueco:		; En el primer hueco (0xC800 y si no 0xCA40) libre: se carga (0x4158); acarreo si se puso
+	ld ix,0c800h		;414c   ; el primero
+	call enemigo_carga_en		;4150   ; libre?
+	ret c			;4153   ; si: vuelve
+	ld ix,0ca40h		;4154   ; el segundo
+enemigo_carga_en:		; Si el hueco IX esta libre: a 0 (0x422B), el enemigo (0x416C con el actor B) y sus partes (0x8220); acarreo
+	ld a,(ix+000h)		;4158   ; libre?
+	and a			;415b   ; 0?
+	ret nz			;415c   ; no: vuelve
+	call enemigo_cero		;415d   ; a 0
+	ld a,b			;4160   ; el actor
+	call enemigo_ficha_pon		;4161   ; el enemigo
+	ld a,(ix+001h)		;4164   ; su numero
+	call 08220h		;4167   ; -> combate enemigo_carga | las partes
+	scf			;416a   ; acarreo
+	ret			;416b   ; vuelve
+enemigo_ficha_pon:		; El enemigo del actor A (0x4279): +0 = el actor, +1 = el numero; de su ficha (HL, 0x428C): +8/+9 = el tamano (+0C/+0D), +0D = 1, +2/+6 = (7 - alto) x 2, +3/+7 = la columna (0x41F0), y +0A, +10, +16 y 8 bytes en +38 de la ficha (+11, +12, +13, +14-+1B); 0xA1FD
+	ld b,a			;416c   ; B = el actor
+	push bc			;416d   ; se guarda
+	call enemigo_del_actor		;416e   ; el numero
+	ld d,a			;4171   ; D
+	push de			;4172   ; se guarda
+	call ficha_c		;4173   ; la ficha
+	pop de			;4176   ; DE
+	pop bc			;4177   ; BC
+	ret c			;4178   ; no esta: vuelve
+	ld (ix+000h),b		;4179   ; +0 = el actor
+	ld (ix+001h),d		;417c   ; +1 = el numero
+	push hl			;417f   ; la ficha...
+	pop iy		;4180   ; ...a IY
+	ld a,(iy+00ch)		;4182   ; +0C de la ficha
+	ld (ix+008h),a		;4185   ; +8
+	ld a,(iy+00dh)		;4188   ; +0D
+	ld (ix+009h),a		;418b   ; +9
+	ld (ix+00dh),001h		;418e   ; +0D = 1
+	ld a,007h		;4192   ; 7...
+	sub (ix+008h)		;4194   ; ...- el alto...
+	add a,a			;4197   ; ...x 2
+	ld (ix+002h),a		;4198   ; +2
+	ld (ix+006h),a		;419b   ; +6
+	call enemigo_columna		;419e   ; la columna
+	ld (ix+003h),a		;41a1   ; +3
+	ld (ix+007h),a		;41a4   ; +7
+	push iy		;41a7   ; la ficha...
+	pop hl			;41a9   ; ...a HL
 	ld a,011h		;41aa   ; A = lo que se suma a HL (suma_a_hl)
 	call 009f5h		;41ac   ; -> motor suma_a_hl_m
-	push ix		;41af
-	pop de			;41b1
-	ld a,00ah		;41b2
+	push ix		;41af   ; el enemigo...
+	pop de			;41b1   ; ...a DE
+	ld a,00ah		;41b2   ; +0A
 	call 009fah		;41b4   ; -> motor suma_a_de_m
-	ldi		;41b7
-	ld a,005h		;41b9
+	ldi		;41b7   ; +11 a +0A
+	ld a,005h		;41b9   ; +5 mas
 	call 009fah		;41bb   ; -> motor suma_a_de_m
-	ldi		;41be
-	ld a,005h		;41c0
+	ldi		;41be   ; +12 a +10
+	ld a,005h		;41c0   ; +5 mas
 	call 009fah		;41c2   ; -> motor suma_a_de_m
-	ldi		;41c5
-	ld a,021h		;41c7
+	ldi		;41c5   ; +13 a +16
+	ld a,021h		;41c7   ; +0x21 mas
 	call 009fah		;41c9   ; -> motor suma_a_de_m
-	ld bc,00008h		;41cc
-	ldir		;41cf
-	ld a,(ix+00ah)		;41d1
-	ld c,a			;41d4
-	and 07fh		;41d5
-	ld b,a			;41d7
-	and a			;41d8
-	jr z,L_41EC		;41d9
-	ld a,(ix+002h)		;41db
-	sub b			;41de
+	ld bc,00008h		;41cc   ; 8 bytes
+	ldir		;41cf   ; +14-+1B a +38
+	ld a,(ix+00ah)		;41d1   ; +0A
+	ld c,a			;41d4   ; C
+	and 07fh		;41d5   ; sin el bit 7
+	ld b,a			;41d7   ; B
+	and a			;41d8   ; 0?
+	jr z,L_41EC		;41d9   ; si
+	ld a,(ix+002h)		;41db   ; +2...
+	sub b			;41de   ; ...- 2 B
 	sub b			;41df
-	rl c		;41e0
-	jr nc,L_41E6		;41e2
-	inc a			;41e4
+	rl c		;41e0   ; el bit 7 al acarreo
+	jr nc,L_41E6		;41e2   ; sin el
+	inc a			;41e4   ; +2
 	inc a			;41e5
 L_41E6:
-	ld (ix+002h),a		;41e6
-	ld (ix+006h),a		;41e9
+	ld (ix+002h),a		;41e6   ; +2
+	ld (ix+006h),a		;41e9   ; +6
 L_41EC:
-	call 0a1fdh		;41ec   ; -> combate enemigo_tamano_azar
-	ret			;41ef
-L_41F0:
-	call 09e8dh		;41f0   ; -> combate enemigos_que
-	ld a,b			;41f3
-	cp 002h		;41f4
-	jr z,L_4200		;41f6
-	ld a,010h		;41f8
-	sub (ix+009h)		;41fa
-	and 0feh		;41fd
-	ret			;41ff
+	call 0a1fdh		;41ec   ; -> combate enemigo_tamano_azar | 0xA1FD
+	ret			;41ef   ; vuelve
+enemigo_columna:		; A = la columna del enemigo: con uno solo (0x9E8D), 16 - ancho (par); con dos, 8 o 24 - ancho segun donde este el otro
+	call 09e8dh		;41f0   ; -> combate enemigos_que | cuantos
+	ld a,b			;41f3   ; B
+	cp 002h		;41f4   ; dos?
+	jr z,L_4200		;41f6   ; si
+	ld a,010h		;41f8   ; 16...
+	sub (ix+009h)		;41fa   ; ...- el ancho
+	and 0feh		;41fd   ; par
+	ret			;41ff   ; vuelve
 L_4200:
-	push ix		;4200
-	pop hl			;4202
-	or a			;4203
-	ld de,0c800h		;4204
-	sbc hl,de		;4207
-	jr nz,L_420E		;4209
-	ld de,0ca40h		;420b
+	push ix		;4200   ; el enemigo...
+	pop hl			;4202   ; ...a HL
+	or a			;4203   ; sin acarreo
+	ld de,0c800h		;4204   ; el primero
+	sbc hl,de		;4207   ; es el?
+	jr nz,L_420E		;4209   ; no
+	ld de,0ca40h		;420b   ; el otro: el segundo
 L_420E:
-	ld h,d			;420e
+	ld h,d			;420e   ; HL = el otro
 	ld l,e			;420f
-	ld a,003h		;4210
-	call 009fah		;4212   ; -> motor suma_a_de_m
+	ld a,003h		;4210   ; +3
+	call 009fah		;4212   ; -> motor suma_a_de_m | DE = su columna
 	ld a,009h		;4215   ; A = lo que se suma a HL (suma_a_hl)
-	call 009f5h		;4217   ; -> motor suma_a_hl_m
-	ld a,(de)			;421a
-	add a,(hl)			;421b
-	cp 010h		;421c
-	ld b,008h		;421e
-	jr nc,L_4224		;4220
-	ld b,018h		;4222
+	call 009f5h		;4217   ; -> motor suma_a_hl_m | HL = su ancho
+	ld a,(de)			;421a   ; la columna...
+	add a,(hl)			;421b   ; ...+ el ancho
+	cp 010h		;421c   ; 16?
+	ld b,008h		;421e   ; 8
+	jr nc,L_4224		;4220   ; mas: 8
+	ld b,018h		;4222   ; 24
 L_4224:
-	ld a,b			;4224
-	sub (ix+009h)		;4225
-	and 0feh		;4228
-	ret			;422a
-L_422B:
-	push hl			;422b
+	ld a,b			;4224   ; el sitio...
+	sub (ix+009h)		;4225   ; ...- el ancho
+	and 0feh		;4228   ; par
+	ret			;422a   ; vuelve
+enemigo_cero:		; Los 0x240 bytes del enemigo IX a 0
+	push hl			;422b   ; se guardan
 	push de			;422c
 	push bc			;422d
 	push af			;422e
-	push ix		;422f
-	pop hl			;4231
-	push hl			;4232
-	pop de			;4233
-	inc de			;4234
-	ld bc,0023fh		;4235
-	ld (hl),000h		;4238
-	ldir		;423a
-	pop af			;423c
+	push ix		;422f   ; IX...
+	pop hl			;4231   ; ...a HL
+	push hl			;4232   ; DE...
+	pop de			;4233   ; ...= HL...
+	inc de			;4234   ; ...+ 1
+	ld bc,0023fh		;4235   ; 0x23F mas
+	ld (hl),000h		;4238   ; a 0
+	ldir		;423a   ; borrado
+	pop af			;423c   ; se recuperan
 	pop bc			;423d
 	pop de			;423e
 	pop hl			;423f
-	ret			;4240
-L_4241:
-	ld hl,0c2a0h		;4241
-	ld de,0c2a1h		;4244
-	ld bc,0006fh		;4247
-	ld (hl),000h		;424a
-	ldir		;424c
-	ld hl,0c700h		;424e
-	ld de,0c701h		;4251
-	ld bc,0007fh		;4254
-	ld (hl),000h		;4257
-	ldir		;4259
-	ld hl,0c800h		;425b
-	ld de,0c801h		;425e
-	ld bc,0047fh		;4261
-	ld (hl),000h		;4264
-	ldir		;4266
-	ld hl,0c780h		;4268
-	ld de,0c781h		;426b
-	ld bc,0007fh		;426e
-	ld (hl),000h		;4271
-	ldir		;4273
-	call L_5183		;4275
-	ret			;4278
-L_4279:
-	cp 0ffh		;4279
-	jr z,L_4287		;427b
-	call 03350h		;427d   ; -> motor actor
+	ret			;4240   ; vuelve
+combate_borra:		; 0xC2A0-0xC30F, 0xC700-0xC77F, 0xC800-0xCC7F y 0xC780-0xC7FF a 0 y 0x5183
+	ld hl,0c2a0h		;4241   ; 0xC2A0...
+	ld de,0c2a1h		;4244   ; DE = HL + 1
+	ld bc,0006fh		;4247   ; ...112 bytes
+	ld (hl),000h		;424a   ; a 0
+	ldir		;424c   ; borrado
+	ld hl,0c700h		;424e   ; 0xC700...
+	ld de,0c701h		;4251   ; DE = HL + 1
+	ld bc,0007fh		;4254   ; ...128
+	ld (hl),000h		;4257   ; a 0
+	ldir		;4259   ; borrado
+	ld hl,0c800h		;425b   ; 0xC800...
+	ld de,0c801h		;425e   ; DE = HL + 1
+	ld bc,0047fh		;4261   ; ...0x480
+	ld (hl),000h		;4264   ; a 0
+	ldir		;4266   ; borrado
+	ld hl,0c780h		;4268   ; 0xC780...
+	ld de,0c781h		;426b   ; DE = HL + 1
+	ld bc,0007fh		;426e   ; ...128
+	ld (hl),000h		;4271   ; a 0
+	ldir		;4273   ; borrado
+	call L_5183		;4275   ; 0x5183
+	ret			;4278   ; vuelve
+enemigo_del_actor:		; A = el enemigo del actor A (su +1F); con 0xFF (combate pedido), C
+	cp 0ffh		;4279   ; 0xFF?
+	jr z,L_4287		;427b   ; si
+	call 03350h		;427d   ; -> motor actor | HL = el actor
 	ld a,01fh		;4280   ; A = lo que se suma a HL (suma_a_hl)
-	call 009f5h		;4282   ; -> motor suma_a_hl_m
-	ld a,(hl)			;4285
-	ret			;4286
+	call 009f5h		;4282   ; -> motor suma_a_hl_m | sumado
+	ld a,(hl)			;4285   ; el enemigo
+	ret			;4286   ; vuelve
 L_4287:
-	ld a,c			;4287
-	ret			;4288
-L_4289:
-	ld a,(ix+001h)		;4289
-L_428C:
-	jp 08333h		;428c   ; -> combate ficha_enemigo
-L_428F:
-	ld a,001h		;428f
-L_4291:
-	push af			;4291
-	call L_42A5		;4292
-	ld hl,0d6b0h		;4295
-	pop af			;4298
-	jp 03039h		;4299   ; -> motor L_3039
-L_429C:
-	call L_42A5		;429c
-	ld hl,0d6b0h		;429f
-	jp 03054h		;42a2   ; -> motor L_3054
-L_42A5:
-	ld hl,0c343h		;42a5   ; HL apunta a 0xC343 copia_paleta_m (copia de la paleta (16 colores x 2 bytes))
-	ld de,0d6b0h		;42a8
-	ld bc,00020h		;42ab
-	ldir		;42ae
-	ld a,(0c1c9h)		;42b0
-	call 00a33h		;42b3   ; -> motor por_8
-	ld de,05234h		;42b6
-	add hl,de			;42b9
-	ld de,0d6c6h		;42ba
-	ld bc,00008h		;42bd
-	ldir		;42c0
-	ret			;42c2
-L_42C3:
-	jr L_429C		;42c3
-L_42C5:
-	ld a,002h		;42c5
-	jr L_4291		;42c7
-L_42C9:
-	ld b,001h		;42c9
-L_42CB:
-	push bc			;42cb
-	ld a,002h		;42cc
-	call L_4291		;42ce
+	ld a,c			;4287   ; C
+	ret			;4288   ; vuelve
+ficha_de_ix:		; La ficha del enemigo IX (+1, 0x8333)
+	ld a,(ix+001h)		;4289   ; el numero
+ficha_c:		; La ficha del enemigo A (0x8333 del combate)
+	jp 08333h		;428c   ; -> combate ficha_enemigo | a la tabla
+paleta_destello_1:		; 0x3039 con A = 1 y la paleta del combate (0x42A5)
+	ld a,001h		;428f   ; 1
+paleta_destello:		; 0x3039 con A y la paleta del combate en 0xD6B0 (0x42A5)
+	push af			;4291   ; se guarda
+	call paleta_combate		;4292   ; la paleta
+	ld hl,0d6b0h		;4295   ; 0xD6B0
+	pop af			;4298   ; A
+	jp 03039h		;4299   ; -> motor L_3039 | 0x3039
+paleta_pon:		; La paleta del combate (0x42A5) puesta (0x3054)
+	call paleta_combate		;429c   ; la paleta
+	ld hl,0d6b0h		;429f   ; 0xD6B0
+	jp 03054h		;42a2   ; -> motor L_3054 | 0x3054
+paleta_combate:		; 0xD6B0 = la paleta de la sala (0xC343, 32 bytes) con los 4 colores de 0xD6C6 de la tabla 0x5234 por 0xC1C9 (8 bytes)
+	ld hl,0c343h		;42a5   ; la paleta de la sala
+	ld de,0d6b0h		;42a8   ; a 0xD6B0
+	ld bc,00020h		;42ab   ; 32 bytes
+	ldir		;42ae   ; copia
+	ld a,(0c1c9h)		;42b0   ; 0xC1C9
+	call 00a33h		;42b3   ; -> motor por_8 | x 8
+	ld de,05234h		;42b6   ; la tabla
+	add hl,de			;42b9   ; sumado
+	ld de,0d6c6h		;42ba   ; a 0xD6C6
+	ld bc,00008h		;42bd   ; 8 bytes
+	ldir		;42c0   ; copia
+	ret			;42c2   ; vuelve
+paleta_pon_2:		; La paleta del combate
+	jr paleta_pon		;42c3   ; a 0x429C
+paleta_destello_2:		; 0x4291 con A = 2
+	ld a,002h		;42c5   ; 2
+	jr paleta_destello		;42c7   ; a 0x4291
+destello_1:		; Un destello (0x42CB con B = 1)
+	ld b,001h		;42c9   ; B = 1
+destellos:		; B destellos: 0x4291 con 2, 5 cuadros y la paleta otra vez
+	push bc			;42cb   ; se guarda
+	ld a,002h		;42cc   ; 2
+	call paleta_destello		;42ce   ; el destello
 	ld a,005h		;42d1   ; A = cuadros que se espera (espera_n)
-	call 005a6h		;42d3   ; -> motor espera_n_m
-	call L_429C		;42d6
-	pop bc			;42d9
-	djnz L_42CB		;42da
-	ret			;42dc
-L_42DD:
+	call 005a6h		;42d3   ; -> motor espera_n_m | espera
+	call paleta_pon		;42d6   ; la paleta
+	pop bc			;42d9   ; la cuenta
+	djnz destellos		;42da   ; quedan
+	ret			;42dc   ; vuelve
+combate_cuadro:		; 0x4000 (estado 9, cada cuadro): salta por la fase del combate 0xC1B6 (tabla 0x42E3, 6 fases)
 	ld a,(0c1b6h)		;42dd   ; A = la entrada de la tabla (salta_tabla)
 	call 009ffh		;42e0   ; -> motor salta_tabla_m
 
@@ -426,83 +455,85 @@ DATA_saltos_42E3:
 ; ======================================================================
 
 
-L_42EF:
-	call L_4441		;42ef
-	ld a,001h		;42f2
-	ld (0c2a0h),a		;42f4
-	call L_43B8		;42f7
-	ld c,000h		;42fa
-	call L_7F5D		;42fc
-	ld hl,0c1b6h		;42ff
-	inc (hl)			;4302
-	ret			;4303
-L_4304:
-	call L_4379		;4304
-	ret c			;4307
-	jp L_4362		;4308
-L_430B:
-	call L_4475		;430b
-	ld c,005h		;430e
-	call L_7F5D		;4310
-	ld a,002h		;4313
-	ld (0c2a0h),a		;4315
-L_4318:
-	ld a,001h		;4318
-	jr L_436F		;431a
-L_431C:
-	xor a			;431c
-	ld (0c763h),a		;431d
-	call L_46A4		;4320
-	ld c,006h		;4323
-	call L_7F5D		;4325
-	ld c,000h		;4328
-	ld a,(0c801h)		;432a
-	and a			;432d
-	jr z,L_4331		;432e
-	inc c			;4330
+fase_0:		; Fase 0: 0x4441, 0xC2A0 = 1, la huida (0x43B8), 0x7F5D con 0 y a la fase siguiente
+	call suma_control		;42ef   ; 0x4441
+	ld a,001h		;42f2   ; 1
+	ld (0c2a0h),a		;42f4   ; 0xC2A0
+	call primer_turno		;42f7   ; 0x43B8
+	ld c,000h		;42fa   ; C = 0
+	call L_7F5D		;42fc   ; 0x7F5D
+	ld hl,0c1b6h		;42ff   ; la fase...
+	inc (hl)			;4302   ; ...+1
+	ret			;4303   ; vuelve
+fase_1:		; Fase 1: si se acaba (0x4379), vuelve; si no, a la fase que pide 0xC2A0 (0x4362)
+	call combate_acaba		;4304   ; se acaba?
+	ret c			;4307   ; si: vuelve
+	jp fase_siguiente		;4308   ; la siguiente
+fase_2:		; Fase 2: el turno del jugador (0x4475), 0x7F5D con 5, 0xC2A0 = 2 y a la fase 1
+	call turno_jugador		;430b   ; el turno del jugador
+	ld c,005h		;430e   ; C = 5
+	call L_7F5D		;4310   ; 0x7F5D
+	ld a,002h		;4313   ; 2
+	ld (0c2a0h),a		;4315   ; 0xC2A0
+a_fase_1:		; A la fase 1
+	ld a,001h		;4318   ; 1
+	jr fase_pon		;431a   ; a ella
+fase_3:		; Fase 3: 0xC763 = 0, el turno de los enemigos (0x46A4), 0x7F5D con 6; 0xC2A0 = 3 si hay dos enemigos (1 si uno) y a la fase 1
+	xor a			;431c   ; 0
+	ld (0c763h),a		;431d   ; 0xC763 = 0
+	call L_46A4		;4320   ; los enemigos
+	ld c,006h		;4323   ; C = 6
+	call L_7F5D		;4325   ; 0x7F5D
+	ld c,000h		;4328   ; C = 0
+	ld a,(0c801h)		;432a   ; el primero
+	and a			;432d   ; existe?
+	jr z,L_4331		;432e   ; no
+	inc c			;4330   ; uno
 L_4331:
-	ld a,(0c766h)		;4331
-	or a			;4334
-	jr nz,L_433E		;4335
-	ld a,(0ca41h)		;4337
-	and a			;433a
-	jr z,L_433E		;433b
-	inc c			;433d
+	ld a,(0c766h)		;4331   ; dos iguales?
+	or a			;4334   ; 0?
+	jr nz,L_433E		;4335   ; si
+	ld a,(0ca41h)		;4337   ; el segundo
+	and a			;433a   ; existe?
+	jr z,L_433E		;433b   ; no
+	inc c			;433d   ; otro
 L_433E:
-	ld a,c			;433e
-	cp 002h		;433f
-	ld a,001h		;4341
-	jr nz,L_4347		;4343
-	ld a,003h		;4345
+	ld a,c			;433e   ; cuantos
+	cp 002h		;433f   ; dos?
+	ld a,001h		;4341   ; 1
+	jr nz,L_4347		;4343   ; no
+	ld a,003h		;4345   ; 3
 L_4347:
-	ld (0c2a0h),a		;4347
-	jr L_4318		;434a
-L_434C:
-	ld a,001h		;434c
-	ld (0c763h),a		;434e
-	call L_46A4		;4351
-	ld c,006h		;4354
-	call L_7F5D		;4356
-	ld a,001h		;4359
-	ld (0c2a0h),a		;435b
-	jr L_4318		;435e
-L_4360:
-	jr L_4318		;4360
-L_4362:
-	ld hl,0c2a0h		;4362
+	ld (0c2a0h),a		;4347   ; 0xC2A0
+	jr a_fase_1		;434a   ; a la fase 1
+fase_4:		; Fase 4: 0xC763 = 1, el turno de los enemigos (0x46A4), 0x7F5D con 6, 0xC2A0 = 1 y a la fase 1
+	ld a,001h		;434c   ; 1
+	ld (0c763h),a		;434e   ; 0xC763 = 1
+	call L_46A4		;4351   ; los enemigos
+	ld c,006h		;4354   ; C = 6
+	call L_7F5D		;4356   ; 0x7F5D
+	ld a,001h		;4359   ; 1
+	ld (0c2a0h),a		;435b   ; 0xC2A0
+	jr a_fase_1		;435e   ; a la fase 1
+fase_5:		; Fase 5: a la fase 1
+	jr a_fase_1		;4360   ; a la fase 1
+fase_siguiente:		; La fase = la entrada 0xC2A0 de la tabla 0x4374 (0xC2A0 a 0)
+	ld hl,0c2a0h		;4362   ; 0xC2A0
 	ld a,(hl)			;4365   ; A = lo que se suma a HL (suma_a_hl)
-	ld (hl),000h		;4366
-	ld hl,04374h		;4368
+	ld (hl),000h		;4366   ; a 0
+	ld hl,04374h		;4368   ; la tabla
 	call 009f5h		;436b   ; -> motor suma_a_hl_m
-	ld a,(hl)			;436e
-L_436F:
-	ld hl,0c1b6h		;436f
-	ld (hl),a			;4372
-	ret			;4373
+	ld a,(hl)			;436e   ; la fase
+fase_pon:		; 0xC1B6 = A
+	ld hl,0c1b6h		;436f   ; la fase
+	ld (hl),a			;4372   ; = A
+	ret			;4373   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x4374..0x4379  (5 bytes)
-DATA_4374:
+; DATOS fases_siguientes: La fase que sigue a cada 0xC2A0: 1 a la 2 (el
+;   jugador), 2 a la 3 (el primer enemigo), 3 a la 4 (el segundo), 4 a la 5
+;   0x4374..0x4379  (5 bytes)
+DATA_fases_siguientes:
 	defb 001h,002h,003h,004h,005h	; 4374
 
 ; ======================================================================
@@ -510,90 +541,112 @@ DATA_4374:
 ; ======================================================================
 
 
-L_4379:
-	ld a,(0c21ah)		;4379
-	and a			;437c
-	jr nz,L_438D		;437d
-	ld a,(0c380h)		;437f
-	and a			;4382
-	jr nz,L_438D		;4383
-	ld a,(0c2bbh)		;4385
-	and a			;4388
-	jr nz,L_4392		;4389
-	and a			;438b
-	ret			;438c
+combate_acaba:		; Se acaba si 0xC21A, 0xC380 o 0xC2BB: 0xA6C2, 0x025D, el destello, 0x5183, 0x4FD6 con 1, sin pausa (0xC1A1), la fase, 0xC21C y 0xC21E a 0, 0x1C78, 0x4441 y acarreo
+	ld a,(0c21ah)		;4379   ; 0xC21A
+	and a			;437c   ; 0?
+	jr nz,L_438D		;437d   ; no: se acaba
+	ld a,(0c380h)		;437f   ; 0xC380
+	and a			;4382   ; 0?
+	jr nz,L_438D		;4383   ; no: se acaba
+	ld a,(0c2bbh)		;4385   ; 0xC2BB
+	and a			;4388   ; 0?
+	jr nz,L_4392		;4389   ; no
+	and a			;438b   ; sin acarreo
+	ret			;438c   ; vuelve
 L_438D:
-	ld hl,0c21ah		;438d
-	ld (hl),001h		;4390
+	ld hl,0c21ah		;438d   ; 0xC21A...
+	ld (hl),001h		;4390   ; ...= 1
 L_4392:
-	call 0a6c2h		;4392   ; -> combate L_A6C2
-	call 0025dh		;4395   ; -> motor L_025D
-	call L_428F		;4398
-	call L_5183		;439b
-	ld a,001h		;439e
-	call L_4FD6		;43a0
-	xor a			;43a3
-	ld (0c1a1h),a		;43a4   ; 0xC1A1 pausa = A (distinto de 0: pausa (estado 8))
-	ld (0c1b6h),a		;43a7
-	ld (0c21ch),a		;43aa   ; 0xC21C combate_actor = A (el actor con el que empieza el combate (0xFF: un combate pedido con la variable 0x2056))
-	ld (0c21eh),a		;43ad
-	call 01c78h		;43b0   ; -> motor L_1C78
-	call L_4441		;43b3
-	scf			;43b6
-	ret			;43b7
-L_43B8:
-	ld a,(0c801h)		;43b8
-	ld hl,043d7h		;43bb
-	ld b,02ch		;43be
+	call 0a6c2h		;4392   ; -> combate L_A6C2 | 0xA6C2
+	call 0025dh		;4395   ; -> motor L_025D | 0x025D
+	call paleta_destello_1		;4398   ; el destello
+	call L_5183		;439b   ; 0x5183
+	ld a,001h		;439e   ; 1
+	call L_4FD6		;43a0   ; 0x4FD6
+	xor a			;43a3   ; 0
+	ld (0c1a1h),a		;43a4   ; sin pausa
+	ld (0c1b6h),a		;43a7   ; la fase 0
+	ld (0c21ch),a		;43aa   ; sin enemigo
+	ld (0c21eh),a		;43ad   ; 0xC21E = 0
+	call 01c78h		;43b0   ; -> motor L_1C78 | 0x1C78
+	call suma_control		;43b3   ; 0x4441
+	scf			;43b6   ; acarreo
+	ret			;43b7   ; vuelve
+primer_turno:		; Si el enemigo esta en la lista 0x43D7 (22 parejas: enemigo, limite) y el azar llega al limite, 0xC2A0 = 2: empiezan los enemigos (fase 3)
+	ld a,(0c801h)		;43b8   ; el enemigo
+	ld hl,043d7h		;43bb   ; la lista
+	ld b,02ch		;43be   ; 44
 L_43C0:
-	cp (hl)			;43c0
-	jr z,L_43C9		;43c1
-	inc hl			;43c3
-	inc hl			;43c4
-	dec b			;43c5
-	djnz L_43C0		;43c6
-	ret			;43c8
+	cp (hl)			;43c0   ; este?
+	jr z,L_43C9		;43c1   ; si
+	inc hl			;43c3   ; la siguiente...
+	inc hl			;43c4   ; ...pareja
+	dec b			;43c5   ; - 2
+	djnz L_43C0		;43c6   ; quedan
+	ret			;43c8   ; vuelve
 L_43C9:
-	inc hl			;43c9
-	ld a,(hl)			;43ca
-	ld b,a			;43cb
-	call 09443h		;43cc   ; -> combate azar_c
-	cp b			;43cf
-	ret c			;43d0
-	ld a,002h		;43d1
-	ld (0c2a0h),a		;43d3
-	ret			;43d6
+	inc hl			;43c9   ; +1
+	ld a,(hl)			;43ca   ; el limite
+	ld b,a			;43cb   ; B
+	call 09443h		;43cc   ; -> combate azar_c | al azar
+	cp b			;43cf   ; menor?
+	ret c			;43d0   ; si: vuelve
+	ld a,002h		;43d1   ; 2
+	ld (0c2a0h),a		;43d3   ; 0xC2A0
+	ret			;43d6   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x43d7..0x4403  (44 bytes)
-DATA_43D7:
-	defb 002h,0e6h,006h,0e6h,007h,0b3h,008h,0e6h,00eh,0b3h,00fh,0e6h,010h,0e6h,011h,0e6h	; 43d7  ................
-	defb 014h,0e6h,015h,0e6h,019h,0cch,016h,0e6h,00ch,0cch,01ch,0cch,01dh,0cch,031h,0cch	; 43e7  ..............1.
-	defb 03ch,0b3h,03dh,0b3h,040h,0e6h,041h,0e6h,042h,0c0h,043h,0c0h	; 43f7  <.=.@.A.B.C.
+; DATOS primer_turno_lista: 22 parejas (enemigo, limite del azar): 0xE6, 0xB3,
+;   0xCC, 0xC0
+;   0x43d7..0x4403  (44 bytes)
+DATA_primer_turno_lista:
+	defb 002h,0e6h	; 43d7
+	defb 006h,0e6h	; 43d9
+	defb 007h,0b3h	; 43db
+	defb 008h,0e6h	; 43dd
+	defb 00eh,0b3h	; 43df
+	defb 00fh,0e6h	; 43e1
+	defb 010h,0e6h	; 43e3
+	defb 011h,0e6h	; 43e5
+	defb 014h,0e6h	; 43e7
+	defb 015h,0e6h	; 43e9
+	defb 019h,0cch	; 43eb
+	defb 016h,0e6h	; 43ed
+	defb 00ch,0cch	; 43ef
+	defb 01ch,0cch	; 43f1
+	defb 01dh,0cch	; 43f3
+	defb 031h,0cch	; 43f5
+	defb 03ch,0b3h	; 43f7
+	defb 03dh,0b3h	; 43f9
+	defb 040h,0e6h	; 43fb
+	defb 041h,0e6h	; 43fd
+	defb 042h,0c0h	; 43ff
+	defb 043h,0c0h	; 4401
 
 ; ======================================================================
 ; CODIGO 0x4403..0x441b  (24 bytes)
 ; ======================================================================
 
 
-L_4403:
-	push af			;4403
-	xor a			;4404
-	ld (0c268h),a		;4405
-	pop af			;4408
-	ld hl,0441bh		;4409
-	ld bc,00013h		;440c
-	cpir		;440f
-	ret nz			;4411
-	ld bc,00012h		;4412
-	add hl,bc			;4415
-	ld a,(hl)			;4416
-	ld (0c268h),a		;4417
-	ret			;441a
+enemigo_c268:		; 0xC268 = el byte que va 18 detras del enemigo A en la lista 0x441B (19), o 0
+	push af			;4403   ; se guarda
+	xor a			;4404   ; 0
+	ld (0c268h),a		;4405   ; 0xC268 = 0
+	pop af			;4408   ; A
+	ld hl,0441bh		;4409   ; la lista
+	ld bc,00013h		;440c   ; 19
+	cpir		;440f   ; busca
+	ret nz			;4411   ; no esta
+	ld bc,00012h		;4412   ; 18 mas alla
+	add hl,bc			;4415   ; sumado
+	ld a,(hl)			;4416   ; el byte
+	ld (0c268h),a		;4417   ; 0xC268
+	ret			;441a   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x441b..0x4441  (38 bytes)
-DATA_441B:
+; DATOS c268_lista: 19 enemigos y 19 bytes que les tocan (0x4403)
+;   0x441b..0x4441  (38 bytes)
+DATA_c268_lista:
 	defb 012h,028h,02ah,034h,02fh,03bh,013h,03dh,03eh,042h,043h,027h,032h,029h,033h,02bh	; 441b  .(*4/..=>BC'2)3+
 	defb 02ch,02eh,02dh,012h,028h,02ah,034h,02fh,03bh,013h,03dh,03eh,042h,043h,027h,032h	; 442b  ,.-.(*4/..=>BC'2
 	defb 033h,033h,02bh,02bh,02dh,02dh	; 443b
@@ -603,75 +656,83 @@ DATA_441B:
 ; ======================================================================
 
 
-L_4441:
-	ld a,(0446fh)		;4441
-	or a			;4444
-	jr z,L_444E		;4445
-	call L_445C		;4447
-	or a			;444a
-	ret z			;444b
-	ld b,b			;444c
-	ret			;444d
+suma_control:		; La suma de los bytes de 0x4000-0xADFF (0x445C): la primera vez guarda en 0x4470 lo que la deja a 0; las siguientes, si no da 0 llega a un ld b,b (no hace nada)
+	ld a,(0446fh)		;4441   ; la primera vez?
+	or a			;4444   ; 0?
+	jr z,L_444E		;4445   ; si
+	call suma_bytes		;4447   ; la suma
+	or a			;444a   ; 0?
+	ret z			;444b   ; si: vuelve
+	ld b,b			;444c   ; ld b,b
+	ret			;444d   ; vuelve
 L_444E:
-	ld a,001h		;444e
-	ld (0446fh),a		;4450
-	call L_445C		;4453
-	neg		;4456
-	ld (04470h),a		;4458
-	ret			;445b
-L_445C:
-	ld hl,04000h		;445c
-	ld bc,06e00h		;445f
-	xor a			;4462
-	ex af,af'			;4463
+	ld a,001h		;444e   ; 1
+	ld (0446fh),a		;4450   ; ya no es la primera
+	call suma_bytes		;4453   ; la suma
+	neg		;4456   ; al reves
+	ld (04470h),a		;4458   ; 0x4470: lo que la deja a 0
+	ret			;445b   ; vuelve
+suma_bytes:		; A = la suma de los 0x6E00 bytes desde 0x4000 (pagina1_d1 y el combate)
+	ld hl,04000h		;445c   ; desde 0x4000
+	ld bc,06e00h		;445f   ; 0x6E00 bytes
+	xor a			;4462   ; 0
+	ex af,af'			;4463   ; A'
 L_4464:
-	ex af,af'			;4464
-	add a,(hl)			;4465
-	inc hl			;4466
-	dec bc			;4467
-	ex af,af'			;4468
-	ld a,b			;4469
-	or c			;446a
-	jr nz,L_4464		;446b
-	ex af,af'			;446d
-	ret			;446e
+	ex af,af'			;4464   ; A
+	add a,(hl)			;4465   ; + el byte
+	inc hl			;4466   ; siguiente
+	dec bc			;4467   ; uno menos
+	ex af,af'			;4468   ; A'
+	ld a,b			;4469   ; B...
+	or c			;446a   ; ...o C?
+	jr nz,L_4464		;446b   ; quedan
+	ex af,af'			;446d   ; A
+	ret			;446e   ; vuelve
 
 ; ----------------------------------------------------------------------
-; DATOS sin identificar  0x446f..0x4475  (6 bytes)
-DATA_446F:
-	defb 000h,000h,0b7h,0c9h,037h,0c9h	; 446f
+; DATOS suma_datos: La primera vez (0) y el byte que deja la suma a 0
+;   0x446f..0x4471  (2 bytes)
+DATA_suma_datos:
+	defb 000h,000h	; 446f
+
+; ----------------------------------------------------------------------
+; DATOS sin identificar  0x4471..0x4475  (4 bytes)
+sin_acarreo:		; or a; ret
+	defb 0b7h,0c9h	; 4471
+con_acarreo:		; scf; ret
+	defb 037h,0c9h	; 4473
 
 ; ======================================================================
 ; CODIGO 0x4475..0x46fc  (647 bytes)
 ; ======================================================================
 
 
-L_4475:
-	call 09c8dh		;4475   ; -> combate apunta_elige
-	xor a			;4478
-	ld (0c2cfh),a		;4479
-	ld c,c			;447c
-	ld c,001h		;447d
-	call L_7F5D		;447f
-	ld c,c			;4482
-	call 08022h		;4483   ; -> combate gemelo_pon
-	ld c,c			;4486
-	call L_466A		;4487
-	jp c,L_465F		;448a
-	ld c,c			;448d
-	call L_530C		;448e
-	call 0869ch		;4491   ; -> combate niveles_pedidos
-	ld a,(0c2aah)		;4494
-	cp 005h		;4497
-	jp nc,L_4524		;4499
-	call L_459D		;449c
-	call L_4539		;449f
-	ld c,c			;44a2
-	call L_4603		;44a3
-	ld c,c			;44a6
-	jp c,L_460C		;44a7
-	ld c,c			;44aa
-	call 0a306h		;44ab   ; -> combate enemigos_mueven
+turno_jugador:		; El turno del jugador: a quien apunta, 0xC2CF = 0, 0x7F5D con 1, dos iguales, 0x466A (acarreo: 0x465F), 0x530C, los niveles pedidos, lo elegido (0xC2AA: 5 o mas, 0x4524), 0x459D, 0x4539, 0x4603 (acarreo: 0x460C) y los enemigos se mueven
+	call 09c8dh		;4475   ; -> combate apunta_elige | a quien
+	xor a			;4478   ; 0
+	ld (0c2cfh),a		;4479   ; 0xC2CF = 0
+	ld c,c			;447c   ; ld c,c
+	ld c,001h		;447d   ; C = 1
+	call L_7F5D		;447f   ; 0x7F5D
+	ld c,c			;4482   ; ld c,c
+	call 08022h		;4483   ; -> combate gemelo_pon | dos iguales
+	ld c,c			;4486   ; ld c,c
+	call L_466A		;4487   ; 0x466A
+	jp c,L_465F		;448a   ; acarreo
+	ld c,c			;448d   ; ld c,c
+	call L_530C		;448e   ; 0x530C
+	call 0869ch		;4491   ; -> combate niveles_pedidos | los niveles pedidos
+	ld a,(0c2aah)		;4494   ; lo elegido
+	cp 005h		;4497   ; 5 o mas?
+	jp nc,L_4524		;4499   ; si
+	call L_459D		;449c   ; 0x459D
+	call L_4539		;449f   ; 0x4539
+	ld c,c			;44a2   ; ld c,c
+	call L_4603		;44a3   ; 0x4603
+	ld c,c			;44a6   ; ld c,c
+	jp c,L_460C		;44a7   ; acarreo
+	ld c,c			;44aa   ; ld c,c
+	call 0a306h		;44ab   ; -> combate enemigos_mueven | se mueven
 	call 080fch		;44ae   ; -> combate gemelo_x
 	ld c,c			;44b1
 	call L_57E6		;44b2
@@ -1086,7 +1147,7 @@ L_4771:
 	call 0a587h		;4794   ; -> combate enemigos_vuelven
 	call L_7B0B		;4797
 L_479A:
-	call L_42C9		;479a
+	call destello_1		;479a
 	ld c,c			;479d
 	call L_4F98		;479e
 	ld c,c			;47a1
@@ -1220,7 +1281,7 @@ L_4874:
 	call L_4909		;487a
 	ld (0d683h),hl		;487d
 	ld (0d682h),a		;4880   ; 0xD682 sectores_trozo = A (sectores del trozo que se lee (lee_al_cartucho))
-	call L_4289		;4883
+	call ficha_de_ix		;4883
 	push hl			;4886
 	ld de,0d6a0h		;4887
 	ld bc,0000ah		;488a
@@ -1311,12 +1372,12 @@ L_4922:
 	ld de,0001ch		;4922
 	add hl,de			;4925
 	push hl			;4926
-	call L_4289		;4927
+	call ficha_de_ix		;4927
 	pop de			;492a
 	add hl,de			;492b
 	ret			;492c
 L_492D:
-	call L_4289		;492d
+	call ficha_de_ix		;492d
 L_4930:
 	ld a,00fh		;4930   ; A = lo que se suma a HL (suma_a_hl)
 	call 009f5h		;4932   ; -> motor suma_a_hl_m
@@ -1324,7 +1385,7 @@ L_4930:
 	and a			;4936
 	ret			;4937
 L_4938:
-	call L_4289		;4938
+	call ficha_de_ix		;4938
 	ld a,00eh		;493b   ; A = lo que se suma a HL (suma_a_hl)
 	call 009f5h		;493d   ; -> motor suma_a_hl_m
 	ld a,(hl)			;4940
@@ -3626,7 +3687,7 @@ L_58E2:
 	ld (ix+00bh),a		;58ee
 	ret			;58f1
 L_58F2:
-	call L_4289		;58f2
+	call ficha_de_ix		;58f2
 	ld bc,00004h		;58f5
 	add hl,bc			;58f8
 	ld a,(hl)			;58f9
@@ -3723,7 +3784,7 @@ L_5994:
 	push bc			;5995
 	dec a			;5996
 	push af			;5997
-	call L_4289		;5998
+	call ficha_de_ix		;5998
 	ld de,0000ah		;599b
 	add hl,de			;599e
 	ld e,(hl)			;599f
@@ -4552,7 +4613,7 @@ L_5F51:
 	call L_4FE1		;5f6d
 	ld a,00ah		;5f70   ; A = cuadros que se espera (espera_n)
 	call 005a6h		;5f72   ; -> motor espera_n_m
-	call L_42C5		;5f75
+	call paleta_destello_2		;5f75
 	call L_6171		;5f78
 	ld a,03ch		;5f7b   ; A = cuadros que se espera (espera_n)
 	call 005a6h		;5f7d   ; -> motor espera_n_m
@@ -4567,7 +4628,7 @@ L_5F51:
 	ld a,080h		;5f91
 	call L_4FD6		;5f93
 L_5F96:
-	jp L_42C3		;5f96
+	jp paleta_pon_2		;5f96
 L_5F99:
 	ld de,(0c7e4h)		;5f99
 	push de			;5f9d
@@ -5083,7 +5144,7 @@ L_6343:
 	ld a,(0c761h)		;6343
 	or a			;6346
 	ret z			;6347
-	jp L_42C9		;6348
+	jp destello_1		;6348
 L_634B:
 	ld a,036h		;634b
 	call L_6421		;634d
@@ -5158,12 +5219,12 @@ L_63A9:
 	ld a,(0c761h)		;63c7
 	or a			;63ca
 	ret z			;63cb
-	call L_42C5		;63cc
+	call paleta_destello_2		;63cc
 	xor a			;63cf
 	ld (0c7a0h),a		;63d0
 	ld (0c7c0h),a		;63d3
 	call L_6FDB		;63d6
-	jp L_42C3		;63d9
+	jp paleta_pon_2		;63d9
 L_63DC:
 	ld a,040h		;63dc
 	call L_6421		;63de
@@ -8031,7 +8092,7 @@ L_7EF4:
 	ld (hl),0ffh		;7f0d
 	inc hl			;7f0f
 	ld (hl),a			;7f10
-	call L_4127		;7f11
+	call enemigos_pon		;7f11
 	pop ix		;7f14
 	pop bc			;7f16
 	pop de			;7f17

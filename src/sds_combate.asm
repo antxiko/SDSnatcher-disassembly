@@ -169,7 +169,7 @@ DATA_byte_8112:
 enemigo_especial:		; 0x4403 con el enemigo (0xC801) y, segun cual sea, las banderas del combate 0xC2EE (todos los de la lista), 0xC2EF, 0xC2F0, 0xC2FB, un texto (0xA6AE) o lo de 0x8212
 	ld a,(0c801h)		;8113   ; el enemigo
 	push af			;8116   ; se guarda
-	call 04403h		;8117   ; -> pagina1_d1 L_4403 | 0x4403
+	call 04403h		;8117   ; -> pagina1_d1 enemigo_c268 | 0x4403
 	pop af			;811a   ; el enemigo
 	cp 009h		;811b   ; 0x09?
 	jp z,enemigo_comun		;811d
@@ -6685,7 +6685,7 @@ combate_rehace:		; A quien se apunta, 0xA69E, 0xA65F, 0x57DD, 0x4127, 0x4553, 0x
 	call c21f_baja		;a645   ; 0xA69E
 	call L_A65F		;a648   ; 0xA65F
 	call 057ddh		;a64b   ; -> pagina1_d1 L_57DD | 0x57DD
-	call 04127h		;a64e   ; -> pagina1_d1 L_4127 | 0x4127
+	call 04127h		;a64e   ; -> pagina1_d1 enemigos_pon | 0x4127
 	call 04553h		;a651   ; -> pagina1_d1 L_4553 | 0x4553
 	ld a,080h		;a654   ; 0x80
 	ld (0c2cbh),a		;a656   ; 0xC2CB
@@ -6743,7 +6743,7 @@ refuerzo_texto:		; 0xC21E = 0xFF, 0xC21F = A; rehace (0xA642, 0xA65F, 0x4127) y 
 	ld (hl),a			;a6b4   ; = A
 	call combate_rehace		;a6b5   ; rehace
 	call L_A65F		;a6b8   ; 0xA65F
-	call 04127h		;a6bb   ; -> pagina1_d1 L_4127 | 0x4127
+	call 04127h		;a6bb   ; -> pagina1_d1 enemigos_pon | 0x4127
 	call 058a1h		;a6be   ; -> pagina1_d1 L_58A1 | 0x58A1
 	ret			;a6c1   ; vuelve
 L_A6C2:
