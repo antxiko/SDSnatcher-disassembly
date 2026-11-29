@@ -351,7 +351,7 @@ fb_estado_4:		; Escena 0x22E0 y el texto de 0x3223; al acabar, 0x22FE
 ;   0x21E2
 ;   0x21e5..0x21eb  (6 bytes)
 DATA_saltos_21E5:
-	defw 021ebh,021f6h,02207h	; 21e5  -> L_21EB L_21F6 L_2207
+	defw 021ebh,021f6h,02207h	; 21e5  -> L_21EB sub_anima_titulo L_2207
 
 ; ======================================================================
 ; CODIGO 0x21eb..0x2278  (141 bytes)
@@ -363,7 +363,7 @@ L_21EB:
 	ld a,001h		;21ee
 	ld (0c807h),a		;21f0   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;21f3   ; -> nucleo subestado_siguiente
-L_21F6:
+sub_anima_titulo:		; Animacion hasta que acabe la espera; luego borra
 	call capas_b		;21f6
 	ld hl,0c807h		;21f9   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;21fc   ; un cuadro menos de espera

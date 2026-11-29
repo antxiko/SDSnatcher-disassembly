@@ -625,258 +625,6 @@ F 0x6639 8
 D 0x68BF 0x6B3F letras_68bf  80 letras de 8 x 8 a 1 bit que pone 0x68B9
 F 0x68BF 8
 D 0x6B3F 0x7000 relleno_final_a  Ceros hasta el final de los 40 sectores leidos
-# --- copia_notas.py desde titulo: el mismo codigo que alli (no editar a mano) ---
-L 0x2121 empieza_partida_titulo  Prepara la partida (nueva o cargada, segun 0xDD1E), lee graficos, el codigo de la partida, el directorio y salta al cargador del motor (0xDB00)
-C 0x2122 0x38 = ret mientras se carga
-C 0x2127 pantalla apagada
-C 0x212A sin sprites
-C 0x2132 nueva: paleta negra
-C 0x2136 cargada: la paleta de 0x04CC
-C 0x2139 la pagina 0 a negro
-C 0x213D borde negro
-C 0x2144 nueva: borra las variables
-C 0x2147 borra los bancos 8-15
-C 0x215A 0xC1B5 = 1
-C 0x215F el fichero 1 del disco 1 al cartucho (bancos 14-15)
-C 0x2162 graficos 0x40 x23 a la VRAM
-C 0x2165 la fuente a la VRAM
-C 0x2170 1 sector...
-C 0x2173 ...el 0x7F
-C 0x2196 el sector 0x7E
-C 0x21AE DTA = 0x8000
-C 0x21B6 24 sectores...
-C 0x21B9 ...desde 0x58: el codigo de la partida (fichero 0)
-C 0x21C1 DTA = 0xD900
-C 0x21CC el sector 5: los grupos de carga
-C 0x21DF el sector 1: la primera parte del directorio
-C 0x21E7 0xDD08, 0xC02C y 0xDD1B-0xDD1D a cero
-C 0x21F7 el cargador del motor (31 bytes)...
-C 0x21FA ...a 0xDB00
-C 0x2202 y alli: lee el motor encima del nucleo y salta a 0x0200
-L 0x2224 borra_variables_p_titulo  La RAM en las paginas 1 y 2 y 0xC000-0xDAFF a cero
-L 0x2235 borra_bancos_p_titulo  La RAM de los bancos 8-15 a cero
-C 0x2238 desde el 8
-C 0x223A 8 bancos
-C 0x2241 sus 8 KB a cero
-L 0x2257 lee_fichero1_titulo  El fichero 1 del disco 1 (0x20 x32) al cartucho por lee_al_cartucho, con banderas 0x2C (bancos 14-15)
-C 0x226C DTA = 0x8000
-C 0x2274 23 sectores
-C 0x2277 desde 0x40
-C 0x2388 empieza a escribirlo
-L 0x2A91 sub_anima_titulo  Animacion hasta que acabe la espera; luego borra
-L 0x2CB1 sub10_4_titulo  Al acabar la espera, el sonido 0xF5 y 110 cuadros
-C 0x321D 1
-C 0x3220 C = 0 para los campos a cero
-C 0x3227 0x20
-C 0x322C un numero al azar (registro R)...
-C 0x3230 ...entre 0x40 y 0xBF
-C 0x323C otro bit al azar (0 o 4)
-C 0x3242 1
-L 0x321D pieza_azar_titulo  Rellena una pieza (11 bytes en HL): campos fijos, una posicion al azar (R) entre 0x40 y 0xBF y un sentido al azar
-C 0x2E8D la x de la capa 1
-C 0x2E91 y = 0x28
-C 0x2E93 128 de ancho...
-C 0x2E95 ...32 de alto
-C 0x2E97 capa 0
-C 0x2E9B la x de la capa 2
-C 0x2E9F y = 0x48
-C 0x2EA5 capa 1
-C 0x2EAA capa 1 otra vez
-C 0x2EAE y = 0
-C 0x2EB0 24 de ancho, 40 de alto
-C 0x2EB4 capa 2
-C 0x2EC7 la capa 2
-C 0x2ECB y = 0x68
-C 0x2ECD 96 x 24
-L 0x2E8D capas_titulo  Pinta las capas del fondo, cada una desplazada su x (0xC80C, 0xC80A): desplazamiento a varias velocidades
-C 0x2121 sin interrupciones
-C 0x2130 Z si es partida nueva
-C 0x2131 se guarda
-C 0x2143 Z: nueva
-C 0x214A a cero:
-C 0x214B 0xC1A0
-C 0x214E 0xC1B6
-C 0x2151 0xC1A1
-C 0x2154 0xC0D8
-C 0x2157 la pila otra vez arriba
-C 0x2EE2 la x
-C 0x2EE4 menos de 0x41: cabe entera
-C 0x2EE8 lo que falta hasta el borde
-C 0x2EEE la parte de la derecha
-C 0x2EF4 x del destino + lo copiado
-C 0x2EF7 el resto...
-C 0x2EFB ...desde x = 0
-C 0x2EFD la parte de la izquierda
-L 0x2EE2 copia_vuelta_titulo  Copia una franja que da la vuelta por el borde (dos copias)
-C 0x321F el siguiente campo
-C 0x3225 0
-C 0x322A 0
-C 0x3232 la posicion al azar
-C 0x3234 cuatro campos a 0
-C 0x3240 el sentido al azar
-C 0x3244 1: la pieza en marcha
-C 0x3096 el paso
-C 0x3098 5 pasos
-C 0x309B acabado: acarreo
-C 0x309D paso * 7
-C 0x30A2 la tabla de paletas
-C 0x30A9 al VDP
-C 0x30AD a la copia
-L 0x32BA mueve_pieza_titulo  Pieza IX: si esta en marcha, x += velocidad x; si no pasa de 0x68, y += velocidad y
-C 0x32BA la pieza en marcha?
-C 0x32BF la x (8.8)
-C 0x32C5 + su velocidad
-C 0x32CC guardada
-C 0x32D2 0x68 o mas: no se mueve en y
-C 0x32D7 la y
-C 0x32DD + su velocidad
-C 0x32E4 guardada
-L 0x325C anima_pieza_titulo  Pieza IX en marcha: se mueve y, al acabar su cuenta, nueva cuenta (16-31) y nueva velocidad al azar
-C 0x3261 se mueve
-C 0x3264 la cuenta
-C 0x3268 al azar...
-C 0x326C ...entre 16 y 31
-C 0x3271 la velocidad x
-C 0x3279 al azar entre 4 y 19
-C 0x327F impar: hacia la izquierda
-C 0x2E90 H = la x
-C 0x2E9E H = la x
-C 0x2EA3 32 de alto
-C 0x2EAD H = la x
-C 0x2EB2 40 de alto
-C 0x2ECA H = la x
-C 0x2ECF 24 de alto
-C 0x2ED1 capa 2
-C 0x2135 0xDD1E otra vez
-C 0x3222 1
-C 0x3224 el campo siguiente
-C 0x3236 0
-L 0x32FC sprite_de_pieza_titulo  Pieza IX en marcha y con la y entre 0x40 y 0xB8: su sprite (y, x, patron) en HL
-C 0x32FC en marcha?
-C 0x3302 la y
-C 0x3305 por encima: fuera
-C 0x3309 por debajo: fuera
-C 0x330E la x
-C 0x3311 al sprite
-C 0x3315 el patron
-L 0x2E47 desplaza_capas_titulo  Una cuenta menos (0xC965), mueve si toca (0x2E69) y suma las velocidades de las capas: 0xC809 += 0xC811, 0xC80B += 0xC813
-C 0x2E47 la cuenta
-C 0x2E4B toca mover?
-C 0x2E52 la capa 1...
-C 0x2E55 ...+ su velocidad
-C 0x2E5D la capa 2
-C 0x2E60 + su velocidad
-C 0x2385 la ventana
-C 0x238B al subestado 1
-C 0x2CA9 60 cuadros
-C 0x3030 cuenta de 9
-C 0x3037 el paso
-C 0x303D el siguiente
-C 0x3041 su paleta
-C 0x3045 al VDP
-C 0x3049 a la copia
-C 0x325F en marcha?
-C 0x3277 H = 0
-C 0x327B 0-15...
-C 0x3283 negativa
-C 0x3285 H = 0xFF
-C 0x32BD en marcha?
-C 0x32CB + la velocidad
-C 0x32D3 0x68
-C 0x32E3 + la velocidad
-C 0x223C los que quedan
-C 0x2244 8 KB...
-C 0x224A ...a cero
-C 0x224F el banco siguiente
-C 0x2251 8 bancos
-C 0x2253 la RAM otra vez
-C 0x2E2C 0xC965 = 0
-C 0x2E32 capa 1 en 0
-C 0x2E35 capa 2 en 0x33
-C 0x2E3A velocidad de la capa 1: -3
-C 0x2E40 velocidad de la capa 2: -1
-C 0x2F74 pantalla apagada
-C 0x2F77 limpia
-C 0x2F7A las piezas
-C 0x2F7D paleta negra
-C 0x2F80 una capa
-C 0x2F83 la otra
-C 0x2F86 pantalla encendida
-C 0x2F89 la copia a negro
-C 0x2F8F la paleta de destino
-C 0x2F94 desde negro
-L 0x329F cuenta_pieza_titulo  Al acabar la cuenta (+0x0B) otra al azar (2-5); el cuadro +0x0C pasa a 1 o a 0x0D
-C 0x329F la cuenta
-C 0x32A3 al azar...
-C 0x32A7 ...2-5
-C 0x32AC el cuadro
-C 0x32B0 1...
-C 0x32B4 ...o 0x0D
-L 0x3286 velocidad_azar_titulo  La velocidad x nueva y una velocidad y al azar (0x60 + 0-15)
-C 0x3287 + la de antes
-C 0x3288 la velocidad x
-C 0x328E al azar
-C 0x3292 0x60 +
-C 0x3298 la velocidad y
-L 0x3345 sprites_de_piezas_titulo  Escribe en el VDP B grupos de 4 bytes desde HL (atributos de sprites)
-C 0x3349 el byte
-C 0x334B pausa
-C 0x334C los del grupo
-C 0x334E el siguiente grupo
-C 0x3353 B grupos
-L 0x3205 bajan_piezas_titulo  Cada 8 cuadros (0xC945) recorre las 32 piezas de 0xD800
-C 0x3205 un cuadro
-C 0x320A cada 8
-C 0x320D las piezas
-C 0x3210 16 bytes cada una
-C 0x3213 32
-L 0x324C anima_piezas_titulo  B piezas desde IX: anima y mueve cada una (16 bytes)
-C 0x324D anima
-C 0x3250 mueve
-C 0x3254 16 bytes
-C 0x3259 B piezas
-C 0x2224 la RAM en las paginas 1 y 2
-C 0x2227 0xC000...
-C 0x222D ...0x1AFF bytes...
-C 0x2230 ...a cero
-L 0x2E77 frena_capa_titulo  Capa 2 con velocidad HL; la de la capa 1 sube 12 hasta pasar de cero
-C 0x2E77 la velocidad de la capa 2
-C 0x2E7A la de la capa 1
-C 0x2E7D + 12
-C 0x2E81 paso de 0: parada
-L 0x31E7 piezas_borra_titulo  Las 32 piezas de 0xD800 (512 bytes) a cero y sus sprites (0x3356)
-C 0x31E7 0xD800...
-C 0x31EF ...512 bytes a cero
-C 0x31F4 los sprites
-C 0x3319 el byte siguiente
-C 0x331A el color
-C 0x331F la pieza siguiente
-C 0x3321 B piezas
-L 0x2DE7 capas_prepara_titulo  0xC962 y 0xC964 a 0, 0xC961 = 1
-C 0x2DE7 0
-C 0x2DE8 0xC962
-C 0x2DEB 0xC964
-C 0x2DF0 0xC961 = 1
-C 0x2E26 acabo:
-C 0x2E27 0xC961 = 0
-L 0x2E69 capa_2_frena_titulo  La velocidad de la capa 2 sube 3 hasta llegar a 0
-C 0x2E69 la velocidad
-C 0x2E6C + 3
-C 0x2E70 aun negativa: sigue
-C 0x2E74 parada
-L 0x3024 destello_espera_titulo  Baja 0xC946; al llegar a 0, destello_b
-C 0x3024 la espera
-C 0x3029 0: destello
-C 0x302B uno menos
-L 0x3215 pieza_libre_titulo  Busca una pieza libre (byte 0) entre B y la pone en marcha al azar
-C 0x3215 en marcha?
-C 0x3217 libre: al azar
-C 0x3219 la siguiente
-C 0x321A B piezas
-# --- fin de copia_notas.py desde titulo ---
-# --- copia_notas.py desde final_b: el mismo codigo que alli (no editar a mano) ---
-
-# --- fin de copia_notas.py desde final_b ---
 # --- modismos.py: secuencias que se repiten (no editar a mano) ---
 C 0x2001 0x38 = ret: la interrupcion no hace nada...
 C 0x2003 ...mientras se usa el disco
@@ -1099,6 +847,275 @@ C 0x2DD7 si: nada este cuadro
 C 0x2EEB HL, DE y BC se guardan
 C 0x2EF1 de vuelta
 # --- fin de modismos.py ---
+# --- copia_notas.py desde titulo: el mismo codigo que alli (no editar a mano) ---
+C 0x22CD el S#0
+C 0x22D0 un cuadro de sonido
+C 0x22DA contadores de cuadros
+L 0x2121 empieza_partida_titulo  Prepara la partida (nueva o cargada, segun 0xDD1E), lee graficos, el codigo de la partida, el directorio y salta al cargador del motor (0xDB00)
+C 0x2122 0x38 = ret mientras se carga
+C 0x2127 pantalla apagada
+C 0x212A sin sprites
+C 0x2132 nueva: paleta negra
+C 0x2136 cargada: la paleta de 0x04CC
+C 0x2139 la pagina 0 a negro
+C 0x213D borde negro
+C 0x2144 nueva: borra las variables
+C 0x2147 borra los bancos 8-15
+C 0x215A 0xC1B5 = 1
+C 0x215F el fichero 1 del disco 1 al cartucho (bancos 14-15)
+C 0x2162 graficos 0x40 x23 a la VRAM
+C 0x2165 la fuente a la VRAM
+C 0x2170 1 sector...
+C 0x2173 ...el 0x7F
+C 0x2196 el sector 0x7E
+C 0x21AE DTA = 0x8000
+C 0x21B6 24 sectores...
+C 0x21B9 ...desde 0x58: el codigo de la partida (fichero 0)
+C 0x21C1 DTA = 0xD900
+C 0x21CC el sector 5: los grupos de carga
+C 0x21DF el sector 1: la primera parte del directorio
+C 0x21E7 0xDD08, 0xC02C y 0xDD1B-0xDD1D a cero
+C 0x21F7 el cargador del motor (31 bytes)...
+C 0x21FA ...a 0xDB00
+C 0x2202 y alli: lee el motor encima del nucleo y salta a 0x0200
+L 0x2224 borra_variables_p_titulo  La RAM en las paginas 1 y 2 y 0xC000-0xDAFF a cero
+L 0x2235 borra_bancos_p_titulo  La RAM de los bancos 8-15 a cero
+C 0x2238 desde el 8
+C 0x223A 8 bancos
+C 0x2241 sus 8 KB a cero
+L 0x2257 lee_fichero1_titulo  El fichero 1 del disco 1 (0x20 x32) al cartucho por lee_al_cartucho, con banderas 0x2C (bancos 14-15)
+C 0x226C DTA = 0x8000
+C 0x2274 23 sectores
+C 0x2277 desde 0x40
+C 0x2388 empieza a escribirlo
+L 0x2A91 sub_anima_titulo  Animacion hasta que acabe la espera; luego borra
+L 0x2CE7 sub10_4_titulo  Al acabar la espera, el sonido 0xF5 y 110 cuadros
+C 0x321D 1
+C 0x3220 C = 0 para los campos a cero
+C 0x3227 0x20
+C 0x322C un numero al azar (registro R)...
+C 0x3230 ...entre 0x40 y 0xBF
+C 0x323C otro bit al azar (0 o 4)
+C 0x3242 1
+L 0x321D pieza_azar_titulo  Rellena una pieza (11 bytes en HL): campos fijos, una posicion al azar (R) entre 0x40 y 0xBF y un sentido al azar
+C 0x2E8D la x de la capa 1
+C 0x2E91 y = 0x28
+C 0x2E93 128 de ancho...
+C 0x2E95 ...32 de alto
+C 0x2E97 capa 0
+C 0x2E9B la x de la capa 2
+C 0x2E9F y = 0x48
+C 0x2EA5 capa 1
+C 0x2EAA capa 1 otra vez
+C 0x2EAE y = 0
+C 0x2EB0 24 de ancho, 40 de alto
+C 0x2EB4 capa 2
+C 0x2EC7 la capa 2
+C 0x2ECB y = 0x68
+C 0x2ECD 96 x 24
+L 0x2E8D capas_titulo  Pinta las capas del fondo, cada una desplazada su x (0xC80C, 0xC80A): desplazamiento a varias velocidades
+C 0x2121 sin interrupciones
+C 0x2130 Z si es partida nueva
+C 0x2131 se guarda
+C 0x2143 Z: nueva
+C 0x214A a cero:
+C 0x214B 0xC1A0
+C 0x214E 0xC1B6
+C 0x2151 0xC1A1
+C 0x2154 0xC0D8
+C 0x2157 la pila otra vez arriba
+C 0x2EE2 la x
+C 0x2EE4 menos de 0x41: cabe entera
+C 0x2EE8 lo que falta hasta el borde
+C 0x2EEE la parte de la derecha
+C 0x2EF4 x del destino + lo copiado
+C 0x2EF7 el resto...
+C 0x2EFB ...desde x = 0
+C 0x2EFD la parte de la izquierda
+L 0x2EE2 copia_vuelta_titulo  Copia una franja que da la vuelta por el borde (dos copias)
+C 0x321F el siguiente campo
+C 0x3225 0
+C 0x322A 0
+C 0x3232 la posicion al azar
+C 0x3234 cuatro campos a 0
+C 0x3240 el sentido al azar
+C 0x3244 1: la pieza en marcha
+C 0x3096 el paso
+C 0x3098 5 pasos
+C 0x309B acabado: acarreo
+C 0x309D paso * 7
+C 0x30A2 la tabla de paletas
+C 0x30A9 al VDP
+C 0x30AD a la copia
+L 0x32BA mueve_pieza_titulo  Pieza IX: si esta en marcha, x += velocidad x; si no pasa de 0x68, y += velocidad y
+C 0x32BA la pieza en marcha?
+C 0x32BF la x (8.8)
+C 0x32C5 + su velocidad
+C 0x32CC guardada
+C 0x32D2 0x68 o mas: no se mueve en y
+C 0x32D7 la y
+C 0x32DD + su velocidad
+C 0x32E4 guardada
+L 0x325C anima_pieza_titulo  Pieza IX en marcha: se mueve y, al acabar su cuenta, nueva cuenta (16-31) y nueva velocidad al azar
+C 0x3261 se mueve
+C 0x3264 la cuenta
+C 0x3268 al azar...
+C 0x326C ...entre 16 y 31
+C 0x3271 la velocidad x
+C 0x3279 al azar entre 4 y 19
+C 0x327F impar: hacia la izquierda
+C 0x2E90 H = la x
+C 0x2E9E H = la x
+C 0x2EA3 32 de alto
+C 0x2EAD H = la x
+C 0x2EB2 40 de alto
+C 0x2ECA H = la x
+C 0x2ECF 24 de alto
+C 0x2ED1 capa 2
+C 0x2135 0xDD1E otra vez
+C 0x3222 1
+C 0x3224 el campo siguiente
+C 0x3236 0
+C 0x22A8 BC'
+C 0x22AD IY
+C 0x22B4 IX
+C 0x22BB DE
+C 0x22BF AF
+C 0x22C1 fuera
+L 0x32FC sprite_de_pieza_titulo  Pieza IX en marcha y con la y entre 0x40 y 0xB8: su sprite (y, x, patron) en HL
+C 0x32FC en marcha?
+C 0x3302 la y
+C 0x3305 por encima: fuera
+C 0x3309 por debajo: fuera
+C 0x330E la x
+C 0x3311 al sprite
+C 0x3315 el patron
+L 0x2E47 desplaza_capas_titulo  Una cuenta menos (0xC965), mueve si toca (0x2E69) y suma las velocidades de las capas: 0xC809 += 0xC811, 0xC80B += 0xC813
+C 0x2E47 la cuenta
+C 0x2E4B toca mover?
+C 0x2E52 la capa 1...
+C 0x2E55 ...+ su velocidad
+C 0x2E5D la capa 2
+C 0x2E60 + su velocidad
+C 0x2385 la ventana
+C 0x238B al subestado 1
+C 0x2CDF 60 cuadros
+C 0x3030 cuenta de 9
+C 0x3037 el paso
+C 0x303D el siguiente
+C 0x3041 su paleta
+C 0x3045 al VDP
+C 0x3049 a la copia
+C 0x325F en marcha?
+C 0x3277 H = 0
+C 0x327B 0-15...
+C 0x3283 negativa
+C 0x3285 H = 0xFF
+C 0x32BD en marcha?
+C 0x32CB + la velocidad
+C 0x32D3 0x68
+C 0x32E3 + la velocidad
+C 0x223C los que quedan
+C 0x2244 8 KB...
+C 0x224A ...a cero
+C 0x224F el banco siguiente
+C 0x2251 8 bancos
+C 0x2253 la RAM otra vez
+C 0x33B5 parte 2?
+C 0x33BA paleta negra
+C 0x33BD y su copia
+C 0x33C0 desde (0, 0x80)...
+C 0x33C3 ...a (0x20, 0x40)...
+C 0x33C6 ...0x80 x 0x50
+C 0x33CC parte 2: de la pagina 1; si no, de la 3
+C 0x2E2C 0xC965 = 0
+C 0x2E32 capa 1 en 0
+C 0x2E35 capa 2 en 0x33
+C 0x2E3A velocidad de la capa 1: -3
+C 0x2E40 velocidad de la capa 2: -1
+C 0x2F74 pantalla apagada
+C 0x2F77 limpia
+C 0x2F7A las piezas
+C 0x2F7D paleta negra
+C 0x2F80 una capa
+C 0x2F83 la otra
+C 0x2F86 pantalla encendida
+C 0x2F89 la copia a negro
+C 0x2F8F la paleta de destino
+C 0x2F94 desde negro
+L 0x329F cuenta_pieza_titulo  Al acabar la cuenta (+0x0B) otra al azar (2-5); el cuadro +0x0C pasa a 1 o a 0x0D
+C 0x329F la cuenta
+C 0x32A3 al azar...
+C 0x32A7 ...2-5
+C 0x32AC el cuadro
+C 0x32B0 1...
+C 0x32B4 ...o 0x0D
+L 0x3286 velocidad_azar_titulo  La velocidad x nueva y una velocidad y al azar (0x60 + 0-15)
+C 0x3287 + la de antes
+C 0x3288 la velocidad x
+C 0x328E al azar
+C 0x3292 0x60 +
+C 0x3298 la velocidad y
+L 0x3345 sprites_de_piezas_titulo  Escribe en el VDP B grupos de 4 bytes desde HL (atributos de sprites)
+C 0x3349 el byte
+C 0x334B pausa
+C 0x334C los del grupo
+C 0x334E el siguiente grupo
+C 0x3353 B grupos
+C 0x2117 de vuelta
+L 0x3205 bajan_piezas_titulo  Cada 8 cuadros (0xC945) recorre las 32 piezas de 0xD800
+C 0x3205 un cuadro
+C 0x320A cada 8
+C 0x320D las piezas
+C 0x3210 16 bytes cada una
+C 0x3213 32
+L 0x324C anima_piezas_titulo  B piezas desde IX: anima y mueve cada una (16 bytes)
+C 0x324D anima
+C 0x3250 mueve
+C 0x3254 16 bytes
+C 0x3259 B piezas
+C 0x2224 la RAM en las paginas 1 y 2
+C 0x2227 0xC000...
+C 0x222D ...0x1AFF bytes...
+C 0x2230 ...a cero
+L 0x2E77 frena_capa_titulo  Capa 2 con velocidad HL; la de la capa 1 sube 12 hasta pasar de cero
+C 0x2E77 la velocidad de la capa 2
+C 0x2E7A la de la capa 1
+C 0x2E7D + 12
+C 0x2E81 paso de 0: parada
+L 0x31E7 piezas_borra_titulo  Las 32 piezas de 0xD800 (512 bytes) a cero y sus sprites (0x3356)
+C 0x31E7 0xD800...
+C 0x31EF ...512 bytes a cero
+C 0x31F4 los sprites
+C 0x3319 el byte siguiente
+C 0x331A el color
+C 0x331F la pieza siguiente
+C 0x3321 B piezas
+L 0x2DE7 capas_prepara_titulo  0xC962 y 0xC964 a 0, 0xC961 = 1
+C 0x2DE7 0
+C 0x2DE8 0xC962
+C 0x2DEB 0xC964
+C 0x2DF0 0xC961 = 1
+C 0x2E26 acabo:
+C 0x2E27 0xC961 = 0
+L 0x2E69 capa_2_frena_titulo  La velocidad de la capa 2 sube 3 hasta llegar a 0
+C 0x2E69 la velocidad
+C 0x2E6C + 3
+C 0x2E70 aun negativa: sigue
+C 0x2E74 parada
+L 0x3024 destello_espera_titulo  Baja 0xC946; al llegar a 0, destello_b
+C 0x3024 la espera
+C 0x3029 0: destello
+C 0x302B uno menos
+L 0x3215 pieza_libre_titulo  Busca una pieza libre (byte 0) entre B y la pone en marcha al azar
+C 0x3215 en marcha?
+C 0x3217 libre: al azar
+C 0x3219 la siguiente
+C 0x321A B piezas
+# --- fin de copia_notas.py desde titulo ---
+# --- copia_notas.py desde final_b: el mismo codigo que alli (no editar a mano) ---
+
+# --- fin de copia_notas.py desde final_b ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x200B 0xC93E escena = A (escena del titulo)
 C 0x2024 0xC986 fuente_doble = A (0: una fuente; si no, las letras 0x5A-0x73 salen de la segunda)

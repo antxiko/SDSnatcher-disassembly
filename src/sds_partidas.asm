@@ -48,9 +48,9 @@ L_D02E:
 	ld hl,0d59eh		;d037   ; "pulsa..."
 	call cadena_pos		;d03a
 	ld a,03ch		;d03d   ; 60 cuadros
-	call 005a6h		;d03f   ; -> motor L_05A6
+	call 005a6h		;d03f   ; -> motor espera_n_m
 espera_disparo:		; Disparo A (bit 4): otra vez; disparo B (bit 5): cancelar
-	call 00b81h		;d042   ; -> motor L_0B81 | el mando
+	call 00b81h		;d042   ; -> motor lee_mandos_m | el mando
 	bit 5,a		;d045   ; disparo B: cancela
 	jr nz,sin_guardar		;d047
 	bit 4,a		;d049   ; disparo A: vuelve a mirar
@@ -63,8 +63,8 @@ disco_protegido:		; Aviso de disco protegido contra escritura y espera
 	call mensaje		;d057
 	ld hl,0d59eh		;d05a
 	call cadena_pos		;d05d
-	ld a,03ch		;d060
-	call 005a6h		;d062   ; -> motor L_05A6
+	ld a,03ch		;d060   ; A = cuadros que se espera (espera_n)
+	call 005a6h		;d062   ; -> motor espera_n_m
 	jr espera_disparo		;d065
 no_es_partidas:		; Un disco que no es de partidas: si el error es de proteccion, aviso; si no, se prepara (borra la cabecera y la escribe)
 	ld a,(0d715h)		;d067   ; el error
@@ -79,8 +79,8 @@ L_D079:
 	ld hl,0d504h		;d079   ; "elige donde guardar"
 	call mensaje		;d07c
 L_D07F:
-	call 005bdh		;d07f   ; -> motor L_05BD | un cuadro
-	call 00b81h		;d082   ; -> motor L_0B81 | el mando
+	call 005bdh		;d07f   ; -> motor espera_cuadro_m | un cuadro
+	call 00b81h		;d082   ; -> motor lee_mandos_m | el mando
 	bit 4,a		;d085   ; disparo A: guardar aqui
 	jr nz,confirma_guardar		;d087
 	bit 5,a		;d089   ; disparo B: cancelar
@@ -102,11 +102,11 @@ confirma_guardar:		; "Seguro?" (si/no con 0x18C4); si, guarda y escribe "guardad
 	or a			;d0ac   ; no: otra vez a elegir
 	jr z,L_D079		;d0ad
 	ld a,03ch		;d0af   ; 60 cuadros
-	call 005a6h		;d0b1   ; -> motor L_05A6
+	call 005a6h		;d0b1   ; -> motor espera_n_m
 	ld hl,0d55ah		;d0b4   ; "guardando"
 	call mensaje		;d0b7
 	call guarda_hueco		;d0ba   ; guarda
-	call 00679h		;d0bd   ; -> motor L_0679
+	call 00679h		;d0bd   ; -> motor espera_256
 	scf			;d0c0   ; acarreo: guardada
 	ret			;d0c1
 sin_guardar:		; Sin acarreo: cancelado
@@ -137,7 +137,7 @@ L_D0DB:
 guarda_hueco:		; Marca el hueco usado (0xD720), copia el nombre (0xDD11, 7 letras) y el nivel (0xCE80) a su entrada (0xD730 + hueco * 16), escribe la cabecera y la partida: 8 sectores de 0xC000, 2 de 0xB400 y 32 de 0x4000
 	ld a,(0dd1ah)		;d0ee   ; el hueco
 	ld hl,0d720h		;d0f1   ; su marca en 0xD720
-	call 009f5h		;d0f4   ; -> motor L_09F5
+	call 009f5h		;d0f4   ; -> motor suma_a_hl_m
 	ld (hl),001h		;d0f7   ; usado
 	call entrada_hueco		;d0f9   ; su entrada
 	ex de,hl			;d0fc
@@ -181,9 +181,9 @@ entrada_hueco:		; HL = 0xD730 + hueco * 16 (nombre y nivel del hueco)
 	add a,a			;d14e   ; * 16
 	add a,a			;d14f
 	add a,a			;d150
-	add a,a			;d151
+	add a,a			;d151   ; A = lo que se suma a HL (suma_a_hl)
 	ld hl,0d730h		;d152   ; desde 0xD730
-	call 009f5h		;d155   ; -> motor L_09F5
+	call 009f5h		;d155   ; -> motor suma_a_hl_m
 	ret			;d158
 sector_hueco:		; 0xC0D0 = hueco * 64 + 1: el primer sector de la partida en el disco
 	ld a,(0dd1ah)		;d159   ; el hueco
@@ -274,9 +274,9 @@ L_D1F9:
 	ld hl,0d59eh		;d202   ; "pulsa..."
 	call cadena_pos		;d205
 	ld a,03ch		;d208   ; 60 cuadros
-	call 005a6h		;d20a   ; -> motor L_05A6
+	call 005a6h		;d20a   ; -> motor espera_n_m
 espera_disparo_c:		; Disparo A: otra vez; B: cancelar (si se puede)
-	call 00b81h		;d20d   ; -> motor L_0B81 | el mando
+	call 00b81h		;d20d   ; -> motor lee_mandos_m | el mando
 	bit 5,a		;d210   ; disparo B
 	jr nz,L_D21A		;d212
 	bit 4,a		;d214   ; disparo A
@@ -293,8 +293,8 @@ L_D226:
 	ld hl,0d51bh		;d226   ; "elige cual cargar"
 	call mensaje		;d229
 L_D22C:
-	call 005bdh		;d22c   ; -> motor L_05BD | un cuadro
-	call 00b81h		;d22f   ; -> motor L_0B81 | el mando
+	call 005bdh		;d22c   ; -> motor espera_cuadro_m | un cuadro
+	call 00b81h		;d22f   ; -> motor lee_mandos_m | el mando
 	bit 4,a		;d232   ; disparo A
 	jr nz,confirma_cargar		;d234
 	bit 5,a		;d236   ; disparo B
@@ -322,19 +322,19 @@ confirma_cargar:		; "Seguro?"; si el hueco esta vacio, aviso; si no, carga
 	jr z,L_D226		;d264
 	ld a,(0dd1ah)		;d266   ; el hueco
 	ld hl,0d720h		;d269   ; usado?
-	call 00a09h		;d26c   ; -> motor L_0A09
+	call 00a09h		;d26c   ; -> motor byte_de_tabla_m
 	or a			;d26f
 	jr nz,L_D284		;d270
 	ld a,092h		;d272   ; vacio: aviso
 	call 00257h		;d274   ; -> motor L_0257
 	ld hl,0d58fh		;d277
 	call mensaje		;d27a
-	ld a,03ch		;d27d
-	call 005a6h		;d27f   ; -> motor L_05A6
+	ld a,03ch		;d27d   ; A = cuadros que se espera (espera_n)
+	call 005a6h		;d27f   ; -> motor espera_n_m
 	jr L_D226		;d282
 L_D284:
 	ld a,03ch		;d284   ; 60 cuadros
-	call 005a6h		;d286   ; -> motor L_05A6
+	call 005a6h		;d286   ; -> motor espera_n_m
 	ld hl,0d569h		;d289   ; "cargando"
 	call mensaje		;d28c
 	call borra_otra		;d28f   ; borra las dos paginas
@@ -362,7 +362,7 @@ L_D284:
 	xor a			;d2c4
 	ld de,010a7h		;d2c5
 	call 018e1h		;d2c8   ; -> motor L_18E1
-	call 00679h		;d2cb   ; -> motor L_0679
+	call 00679h		;d2cb   ; -> motor espera_256
 	scf			;d2ce   ; acarreo: cargada
 	ret			;d2cf
 lee_hueco:		; Copia el nombre del hueco a 0xDD11 y lee la partida: 8 sectores a 0xC000, 2 a 0xB400 y 32 a 0x4000
@@ -402,7 +402,7 @@ sonido_si:		; Pide el sonido de 0xD33E (sin interrupciones)
 	ld a,0c9h		;d319   ; 0x38 = ret: la interrupcion no hace nada...
 	ld (00038h),a		;d31b   ; ...mientras se usa el disco
 	ld hl,0d33eh		;d31e   ; la peticion de 0xD33E
-	call 0062dh		;d321   ; -> motor L_062D | pide el sonido
+	call 0062dh		;d321   ; -> motor carga_grupo_hl | pide el sonido
 	ld a,0c3h		;d324   ; 0x38 = jp: la interrupcion otra vez
 	ld (00038h),a		;d326
 	ei			;d329
@@ -412,7 +412,7 @@ sonido_no:		; Pide el sonido de 0xD342
 	ld a,0c9h		;d32c   ; 0x38 = ret: la interrupcion no hace nada...
 	ld (00038h),a		;d32e   ; ...mientras se usa el disco
 	ld hl,0d342h		;d331   ; la de 0xD342
-	call 0062dh		;d334   ; -> motor L_062D | pide el sonido
+	call 0062dh		;d334   ; -> motor carga_grupo_hl | pide el sonido
 	ld a,0c3h		;d337   ; 0x38 = jp: la interrupcion otra vez
 	ld (00038h),a		;d339
 	ei			;d33c
@@ -451,9 +451,9 @@ pinta_hueco:		; Un hueco (0xC04E) en su fila: el numero; si esta usado, el nombr
 	ld a,(0c04eh)		;d367
 	ld l,a			;d36a
 	call 038cfh		;d36b   ; -> motor L_38CF | el numero
-	ld a,(0c04eh)		;d36e
+	ld a,(0c04eh)		;d36e   ; A = la entrada (byte_de_tabla)
 	ld hl,0d720h		;d371   ; usado?
-	call 00a09h		;d374   ; -> motor L_0A09
+	call 00a09h		;d374   ; -> motor byte_de_tabla_m
 	or a			;d377
 	ret z			;d378   ; vacio: solo el numero
 	ld a,(0c04eh)		;d379   ; el hueco * 16
@@ -483,7 +483,7 @@ L_D39A:
 	add a,008h		;d3ae
 	ld l,a			;d3b0
 	ld a,(hl)			;d3b1
-	call 00b65h		;d3b2   ; -> motor L_0B65 | en numeros
+	call 00b65h		;d3b2   ; -> motor a_bcd | en numeros
 	ex de,hl			;d3b5
 	ld de,0b040h		;d3b6   ; en x = 0xB0
 	call fila_hueco		;d3b9
@@ -512,14 +512,14 @@ lee_cabecera:		; Lee el sector 0 del disco de partidas en 0xD700
 	ld bc,00000h		;d3dd   ; el 0
 	ld de,0d700h		;d3e0   ; a 0xD700
 	call lee_sin_int		;d3e3
-	call 00679h		;d3e6   ; -> motor L_0679
+	call 00679h		;d3e6   ; -> motor espera_256
 	ret			;d3e9
 escribe_cabecera:		; Escribe 0xD700 en el sector 0 del disco de partidas
 	ld a,001h		;d3ea   ; 1 sector
 	ld bc,00000h		;d3ec   ; el 0
 	ld de,0d700h		;d3ef   ; DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))
 	call escribe_sin_int		;d3f2
-	call 00679h		;d3f5   ; -> motor L_0679
+	call 00679h		;d3f5   ; -> motor espera_256
 	ret			;d3f8
 escribe_sin_int:		; Escribe sectores con la interrupcion parada
 	di			;d3f9
@@ -546,11 +546,11 @@ lee_sin_int:		; Lee sectores con la interrupcion parada
 lee_sectores_p:		; Lee A sectores desde BC en DE (BDOS 1Ah y 2Fh)
 	push af			;d41d
 	push bc			;d41e
-	ld c,01ah		;d41f   ; DTA = DE
+	ld c,01ah		;d41f   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;d421   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	pop de			;d424   ; DE = el primer sector
-	pop hl			;d425   ; H = cuantos
-	ld l,000h		;d426   ; L = 0: la unidad por defecto
+	pop de			;d424
+	pop hl			;d425
+	ld l,000h		;d426   ; HL = H sectores y L la unidad (2Fh) (BDOS)
 	ld c,02fh		;d428   ; BDOS 2Fh: leer sectores
 	call 0f37dh		;d42a   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
 	ret			;d42d
@@ -568,31 +568,31 @@ escribe_sectores:		; Escribe A sectores desde DE en el sector BC (BDOS 1Ah y 30h
 borra_paginas:		; El recuadro (8, 8) de 0x90 x 0xF0 a cero en las paginas 0 y 1
 	ld hl,00808h		;d43f   ; desde (8, 8)...
 	ld bc,0f090h		;d442   ; ...0xF0 x 0x90
-	xor a			;d445
+	xor a			;d445   ; A = la pagina (hmmc)
 	ld d,000h		;d446   ; pagina 0
-	call 00ed0h		;d448   ; -> motor L_0ED0
-	ld hl,00808h		;d44b
-	ld bc,0f090h		;d44e
-	xor a			;d451
+	call 00ed0h		;d448   ; -> motor hmmc_nucleo
+	ld hl,00808h		;d44b   ; HL = los bytes (hmmc)
+	ld bc,0f090h		;d44e   ; BC = ancho x alto (hmmc)
+	xor a			;d451   ; A = la pagina (hmmc)
 	ld d,001h		;d452   ; pagina 1
-	call 00ed0h		;d454   ; -> motor L_0ED0
+	call 00ed0h		;d454   ; -> motor hmmc_nucleo
 	ret			;d457
 borra_otra:		; El recuadro en la pagina que no se ve
-	ld hl,00808h		;d458
-	ld bc,0f090h		;d45b
+	ld hl,00808h		;d458   ; HL = los bytes (hmmc)
+	ld bc,0f090h		;d45b   ; BC = ancho x alto (hmmc)
 	ld a,(0c028h)		;d45e   ; la que no se ve
 	xor 001h		;d461
-	ld d,a			;d463
-	xor a			;d464
-	call 00ed0h		;d465   ; -> motor L_0ED0
+	ld d,a			;d463   ; DE = a (x, y) (hmmc)
+	xor a			;d464   ; A = la pagina (hmmc)
+	call 00ed0h		;d465   ; -> motor hmmc_nucleo
 	ret			;d468
 fondo_ventana:		; El recuadro con el color 0x22 en la pagina que se ve
-	ld hl,00808h		;d469
-	ld bc,0f090h		;d46c
+	ld hl,00808h		;d469   ; HL = los bytes (hmmc)
+	ld bc,0f090h		;d46c   ; BC = ancho x alto (hmmc)
 	ld a,(0c028h)		;d46f   ; la que se ve
-	ld d,a			;d472
+	ld d,a			;d472   ; DE = a (x, y) (hmmc)
 	ld a,022h		;d473   ; color 0x22
-	call 00ed0h		;d475   ; -> motor L_0ED0
+	call 00ed0h		;d475   ; -> motor hmmc_nucleo
 	ret			;d478
 titulos_partidas:		; Escribe las tres cadenas de la cabecera (0xD4AF, 0xD4B4, 0xD4BB)
 	ld hl,0d4afh		;d479   ; la primera
@@ -617,9 +617,9 @@ borra_mensaje:		; La linea del mensaje (0x20, 0x28) de 0xB0 x 0x12 con el color 
 	ld hl,02820h		;d499   ; desde (0x20, 0x28)
 	ld bc,0b012h		;d49c   ; 0xB0 x 0x12
 	ld a,(0c028h)		;d49f   ; la pagina que se ve
-	ld d,a			;d4a2
+	ld d,a			;d4a2   ; DE = a (x, y) (hmmc)
 	ld a,022h		;d4a3   ; color 0x22
-	call 00ed0h		;d4a5   ; -> motor L_0ED0
+	call 00ed0h		;d4a5   ; -> motor hmmc_nucleo
 	ret			;d4a8
 
 ; ----------------------------------------------------------------------

@@ -54,7 +54,7 @@ L_6019:
 	ld a,00bh		;6050
 L_6052:
 	ld hl,06059h		;6052
-	call 00a00h		;6055   ; -> motor L_0A00
+	call 00a00h		;6055   ; -> motor salta_tabla_hl
 	ret			;6058
 
 ; ----------------------------------------------------------------------
@@ -414,10 +414,10 @@ L_6300:
 	add a,a			;6317
 	add a,a			;6318
 	and 030h		;6319
-	or 0c8h		;631b
+	or 0c8h		;631b   ; A = paginas y operacion logica (copia_lmmm)
 	push de			;631d
 	push bc			;631e
-	call 00f92h		;631f   ; -> motor L_0F92
+	call 00f92h		;631f   ; -> motor copia_lmmm_nucleo
 	pop de			;6322
 	pop hl			;6323
 	inc d			;6324
@@ -426,9 +426,9 @@ L_6300:
 	inc e			;6327
 	dec l			;6328
 	dec h			;6329
-	ld c,005h		;632a
-	ld a,(0c028h)		;632c
-	call 00ea2h		;632f   ; -> motor L_0EA2
+	ld c,005h		;632a   ; C = color (marco)
+	ld a,(0c028h)		;632c   ; A = la pagina (marco)
+	call 00ea2h		;632f   ; -> motor marco_nucleo
 	ret			;6332
 
 ; ----------------------------------------------------------------------
@@ -464,9 +464,9 @@ L_6340:
 	xor a			;6360
 	ld (0c800h),a		;6361
 L_6364:
-	ld a,(0c8a3h)		;6364
-	ld hl,0637ah		;6367
-	call 00a10h		;636a   ; -> motor L_0A10
+	ld a,(0c8a3h)		;6364   ; A = la entrada (palabra_de_tabla)
+	ld hl,0637ah		;6367   ; HL = la tabla de palabras (palabra_de_tabla)
+	call 00a10h		;636a   ; -> motor palabra_de_tabla_m
 	ld e,(hl)			;636d
 	inc hl			;636e
 	ld d,(hl)			;636f
@@ -502,8 +502,8 @@ DATA_637A:
 L_640A:
 	ld de,02039h		;640a
 	call 018c4h		;640d   ; -> motor L_18C4
-	ld hl,0641fh		;6410
-	call 00a10h		;6413   ; -> motor L_0A10
+	ld hl,0641fh		;6410   ; HL = la tabla de palabras (palabra_de_tabla)
+	call 00a10h		;6413   ; -> motor palabra_de_tabla_m
 	ld a,l			;6416
 	ld (0c8a0h),a		;6417
 	ld a,h			;641a
@@ -529,11 +529,11 @@ L_6429:
 	pop af			;6432
 	add a,a			;6433
 	add a,a			;6434
-	or b			;6435
-	ld hl,00808h		;6436
-	ld de,00808h		;6439
-	ld bc,0f090h		;643c
-	call 00f0ch		;643f   ; -> motor L_0F0C
+	or b			;6435   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+	ld hl,00808h		;6436   ; HL = desde (x, y) (copia_hmmm)
+	ld de,00808h		;6439   ; DE = a (x, y) (copia_hmmm)
+	ld bc,0f090h		;643c   ; BC = ancho x alto (copia_hmmm)
+	call 00f0ch		;643f   ; -> motor copia_hmmm_nucleo
 	ret			;6442
 
 ; ----------------------------------------------------------------------
@@ -600,16 +600,16 @@ L_6682:
 	call L_66D9		;6694
 	ret			;6697
 L_6698:
-	ld hl,00050h		;6698
-	ld bc,00010h		;669b
-	ld a,022h		;669e
-	ld d,003h		;66a0
-	call 00ed0h		;66a2   ; -> motor L_0ED0
-	ld hl,0c8e0h		;66a5
-	ld de,0d850h		;66a8
-	ld bc,02810h		;66ab
-	ld a,038h		;66ae
-	call 00f92h		;66b0   ; -> motor L_0F92
+	ld hl,00050h		;6698   ; HL = los bytes (hmmc)
+	ld bc,00010h		;669b   ; BC = ancho x alto (hmmc)
+	ld a,022h		;669e   ; A = la pagina (hmmc)
+	ld d,003h		;66a0   ; DE = a (x, y) (hmmc)
+	call 00ed0h		;66a2   ; -> motor hmmc_nucleo
+	ld hl,0c8e0h		;66a5   ; HL = desde (x, y) (copia_lmmm)
+	ld de,0d850h		;66a8   ; DE = a (x, y) (copia_lmmm)
+	ld bc,02810h		;66ab   ; BC = ancho x alto (copia_lmmm)
+	ld a,038h		;66ae   ; A = paginas y operacion logica (copia_lmmm)
+	call 00f92h		;66b0   ; -> motor copia_lmmm_nucleo
 	ld de,00050h		;66b3
 	ld a,(0c806h)		;66b6
 	ld b,a			;66b9
@@ -617,9 +617,9 @@ L_6698:
 L_66BB:
 	push bc			;66bb
 	ld a,c			;66bc
-	sub b			;66bd
-	ld hl,(0c802h)		;66be
-	call 00a10h		;66c1   ; -> motor L_0A10
+	sub b			;66bd   ; A = la entrada (palabra_de_tabla)
+	ld hl,(0c802h)		;66be   ; HL = la tabla de palabras (palabra_de_tabla)
+	call 00a10h		;66c1   ; -> motor palabra_de_tabla_m
 	inc hl			;66c4
 	inc hl			;66c5
 	ld a,003h		;66c6
@@ -633,7 +633,7 @@ L_66BB:
 	call L_6724		;66d5
 	ret			;66d8
 L_66D9:
-	call 00b81h		;66d9   ; -> motor L_0B81
+	call 00b81h		;66d9   ; -> motor lee_mandos_m
 	ld hl,0c800h		;66dc
 	ld a,(0c01ah)		;66df
 	rra			;66e2
@@ -646,7 +646,7 @@ L_66D9:
 	jr c,L_6716		;66eb
 	rra			;66ed
 	jr c,L_671D		;66ee
-	call 005bdh		;66f0   ; -> motor L_05BD
+	call 005bdh		;66f0   ; -> motor espera_cuadro_m
 	jr L_66D9		;66f3
 L_66F5:
 	ld a,(hl)			;66f5
@@ -688,19 +688,19 @@ L_6724:
 	ld b,a			;6727
 	ld c,008h		;6728
 	ld hl,00050h		;672a
-	ld de,(0c804h)		;672d
+	ld de,(0c804h)		;672d   ; DE = a (x, y) (copia_lmmm)
 	ld a,(0c028h)		;6731
 	add a,a			;6734
 	add a,a			;6735
 	add a,a			;6736
 	add a,a			;6737
 	and 030h		;6738
-	or 0c0h		;673a
-	call 00f92h		;673c   ; -> motor L_0F92
+	or 0c0h		;673a   ; A = paginas y operacion logica (copia_lmmm)
+	call 00f92h		;673c   ; -> motor copia_lmmm_nucleo
 	call 00dc2h		;673f   ; -> motor L_0DC2
-	ld a,(0c800h)		;6742
-	ld hl,(0c802h)		;6745
-	call 00a10h		;6748   ; -> motor L_0A10
+	ld a,(0c800h)		;6742   ; A = la entrada (palabra_de_tabla)
+	ld hl,(0c802h)		;6745   ; HL = la tabla de palabras (palabra_de_tabla)
+	call 00a10h		;6748   ; -> motor palabra_de_tabla_m
 	ld bc,00102h		;674b
 	call 037d9h		;674e   ; -> motor L_37D9
 	ret			;6751
@@ -744,11 +744,11 @@ L_6770:
 	ld de,011a0h		;678a
 	call 018c4h		;678d   ; -> motor L_18C4
 	ld (0c893h),a		;6790
-	ld hl,00050h		;6793
-	ld bc,07020h		;6796
-	ld a,022h		;6799
-	ld d,003h		;679b
-	call 00ed0h		;679d   ; -> motor L_0ED0
+	ld hl,00050h		;6793   ; HL = los bytes (hmmc)
+	ld bc,07020h		;6796   ; BC = ancho x alto (hmmc)
+	ld a,022h		;6799   ; A = la pagina (hmmc)
+	ld d,003h		;679b   ; DE = a (x, y) (hmmc)
+	call 00ed0h		;679d   ; -> motor hmmc_nucleo
 	call L_68D5		;67a0
 	ld hl,067fch		;67a3
 	ld de,05060h		;67a6
@@ -758,21 +758,21 @@ L_6770:
 	call 01ab4h		;67b1   ; -> motor L_1AB4
 	ld hl,00050h		;67b4
 	ld de,07020h		;67b7
-	ld c,003h		;67ba
-	ld a,003h		;67bc
-	call 00ea2h		;67be   ; -> motor L_0EA2
-	ld hl,00050h		;67c1
-	ld de,07050h		;67c4
-	ld bc,07020h		;67c7
-	ld a,00fh		;67ca
-	call 00f0ch		;67cc   ; -> motor L_0F0C
+	ld c,003h		;67ba   ; C = color (marco)
+	ld a,003h		;67bc   ; A = la pagina (marco)
+	call 00ea2h		;67be   ; -> motor marco_nucleo
+	ld hl,00050h		;67c1   ; HL = desde (x, y) (copia_hmmm)
+	ld de,07050h		;67c4   ; DE = a (x, y) (copia_hmmm)
+	ld bc,07020h		;67c7   ; BC = ancho x alto (copia_hmmm)
+	ld a,00fh		;67ca   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+	call 00f0ch		;67cc   ; -> motor copia_hmmm_nucleo
 	call L_684D		;67cf
 	call L_687E		;67d2
 	call L_6D1B		;67d5
 	call L_6A0C		;67d8
-	call 005bdh		;67db   ; -> motor L_05BD
+	call 005bdh		;67db   ; -> motor espera_cuadro_m
 L_67DE:
-	call 00b81h		;67de   ; -> motor L_0B81
+	call 00b81h		;67de   ; -> motor lee_mandos_m
 	ld hl,0c880h		;67e1
 	ld a,(0c01ah)		;67e4
 	and 03ch		;67e7
@@ -787,7 +787,7 @@ L_67DE:
 	rra			;67f4
 	jr c,$+76		;67f5
 L_67F7:
-	call 005bdh		;67f7   ; -> motor L_05BD
+	call 005bdh		;67f7   ; -> motor espera_cuadro_m
 	jr L_67DE		;67fa
 
 ; ----------------------------------------------------------------------
@@ -840,13 +840,13 @@ L_6841:
 	ld de,06d94h		;6841
 	call 01ab4h		;6844   ; -> motor L_1AB4
 	call L_6897		;6847
-	jp 005bdh		;684a   ; -> motor L_05BD
+	jp 005bdh		;684a   ; -> motor espera_cuadro_m
 L_684D:
 	call L_68C7		;684d
 L_6850:
-	ld a,(0c880h)		;6850
-	ld hl,(0c884h)		;6853
-	call 00a09h		;6856   ; -> motor L_0A09
+	ld a,(0c880h)		;6850   ; A = la entrada (byte_de_tabla)
+	ld hl,(0c884h)		;6853   ; HL = la tabla de bytes (byte_de_tabla)
+	call 00a09h		;6856   ; -> motor byte_de_tabla_m
 	ld (0c0c9h),a		;6859
 	ld de,01414h		;685c
 	ld a,(0c880h)		;685f
@@ -854,11 +854,11 @@ L_6850:
 	jr nz,L_6869		;6864
 	ld de,01a0bh		;6866
 L_6869:
-	ld hl,06876h		;6869
-	call 00a10h		;686c   ; -> motor L_0A10
-	ld c,005h		;686f
-	ld a,003h		;6871
-	jp 00ea2h		;6873   ; -> motor L_0EA2
+	ld hl,06876h		;6869   ; HL = la tabla de palabras (palabra_de_tabla)
+	call 00a10h		;686c   ; -> motor palabra_de_tabla_m
+	ld c,005h		;686f   ; C = color (marco)
+	ld a,003h		;6871   ; A = la pagina (marco)
+	jp 00ea2h		;6873   ; -> motor marco_nucleo
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x6876..0x687e  (8 bytes)
@@ -896,21 +896,21 @@ L_6897:
 	call 02907h		;68ad   ; -> motor L_2907
 	ret			;68b0
 L_68B1:
-	ld hl,07050h		;68b1
-	ld de,(0c886h)		;68b4
-	ld bc,07020h		;68b8
+	ld hl,07050h		;68b1   ; HL = desde (x, y) (copia_hmmm)
+	ld de,(0c886h)		;68b4   ; DE = a (x, y) (copia_hmmm)
+	ld bc,07020h		;68b8   ; BC = ancho x alto (copia_hmmm)
 	ld a,(0c028h)		;68bb
 	add a,a			;68be
 	add a,a			;68bf
 	and 00ch		;68c0
-	or 003h		;68c2
-	jp 00f0ch		;68c4   ; -> motor L_0F0C
+	or 003h		;68c2   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+	jp 00f0ch		;68c4   ; -> motor copia_hmmm_nucleo
 L_68C7:
-	ld hl,00050h		;68c7
-	ld de,07050h		;68ca
-	ld bc,07020h		;68cd
-	ld a,00fh		;68d0
-	jp 00f0ch		;68d2   ; -> motor L_0F0C
+	ld hl,00050h		;68c7   ; HL = desde (x, y) (copia_hmmm)
+	ld de,07050h		;68ca   ; DE = a (x, y) (copia_hmmm)
+	ld bc,07020h		;68cd   ; BC = ancho x alto (copia_hmmm)
+	ld a,00fh		;68d0   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+	jp 00f0ch		;68d2   ; -> motor copia_hmmm_nucleo
 L_68D5:
 	ld b,003h		;68d5
 	ld de,00858h		;68d7
@@ -918,17 +918,17 @@ L_68DA:
 	push bc			;68da
 	push de			;68db
 	ld a,003h		;68dc
-	sub b			;68de
-	ld hl,(0c884h)		;68df
-	call 00a09h		;68e2   ; -> motor L_0A09
+	sub b			;68de   ; A = la entrada (byte_de_tabla)
+	ld hl,(0c884h)		;68df   ; HL = la tabla de bytes (byte_de_tabla)
+	call 00a09h		;68e2   ; -> motor byte_de_tabla_m
 	or a			;68e5
 	jr z,L_68F5		;68e6
 	push de			;68e8
 	call 0353bh		;68e9   ; -> motor L_353B
 	pop de			;68ec
-	ld bc,01010h		;68ed
-	ld a,0f8h		;68f0
-	call 00f92h		;68f2   ; -> motor L_0F92
+	ld bc,01010h		;68ed   ; BC = ancho x alto (copia_lmmm)
+	ld a,0f8h		;68f0   ; A = paginas y operacion logica (copia_lmmm)
+	call 00f92h		;68f2   ; -> motor copia_lmmm_nucleo
 L_68F5:
 	pop de			;68f5
 	ld a,d			;68f6
@@ -974,9 +974,9 @@ L_692D:
 	ld hl,(0ce8dh)		;6938
 	jp L_68FE		;693b
 L_693E:
-	ld a,(0c880h)		;693e
-	ld hl,(0c884h)		;6941
-	call 00a09h		;6944   ; -> motor L_0A09
+	ld a,(0c880h)		;693e   ; A = la entrada (byte_de_tabla)
+	ld hl,(0c884h)		;6941   ; HL = la tabla de bytes (byte_de_tabla)
+	call 00a09h		;6944   ; -> motor byte_de_tabla_m
 	ld (0c0c9h),a		;6947
 	ret			;694a
 L_694B:
@@ -989,8 +989,8 @@ L_694B:
 	pop de			;6957
 	or a			;6958
 	jr nz,L_6961		;6959
-	ld a,014h		;695b
-	call 009f5h		;695d   ; -> motor L_09F5
+	ld a,014h		;695b   ; A = lo que se suma a HL (suma_a_hl)
+	call 009f5h		;695d   ; -> motor suma_a_hl_m
 	ret			;6960
 L_6961:
 	ld hl,00019h		;6961
@@ -1011,7 +1011,7 @@ L_697F:
 	push de			;697f
 	call L_6850		;6980
 	call L_68B1		;6983
-	call 005bdh		;6986   ; -> motor L_05BD
+	call 005bdh		;6986   ; -> motor espera_cuadro_m
 	ld a,092h		;6989
 	call 00257h		;698b   ; -> motor L_0257
 	pop de			;698e
@@ -1037,17 +1037,17 @@ L_69AA:
 	sbc hl,de		;69ab
 	ld (0ce8dh),hl		;69ad
 	call L_6D1B		;69b0
-	call 005bdh		;69b3   ; -> motor L_05BD
+	call 005bdh		;69b3   ; -> motor espera_cuadro_m
 	ret			;69b6
 L_69B7:
-	ld a,(0c880h)		;69b7
-	ld hl,(0c884h)		;69ba
-	call 00a09h		;69bd   ; -> motor L_0A09
+	ld a,(0c880h)		;69b7   ; A = la entrada (byte_de_tabla)
+	ld hl,(0c884h)		;69ba   ; HL = la tabla de bytes (byte_de_tabla)
+	call 00a09h		;69bd   ; -> motor byte_de_tabla_m
 	ld (0c0c9h),a		;69c0
 	call 03531h		;69c3   ; -> motor L_3531
 	ld a,(hl)			;69c6
-	and 003h		;69c7
-	call 009ffh		;69c9   ; -> motor L_09FF
+	and 003h		;69c7   ; A = la entrada de la tabla (salta_tabla)
+	call 009ffh		;69c9   ; -> motor salta_tabla_m
 	call nc,0d469h		;69cc   ; -> partidas fondo_ventana
 	ld l,c			;69cf
 	di			;69d0
@@ -1066,7 +1066,7 @@ L_69B7:
 	ld (hl),c			;69e3
 	ld de,01400h		;69e4
 	ld a,(0c0c9h)		;69e7
-	call 009fah		;69ea   ; -> motor L_09FA
+	call 009fah		;69ea   ; -> motor suma_a_de_m
 	ld a,001h		;69ed
 	call 018e1h		;69ef   ; -> motor L_18E1
 	ret			;69f2
@@ -1087,7 +1087,7 @@ L_6A0C:
 	cp 0ffh		;6a0f
 	jr z,L_6A1D		;6a11
 	ld hl,0721eh		;6a13
-	call 00a28h		;6a16   ; -> motor L_0A28
+	call 00a28h		;6a16   ; -> motor palabra_a_de
 	call 01ab4h		;6a19   ; -> motor L_1AB4
 	ret			;6a1c
 L_6A1D:
@@ -1120,7 +1120,7 @@ L_6A4E:
 	ret z			;6a55
 	dec a			;6a56
 	call z,L_6C19		;6a57
-	call 005bdh		;6a5a   ; -> motor L_05BD
+	call 005bdh		;6a5a   ; -> motor espera_cuadro_m
 	jr L_6A4E		;6a5d
 L_6A5F:
 	call L_6A81		;6a5f
@@ -1128,10 +1128,10 @@ L_6A5F:
 L_6A65:
 	push bc			;6a65
 	ld a,c			;6a66
-	sub b			;6a67
+	sub b			;6a67   ; A = la entrada (byte_de_tabla)
 	ld (0c8c0h),a		;6a68
-	ld hl,0c150h		;6a6b
-	call 00a09h		;6a6e   ; -> motor L_0A09
+	ld hl,0c150h		;6a6b   ; HL = la tabla de bytes (byte_de_tabla)
+	call 00a09h		;6a6e   ; -> motor byte_de_tabla_m
 	ld (0c0c9h),a		;6a71
 	call L_6AA9		;6a74
 	call L_6ACB		;6a77
@@ -1140,19 +1140,19 @@ L_6A65:
 	djnz L_6A65		;6a7e
 	ret			;6a80
 L_6A81:
-	ld hl,02030h		;6a81
-	ld bc,0c040h		;6a84
+	ld hl,02030h		;6a81   ; HL = los bytes (hmmc)
+	ld bc,0c040h		;6a84   ; BC = ancho x alto (hmmc)
 	ld a,(0c028h)		;6a87
 	and 001h		;6a8a
-	ld d,a			;6a8c
-	ld a,022h		;6a8d
-	call 00ed0h		;6a8f   ; -> motor L_0ED0
+	ld d,a			;6a8c   ; DE = a (x, y) (hmmc)
+	ld a,022h		;6a8d   ; A = la pagina (hmmc)
+	call 00ed0h		;6a8f   ; -> motor hmmc_nucleo
 	ld hl,02030h		;6a92
 	ld de,0c040h		;6a95
 	ld a,(0c028h)		;6a98
-	and 001h		;6a9b
-	ld c,003h		;6a9d
-	call 00ea2h		;6a9f   ; -> motor L_0EA2
+	and 001h		;6a9b   ; A = la pagina (marco)
+	ld c,003h		;6a9d   ; C = color (marco)
+	call 00ea2h		;6a9f   ; -> motor marco_nucleo
 	ld hl,06b5bh		;6aa2
 	call 037d6h		;6aa5   ; -> motor L_37D6
 	ret			;6aa8
@@ -1170,9 +1170,9 @@ L_6AB6:
 	add a,a			;6abf
 	add a,a			;6ac0
 	add a,a			;6ac1
-	or 0c8h		;6ac2
-	ld bc,01810h		;6ac4
-	call 00f92h		;6ac7   ; -> motor L_0F92
+	or 0c8h		;6ac2   ; A = paginas y operacion logica (copia_lmmm)
+	ld bc,01810h		;6ac4   ; BC = ancho x alto (copia_lmmm)
+	call 00f92h		;6ac7   ; -> motor copia_lmmm_nucleo
 	ret			;6aca
 L_6ACB:
 	ld a,(0c0c9h)		;6acb
@@ -1185,7 +1185,7 @@ L_6ACB:
 	inc hl			;6ada
 	ld d,(hl)			;6adb
 L_6ADC:
-	call 00b68h		;6adc   ; -> motor L_0B68
+	call 00b68h		;6adc   ; -> motor hl_a_bcd
 	ld a,e			;6adf
 	ld (0c808h),a		;6ae0
 	ld a,d			;6ae3
@@ -1212,7 +1212,7 @@ L_6AF6:
 	add hl,hl			;6b0e
 L_6B0F:
 	ex de,hl			;6b0f
-	call 00b68h		;6b10   ; -> motor L_0B68
+	call 00b68h		;6b10   ; -> motor hl_a_bcd
 	ld a,e			;6b13
 	ld (0c808h),a		;6b14
 	ld a,d			;6b17
@@ -1258,11 +1258,11 @@ L_6B6C:
 	push hl			;6b6c
 	ld a,(0c8c0h)		;6b6d
 	ld hl,06b55h		;6b70
-	call 00a28h		;6b73   ; -> motor L_0A28
+	call 00a28h		;6b73   ; -> motor palabra_a_de
 	pop hl			;6b76
 	ret			;6b77
 L_6B78:
-	call 00b81h		;6b78   ; -> motor L_0B81
+	call 00b81h		;6b78   ; -> motor lee_mandos_m
 	ld hl,0c8c1h		;6b7b
 	ld de,0c810h		;6b7e
 	ld a,(0c01ah)		;6b81
@@ -1277,7 +1277,7 @@ L_6B78:
 	rra			;6b8f
 	jr c,L_6B97		;6b90
 L_6B92:
-	call 005bdh		;6b92   ; -> motor L_05BD
+	call 005bdh		;6b92   ; -> motor espera_cuadro_m
 	jr L_6B78		;6b95
 L_6B97:
 	xor a			;6b97
@@ -1309,57 +1309,57 @@ L_6BB5:
 	call 00257h		;6bb7   ; -> motor L_0257
 	call L_6BE9		;6bba
 	call L_6D2E		;6bbd
-	call 005bdh		;6bc0   ; -> motor L_05BD
+	call 005bdh		;6bc0   ; -> motor espera_cuadro_m
 	jr L_6B92		;6bc3
 L_6BC5:
 	push hl			;6bc5
 	ld a,(0c8c1h)		;6bc6
 	ld hl,06b55h		;6bc9
-	call 00a28h		;6bcc   ; -> motor L_0A28
+	call 00a28h		;6bcc   ; -> motor palabra_a_de
 	ld a,d			;6bcf
 	sub 002h		;6bd0
 	ld d,a			;6bd2
 	ld hl,00058h		;6bd3
-	ld bc,01c10h		;6bd6
+	ld bc,01c10h		;6bd6   ; BC = ancho x alto (copia_lmmm)
 	ld a,(0c028h)		;6bd9
 	rrca			;6bdc
 	rrca			;6bdd
 	rrca			;6bde
 	rrca			;6bdf
 	and 030h		;6be0
-	or 0c0h		;6be2
-	call 00f92h		;6be4   ; -> motor L_0F92
+	or 0c0h		;6be2   ; A = paginas y operacion logica (copia_lmmm)
+	call 00f92h		;6be4   ; -> motor copia_lmmm_nucleo
 	pop hl			;6be7
 	ret			;6be8
 L_6BE9:
-	ld a,(0c8c1h)		;6be9
-	ld hl,06b55h		;6bec
-	call 00a10h		;6bef   ; -> motor L_0A10
+	ld a,(0c8c1h)		;6be9   ; A = la entrada (palabra_de_tabla)
+	ld hl,06b55h		;6bec   ; HL = la tabla de palabras (palabra_de_tabla)
+	call 00a10h		;6bef   ; -> motor palabra_de_tabla_m
 	ld a,h			;6bf2
 	sub 002h		;6bf3
 	ld h,a			;6bf5
 	ld de,00058h		;6bf6
-	ld bc,01c10h		;6bf9
+	ld bc,01c10h		;6bf9   ; BC = ancho x alto (copia_lmmm)
 	ld a,(0c028h)		;6bfc
 	rrca			;6bff
 	rrca			;6c00
 	and 0c0h		;6c01
-	or 030h		;6c03
+	or 030h		;6c03   ; A = paginas y operacion logica (copia_lmmm)
 	push hl			;6c05
 	push bc			;6c06
-	call 00f92h		;6c07   ; -> motor L_0F92
+	call 00f92h		;6c07   ; -> motor copia_lmmm_nucleo
 	pop de			;6c0a
 	pop hl			;6c0b
-	ld a,(0c028h)		;6c0c
-	ld c,005h		;6c0f
-	jp 00ea2h		;6c11   ; -> motor L_0EA2
+	ld a,(0c028h)		;6c0c   ; A = la pagina (marco)
+	ld c,005h		;6c0f   ; C = color (marco)
+	jp 00ea2h		;6c11   ; -> motor marco_nucleo
 L_6C14:
 	ld a,092h		;6c14
 	jp 00257h		;6c16   ; -> motor L_0257
 L_6C19:
-	ld a,(0c8c1h)		;6c19
-	ld hl,0c150h		;6c1c
-	call 00a09h		;6c1f   ; -> motor L_0A09
+	ld a,(0c8c1h)		;6c19   ; A = la entrada (byte_de_tabla)
+	ld hl,0c150h		;6c1c   ; HL = la tabla de bytes (byte_de_tabla)
+	call 00a09h		;6c1f   ; -> motor byte_de_tabla_m
 	ld (0c0c9h),a		;6c22
 	cp 0ffh		;6c25
 	jr z,L_6C14		;6c27
@@ -1410,8 +1410,8 @@ L_6C71:
 	ld a,(0c0c9h)		;6c7f
 	call 03549h		;6c82   ; -> motor L_3549
 	ex de,hl			;6c85
-	ld a,00ah		;6c86
-	call 009f5h		;6c88   ; -> motor L_09F5
+	ld a,00ah		;6c86   ; A = lo que se suma a HL (suma_a_hl)
+	call 009f5h		;6c88   ; -> motor suma_a_hl_m
 	call L_68FE		;6c8b
 	jr c,L_6C92		;6c8e
 	ld l,e			;6c90
@@ -1498,7 +1498,7 @@ L_6D2E:
 L_6D34:
 	push de			;6d34
 	ex de,hl			;6d35
-	call 00b68h		;6d36   ; -> motor L_0B68
+	call 00b68h		;6d36   ; -> motor hl_a_bcd
 	ld a,e			;6d39
 	ld (0c808h),a		;6d3a
 	ld a,d			;6d3d
@@ -1512,12 +1512,12 @@ L_6D34:
 	ret			;6d4f
 L_6D50:
 	call 01d17h		;6d50   ; -> motor L_1D17
-	ld hl,010a8h		;6d53
-	ld bc,03008h		;6d56
+	ld hl,010a8h		;6d53   ; HL = los bytes (hmmc)
+	ld bc,03008h		;6d56   ; BC = ancho x alto (hmmc)
 	ld a,(0c028h)		;6d59
-	ld d,a			;6d5c
-	ld a,022h		;6d5d
-	call 00ed0h		;6d5f   ; -> motor L_0ED0
+	ld d,a			;6d5c   ; DE = a (x, y) (hmmc)
+	ld a,022h		;6d5d   ; A = la pagina (hmmc)
+	call 00ed0h		;6d5f   ; -> motor hmmc_nucleo
 	jr L_6D2E		;6d62
 L_6D64:
 	call 00dc2h		;6d64   ; -> motor L_0DC2
@@ -1536,7 +1536,7 @@ L_6D77:
 	cp 0ffh		;6d7d
 	ret z			;6d7f
 	ld hl,0721eh		;6d80
-	call 00a28h		;6d83   ; -> motor L_0A28
+	call 00a28h		;6d83   ; -> motor palabra_a_de
 	call 01ab4h		;6d86   ; -> motor L_1AB4
 	ret			;6d89
 
@@ -1594,7 +1594,7 @@ L_6DF5:
 	sbc hl,de		;6dfa
 	ld (0ce8dh),hl		;6dfc
 	call L_6D2E		;6dff
-	call 005bdh		;6e02   ; -> motor L_05BD
+	call 005bdh		;6e02   ; -> motor espera_cuadro_m
 	ret			;6e05
 
 ; ----------------------------------------------------------------------

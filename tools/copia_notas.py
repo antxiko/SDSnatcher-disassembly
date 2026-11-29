@@ -2,7 +2,7 @@
 """Copia las notas (C y L) de un modulo a otro donde el codigo es el mismo (el mismo codigo compilado en otro sitio:
 el titulo y los programas del disco 3 comparten muchas rutinas, desplazadas y con sus saltos internos cambiados).
 
-Compara los dos listados instruccion a instruccion (difflib), con los numeros de 16 bits que caen dentro de cada
+Compara los dos listados instruccion a instruccion (indice de trozos de 6, en cualquier orden), con los numeros de 16 bits que caen dentro de cada
 modulo (direcciones propias, que cambian al desplazar) cambiados por "X"; los tramos iguales de 6 instrucciones o
 mas (y 4 de ellas sin direcciones propias) se emparejan. Cada nota C/L del origen en una instruccion emparejada pasa al destino, si alli no hay ya una nota
 de esa clase; las L con el sufijo del origen. Se escribe en una seccion automatica de src/<destino>.notes. Las
@@ -46,15 +46,30 @@ def main():
     MI = "# --- copia_notas.py desde %s: el mismo codigo que alli (no editar a mano) ---" % o
     MF = "# --- fin de copia_notas.py desde %s ---" % o
     io, idd = instrucciones(o), instrucciones(d)
-    sm = difflib.SequenceMatcher(None, [x[1] for x in io], [x[1] for x in idd], autojunk=False)
+    # indice de trozos de 6 instrucciones del origen; para cada sitio del destino, el tramo igual mas largo que
+    # empiece por un trozo del indice (en cualquier orden: las rutinas pueden estar colocadas de otra manera)
+    K = 6
+    so, sd = [x[1] for x in io], [x[1] for x in idd]
+    indice = {}
+    for k in range(len(so) - K + 1):
+        indice.setdefault(tuple(so[k:k + K]), []).append(k)
     mapa = {}
-    for b in sm.get_matching_blocks():
-        # al menos 6 instrucciones, y 4 de ellas sin direcciones propias (si no, cuatro "call X" seguidos de
-        # cualquier sitio parecen iguales)
-        fijas = sum(1 for k in range(b.size) if "X" not in io[b.a + k][1])
-        if b.size >= 6 and fijas >= 4:
-            for k in range(b.size):
-                mapa[io[b.a + k][0]] = idd[b.b + k][0]
+    i = 0
+    while i <= len(sd) - K:
+        mejor, desde = 0, None
+        for j in indice.get(tuple(sd[i:i + K]), ()):
+            n = K
+            while i + n < len(sd) and j + n < len(so) and sd[i + n] == so[j + n]:
+                n += 1
+            if n > mejor:
+                mejor, desde = n, j
+        fijas = sum(1 for k in range(mejor) if "X" not in sd[i + k]) if desde is not None else 0
+        if desde is not None and fijas >= 4:
+            for k in range(mejor):
+                mapa[io[desde + k][0]] = idd[i + k][0]
+            i += mejor
+        else:
+            i += 1
     notas_o = open(os.path.join(RAIZ, "src", o + ".notes"), encoding="utf-8").read().split("\n# --- ")[0].splitlines()
     p = os.path.join(RAIZ, "src", d + ".notes")
     txt = open(p, encoding="utf-8").read() if os.path.exists(p) else ""

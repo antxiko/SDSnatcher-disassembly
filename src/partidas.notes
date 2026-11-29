@@ -2,13 +2,6 @@
 # --- tablas_notas.py: tablas de saltos que sigue el trazado (no editar a mano) ---
 
 # --- fin de tablas_notas.py ---
-# --- copia_notas.py desde nucleo: el mismo codigo que alli (no editar a mano) ---
-C 0xD41F DTA = DE
-C 0xD424 DE = el primer sector
-C 0xD425 H = cuantos
-C 0xD426 L = 0: la unidad por defecto
-C 0xD428 BDOS 2Fh: leer sectores
-# --- fin de copia_notas.py desde nucleo ---
 B 0xD000 =====  Partidas guardadas (sectores 0x0B-0x0D, en 0xD000): el disco de partidas, 10 huecos  =====
 L 0xD000 cargar  Entrada 0xD000: cargar una partida
 L 0xD003 guardar  Entrada 0xD003: guardar la partida en uno de los 10 huecos
@@ -277,7 +270,28 @@ C 0xD40D 0x38 = ret: la interrupcion no hace nada...
 C 0xD40F ...mientras se usa el disco
 C 0xD416 0x38 = jp: la interrupcion otra vez
 # --- fin de modismos.py ---
+# --- copia_notas.py desde nucleo: el mismo codigo que alli (no editar a mano) ---
+C 0xD428 BDOS 2Fh: leer sectores
+# --- fin de copia_notas.py desde nucleo ---
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
+C 0xD060 A = cuadros que se espera (espera_n)
+C 0xD151 A = lo que se suma a HL (suma_a_hl)
+C 0xD27D A = cuadros que se espera (espera_n)
+C 0xD36E A = la entrada (byte_de_tabla)
+C 0xD41F C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
+C 0xD426 HL = H sectores y L la unidad (2Fh) (BDOS)
+C 0xD445 A = la pagina (hmmc)
+C 0xD44B HL = los bytes (hmmc)
+C 0xD44E BC = ancho x alto (hmmc)
+C 0xD451 A = la pagina (hmmc)
+C 0xD458 HL = los bytes (hmmc)
+C 0xD45B BC = ancho x alto (hmmc)
+C 0xD463 DE = a (x, y) (hmmc)
+C 0xD464 A = la pagina (hmmc)
+C 0xD469 HL = los bytes (hmmc)
+C 0xD46C BC = ancho x alto (hmmc)
+C 0xD472 DE = a (x, y) (hmmc)
+C 0xD4A2 DE = a (x, y) (hmmc)
 # --- fin de argumentos.py ---
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0xD3EF DE apunta a 0xD700 bufer_sector (el sector leido para comprobar el disco (sector 0, "NO.n" en +0x1A))

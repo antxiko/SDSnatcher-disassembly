@@ -204,3 +204,31 @@
 0xDD18 1 musica_sonando  la musica que suena (para volver a ella)
 0xDD21 1 sonido_parado  1: todo en silencio (orden 0xF8)
 0xDD22 1 musica_guardada_f  bit 0: hay musica guardada
+
+[juego]
+0xC01A 1 recien_pulsado_m  lo que se acaba de pulsar
+0xC01B 1 pulsado_m  lo pulsado en este cuadro
+0xC118 8 division  dividendo, divisor y resto de divide_32
+0xC010 1 con_sprites  distinto de 0: se ven los sprites
+0xC1A0 1 c1a0  por debajo de 8, sin sprites
+0xC02C 1 dir_parte  el primer fichero de la parte del directorio que hay en 0xD700
+0xC02E 1 fichero  el fichero que se lee
+0xC040 2 grupo_ptr  el grupo de carga
+0xC0CC 1 carga_modo  bit 0: cargar sin preparar la pantalla
+0xC0E0 1 destello  destello del borde en marcha
+0xC0E1 1 destello_cuenta  cuadros que quedan de destello
+0xC024 2 sprites_colores  tabla de colores de los sprites en uso
+0xC026 2 sprites_atributos  tabla de atributos de los sprites en uso
+0xC036 1 paleta_pide  1: poner la copia de la paleta en el VDP
+0xC03C 1 cuadro_m  sube en cada interrupcion
+0xC03F 1 cuadro_paso  1 en cada interrupcion
+0xC042 1 cuenta_n_m  cuenta de cuadros que baja
+0xC053 1 cuenta_c053  cuenta de cuadros que baja
+0xC028 1 pagina  la pagina que se ve (0 o 1)
+0xC343 32 copia_paleta_m  copia de la paleta (16 colores x 2 bytes)
+0xCE80 1 nivel  el nivel del jugador (LV)
+0xCE81 1 nivel_antes  el nivel de antes
+0xDD08 1 cargando_partida  1 mientras se carga una partida
+0xDD23 1 sprites_cambia  1: cambiar de tablas de sprites
+0xD680 1 disco_pedido_m  el disco que se pide
+0xD700 256 dir_bufer  una parte del directorio (o el sector 0) leida

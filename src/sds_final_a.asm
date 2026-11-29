@@ -153,7 +153,7 @@ lee_8000_a:		; Lee H sectores desde DE en 0x8000
 	ld de,08000h		;210f   ; DE = el DTA (1Ah) o el primer sector (2Fh) (BDOS)
 	ld c,01ah		;2112   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
 	call 0f37dh		;2114   ; BIOS BDOS - llamada al MSX-DOS: C = funcion (1Ah DTA, 2Fh leer sectores, 30h escribirlos)
-	pop de			;2117
+	pop de			;2117   ; de vuelta
 	pop hl			;2118
 	ld l,000h		;2119   ; HL = H sectores y L la unidad (2Fh) (BDOS)
 	ld c,02fh		;211b   ; C = funcion del MSX-DOS (1Ah poner el DTA, 2Fh leer sectores) (BDOS)
@@ -337,26 +337,26 @@ interrupcion_a:		; La interrupcion de esta escena: guarda todo y llama a 0x22CD
 	push de			;22a5
 	push hl			;22a6
 	exx			;22a7   ; los alternos
-	push bc			;22a8
+	push bc			;22a8   ; BC'
 	push de			;22a9
 	push hl			;22aa
 	push ix		;22ab   ; IX, IY
-	push iy		;22ad
+	push iy		;22ad   ; IY
 	call cada_cuadro_a		;22af   ; lo de cada cuadro
 	pop iy		;22b2   ; todo como estaba
-	pop ix		;22b4
+	pop ix		;22b4   ; IX
 	pop hl			;22b6
 	pop de			;22b7
 	pop bc			;22b8
 	exx			;22b9   ; los alternos
 	pop hl			;22ba   ; los normales
-	pop de			;22bb
+	pop de			;22bb   ; DE
 	pop bc			;22bc
 	pop af			;22bd
 	ex af,af'			;22be   ; AF alterno
-	pop af			;22bf
+	pop af			;22bf   ; AF
 	ei			;22c0   ; interrupciones otra vez
-	ret			;22c1
+	ret			;22c1   ; fuera
 salto_libre_a:		; jp a una direccion escrita en marcha. Ningun call ni jp la nombra (buscado en todos los modulos)
 	jp 00000h		;22c2   ; BIOS CHKRAM - Tests RAM and sets RAM slot for the system  [alias: STARTUP, RESET, BOOT]
 lee_s0_a:		; Lee el S#0 del VDP
@@ -366,14 +366,14 @@ lee_s0_a:		; Lee el S#0 del VDP
 	in a,(c)		;22ca
 	ret			;22cc
 cada_cuadro_a:		; Cada interrupcion: S#0, sonido_cuadro y los contadores
-	call lee_s0_a		;22cd
-	call 00260h		;22d0   ; -> nucleo sonido_cuadro
+	call lee_s0_a		;22cd   ; el S#0
+	call 00260h		;22d0   ; -> nucleo sonido_cuadro | un cuadro de sonido
 	ld hl,0c018h		;22d3   ; HL apunta a 0xC018 en_interrupcion (1 mientras la interrupcion hace sus cosas (no se reentra))
 	ld a,(hl)			;22d6
 	and a			;22d7
 	ret nz			;22d8
 	inc (hl)			;22d9
-	call 00200h		;22da   ; -> nucleo cuenta_cuadro
+	call 00200h		;22da   ; -> nucleo cuenta_cuadro | contadores de cuadros
 	xor a			;22dd
 	ld (0c018h),a		;22de   ; 0xC018 en_interrupcion = A (1 mientras la interrupcion hace sus cosas (no se reentra))
 	inc a			;22e1
@@ -1729,10 +1729,10 @@ L_2C88:
 	ld bc,04010h		;2ca1   ; BC = ancho x alto (copia_hmmm)
 	ld a,002h		;2ca4   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 006ffh		;2ca6   ; -> nucleo copia_hmmm
-	ld a,03ch		;2ca9   ; 60 cuadros
+	ld a,03ch		;2ca9
 	ld (0c807h),a		;2cab   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;2cae   ; -> nucleo subestado_siguiente
-sub10_4_titulo:		; Al acabar la espera, el sonido 0xF5 y 110 cuadros
+L_2CB1:
 	ld hl,0c807h		;2cb1   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2cb4   ; un cuadro menos de espera
 	ret nz			;2cb5   ; aun no
@@ -1753,10 +1753,10 @@ L_2CCC:
 	ld bc,04010h		;2cd7   ; BC = ancho x alto (copia_hmmm)
 	ld a,002h		;2cda   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
 	call 006ffh		;2cdc   ; -> nucleo copia_hmmm
-	ld a,03ch		;2cdf
+	ld a,03ch		;2cdf   ; 60 cuadros
 	ld (0c807h),a		;2ce1   ; 0xC807 cuenta_c807 = A (cuenta de 16 bits que baja (cuenta_c807))
 	jp 00c66h		;2ce4   ; -> nucleo subestado_siguiente
-L_2CE7:
+sub10_4_titulo:		; Al acabar la espera, el sonido 0xF5 y 110 cuadros
 	ld hl,0c807h		;2ce7   ; HL apunta a 0xC807 cuenta_c807 (cuenta de 16 bits que baja (cuenta_c807))
 	dec (hl)			;2cea   ; un cuadro menos de espera
 	ret nz			;2ceb   ; aun no
@@ -2521,15 +2521,15 @@ DATA_sprites_3372:
 
 L_33B2:
 	ld a,(0c93eh)		;33b2   ; A = 0xC93E escena (escena del titulo)
-	cp 002h		;33b5
+	cp 002h		;33b5   ; parte 2?
 	call z,descomprime_banco12		;33b7
-	call 00c1ch		;33ba   ; -> nucleo paleta_negra
-	call 00e57h		;33bd   ; -> nucleo copia_paleta_negra
-	ld hl,08000h		;33c0
-	ld de,04020h		;33c3
-	ld bc,08050h		;33c6
+	call 00c1ch		;33ba   ; -> nucleo paleta_negra | paleta negra
+	call 00e57h		;33bd   ; -> nucleo copia_paleta_negra | y su copia
+	ld hl,08000h		;33c0   ; desde (0, 0x80)...
+	ld de,04020h		;33c3   ; ...a (0x20, 0x40)...
+	ld bc,08050h		;33c6   ; ...0x80 x 0x50
 	ld a,(0c93eh)		;33c9   ; A = 0xC93E escena (escena del titulo)
-	cp 002h		;33cc
+	cp 002h		;33cc   ; parte 2: de la pagina 1; si no, de la 3
 	ld a,001h		;33ce
 	jr z,L_33D4		;33d0
 	ld a,003h		;33d2

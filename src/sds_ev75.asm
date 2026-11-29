@@ -31,7 +31,7 @@ L_600C:
 	ld (0c930h),a		;6010
 L_6013:
 	call L_6020		;6013
-	call 005bdh		;6016   ; -> motor L_05BD
+	call 005bdh		;6016   ; -> motor espera_cuadro_m
 	ld a,(0c931h)		;6019
 	or a			;601c
 	jr z,L_6013		;601d
@@ -41,8 +41,8 @@ L_6020:
 	dec a			;6023
 	jp z,L_609C		;6024
 L_6027:
-	call 005bdh		;6027   ; -> motor L_05BD
-	call 00b81h		;602a   ; -> motor L_0B81
+	call 005bdh		;6027   ; -> motor espera_cuadro_m
+	call 00b81h		;602a   ; -> motor lee_mandos_m
 	rra			;602d
 	rra			;602e
 	rra			;602f
@@ -103,8 +103,8 @@ L_608E:
 	call L_61DE		;6096
 	jp L_6157		;6099
 L_609C:
-	call 005bdh		;609c   ; -> motor L_05BD
-	call 00b81h		;609f   ; -> motor L_0B81
+	call 005bdh		;609c   ; -> motor espera_cuadro_m
+	call 00b81h		;609f   ; -> motor lee_mandos_m
 	ld hl,0c934h		;60a2
 	ld de,0c935h		;60a5
 	rra			;60a8

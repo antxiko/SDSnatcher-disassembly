@@ -71,7 +71,29 @@
 
 [juego]
 # rutinas de biblioteca del motor: las mismas que las del nucleo (tools/copia_notas.py las empareja)
+0x05A6 espera_n  A=cuadros que se espera
+0x0639 pide_disco  A=el disco que tiene que estar metido
+0x081B lee_sectores  A=cuantos sectores | BC=el primero | DE=donde
+0x0830 lee_al_cartucho  A=cuantos sectores | BC=el primero | DE=direccion virtual en el cartucho
 0x099B banco_4000  A=el banco del cartucho
 0x09B7 banco_8000  A=el banco del cartucho
 0x09C5 banco_a000  A=el banco del cartucho
+0x09F5 suma_a_hl  A=lo que se suma a HL
+0x09FF salta_tabla  A=la entrada de la tabla
+0x0A09 byte_de_tabla  A=la entrada | HL=la tabla de bytes
+0x0A10 palabra_de_tabla  A=la entrada | HL=la tabla de palabras
+0x0BD2 psg_escribe  A=registro del PSG | E=valor
+0x0BE0 psg_lee  A=registro del PSG
+0x0BEB fila_teclado  A=la fila del teclado
+0x0C17 ram_a_vram  HL=desde (RAM) | DE=a (VRAM) | BC=cuantos bytes
+0x0C93 vdp_registro  C=el registro del VDP | B=el valor
+0x0D09 color_borde  A=el color del borde
+0x0D12 paleta_color  A=el color | D=rojo y azul | E=verde
+0x0E2A linea_h  H=x | L=y | B=largo | C=color
+0x0E67 linea_v  H=x | L=y | B=largo | C=color
+0x0EA2 marco  A=la pagina | H=x | L=y | D=ancho | E=alto | C=color
+0x0ED0 hmmc  DE=a (x, y) | A=la pagina | BC=ancho x alto | HL=los bytes
+0x0F0C copia_hmmm  HL=desde (x, y) | DE=a (x, y) | BC=ancho x alto | A=paginas (bits 0-1 fuente, 2-3 destino)
+0x0F92 copia_lmmm  HL=desde (x, y) | DE=a (x, y) | BC=ancho x alto | A=paginas y operacion logica
+0x0FDE rect_logico  H=x | L=y | D=pagina | B=ancho | C=alto | A=operacion y color
 0x25BC descomprime_vram  HL=los graficos comprimidos

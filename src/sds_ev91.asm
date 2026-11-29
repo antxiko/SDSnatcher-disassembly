@@ -153,9 +153,9 @@ L_60C9:
 	ld (0c090h),a		;60ce
 	add a,a			;60d1
 	add a,a			;60d2
-	add a,a			;60d3
+	add a,a			;60d3   ; A = lo que se suma a HL (suma_a_hl)
 	ld hl,L_6004		;60d4
-	call 009f5h		;60d7   ; -> motor L_09F5
+	call 009f5h		;60d7   ; -> motor suma_a_hl_m
 	ld de,0c9b0h		;60da
 	ld bc,00004h		;60dd
 	ldir		;60e0
@@ -164,9 +164,9 @@ L_60E3:
 	ld a,(0c090h)		;60e3
 	add a,a			;60e6
 	add a,a			;60e7
-	add a,a			;60e8
+	add a,a			;60e8   ; A = lo que se suma a HL (suma_a_hl)
 	ld hl,l6008h		;60e9
-	call 009f5h		;60ec   ; -> motor L_09F5
+	call 009f5h		;60ec   ; -> motor suma_a_hl_m
 	ld de,0c9b0h		;60ef
 	ld bc,00004h		;60f2
 	ldir		;60f5
@@ -220,8 +220,8 @@ L_6136:
 	ld (0c98bh),a		;6156
 	ret			;6159
 L_615A:
-	ld a,(0c988h)		;615a
-	call 009ffh		;615d   ; -> motor L_09FF
+	ld a,(0c988h)		;615a   ; A = la entrada de la tabla (salta_tabla)
+	call 009ffh		;615d   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x6160..0x6176  (22 bytes)
@@ -517,9 +517,9 @@ L_6398:
 	ld a,(0c9a2h)		;6398
 	add a,a			;639b
 	add a,a			;639c
-	add a,a			;639d
-	ld hl,0c93bh		;639e
-	call 00a09h		;63a1   ; -> motor L_0A09
+	add a,a			;639d   ; A = la entrada (byte_de_tabla)
+	ld hl,0c93bh		;639e   ; HL = la tabla de bytes (byte_de_tabla)
+	call 00a09h		;63a1   ; -> motor byte_de_tabla_m
 	dec a			;63a4
 	jr z,L_63BA		;63a5
 	dec a			;63a7
@@ -566,12 +566,12 @@ L_63DB:
 	call 00257h		;63f8   ; -> motor L_0257
 	ret			;63fb
 L_63FC:
-	ld a,003h		;63fc
-	call 00bebh		;63fe   ; -> motor L_0BEB
+	ld a,003h		;63fc   ; A = la fila del teclado (fila_teclado)
+	call 00bebh		;63fe   ; -> motor fila_teclado_m
 	cpl			;6401
 	push af			;6402
-	ld a,004h		;6403
-	call 00bebh		;6405   ; -> motor L_0BEB
+	ld a,004h		;6403   ; A = la fila del teclado (fila_teclado)
+	call 00bebh		;6405   ; -> motor fila_teclado_m
 	cpl			;6408
 	pop bc			;6409
 	rra			;640a
@@ -580,8 +580,8 @@ L_63FC:
 	rr b		;640e
 	push af			;6410
 	push bc			;6411
-	ld a,005h		;6412
-	call 00bebh		;6414   ; -> motor L_0BEB
+	ld a,005h		;6412   ; A = la fila del teclado (fila_teclado)
+	call 00bebh		;6414   ; -> motor fila_teclado_m
 	cpl			;6417
 	rra			;6418
 	rra			;6419
@@ -600,15 +600,15 @@ L_63FC:
 	rra			;6428
 	rr b		;6429
 	push bc			;642b
-	ld a,000h		;642c
-	call 00bebh		;642e   ; -> motor L_0BEB
+	ld a,000h		;642c   ; A = la fila del teclado (fila_teclado)
+	call 00bebh		;642e   ; -> motor fila_teclado_m
 	cpl			;6431
 	rla			;6432
 	pop bc			;6433
 	rr b		;6434
 	push bc			;6436
-	ld a,001h		;6437
-	call 00bebh		;6439   ; -> motor L_0BEB
+	ld a,001h		;6437   ; A = la fila del teclado (fila_teclado)
+	call 00bebh		;6439   ; -> motor fila_teclado_m
 	cpl			;643c
 	rra			;643d
 	pop bc			;643e
@@ -617,12 +617,12 @@ L_63FC:
 	ld (0c9adh),a		;6443
 	ld a,b			;6446
 	ld (0c9ach),a		;6447
-	ld a,009h		;644a
-	call 00bebh		;644c   ; -> motor L_0BEB
+	ld a,009h		;644a   ; A = la fila del teclado (fila_teclado)
+	call 00bebh		;644c   ; -> motor fila_teclado_m
 	cpl			;644f
 	push af			;6450
-	ld a,00ah		;6451
-	call 00bebh		;6453   ; -> motor L_0BEB
+	ld a,00ah		;6451   ; A = la fila del teclado (fila_teclado)
+	call 00bebh		;6453   ; -> motor fila_teclado_m
 	cpl			;6456
 	pop bc			;6457
 	rra			;6458
@@ -707,12 +707,12 @@ L_64E6:
 	add a,a			;64e9
 	add a,a			;64ea
 	add a,a			;64eb
-	add a,a			;64ec
+	add a,a			;64ec   ; A = lo que se suma a HL (suma_a_hl)
 	ld hl,06064h		;64ed
-	call 009f5h		;64f0   ; -> motor L_09F5
+	call 009f5h		;64f0   ; -> motor suma_a_hl_m
 	ld a,(0c9bah)		;64f3
-	and 00fh		;64f6
-	call 00a09h		;64f8   ; -> motor L_0A09
+	and 00fh		;64f6   ; A = la entrada (byte_de_tabla)
+	call 00a09h		;64f8   ; -> motor byte_de_tabla_m
 	ld c,a			;64fb
 	ld hl,0c9bah		;64fc
 	ld a,(hl)			;64ff
@@ -723,12 +723,12 @@ L_64E6:
 	add a,a			;6507
 	add a,a			;6508
 	add a,a			;6509
-	add a,a			;650a
+	add a,a			;650a   ; A = lo que se suma a HL (suma_a_hl)
 	ld hl,06024h		;650b
-	call 009f5h		;650e   ; -> motor L_09F5
+	call 009f5h		;650e   ; -> motor suma_a_hl_m
 	ld a,(0c9bbh)		;6511
-	and 00fh		;6514
-	call 00a09h		;6516   ; -> motor L_0A09
+	and 00fh		;6514   ; A = la entrada (byte_de_tabla)
+	call 00a09h		;6516   ; -> motor byte_de_tabla_m
 	ld b,a			;6519
 	ld hl,0c9bbh		;651a
 	ld a,(hl)			;651d
@@ -750,9 +750,9 @@ L_6534:
 	ld a,c			;6534
 	add a,a			;6535
 	add a,a			;6536
-	add a,a			;6537
-	ld hl,0c938h		;6538
-	call 00a09h		;653b   ; -> motor L_0A09
+	add a,a			;6537   ; A = la entrada (byte_de_tabla)
+	ld hl,0c938h		;6538   ; HL = la tabla de bytes (byte_de_tabla)
+	call 00a09h		;653b   ; -> motor byte_de_tabla_m
 	or a			;653e
 	ret nz			;653f
 	ld (hl),b			;6540
@@ -795,8 +795,8 @@ L_6570:
 	jr nz,L_6570		;657c
 	ret			;657e
 L_657F:
-	ld a,(ix+000h)		;657f
-	call 009ffh		;6582   ; -> motor L_09FF
+	ld a,(ix+000h)		;657f   ; A = la entrada de la tabla (salta_tabla)
+	call 009ffh		;6582   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x6585..0x6591  (12 bytes)
@@ -809,8 +809,8 @@ DATA_6585:
 
 
 L_6591:
-	ld a,(ix+001h)		;6591
-	call 009ffh		;6594   ; -> motor L_09FF
+	ld a,(ix+001h)		;6591   ; A = la entrada de la tabla (salta_tabla)
+	call 009ffh		;6594   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x6597..0x65a5  (14 bytes)
@@ -823,8 +823,8 @@ DATA_6597:
 
 
 L_65A5:
-	ld a,(ix+001h)		;65a5
-	call 009ffh		;65a8   ; -> motor L_09FF
+	ld a,(ix+001h)		;65a5   ; A = la entrada de la tabla (salta_tabla)
+	call 009ffh		;65a8   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x65ab..0x65b5  (10 bytes)
@@ -837,8 +837,8 @@ DATA_65AB:
 
 
 L_65B5:
-	ld a,(ix+001h)		;65b5
-	call 009ffh		;65b8   ; -> motor L_09FF
+	ld a,(ix+001h)		;65b5   ; A = la entrada de la tabla (salta_tabla)
+	call 009ffh		;65b8   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x65bb..0x65c5  (10 bytes)
@@ -851,8 +851,8 @@ DATA_65BB:
 
 
 L_65C5:
-	ld a,(ix+001h)		;65c5
-	call 009ffh		;65c8   ; -> motor L_09FF
+	ld a,(ix+001h)		;65c5   ; A = la entrada de la tabla (salta_tabla)
+	call 009ffh		;65c8   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x65cb..0x65d9  (14 bytes)
@@ -865,8 +865,8 @@ DATA_65CB:
 
 
 L_65D9:
-	ld a,(ix+001h)		;65d9
-	call 009ffh		;65dc   ; -> motor L_09FF
+	ld a,(ix+001h)		;65d9   ; A = la entrada de la tabla (salta_tabla)
+	call 009ffh		;65dc   ; -> motor salta_tabla_m
 
 ; ----------------------------------------------------------------------
 ; DATOS sin identificar  0x65df..0x65e9  (10 bytes)
@@ -1118,7 +1118,7 @@ L_6785:
 	ret			;6797
 L_6798:
 	ld a,c			;6798
-	call 00a28h		;6799   ; -> motor L_0A28
+	call 00a28h		;6799   ; -> motor palabra_a_de
 	ret			;679c
 
 ; ----------------------------------------------------------------------
@@ -1141,18 +1141,18 @@ L_67C1:
 	jr z,L_67D4		;67c8
 	ld a,b			;67ca
 	add a,a			;67cb
-	add a,a			;67cc
+	add a,a			;67cc   ; A = lo que se suma a HL (suma_a_hl)
 	ld hl,0695eh		;67cd
-	call 009f5h		;67d0   ; -> motor L_09F5
+	call 009f5h		;67d0   ; -> motor suma_a_hl_m
 	ret			;67d3
 L_67D4:
 	ld a,b			;67d4
 	add a,a			;67d5
 	ld b,a			;67d6
 	add a,a			;67d7
-	add a,b			;67d8
+	add a,b			;67d8   ; A = lo que se suma a HL (suma_a_hl)
 	ld hl,06940h		;67d9
-	call 009f5h		;67dc   ; -> motor L_09F5
+	call 009f5h		;67dc   ; -> motor suma_a_hl_m
 	ret			;67df
 L_67E0:
 	ld a,b			;67e0
@@ -1160,18 +1160,18 @@ L_67E0:
 	add a,a			;67e2
 	ld b,a			;67e3
 	add a,a			;67e4
-	add a,b			;67e5
+	add a,b			;67e5   ; A = lo que se suma a HL (suma_a_hl)
 	ld hl,068a4h		;67e6
-	call 009f5h		;67e9   ; -> motor L_09F5
+	call 009f5h		;67e9   ; -> motor suma_a_hl_m
 	ret			;67ec
 L_67ED:
 	call L_67FE		;67ed
-	ld bc,00808h		;67f0
+	ld bc,00808h		;67f0   ; BC = ancho x alto (copia_hmmm)
 	ld a,(0c028h)		;67f3
 	rlca			;67f6
 	rlca			;67f7
-	or 002h		;67f8
-	call 00f0ch		;67fa   ; -> motor L_0F0C
+	or 002h		;67f8   ; A = paginas (bits 0-1 fuente, 2-3 destino) (copia_hmmm)
+	call 00f0ch		;67fa   ; -> motor copia_hmmm_nucleo
 	ret			;67fd
 L_67FE:
 	ld l,a			;67fe
@@ -1249,7 +1249,7 @@ L_686B:
 	ld de,0209eh		;686b
 L_686E:
 	call 018c4h		;686e   ; -> motor L_18C4
-	call 00b65h		;6871   ; -> motor L_0B65
+	call 00b65h		;6871   ; -> motor a_bcd
 	ld l,e			;6874
 	ld de,0b43bh		;6875
 	ld bc,0040fh		;6878
@@ -1258,7 +1258,7 @@ L_686E:
 L_687F:
 	ld de,0209dh		;687f
 	call 018c4h		;6882   ; -> motor L_18C4
-	call 00b65h		;6885   ; -> motor L_0B65
+	call 00b65h		;6885   ; -> motor a_bcd
 	ld l,e			;6888
 	ld de,0b44fh		;6889
 	ld bc,0050fh		;688c
@@ -1266,7 +1266,7 @@ L_687F:
 	ret			;6892
 L_6893:
 	ld a,(0c98ch)		;6893
-	call 00b65h		;6896   ; -> motor L_0B65
+	call 00b65h		;6896   ; -> motor a_bcd
 	ld l,e			;6899
 	ld de,0b664h		;689a
 	ld bc,0030fh		;689d
