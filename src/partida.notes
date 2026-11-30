@@ -3005,7 +3005,7 @@ C 0x9770 + A
 C 0x9773 la palabra
 C 0x9776 HL
 C 0x9777 vuelve
-L 0x9778 salida_toma  Si el jugador esta en una salida (0xC1BB = 1): con el byte 1 de la salida = 0xFF, a otro punto de la misma parte (0xC1B8 = 1, 0x97D4 o 0x97BC con el byte 0); si no, a otra parte (0xC1A2 = byte 1 - 1), a la entrada del byte 0 (0xC1BA, 0xC310), 0xC1B8 = 2 (se carga) y 0xC207 = 0. Con 0xC1BB = 2, 0xC1B8 vuelve a lo que era
+L 0x9778 salida_toma  Si el jugador esta en una salida (0xC1BB = 1): con el byte 1 de la salida = 0xFF, a otro punto de la misma parte (0xC1B8 = 1, 0x97D4 o 0x97BC con el byte 0); si no, a otra area (0xC1A2 = el byte 1: el inc de 0x978D y el dec de 0x97A2 se anulan; MEDIDO con tools/fotos_zonas.py), a la entrada del byte 0 (0xC1BA, 0xC310), 0xC1B8 = 2 (se carga) y 0xC207 = 0. Con 0xC1BB = 2, 0xC1B8 vuelve a lo que era
 C 0x9778 0xC1B8
 C 0x977B B = lo que era
 C 0x977C a 0
@@ -3020,8 +3020,8 @@ C 0x9789 0xC1BD
 C 0x978A C = su byte 0: a donde
 C 0x978B 0xC1BE
 C 0x978C su byte 1
-C 0x978D 0xFF?
-C 0x978E no: a otra parte
+C 0x978D +1: era 0xFF?
+C 0x978E no: a otra area
 C 0x9790 0xC1B8...
 C 0x9793 ...= 1
 C 0x9795 la musica de la sala
@@ -3031,8 +3031,8 @@ C 0x979B B
 C 0x979C a donde
 C 0x979D 0xC310 = a donde
 C 0x97A0 y sigue
-C 0x97A2 la parte
-C 0x97A3 0xC1A2 = la parte
+C 0x97A2 -1: vuelve a ser el byte 1 (el area)
+C 0x97A3 0xC1A2 = el area
 C 0x97A6 a donde
 C 0x97A7 0xC1BA = a donde
 C 0x97AA 0xC310 = a donde

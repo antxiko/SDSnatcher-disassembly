@@ -22,16 +22,16 @@ Le&iacute;da de la pantalla, grabando la presentaci&oacute;n en `tools/sds_run.p
 | 3年ごの現在でも 記憶喪失は完治していない・・・ | Tres a&ntilde;os despu&eacute;s, la amnesia sigue sin curarse... |
 | 2年6カ月の軍でのとくしゅくんれんの後 2042年12月20日<本日> ランナーとしてJUNKERにはいぞくされる. | Tras dos a&ntilde;os y medio de entrenamiento especial en el ej&eacute;rcito, el 20 de diciembre de 2042 (hoy) es destinado a JUNKER como Runner. |
 
-## La sala 00
+## Las salas, por disco
 
-Las frases del guion de la sala 00, en el orden del guion (la direcci&oacute;n es la de la frase en el banco
-12). Los saltos de l&iacute;nea del juego van como `/` y cada `▼` espera a que se pulse una tecla.
+Todas las frases de los guiones de todas las salas (`python tools/guiones.py textos NN`), por orden de
+direcci&oacute;n (la de la frase en el banco 12; las de la sala 0x3F, com&uacute;n a todas, en 0x7000). Los saltos de
+l&iacute;nea del juego van como `/` y cada `▼` espera a que se pulse una tecla. `{nombre}` es donde el juego escribe el
+nombre del jugador; las traducciones ponen Gillian. La fuente del juego dibuja 工, 口 y 力 con las katakana エ, ロ y カ
+(エ場, 入ロ, 協カ), y la columna original las deja como se ven. Traducciones a mano, literales y no una
+adaptaci&oacute;n. La sala *n* es el guion que se carga con el &aacute;rea *n* de [los mapas](LOS-MAPAS.html).
 
-| Direcci&oacute;n | Original | Traducci&oacute;n |
-|---|---|---|
-| 0x4648 | 「{nombre}、ここにあるのが『トライサイクル』だ。/ エリア間いどうは、このJUNKER専用車でおこなう。 ▼ オート・ドライブなので、行先をセレクトする/だけでいい。/ シティー内ならビデオフォンで、どこからでも/よぶことができる。 ▼ 。。。わかったな。では17さんばしへ向かおう!」 | &laquo;{nombre}, esto de aqu&iacute; es el &lsquo;Tricycle&rsquo;. Para ir de una zona a otra se usa este veh&iacute;culo de JUNKER. &#9660; Lleva conducci&oacute;n autom&aacute;tica: basta con elegir el destino. Dentro de la ciudad se le puede llamar desde cualquier sitio con el videotel&eacute;fono. &#9660; ...&iquest;Entendido? Pues vamos al muelle 17.&raquo; |
-| 0x4789 | 「{nombre}・・・はなしはきいたわ。/ なんていったらいいか・・・ ▼ でも、あの状況で、正当ぼうえいが/みとめられないのは、おかしいわ。 ▼ あきらめちゃダメよ、{nombre}。/あなたがしらべていた、あのきょうかいが、/スナッチャーと、かんけいがあるのは、/だれが見ても、明らかよ。 ▼ あなたが、スナッチャーのわなに、はめられたことを/はっきりと、させることができれば・・・/もういちど、JUNKERに、もどれるかも/しれないわ。 ▼ | &laquo;{nombre}... Ya me han contado. No s&eacute; qu&eacute; decirte... &#9660; Pero no es normal que, tal como fue, no se acepte la leg&iacute;tima defensa. &#9660; No te rindas, {nombre}. Que la iglesia que investigabas tiene que ver con los Snatcher salta a la vista. &#9660; Si consigues dejar claro que ca&iacute;ste en una trampa de los Snatcher... a lo mejor puedes volver a JUNKER. &#9660; |
-| 0x4888 | {nombre}、あのきょうかいをもういちど、そうさ/しなおしましょう。/ そして、スナッチャーのしょうこをつかむのよ! ▼ ・・・そうね、そのままじゃダメだわね。/ 少しへんそうして、ぎ名をつかうといいわ。/ ・・・『ソリッド・スネーク』なんてどうかしら?/ ねっ? すてきな名前でしょ?」 ▼ | {nombre}, volvamos a investigar esa iglesia. &iexcl;Y a conseguir pruebas de los Snatcher! &#9660; ...Bueno, as&iacute; tal cual no puede ser. Mejor que te disfraces un poco y uses un nombre falso. ...&iquest;Qu&eacute; tal &lsquo;Solid Snake&rsquo;? &iquest;Eh? Bonito nombre, &iquest;no?&raquo; &#9660; |
-| 0x4933 | 「それから、おぼえておいてね。/ スナッチャーのメタル・クリーチャーに、会ったときは、/にげなきゃダメよ。/ 今のあなたじゃ、かち目はないもの・・・ ▼ 何もそうびしてなかったら、きっと早く走れるから、/ぜったい、にげきれるはずよ・・・/ ・・へんなきを、おこさないでね。 ▼ さあ、{nombre}。/トライサイクルで、きょうかいまでおくるわ。/はやくのって!/ ・・・それとも、わたしのそうじゅうがこわい? ▼ ふふ・・・大丈夫っ。/かならずJUNKERに、もどれるわ・・・」 ▼ | &laquo;Y otra cosa, ac&uacute;erdate: si te encuentras con una criatura met&aacute;lica de los Snatcher, tienes que huir. Ahora mismo no tienes nada que hacer... &#9660; Si no llevas nada equipado seguro que corres m&aacute;s, as&iacute; que podr&aacute;s escapar... No hagas tonter&iacute;as. &#9660; Venga, {nombre}. Te llevo a la iglesia en el Tricycle. &iexcl;Sube, r&aacute;pido! ...&iquest;O te da miedo c&oacute;mo conduzco? &#9660; Je, je... Tranquilo. Seguro que vuelves a JUNKER...&raquo; &#9660; |
-| 0x4A45 | 「はい・・・どちらさまですか・・・」 ▼ | &laquo;&iquest;S&iacute;...? &iquest;Qui&eacute;n es...?&raquo; &#9660; |
-| 0x4A67 | 「君はカトリーヌだね!?/ JUNKERの{nombre}・シードというものだ。/ きみのお父さんのことで来たんだ。/ ここをあけてくれないか?」 | &laquo;&iquest;Eres Catherine, verdad? Soy {nombre} Seed, de JUNKER. Vengo por lo de tu padre. &iquest;Me abres?&raquo; |
+- [Sala 0x3F (la com&uacute;n, siempre cargada)](LOS-TEXTOS-0.html): [3F](LOS-TEXTOS-0.html#sala-3f)
+- [Disco 1](LOS-TEXTOS-1.html): [00](LOS-TEXTOS-1.html#sala-00), [01](LOS-TEXTOS-1.html#sala-01), [02](LOS-TEXTOS-1.html#sala-02), [03](LOS-TEXTOS-1.html#sala-03), [04](LOS-TEXTOS-1.html#sala-04), [0B](LOS-TEXTOS-1.html#sala-0b), [0D](LOS-TEXTOS-1.html#sala-0d), [17](LOS-TEXTOS-1.html#sala-17), [20](LOS-TEXTOS-1.html#sala-20), [21](LOS-TEXTOS-1.html#sala-21), [22](LOS-TEXTOS-1.html#sala-22), [23](LOS-TEXTOS-1.html#sala-23), [24](LOS-TEXTOS-1.html#sala-24), [25](LOS-TEXTOS-1.html#sala-25), [26](LOS-TEXTOS-1.html#sala-26)
+- [Disco 2](LOS-TEXTOS-2.html): [05](LOS-TEXTOS-2.html#sala-05), [06](LOS-TEXTOS-2.html#sala-06), [07](LOS-TEXTOS-2.html#sala-07), [08](LOS-TEXTOS-2.html#sala-08), [09](LOS-TEXTOS-2.html#sala-09), [0A](LOS-TEXTOS-2.html#sala-0a), [0C](LOS-TEXTOS-2.html#sala-0c), [0E](LOS-TEXTOS-2.html#sala-0e), [18](LOS-TEXTOS-2.html#sala-18), [27](LOS-TEXTOS-2.html#sala-27), [28](LOS-TEXTOS-2.html#sala-28), [2A](LOS-TEXTOS-2.html#sala-2a)
+- [Disco 3](LOS-TEXTOS-3.html): [0F](LOS-TEXTOS-3.html#sala-0f), [10](LOS-TEXTOS-3.html#sala-10), [11](LOS-TEXTOS-3.html#sala-11), [13](LOS-TEXTOS-3.html#sala-13), [14](LOS-TEXTOS-3.html#sala-14), [15](LOS-TEXTOS-3.html#sala-15), [19](LOS-TEXTOS-3.html#sala-19), [1A](LOS-TEXTOS-3.html#sala-1a)

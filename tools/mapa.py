@@ -65,7 +65,8 @@ def mapa():
             en[x].add(dsk)
     for k, (fl, sec, c, dest, dz, z) in f.items():
         for n in sorted(en.get(k, ())):
-            pon(n, sec, c, "fichero %02X" % k)
+            for n2 in ([n] if n else [x for x in ds if x != 4 and not vacio(ds[x], sec)]):   # disco 0: cualquiera
+                pon(n2, sec, c, "fichero %02X" % k)
     for i, (dsk, sa, na, sb, nb, z) in enumerate(D.parejas(ds[1])):
         for n in ([dsk] if dsk in ds else list(ds)):       # disco 0: el que este metido
             pon(n, sa, na, "sala %02X: parte A" % i)

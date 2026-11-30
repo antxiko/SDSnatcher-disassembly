@@ -121,6 +121,9 @@ class LasPaginas(unittest.TestCase):
 class OtrosJuegos(unittest.TestCase):
     def _revisa(self, ruta):
         texto = re.sub(r'data:image/[^"]+', "", lee(ruta))
+        if re.search(r"(THE-TEXTS|LOS-TEXTOS)-\d", os.path.basename(ruta)):
+            # las filas de la tabla son frases del juego, que anuncia otros de Konami (sala 0x19: クォース, メタルギア2)
+            texto = "\n".join(lin for lin in texto.splitlines() if not lin.startswith("| "))
         for j in OTROS_JUEGOS:
             self.assertNotIn(j, texto, "%s nombra %s" % (ruta, j))
 

@@ -8,7 +8,7 @@ import mapa   # noqa: E402
 
 # restos sin lector conocido (POR MEDIR que nadie los lee; ver .forja/handoff.md)
 RESTOS = {1: [(0x00F, 1), (0x057, 1), (0x404, 1), (0x42A, 6), (0x43F, 1), (0x459, 23), (0x588, 17)],
-          2: [(0x59C, 1)], 3: [(0x59C, 1)]}
+          2: [], 3: []}    # el 0x59C de los discos 2 y 3 es el fichero 09 (lista de disco 0, 2026-11-30)
 
 
 class Mapa(unittest.TestCase):

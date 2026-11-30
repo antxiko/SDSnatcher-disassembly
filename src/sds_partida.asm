@@ -3778,7 +3778,7 @@ cambio_palabra:		; HL = la palabra +A del cambio IX
 	ld d,(hl)			;9775
 	ex de,hl			;9776   ; HL
 	ret			;9777   ; vuelve
-salida_toma:		; Si el jugador esta en una salida (0xC1BB = 1): con el byte 1 de la salida = 0xFF, a otro punto de la misma parte (0xC1B8 = 1, 0x97D4 o 0x97BC con el byte 0); si no, a otra parte (0xC1A2 = byte 1 - 1), a la entrada del byte 0 (0xC1BA, 0xC310), 0xC1B8 = 2 (se carga) y 0xC207 = 0. Con 0xC1BB = 2, 0xC1B8 vuelve a lo que era
+salida_toma:		; Si el jugador esta en una salida (0xC1BB = 1): con el byte 1 de la salida = 0xFF, a otro punto de la misma parte (0xC1B8 = 1, 0x97D4 o 0x97BC con el byte 0); si no, a otra area (0xC1A2 = el byte 1: el inc de 0x978D y el dec de 0x97A2 se anulan; MEDIDO con tools/fotos_zonas.py), a la entrada del byte 0 (0xC1BA, 0xC310), 0xC1B8 = 2 (se carga) y 0xC207 = 0. Con 0xC1BB = 2, 0xC1B8 vuelve a lo que era
 	ld hl,0c1b8h		;9778   ; 0xC1B8
 	ld b,(hl)			;977b   ; B = lo que era
 	ld (hl),000h		;977c   ; a 0
@@ -3794,8 +3794,8 @@ salida_toma:		; Si el jugador esta en una salida (0xC1BB = 1): con el byte 1 de 
 	ld c,(hl)			;978a   ; C = su byte 0: a donde
 	inc hl			;978b   ; 0xC1BE
 	ld a,(hl)			;978c   ; su byte 1
-	inc a			;978d   ; 0xFF?
-	jr nz,L_97A2		;978e   ; no: a otra parte
+	inc a			;978d   ; +1: era 0xFF?
+	jr nz,L_97A2		;978e   ; no: a otra area
 	ld hl,0c1b8h		;9790   ; 0xC1B8...
 	ld (hl),001h		;9793   ; ...= 1
 	ld hl,(0c1c3h)		;9795   ; la musica de la sala
@@ -3806,8 +3806,8 @@ salida_toma:		; Si el jugador esta en una salida (0xC1BB = 1): con el byte 1 de 
 	ld (0c310h),a		;979d   ; 0xC310 = a donde
 	jr punto_misma		;97a0   ; y sigue
 L_97A2:
-	dec a			;97a2   ; la parte
-	ld (0c1a2h),a		;97a3   ; 0xC1A2 = la parte
+	dec a			;97a2   ; -1: vuelve a ser el byte 1 (el area)
+	ld (0c1a2h),a		;97a3   ; 0xC1A2 = el area
 	ld a,c			;97a6   ; a donde
 	ld (0c1bah),a		;97a7   ; 0xC1BA = a donde
 	ld (0c310h),a		;97aa   ; 0xC310 = a donde

@@ -28,16 +28,16 @@ class LosGraficos(unittest.TestCase):
             raise unittest.SkipTest("sin work/sds1.dsk (make discos)")
         cls.gs = F.graficos()
 
-    def test_114_graficos_que_acaban_dentro(self):
+    def test_116_graficos_que_acaban_dentro(self):
         buenos = [g for g in self.gs if g[2]]
-        self.assertEqual(len(buenos), 114)
+        self.assertEqual(len(buenos), 116)       # 114 hasta leer las listas de disco 0 (2026-11-30)
         for n, k, h, fin, v, pal, s in buenos:
             self.assertFalse(s == "?", "d%d f%02X" % (n, k))
 
     def test_tipos(self):
         import collections
         c = collections.Counter(g[2]["tipo"] for g in self.gs if g[2])
-        self.assertEqual(c, {1: 95, 3: 18, 2: 1})
+        self.assertEqual(c, {1: 95, 3: 20, 2: 1})
 
     def test_retratos_con_paleta(self):
         g = [x for x in self.gs if (x[0], x[1]) == (1, 2)][0]
@@ -50,7 +50,7 @@ class LosMapas(unittest.TestCase):
         if not os.path.exists(os.path.join(RAIZ, "work", "sds1.dsk")):
             self.skipTest("sin work/sds1.dsk (make discos)")
         ms = F.mapas()
-        self.assertEqual(len(ms), 21)
+        self.assertEqual(len(ms), 22)           # el d3:77 (area 0x12) va en una lista detras de las de disco 0
         for n, k, filas, fin, s in ms:
             self.assertEqual((len(filas), len(filas[0])), (128, 128))
             self.assertNotEqual(s, "?", "d%d f%02X" % (n, k))

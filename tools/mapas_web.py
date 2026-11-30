@@ -35,8 +35,6 @@ _P = Mo.bytes_de("partida")
 _ORG = Mo.MODULOS["partida"][3] if isinstance(Mo.MODULOS, dict) else dict(Mo.MODULOS)["partida"][3]
 PALETA_FIJA = _P[0x9A85 - _ORG:0x9A85 - _ORG + 22]       # partida 0x9A85 paleta_fija: los colores 0-10
 COLOR_15 = _P[0x9A9B - _ORG:0x9A9B - _ORG + 2]           # partida 0x9A9B: el 15
-# mapas que no estan en ningun grupo: su hoja y su sala, los ficheros de al lado (SUPOSICION, ver cotejo)
-SUELTOS = {(1, 0x8C): (0x8D, 0x8E)}
 
 
 def fichero(n, k):
@@ -58,7 +56,7 @@ def es_hoja(b):
 def zonas():
     """[(disco, mapa, hoja, sala)] por grupo: el mismo mapa puede ir en dos grupos con otra hoja y otra sala (d3:4A
     con 4B y 4D, o con 4C y 4E). Si el grupo no trae hoja, la del fichero siguiente (d2:1B: su 1C va solo en otro
-    grupo); si no trae sala, la de otro grupo del mismo mapa; los que no estan en ningun grupo, SUELTOS."""
+    grupo); si no trae sala, la de otro grupo del mismo mapa. (Todos van en alguna lista desde que directorio.grupos lee tambien las de disco 0.)"""
     grupos = D.grupos(D.disco(1))
     out = []
     for n, k, filas, fin, cola in F.mapas():
@@ -74,8 +72,6 @@ def zonas():
             if len(hojas) != 1 or len(salas) > 1:
                 raise ValueError("d%d:%02X: hojas %s salas %s" % (n, k, hojas, salas))
             ternas.append([hojas[0], salas[0] if salas else None])
-        if not ternas and (n, k) in SUELTOS:
-            ternas = [list(SUELTOS[(n, k)])]
         conocidas = [s for h, s in ternas if s is not None]
         for h, s in ternas:
             if s is None and conocidas:

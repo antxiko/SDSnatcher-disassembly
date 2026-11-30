@@ -3729,6 +3729,13 @@ L 0x30EF fundido_1  El fundido 1 de la paleta de la sala (0x3039 con 0xC343)
 L 0x30F3 fundido_2  El fundido 2 de la paleta de la sala
 L 0x3B5E al_final  El final del juego: el sonido vuelve, 0x3B6A, 0x3B7D (el disco 3) y jp 0xD003 (carga_d3: carga un final)
 L 0x2713 vida_baja_c090  El jugador pierde tanta vida (0xCE81) como diga la variable 0xC090 (lee_variable), una a una por la barra
+C 0x34DD HL = +0x3F de la tabla de niveles (sector 0x7E del disco 1, en 0xD700): la experiencia por RANK
+C 0x34E9 HL = +0xC2 de la tabla de niveles (sector 0x7E): STR por nivel
+C 0x34F1 HL = +0x3F de la tabla de niveles: la experiencia por nivel
+C 0x34F9 HL = +0x103 de la tabla de niveles (sector 0x7E): DEF por nivel
+C 0x3501 HL = +0x3F de la tabla de niveles: la experiencia por nivel
+C 0x3509 HL = +0x144 de la tabla de niveles (sector 0x7E): SPD por nivel
+C 0x3511 HL = +0x3F de la tabla de niveles: la experiencia por nivel
 # --- argumentos.py: argumentos de las llamadas a la biblioteca (no editar a mano) ---
 C 0x02BC DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
 C 0x0305 DE = la variable (0x00nn valor, 0x1000-0x17FF bandera, 0x2000-0x217F byte de 0xCE00) (pon_variable)
@@ -3834,13 +3841,6 @@ C 0x0F60 al registro R#17 puntero indirecto
 C 0x0FEF al registro R#17 puntero indirecto
 C 0x0FF6 R#37 DX alto = A
 # --- fin de vdp_notas.py ---
-C 0x34DD HL = +0x3F de la tabla de niveles (sector 0x7E del disco 1, en 0xD700): la experiencia por RANK
-C 0x34E9 HL = +0xC2 de la tabla de niveles (sector 0x7E): STR por nivel
-C 0x34F1 HL = +0x3F de la tabla de niveles: la experiencia por nivel
-C 0x34F9 HL = +0x103 de la tabla de niveles (sector 0x7E): DEF por nivel
-C 0x3501 HL = +0x3F de la tabla de niveles: la experiencia por nivel
-C 0x3509 HL = +0x144 de la tabla de niveles (sector 0x7E): SPD por nivel
-C 0x3511 HL = +0x3F de la tabla de niveles: la experiencia por nivel
 # --- variables.py: accesos a variables con nombre (no editar a mano) ---
 C 0x0315 0xC010 con_sprites = A (distinto de 0: se ven los sprites)
 C 0x0454 HL apunta a 0xC053 cuenta_c053 (cuenta de cuadros que baja)

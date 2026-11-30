@@ -13,7 +13,9 @@ import mapas_web as W  # noqa: E402
 class LasZonas(unittest.TestCase):
     def test_ternas(self):
         z = W.zonas()
-        self.assertEqual(len(z), 24)
+        self.assertEqual(len(z), 25)
+        self.assertIn((3, 0x77, 0x78, 0x79), z)       # area 0x12: lista detras de las de disco 0
+        self.assertIn((1, 0x8C, 0x8D, 0x8E), z)       # area 0x17: ya no es suelto
         self.assertIn((3, 0x4A, 0x4B, 0x4D), z)       # el mismo mapa en dos grupos
         self.assertIn((3, 0x4A, 0x4C, 0x4E), z)
         self.assertIn((2, 0x1B, 0x1C, 0x35), z)       # la hoja va en otro grupo
@@ -58,6 +60,23 @@ class ElCotejo(unittest.TestCase):
                                 for y in range(8) for x in range(8))]
         f, c = self.s.mem[0xC50A], self.s.mem[0xC50B]           # el actor 0: 2 x 2 bloques
         self.assertEqual(distintos, [(f, c), (f, c + 1), (f + 1, c), (f + 1, c + 1)])
+
+
+class TodasLasPartes(unittest.TestCase):
+    """Las fotos del juego de cada parte de cada area (tools/fotos_zonas.py, guardadas en tests/fotos_zonas.json:
+    sha1 de la hoja de la VRAM y paleta del VDP): la hoja y la paleta con que se pinta esa parte son las mismas."""
+
+    def test_cada_parte_como_en_el_juego(self):
+        import json
+        import coteja_zonas as C
+        j = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fotos_zonas.json")))
+        self.assertEqual(C.coteja(j), (91, 0))
+
+
+class LosTextos(unittest.TestCase):
+    def test_todas_las_frases_traducidas(self):
+        import textos_web as T
+        self.assertEqual(T.falta(), ([], []))
 
 
 if __name__ == "__main__":

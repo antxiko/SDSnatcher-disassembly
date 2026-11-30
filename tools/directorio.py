@@ -43,7 +43,8 @@ def ficheros(d):
 def grupos(d):
     s = sector(d, 5)
     out, i = [], 0
-    while i < SECTOR and s[i] not in (0x00,):
+    # disco 0 = cualquiera (motor 0x064E): no es el final; el final es el relleno de ceros (0x00 0x00)
+    while i < SECTOR - 1 and not (s[i] == 0 and s[i + 1] == 0):
         j = s.index(0xFF, i)
         out.append((s[i], list(s[i + 1:j])))
         i = j + 1
