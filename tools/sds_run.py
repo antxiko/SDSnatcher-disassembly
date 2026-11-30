@@ -32,6 +32,7 @@ RAM, CART, BIOS = 3, 1, 0
 SECTOR = 512
 ENTRADAS_DOS = (0x000C, 0x0014, 0x001C, 0x0024, 0x0030)
 PIDE_DISCO = 0x0966                            # nucleo: (HL) = disco que quiere; lee el sector 0 y compara 'NO.N'
+PIDE_DISCO_MOTOR = 0x0639                      # la copia del motor (pide_disco_m): la usan los grupos de la partida
 CRC_MAL = 4                                   # codigo de error de disco del MSX-DOS 1: datos (CRC)
 
 
@@ -331,7 +332,8 @@ class Sds(Z80):
                 if self.esperando:
                     return
         pc = self.pc
-        if pc == PIDE_DISCO and self.mem[pc:pc + 3] == bytes((0x7E, 0xB7, 0xC8)):
+        if ((pc == PIDE_DISCO and self.mem[pc:pc + 3] == bytes((0x7E, 0xB7, 0xC8))) or
+                (pc == PIDE_DISCO_MOTOR and self.mem[pc:pc + 3] == bytes((0x7E, 0xB7, 0x28)))):
             q = self.mem[(self.h << 8) | self.l]
             if 1 <= q <= 3:                               # se mete el disco que pide (y el sector 0 lo dira)
                 self.disco = q

@@ -51,6 +51,55 @@ def carga_grupo(s, g):
                 s.vdp.vram[TABLA_VRAM + i] = v
 
 
+def carga_fichero(s, dk, k):
+    """Un fichero en la VRAM como lo deja el motor: graficos (descompresor 2) en su sitio, la tabla (6) en 0x19E00."""
+    f, b = fichero(dk, k)
+    if f[4] == 6:
+        for i, v in enumerate(b[:0x20000 - TABLA_VRAM]):
+            s.vdp.vram[TABLA_VRAM + i] = v
+    elif f[4] == 2 and b[0] == 0x80:
+        for a, v in F.grafico(b)[2].items():
+            s.vdp.vram[a & 0x1FFFF] = v
+
+
+# La tabla con la que se saca cada enemigo cuando sale en varias: la que trae sus dibujos en su area (el 0x18 va
+# tambien en d2:A5, del area 0x18, que no lleva graficos de enemigos).
+PREFIERE = {0x18: (2, 0xA8)}
+# La tabla d2:AF va en dos partes (grupos 7 y 0x18); los dibujos de 0x2D y 0x2E vienen con la del 0x18 (BA, B6)
+PARTE = {0x2D: 0x18, 0x2E: 0x18}
+# Area 0x18 (tabla d2:A5): sus listas no traen graficos de enemigos; los de estos ficheros sueltos dan la imagen
+# entera (ELEGIDOS MIRANDO LA IMAGEN, sin cotejar con lo que carga el guion de la sala).
+SUELTOS = {0x2A: [(2, 0xA7), (2, 0x7C)], 0x2B: [(2, 0xA6), (2, 0x7C)], 0x2C: [(2, 0xA6), (2, 0x7C)]}
+
+
+def lugar(numero):
+    """(tabla, area, parte, 0xC1C9, paleta de la sala, ficheros) del primer sitio donde se lucha con el enemigo."""
+    import donde_combate as DC
+    tabla = PREFIERE.get(numero) or tablas()[numero][:2]
+    sitios = DC.lugares()[tabla]
+    # mejor donde la tabla viene con la lista de su parte (trae todos sus dibujos: d1:67 en el area 1 sin la
+    # parte no carga el 5E, 0x16000-0x17FFF)
+    ps = DC.partes_lista()
+    con_parte = [x for x in sitios if x[2] in ps and ps[x[2]][0] == tabla[0] and tabla[1] in ps[x[2]][1]]
+    if numero in PARTE:
+        con_parte = [x for x in sitios if x[2] == PARTE[numero]]
+    a, j, g, c, pal, carga = (con_parte or sitios)[0]
+    return tabla, a, j, c, pal, carga + SUELTOS.get(numero, [])
+
+
+def prepara(s, numero):
+    """Lo que el juego tiene al empezar el combate con el enemigo en su sitio: los ficheros de la lista del area y
+    de la parte (partida 0xA3D6 carga_area, 0xA418 carga_parte) en la VRAM, 0xC1C9 = el de la parte (los colores
+    11-14 del combate: pagina1_d1 0x42A5, tabla 0x5234; cotejado con openMSX) y la paleta de la sala (0xC343)."""
+    tabla, a, j, c, pal, carga = lugar(numero)
+    for dk, k in carga:
+        carga_fichero(s, dk, k)
+    s.mem[0xC1C9] = c
+    for i, v in enumerate(pal):
+        s.mem[0xC343 + i] = v
+    s.mem[0xCE56] = numero
+
+
 def pantalla(s):
     v = s.vdp
     im = v.pagina((v.r[2] >> 5) & 3)
@@ -61,9 +110,7 @@ def pantalla(s):
 def combate(numero, cuadros=600, cada=2):
     """Las imagenes del combate con el enemigo numero, una cada `cada` cuadros."""
     s = R.carga(FOTO)
-    n, k, g = tablas()[numero]
-    carga_grupo(s, g)
-    s.mem[0xCE56] = numero
+    prepara(s, numero)
     out = []
     for i in range(cuadros // cada):
         s.cuadro(cada)
@@ -131,10 +178,8 @@ def gif(numero, ruta, segundos=6, cada=2):
     responde. Desde que el juego entra en el combate (0xC1A0 = 9), `segundos` (60 cuadros cada uno), una
     imagen cada `cada` cuadros. Devuelve la maquina y las vidas (enemigo 0xC820, Gillian 0xCE81) antes."""
     s = R.carga(FOTO)
-    n, k, g = tablas()[numero]
-    carga_grupo(s, g)
+    prepara(s, numero)
     blaster(s)
-    s.mem[0xCE56] = numero
     tope = s.cuadros + 600
     while s.mem[0xC1A0] != 9:
         s.cuadro(1)
@@ -160,12 +205,8 @@ def cifras():
     medio segundo despues de entrar en el combate. Los que no entran, fuera."""
     out = {}
     for num in sorted(tablas()):
-        n, k, g = tablas()[num]
-        if g is None:
-            continue
         s = R.carga(FOTO)
-        carga_grupo(s, g)
-        s.mem[0xCE56] = num
+        prepara(s, num)
         tope = s.cuadros + 600
         while s.mem[0xC1A0] != 9 and s.cuadros < tope:
             s.cuadro(1)
@@ -208,9 +249,15 @@ Lo forzado: la partida de la que se parte es de antes de tener arma, as&iacute; 
 balas como hace el juego al d&aacute;rselo (sds_partida 0xA621). Gillian est&aacute; en el **nivel 1** (vida 16, STR
 4, DEF 2, SPD 4): contra casi todos el tiro no les quita vida, y muchos lo dejan a 0 en ese turno. Las cifras son
 las del registro del enemigo (0xC820: vida, SPD, ACC, DEF, STR) al empezar el combate, las mismas que el panel ENE.
-Sin GIF: el **0x35** (su tabla, el fichero 0x90 del disco 1, no va en ning&uacute;n grupo) y los **0x45, 0x46 y
-0x47** (de la tabla 0xD2 del disco 3), con los que el combate no empieza desde esta partida.
-""", disco="Disco %d", cols=["", "Enemigo", "Vida", "STR", "DEF", "SPD", "ACC", "En el turno"],
+Cada enemigo se saca **en su sitio**: el &aacute;rea y la parte de la sala donde se carga su tabla (`tools/donde_combate.py`),
+con lo que el juego tiene entonces en la VRAM (la lista de ficheros del &aacute;rea, partida 0xA3D6, y la de la parte,
+0xA418) y con los colores de esa parte: el combate pone los colores 0-10 y 15 fijos y los 11-14 de la tabla 0x5234
+(pagina1_d1 0x42A5) por la variable 0xC1C9, que pone cada parte de la sala (partida 0x9A1A). Cotejado con openMSX.
+Lo que no sale del c&oacute;digo: los dibujos de 0x2A, 0x2B y 0x2C (tabla 0xA5 del disco 2) vienen de ficheros que no
+est&aacute;n en ninguna lista (0xA6, 0xA7 y 0x7C del disco 2) y se eligieron mirando la imagen. El 0x2A empieza con la
+vida a 0 y el 0x2B y el 0x2C acaban enseguida: son combates del gui&oacute;n. Los **0x45, 0x46 y 0x47** son los jefes del
+final (tabla 0xD2 del disco 3), cada uno con su fondo.
+""", disco="Disco %d", donde="&aacute;rea 0x%02X, parte %d", cols=["", "Enemigo", "D&oacute;nde", "Vida", "STR", "DEF", "SPD", "ACC", "En el turno"],
         turno="vida %d &rarr; %d; Gillian %d &rarr; %d", sin_tiro="Gillian no llega a disparar"),
     "en": dict(intro="""# The enemies
 
@@ -224,9 +271,15 @@ What is forced: the saved state it starts from is from before getting a gun, so 
 200 bullets as the game does when it hands it over (sds_partida 0xA621). Gillian is at **level 1** (life 16, STR
 4, DEF 2, SPD 4): against almost all of them the shot takes no life off, and many bring him down to 0 in that turn.
 The figures are those of the enemy's record (0xC820: life, SPD, ACC, DEF, STR) when the combat starts, the same as
-the ENE panel. No GIF: **0x35** (its table, file 0x90 of disk 1, is in no group) and **0x45, 0x46 and 0x47** (from
-table 0xD2 of disk 3), with which the combat does not start from this saved state.
-""", disco="Disk %d", cols=["", "Enemy", "Life", "STR", "DEF", "SPD", "ACC", "In the turn"],
+the ENE panel. Every enemy is shown **in its place**: the area and the part of the room where its table is loaded
+(`tools/donde_combate.py`), with what the game has in VRAM then (the file list of the area, partida 0xA3D6, and that of the
+part, 0xA418) and with the colours of that part: the combat sets colours 0-10 and 15 fixed and 11-14 from table 0x5234
+(pagina1_d1 0x42A5) by variable 0xC1C9, which each part of the room sets (partida 0x9A1A). Checked against openMSX.
+What does not come from the code: the pictures of 0x2A, 0x2B and 0x2C (table 0xA5 of disk 2) come from files that are in
+no list (0xA6, 0xA7 and 0x7C of disk 2) and were picked by looking at the picture. 0x2A starts with life 0 and 0x2B and
+0x2C end at once: they are script combats. **0x45, 0x46 and 0x47** are the final bosses (table 0xD2 of disk 3), each with
+its own background.
+""", disco="Disk %d", donde="area 0x%02X, part %d", cols=["", "Enemy", "Where", "Life", "STR", "DEF", "SPD", "ACC", "In the turn"],
         turno="life %d &rarr; %d; Gillian %d &rarr; %d", sin_tiro="Gillian does not get to fire"),
 }
 
@@ -242,13 +295,14 @@ def pagina():
         t = TXT[idioma]
         out = [t["intro"]]
         for dk in (1, 2, 3):
-            nums = [n for n in sorted(tb) if tb[n][0] == dk and n in cif and n in tur]
+            nums = [n for n in sorted(tb) if lugar(n)[0][0] == dk and n in cif and n in tur]
             out += ["## " + t["disco"] % dk, "", "| " + " | ".join(t["cols"]) + " |", "|" + "---|" * len(t["cols"])]
             for n in nums:
                 e0, e1, g0, g1, balas = tur[n]
                 que = t["turno"] % (e0, e1, g0, g1) if balas < 200 else t["sin_tiro"]
-                out.append("| ![0x%02X](%simagenes/enemigos/enemigo_%02X.gif) | 0x%02X | %d | %d | %d | %d | %d | %s |" % (
-                    n, pre, n, n, *cif[n], que))
+                tabla, a, j = lugar(n)[:3]
+                out.append("| ![0x%02X](%simagenes/enemigos/enemigo_%02X.gif) | 0x%02X | %s | %d | %d | %d | %d | %d | %s |" % (
+                    n, pre, n, n, t["donde"] % (a, j), *cif[n], que))
             out.append("")
         with open(os.path.join(RAIZ, ruta), "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(out))
