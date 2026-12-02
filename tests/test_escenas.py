@@ -34,7 +34,7 @@ class LasCaras(unittest.TestCase):
         import caras_web as C
         texto = open(os.path.join(RAIZ, "docs", "es", "LAS-CARAS.md"), encoding="utf-8").read()
         imgs = sorted(os.listdir(os.path.join(RAIZ, "docs", "imagenes", "caras")))
-        self.assertEqual(len(imgs), 20)
+        self.assertEqual(len(imgs), 25)          # 20 llamando al cuadro y 5 jugando la escena (caras_evento)
         for f in imgs:
             self.assertIn("caras/" + f, texto)
             self.assertIn(f[5:11], C.QUIEN)

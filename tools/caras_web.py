@@ -293,10 +293,14 @@ QUIEN = {
     "a11_03": ("the map of Moscow: the Kremlin", "el mapa de Mosc&uacute;: el Kremlin"),
     "a17_01": ("Little John, Gibson's navigator", "Little John, el navegador de Gibson"),
     "a18_01": ("Rob Clampton and Lisa", "Rob Clampton y Lisa"),
+    # los cinco que dependen de lo cargado antes: jugados enteros por tools/caras_evento.py
+    "a02_01": ("Jean-Jack Gibson, dead", "Jean-Jack Gibson, muerto"),
+    "a03_15": ("Harry Benson, wounded", "Harry Benson, herido"),
+    "a03_16": ("Mika Slayton, wounded", "Mika Slayton, herida"),
+    "a08_01": ("Random Hajile", "Random Hajile"),
+    "a11_04": ("the map of Sid Garden, laid over Moscow's", "el mapa de Sid Garden, encima del de Mosc&uacute;"),
 }
-FUERA = {"a08_01": "el dibujo de origen es el de los enemigos del area (0x12C00) y la frase de detras esta vacia",
-         "a03_15": "dos medias caras con una tira de piezas encima: no se sabe que carga el juego en ese momento",
-         "a03_16": "igual que el 15"}
+FUERA = {}           # los que se dejan sin publicar (con el porque); hoy ninguno
 
 TXT_CARAS = {
     "es": dict(intro="""# Las caras
@@ -315,9 +319,13 @@ del guion que lo escribe en ese sitio, y entre varios, el que trae su paleta en 
 traen; los de enemigos no). Qui&eacute;n es cada uno sale de la frase que va detr&aacute;s. Las que son iguales en
 varias salas van juntas.
 """, cols="|  | Qui&eacute;n | &Aacute;rea / cuadro | Frase que acompa&ntilde;a |", fuera="""
-**Sin publicar:** el cuadro 1 del &aacute;rea 0x02 y el 4 de la 0x11 no llegan a pintarse as&iacute;; y los cuadros
-15 y 16 del &aacute;rea 0x03 y el 1 de la 0x08 salen dudosos (dos medias caras, o el dibujo de los enemigos del
-&aacute;rea), as&iacute; que no se ense&ntilde;an hasta saber qu&eacute; carga el juego en ese momento.
+**Cinco cuadros, con la escena entera.** El 1 del &aacute;rea 0x02, el 15 y el 16 de la 0x03, el 1 de la 0x08 y el 4
+de la 0x11 dependen de lo que el juego ha cargado antes, y llamar a 0x8021 al entrar en el &aacute;rea da otra cosa
+(el dibujo de los enemigos, o medias caras). Para ellos, `tools/caras_evento.py` juega la escena como el juego: pone
+las banderas que pide el guion, entra en el &aacute;rea (su guion de entrada hace sus cargas), pasa los guiones
+que van antes (el cad&aacute;ver de Gibson, 160 x 96, lo carga el de la puerta: el fichero 112 del disco 1) y lanza
+el del evento por el int&eacute;rprete del juego (motor 0x11C3 `llama_lejos`, con el caso en 0xCE00), con el espacio
+pulsado para que corra el texto. Cada cuadro se recorta de donde lo copia el juego a la pantalla.
 """),
     "en": dict(intro="""# The faces
 
@@ -335,9 +343,13 @@ group that writes it at that spot is loaded, and among several, the one that car
 (face graphics do; enemy graphics don't). Who each one is comes from the line that follows. The ones that are the
 same in several rooms go together.
 """, cols="|  | Who | Area / picture | Line it goes with |", fuera="""
-**Not published:** picture 1 of area 0x02 and 4 of 0x11 do not get drawn this way; and pictures 15 and 16 of area 0x03
-and 1 of 0x08 come out doubtful (two half faces, or the area's enemy graphic), so they are not shown until it is
-known what the game has loaded at that moment.
+**Five pictures, with the whole scene.** Picture 1 of area 0x02, 15 and 16 of 0x03, 1 of 0x08 and 4 of 0x11 depend
+on what the game has loaded before, and calling 0x8021 on entering the area gives something else (the enemy graphic,
+or half faces). For them, `tools/caras_evento.py` plays the scene as the game does: it sets the flags the script
+asks for, enters the area (its entry script does its loading), runs the scripts that come before (Gibson's body,
+160 x 96, is loaded by the door's: file 112 of disk 1) and starts the event's script through the game's own
+interpreter (motor 0x11C3 `llama_lejos`, with the case in 0xCE00), with the space bar pressed so the text runs on.
+Each picture is cropped from where the game copies it to the screen.
 """),
 }
 
@@ -347,7 +359,12 @@ def pagina(dirfotos):
     import hashlib
     import html
     import textos_web as T
+    import caras_evento as EV
     j = json.load(open(os.path.join(dirfotos, "caras.json")))
+    fotos = {k: os.path.join(dirfotos, "cara_%s.png" % k) for k in j}
+    for k, (sala, frase) in EV.FRASE.items():               # los jugados enteros (tools/caras_evento.py)
+        j[k] = dict(area=int(k[1:3], 16), n=int(k[4:]), frases=[[sala, frase]])
+        fotos[k] = EV.imagen(k)
     tr = T.traducciones()
     orig = T.originales()
     dest = os.path.join(RAIZ, "docs", "imagenes", "caras")
@@ -356,12 +373,11 @@ def pagina(dirfotos):
     for k in sorted(j):
         if k in FUERA or k not in QUIEN:
             continue
-        ruta = os.path.join(dirfotos, "cara_%s.png" % k)
-        h = hashlib.sha1(open(ruta, "rb").read()).hexdigest()
+        h = hashlib.sha1(open(fotos[k], "rb").read()).hexdigest()
         grupos.setdefault(h, []).append(k)
     for h, ks in grupos.items():
         from PIL import Image
-        im = Image.open(os.path.join(dirfotos, "cara_%s.png" % ks[0]))
+        im = Image.open(fotos[ks[0]])
         im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(os.path.join(dest, "cara_%s.png" % ks[0]))
     for idioma, ruta, pre in (("en", "docs/THE-FACES.md", ""), ("es", "docs/es/LAS-CARAS.md", "../")):
         x = TXT_CARAS[idioma]
@@ -380,7 +396,7 @@ def pagina(dirfotos):
                                       html.escape(t[:90] + ("..." if len(t) > 90 else ""), quote=False))
             out.append("| ![%s](%simagenes/caras/cara_%s.png) | %s | %s | %s |" % (
                 quien, pre, k, quien, donde, frase.replace("|", "&#124;")))
-        out.append(x["fuera"])
+        out.append(x["fuera"])                     # los cinco jugados enteros
         with open(os.path.join(RAIZ, ruta), "w", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(out) + "\n")
         print(ruta, len(grupos))
